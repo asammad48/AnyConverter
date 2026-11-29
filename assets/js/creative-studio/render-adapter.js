@@ -6,6 +6,19 @@
  * 3. Remotion (gated behind enterprise license; returns explicit NOT_IMPLEMENTED without bundle)
  */
 
+// RFC 6716 §3.1. Recover duration from the Opus TOC and frame count, independent of encoder timestamps.
+function opusPacketDurationUs(packet) {
+  if (!packet?.length) throw new Error('Empty Opus packet');
+  const config = packet[0] >> 3;
+  const code = packet[0] & 3;
+  const frames = code === 0 ? 1 : code === 3 ? (packet[1] & 63) : 2;
+  const frameUs = config < 12 ? [10000, 20000, 40000, 60000][config & 3] :
+    config < 16 ? [10000, 20000][config & 1] : [2500, 5000, 10000, 20000][config & 3];
+  const duration = frames * frameUs;
+  if (!frames || duration > 120000) throw new Error('Invalid Opus packet duration');
+  return duration;
+}
+
 class RenderAdapter {
   constructor(name) {
     this.name = name;
@@ -171,7 +184,7 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
     const durationSeconds = options.durationSeconds || 2;
     const totalFrames = Math.round(durationSeconds * fps);
     const sampleRate = options.sampleRate || 48000;
-    const totalAudioSamples = Math.round(durationSeconds * sampleRate);
+    const totalAudioSamples = Math.round(totalFrames * sampleRate / fps);
     const includeAudio = options.includeAudio !== false;
 
     if (project.shots?.some(shot => shot.customData?.typography?.version === 1)) {
@@ -186,25 +199,29 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
       }
     }
     const caps = await this.checkCapabilities();
-    const { WebMMuxerLib, Mp4MuxerLib } = this._resolveMuxers();
+    const { WebMMuxerLib } = this._resolveMuxers();
+    const offline = Boolean(caps.webCodecsSupported && WebMMuxerLib && typeof document !== 'undefined');
+    const canEncodeAudio = caps.audioEncoderSupported && caps.supportedAudioCodecs.includes('opus') && includeAudio;
+    if (includeAudio && (project.audioClips?.length || options.getAudioSamples) && (!offline || !canEncodeAudio)) {
+      this.isRendering = false;
+      throw new Error('AUTHORED_AUDIO_UNSUPPORTED');
+    }
 
     // =========================================================================
     // PATH 1: Deterministic WebCodecs Frame-Accurate Offline Rendering (Primary)
     // =========================================================================
-    if (caps.webCodecsSupported && WebMMuxerLib && typeof document !== 'undefined') {
+    if (offline) {
       try {
         const canvas = document.createElement('canvas');
         canvas.width = width;
         canvas.height = height;
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
-        const hasTransitionTimeline = Array.isArray(project.transitions);
-        const canEncodeAudio = caps.audioEncoderSupported && caps.supportedAudioCodecs.includes('opus') && includeAudio;
         const mimeType = 'video/webm;codecs=vp8';
 
         const muxer = new WebMMuxerLib.Muxer({
           target: new WebMMuxerLib.ArrayBufferTarget(),
-          durationMilliseconds: hasTransitionTimeline ? totalFrames * 1000 / fps : undefined,
+          durationMilliseconds: totalFrames * 1000 / fps,
           video: {
             codec: 'V_VP8',
             width,
@@ -244,13 +261,18 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
 
         let audioEncoder = null;
         if (canEncodeAudio) {
-          const opusFrameDurationUs = 20000;
           let nextAudioTimestamp = 0;
           audioEncoder = new AudioEncoder({
             output: (chunk, meta) => {
-              // Some encoders stamp each Opus packet with its input AudioData block's timestamp.
-              muxer.addAudioChunk(chunk, meta, hasTransitionTimeline ? nextAudioTimestamp : undefined);
-              nextAudioTimestamp += opusFrameDurationUs;
+              try {
+                const packet = new Uint8Array(chunk.byteLength);
+                chunk.copyTo(packet);
+                const duration = opusPacketDurationUs(packet);
+                muxer.addAudioChunkRaw(packet, chunk.type, nextAudioTimestamp, meta);
+                nextAudioTimestamp += duration;
+              } catch (error) {
+                encoderFatalError = error;
+              }
             },
             error: (e) => {
               console.error('AudioEncoder error:', e);
@@ -265,7 +287,6 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
           });
         }
 
-        const samplesPerFrame = Math.round(sampleRate / fps);
 
         // Deterministic integer frame loop
         for (let f = 0; f < totalFrames; f++) {
@@ -303,7 +324,8 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
 
           // Encode AudioData if audio is enabled
           if (audioEncoder) {
-            const startSample = f * samplesPerFrame;
+            const startSample = Math.round(f * sampleRate / fps);
+            const samplesPerFrame = Math.round((f + 1) * sampleRate / fps) - startSample;
             const leftChannel = new Float32Array(samplesPerFrame);
             const rightChannel = new Float32Array(samplesPerFrame);
 
@@ -692,6 +714,7 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     RenderAdapter,
     NativeCanvasRenderAdapter,
+    opusPacketDurationUs,
     RemotionRenderAdapter
   };
 }

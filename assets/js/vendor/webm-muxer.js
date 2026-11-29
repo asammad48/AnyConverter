@@ -849,7 +849,7 @@ var WebMMuxer = (() => {
         // AnyConverter offline exports know the full frame interval, including the final frame.
         const authoredDuration = __privateGet(this, _options).durationMilliseconds;
         const duration = Number.isFinite(authoredDuration)
-          ? Math.max(__privateGet(this, _duration), authoredDuration)
+          ? authoredDuration
           : __privateGet(this, _duration);
         __privateGet(this, _segmentDuration).data = new EBMLFloat64(duration);
         __privateGet(this, _writer).seek(__privateGet(this, _writer).offsets.get(__privateGet(this, _segmentDuration)));

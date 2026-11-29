@@ -1,6 +1,11 @@
 (function (root) {
   'use strict';
 
+  const compatibility = {
+    cut: [], fade: ['ease'], wipe: ['direction', 'ease'], shape: ['mask', 'ease'],
+    match: [], occlusion: ['direction', 'ease'], smear: ['direction', 'ease'],
+    silhouette: [], shared: ['ease', 'owner']
+  };
   const types = ['cut', 'fade', 'wipe', 'shape', 'match', 'occlusion', 'smear', 'silhouette', 'shared'];
   const integer = (n, max) => Math.max(0, Math.min(max, Math.floor(Number(n) || 0)));
   const records = project => Array.isArray(project.transitions) ? project.transitions : [];
@@ -46,9 +51,10 @@
     const post = integer(join.post, overlap - pre - 1);
     const duration = Math.max(1, integer(join.duration || overlap, overlap - pre - post));
     const elapsed = frame - incoming.startFrame - pre;
-    const raw = duration === 1 ? Number(elapsed >= 0) : Math.max(0, Math.min(1, elapsed / (duration - 1)));
-    const progress = Math.max(0, Math.min(1, root.StudioEasings.evaluate(join.ease, raw)));
-    return { incoming, outgoing, index, join, progress, overlap, frame };
+    const raw = duration === 1 || join.type === 'silhouette' ? Number(elapsed >= 0) : Math.max(0, Math.min(1, elapsed / (duration - 1)));
+    const progress = compatibility[join.type].includes('ease')
+      ? Math.max(0, Math.min(1, root.StudioEasings.evaluate(join.ease, raw))) : raw;
+    return { incoming, outgoing, index, join, progress, clock: raw, overlap, frame };
   }
 
   function surfaces(ctx, width, height) {
@@ -67,25 +73,33 @@
   }
 
   function render(ctx, state, width, height, draw, inspectorShotId) {
-    const { incoming, outgoing, join, progress: p, frame } = state;
+    const { incoming, outgoing, join, progress: p, frame, reduced } = state;
     const choreography = root.StudioChoreography;
-    const link = outgoing && choreography.link(outgoing, incoming, frame);
-    if (!outgoing) {
-      const result = draw(ctx, incoming);
-      choreography.draw(ctx, choreography.prop(incoming, frame), width, height);
+    ctx.clearRect(0, 0, width, height);
+    const incomingItems = choreography.elements(incoming, frame, reduced);
+    const drawItems = (surface, items) => {
+      for (const item of items) choreography.draw(surface, item, width, height);
+    };
+    const matteMissing = join && root.StudioMaskEngine.requiresImage(join) && !root.StudioMaskEngine.hasImage(join);
+    if (!outgoing || reduced || matteMissing) {
+      const shot = outgoing && (matteMissing || state.clock < .5) ? outgoing : incoming;
+      const result = draw(ctx, shot);
+      drawItems(ctx, (shot === incoming ? incomingItems : choreography.elements(shot, frame, reduced)).values());
       return result;
     }
 
+    const outgoingItems = choreography.elements(outgoing, frame, reduced);
+    const shared = choreography.handoff(outgoingItems, incomingItems, state);
     const [a, b, matte] = surfaces(ctx, width, height);
-    const drawScene = (canvas, shot) => {
+    const drawScene = (canvas, shot, items) => {
       const surface = canvas.getContext('2d');
       surface.clearRect(0, 0, width, height);
       const result = draw(surface, shot);
-      if (!link) choreography.draw(surface, choreography.prop(shot, frame), width, height);
+      drawItems(surface, items.values());
       return result;
     };
-    const previous = drawScene(a, outgoing);
-    const next = drawScene(b, incoming);
+    const previous = drawScene(a, outgoing, outgoingItems);
+    const next = drawScene(b, incoming, incomingItems);
     const matches = join.type === 'match' || join.type === 'silhouette' || join.type === 'shared';
     ctx.save();
     ctx.drawImage(p >= 1 || (matches && p >= .5) ? b : a, 0, 0);
@@ -98,14 +112,14 @@
       }
     }
     ctx.globalAlpha = 1;
-    if (link) choreography.draw(ctx, choreography.interpolate(link, p, join), width, height);
+    drawItems(ctx, shared);
     ctx.restore();
     if (inspectorShotId === outgoing.id) return previous;
     if (inspectorShotId === incoming.id) return next;
     return p < .5 ? previous : next;
   }
 
-  const api = { types, between, schedule, at, render };
+  const api = { compatibility, types, between, schedule, at, render };
   root.StudioTransitionEngine = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);

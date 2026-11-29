@@ -51,7 +51,15 @@
     shots[0].customData.typography.title.size = 78;
     cover(1, .78, .61, .115, -12);
     cover(2, .64, .62, .15, 2);
-    cover(3, .67, .54, .083, 0);
+    shots[2].customData.sharedElements = [...root.StudioChoreography.descriptors(shots[2]), {
+      sharedId: 'room-key', appearance: { primitive: 'key', color: '#76d8ca' },
+      transform: { x: .79, y: .60, scale: .12, angle: -25 }, entrance: { start: 56, end: 70 }
+    }];
+    delete shots[2].customData.sharedProp;
+    shots[3].customData.sharedElements = [{
+      sharedId: 'room-key', appearance: { primitive: 'key', color: '#76d8ca' },
+      transform: { x: .67, y: .54, scale: .092, angle: 8 }
+    }];
     cover(6, .68, .59, .115, 9);
     shots[6].customData.sharedProp.entrance = { start: 29, end: 37 };
     shots[1].customData.sharedProp.entrance = { start: 18, end: 44 };
@@ -70,13 +78,13 @@
     const transitions = [
       [1, 'shape', 16, 'The stamp gives way to the delivery desk.'],
       [2, 'shared', 20, 'Carry the envelope through Pico’s reaction.'],
-      [3, 'match', 14, 'Match the envelope to the room across the hall.'],
+      [3, 'shared', 14, 'Carry the key to the room across the hall.'],
       [4, 'cut', 0, 'Hold on the empty room.'],
       [5, 'silhouette', 11, 'Cut to the occupied doorway after the hold.'],
       [6, 'smear', 8, 'Whip back as Pico retreats.']
     ].map(([index, type, overlap, beat]) => ({
       from: shots[index - 1].id, to: shots[index].id, type, overlap, duration: overlap,
-      beat, clearText: type === 'shape' || type === 'smear', ease: type === 'shared' ? 'bezier' : 'linear', direction: 'left', mask: 'gradient'
+      beat, pre: type === 'silhouette' ? 5 : 0, clearText: type === 'shape' || type === 'smear', ease: type === 'shared' ? 'bezier' : 'linear', direction: 'left', mask: 'gradient'
     }));
     const project = { ...base, title: { en: 'Closing Time', es: 'Hora de cerrar', da: 'Lukketid' }[locale] || 'Closing Time',
       visualDirection: 'transition-story', shots, transitions };

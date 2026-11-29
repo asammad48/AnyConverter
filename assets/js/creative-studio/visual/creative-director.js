@@ -437,12 +437,12 @@
       }
 
       const transitions = typeof window !== 'undefined' && window.StudioTransitionEngine;
-      if (transitions && (Array.isArray(project.transitions) || shots.some(shot => shot.customData?.sharedProp))) {
-        const state = transitions.at(project, f);
+      if (transitions && (Array.isArray(project.transitions) || shots.some(shot => (shot.customData?.sharedProp || shot.customData?.sharedElements)))) {
+        const state = { ...transitions.at(project, f), reduced: Boolean(options.reducedMotionPreview) };
         const renderOptions = {
           ...options,
           cacheLayout: Boolean(state.outgoing),
-          hideText: state.join?.clearText && state.progress > 0 && state.progress < 1
+          hideText: !state.reduced && state.join?.clearText && state.progress > 0 && state.progress < 1
         };
         return transitions.render(ctx, state, width, height, (surface, shot) =>
           this.renderShot(surface, project, shot, f, totalFrames, width, height, renderOptions), options.inspectorShotId);

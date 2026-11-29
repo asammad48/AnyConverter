@@ -1387,7 +1387,7 @@
 
         this.syncLayoutSoundtrack();
         if (this.hasParrotMotion()) await window.StudioPuppet.prepare(this.assetBlobs.get(window.StudioPuppet.asset.id));
-        await this.transitionEditor?.restore();
+        await this.transitionEditor?.restore({ forExport: true });
         const res = await this.renderAdapter.render(this.project, renderOpts, (prog) => {
           if (this.dom.exportProgressBar && this.dom.exportProgressText) {
             this.dom.exportProgressBar.style.width = `${prog.percent}%`;
@@ -1407,8 +1407,13 @@
         }
         return res;
       } catch (err) {
-        console.error('Export Video failed:', err);
-        return { success: false, error: err.message };
+        const message = err.message === 'AUTHORED_AUDIO_UNSUPPORTED' ? t({
+          en: 'This browser cannot export the authored audio. Use a browser with WebCodecs Opus support.',
+          es: 'Este navegador no puede exportar el audio del proyecto. Usa un navegador compatible con Opus en WebCodecs.',
+          da: 'Denne browser kan ikke eksportere projektets lyd. Brug en browser med Opus i WebCodecs.'
+        }) : err.message;
+        if (!options.silent && typeof alert === 'function') alert(message);
+        return { success: false, error: message };
       }
     }
 
@@ -1502,7 +1507,7 @@
           this.project = res.project;
           this.assetBlobs = res.assets || new Map();
           this.lastOpenedUnpack = res;
-          await this.transitionEditor?.restore();
+          await this.transitionEditor?.restore({ revealMissing: true });
 
           if (this.dom.titleInput) this.dom.titleInput.value = this.project.title;
 

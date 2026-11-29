@@ -6,6 +6,8 @@
     images.set(join, image);
   }
 
+  const requiresImage = join => join.type === 'shape' && join.mask === 'image';
+
   function reveal(ctx, incoming, matte, join, progress, w, h) {
     const mask = matte.getContext('2d');
     mask.clearRect(0, 0, w, h);
@@ -15,9 +17,13 @@
     const edge = progress * span;
     mask.fillStyle = '#fff';
     mask.save();
-    if (join.type === 'shape' || join.type === 'occlusion') {
+    if (join.type === 'shape') {
       const image = images.get(join);
-      if (join.mask === 'image' && image) {
+      if (requiresImage(join)) {
+        if (!image) {
+          mask.restore();
+          return;
+        }
         const scale = Math.max(w / image.width, h / image.height) * progress * 2.2;
         mask.drawImage(image, (w - image.width * scale) / 2, (h - image.height * scale) / 2,
           image.width * scale, image.height * scale);
@@ -29,7 +35,7 @@
         mask.fillStyle = gradient;
         mask.fillRect(0, 0, w, h);
       } else {
-        const cx = join.type === 'occlusion' ? (reverse ? 1 - progress : progress) * w : w / 2;
+        const cx = w / 2;
         mask.beginPath();
         mask.roundRect(cx - w * progress, h * (.5 - progress), w * progress * 2, h * progress * 2, Math.min(w, h) * .1);
         mask.fill();
@@ -49,7 +55,25 @@
         gradient.addColorStop(1, '#fff0');
         mask.fillStyle = gradient;
       }
-      mask.fillRect(0, 0, vertical ? w : edge + soft, vertical ? edge + soft : h);
+      if (join.type === 'occlusion') {
+        const bend = Math.min(span * .12, (vertical ? w : h) * .15) * Math.sin(Math.PI * progress);
+        mask.beginPath();
+        if (vertical) {
+          mask.moveTo(0, 0);
+          mask.lineTo(w, 0);
+          mask.lineTo(w, edge - bend);
+          mask.quadraticCurveTo(w / 2, edge + bend * 2, 0, edge - bend);
+        } else {
+          mask.moveTo(0, 0);
+          mask.lineTo(0, h);
+          mask.lineTo(edge - bend, h);
+          mask.quadraticCurveTo(edge + bend * 2, h / 2, edge - bend, 0);
+        }
+        mask.closePath();
+        mask.fill();
+      } else {
+        mask.fillRect(0, 0, vertical ? w : edge + soft, vertical ? edge + soft : h);
+      }
     }
     mask.restore();
     mask.save();
@@ -59,5 +83,5 @@
     ctx.drawImage(matte, 0, 0);
   }
 
-  root.StudioMaskEngine = { reveal, setImage, hasImage: join => images.has(join), copyImage: (from, to) => images.set(to, images.get(from)) };
+  root.StudioMaskEngine = { reveal, requiresImage, setImage, hasImage: join => images.has(join), copyImage: (from, to) => images.set(to, images.get(from)) };
 })(typeof window === 'undefined' ? globalThis : window);
