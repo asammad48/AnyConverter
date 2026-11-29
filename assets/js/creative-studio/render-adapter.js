@@ -198,11 +198,13 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
         canvas.height = height;
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
+        const hasTransitionTimeline = Array.isArray(project.transitions);
         const canEncodeAudio = caps.audioEncoderSupported && caps.supportedAudioCodecs.includes('opus') && includeAudio;
         const mimeType = 'video/webm;codecs=vp8';
 
         const muxer = new WebMMuxerLib.Muxer({
           target: new WebMMuxerLib.ArrayBufferTarget(),
+          durationMilliseconds: hasTransitionTimeline ? totalFrames * 1000 / fps : undefined,
           video: {
             codec: 'V_VP8',
             width,
@@ -242,8 +244,14 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
 
         let audioEncoder = null;
         if (canEncodeAudio) {
+          const opusFrameDurationUs = 20000;
+          let nextAudioTimestamp = 0;
           audioEncoder = new AudioEncoder({
-            output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
+            output: (chunk, meta) => {
+              // Some encoders stamp each Opus packet with its input AudioData block's timestamp.
+              muxer.addAudioChunk(chunk, meta, hasTransitionTimeline ? nextAudioTimestamp : undefined);
+              nextAudioTimestamp += opusFrameDurationUs;
+            },
             error: (e) => {
               console.error('AudioEncoder error:', e);
               encoderFatalError = e;

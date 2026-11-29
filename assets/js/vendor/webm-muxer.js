@@ -846,7 +846,12 @@ var WebMMuxer = (() => {
         let segmentSize = __privateGet(this, _writer).pos - __privateGet(this, _segmentDataOffset, segmentDataOffset_get);
         __privateGet(this, _writer).seek(__privateGet(this, _writer).offsets.get(__privateGet(this, _segment)) + 4);
         __privateGet(this, _writer).writeEBMLVarInt(segmentSize, SEGMENT_SIZE_BYTES);
-        __privateGet(this, _segmentDuration).data = new EBMLFloat64(__privateGet(this, _duration));
+        // AnyConverter offline exports know the full frame interval, including the final frame.
+        const authoredDuration = __privateGet(this, _options).durationMilliseconds;
+        const duration = Number.isFinite(authoredDuration)
+          ? Math.max(__privateGet(this, _duration), authoredDuration)
+          : __privateGet(this, _duration);
+        __privateGet(this, _segmentDuration).data = new EBMLFloat64(duration);
         __privateGet(this, _writer).seek(__privateGet(this, _writer).offsets.get(__privateGet(this, _segmentDuration)));
         __privateGet(this, _writer).writeEBML(__privateGet(this, _segmentDuration));
         __privateGet(this, _seekHead).data[0].data[1].data = __privateGet(this, _writer).offsets.get(__privateGet(this, _cues)) - __privateGet(this, _segmentDataOffset, segmentDataOffset_get);

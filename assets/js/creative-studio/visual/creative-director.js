@@ -428,7 +428,6 @@
      */
     static renderFrame(ctx, project, f, totalFrames, width, height, options = {}) {
       if (!ctx || !project) return;
-      const mode = options.mode || project.renderMode || 'production';
       const shots = project.shots || [];
 
       if (shots.length === 0) {
@@ -437,27 +436,26 @@
         return;
       }
 
-      // Find active shot
-      let activeShot = null;
-      let activeShotIndex = 0;
-      let shotLocalFrame = 0;
-
-      for (let i = 0; i < shots.length; i++) {
-        const sh = shots[i];
-        const sStart = sh.startFrame;
-        const sDur = sh.durationFrames;
-        if (f >= sStart && (f < sStart + sDur || i === shots.length - 1)) {
-          activeShot = sh;
-          activeShotIndex = i;
-          shotLocalFrame = f - sStart;
-          break;
-        }
+      const transitions = typeof window !== 'undefined' && window.StudioTransitionEngine;
+      if (transitions && (Array.isArray(project.transitions) || shots.some(shot => shot.customData?.sharedProp))) {
+        const state = transitions.at(project, f);
+        const renderOptions = {
+          ...options,
+          cacheLayout: Boolean(state.outgoing),
+          hideText: state.join?.clearText && state.progress > 0 && state.progress < 1
+        };
+        return transitions.render(ctx, state, width, height, (surface, shot) =>
+          this.renderShot(surface, project, shot, f, totalFrames, width, height, renderOptions), options.inspectorShotId);
       }
 
-      if (!activeShot) {
-        activeShot = shots[0];
-        shotLocalFrame = 0;
-      }
+      const index = shots.findIndex((shot, i) => f >= shot.startFrame &&
+        (f < shot.startFrame + shot.durationFrames || i === shots.length - 1));
+      return this.renderShot(ctx, project, shots[Math.max(0, index)], f, totalFrames, width, height, options, index > 0);
+    }
+
+    static renderShot(ctx, project, activeShot, f, totalFrames, width, height, options, legacyPulse = false) {
+      const mode = options.mode || project.renderMode || 'production';
+      const shotLocalFrame = Math.max(0, f - activeShot.startFrame);
 
       let shotInstance = activeShot;
       if (!(activeShot instanceof ReferenceShotClass) && ReferenceShotClass) {
@@ -470,7 +468,7 @@
           ? window.StudioLayoutComposition
           : require('./layout-composition');
         return composition.render(ctx, shotInstance, layout, shotLocalFrame, width, height, project.locale || 'en', project.fps || 30, {
-          reduced: Boolean(options.reducedMotionPreview), absoluteFrame: f
+          reduced: Boolean(options.reducedMotionPreview), absoluteFrame: f, cacheLayout: options.cacheLayout, hideText: options.hideText
         });
       }
 
@@ -491,7 +489,7 @@
 
       // Fast, clean 2-frame cross-shot cut transition (no prolonged empty black pauses)
       const transitionWindow = 2;
-      if (shotLocalFrame < transitionWindow && activeShotIndex > 0) {
+      if (shotLocalFrame < transitionWindow && legacyPulse) {
         const tProgress = shotLocalFrame / transitionWindow;
         ctx.save();
         ctx.fillStyle = `rgba(0, 0, 0, ${ReferenceShotClass.clamp(1 - tProgress, 0, 1) * 0.25})`;

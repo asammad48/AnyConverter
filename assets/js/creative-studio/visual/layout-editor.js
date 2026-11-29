@@ -24,7 +24,10 @@
       this.guides = false;
       this.viewport = this.canvas.closest('.cs-viewport');
       this.wrapper = this.canvas.parentElement;
-      new ResizeObserver(() => this.fit()).observe(this.viewport);
+      new ResizeObserver(() => {
+        cancelAnimationFrame(this.fitRequest);
+        this.fitRequest = requestAnimationFrame(() => this.fit());
+      }).observe(this.viewport);
       document.getElementById('cs-btn-zoom-fit')?.addEventListener('click', () => this.fit());
       const host = document.getElementById('cs-layout-editor');
       if (!host) return;

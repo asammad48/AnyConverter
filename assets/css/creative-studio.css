@@ -750,3 +750,74 @@
   font-size: 12px;
   pointer-events: none;
 }
+
+.cs-transition-controls {
+  display: grid;
+  gap: .45rem;
+  padding-block: .65rem;
+}
+
+.cs-transition-controls label {
+  display: grid;
+  gap: .2rem;
+}
+
+.cs-transition-controls input,
+.cs-transition-controls select {
+  min-width: 0;
+  width: 100%;
+}
+
+.cs-transition-controls fieldset {
+  min-width: 0;
+  padding: .5rem;
+  display: grid;
+  gap: .45rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.cs-transition-marker {
+  position: absolute;
+  z-index: 2;
+  bottom: 0;
+  font-size: .65rem;
+  color: #fff;
+  background: #48366a;
+  border: 1px solid #9c86c7;
+  border-radius: .25rem;
+  cursor: pointer;
+}
+
+.cs-transition-controls input[type="checkbox"] {
+  width: auto;
+  justify-self: start;
+}
+
+#cs-transition-editor > summary {
+  color: var(--cs-text);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.cs-transition-controls {
+  color: var(--cs-text-muted);
+  font-size: .85rem;
+}
+
+.cs-transition-controls fieldset {
+  border: 1px solid var(--cs-border);
+  border-radius: .35rem;
+}
+
+.cs-transition-controls input:not([type="range"]):not([type="checkbox"]),
+.cs-transition-controls select {
+  color: var(--cs-text);
+  background: var(--cs-surface-card);
+  border: 1px solid var(--cs-border-light);
+  padding: .35rem;
+  border-radius: .35rem;
+}
+
+.cs-transition-controls input[type="range"] {
+  accent-color: #83a8ff;
+}

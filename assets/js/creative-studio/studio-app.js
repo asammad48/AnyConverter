@@ -109,6 +109,7 @@
       this.layoutEditor = window.StudioLayoutEditor ? new window.StudioLayoutEditor(this) : null;
       this.typographyEditor = window.StudioTypographyEditor ? new window.StudioTypographyEditor(this) : null;
       this.motionEditor = window.StudioMotionEditor ? new window.StudioMotionEditor(this) : null;
+      this.transitionEditor = window.StudioTransitionEditor ? new window.StudioTransitionEditor(this) : null;
       this.bindEvents();
       window.StudioFonts?.prepare().then(() => {
         this.typographyEditor?.sync();
@@ -567,7 +568,8 @@
           durationSeconds: this.project.durationSeconds,
           canvas: Object.assign({}, this.project.canvas),
           shots: this.project.shots.map(s => new window.ReferenceShot(s)),
-          audioClips: this.project.audioClips
+          audioClips: this.project.audioClips,
+          transitions: this.project.transitions
         };
       }
 
@@ -582,10 +584,13 @@
           durationSeconds: cached.durationSeconds,
           canvas: Object.assign({}, cached.canvas),
           shots: cached.shots.map(s => new window.ReferenceShot(s)),
-          audioClips: cached.audioClips
+          audioClips: cached.audioClips,
+          transitions: cached.transitions
         };
       } else {
-        if (directionKey === 'motion-showreel') {
+        if (directionKey === 'transition-story') {
+          seq = window.StudioTransitionStory.create(this.project.locale.slice(0, 2));
+        } else if (directionKey === 'motion-showreel') {
           seq = window.StudioMotionShowreel.create(this.project.locale);
         } else if (directionKey === 'character-comedy') {
           seq = window.CreativeDirector.createParrotComedyPilot();
@@ -602,7 +607,8 @@
           durationSeconds: seq.durationSeconds,
           canvas: Object.assign({}, seq.canvas),
           shots: seq.shots.map(s => new window.ReferenceShot(s)),
-          audioClips: seq.audioClips
+          audioClips: seq.audioClips,
+          transitions: seq.transitions
         };
       }
 
@@ -616,6 +622,8 @@
       this.project.canvas = Object.assign({}, seq.canvas);
       this.project.shots = seq.shots;
       this.project.audioClips = seq.audioClips;
+      this.project.transitions = seq.transitions;
+      this.transitionEditor?.restore().then(() => this.render()).catch(error => this.motionEditor?.showError(error));
       this.prepareMotionAssets();
 
       this.totalFrames = seq.totalFrames;
@@ -670,7 +678,7 @@
       this.updateShotInspectorUI();
       this.updateShotsListUI();
       this.updateTimelineTracks();
-      this.seekFrame(shot.startFrame);
+      this.seekFrame(shot.startFrame, { preserveShot: true });
     }
 
     updateActiveShot(field, value) {
@@ -679,18 +687,7 @@
       shot[field] = value;
 
       if (field === 'durationFrames') {
-        let acc = 0;
-        for (let i = 0; i < this.project.shots.length; i++) {
-          this.project.shots[i].startFrame = acc;
-          acc += this.project.shots[i].durationFrames;
-        }
-        this.totalFrames = acc;
-        this.project.totalFrames = acc;
-        this.project.durationSeconds = acc / this.fps;
-        if (this.project.scenes && this.project.scenes[0]) {
-          this.project.scenes[0].durationFrames = acc;
-        }
-        if (this.dom.timelineScrubber) this.dom.timelineScrubber.max = this.totalFrames - 1;
+        this.retimeTransitions();
         this.updateShotSelectOptions();
         this.updateTimelineTracks();
         this.typographyEditor?.sync();
@@ -698,6 +695,15 @@
 
       this.updateShotsListUI();
       this.render();
+    }
+
+    retimeTransitions() {
+      this.totalFrames = window.StudioTransitionEngine.schedule(this.project);
+      this.currentFrame = Math.max(0, Math.min(this.currentFrame, this.totalFrames - 1));
+      if (this.dom.timelineScrubber) {
+        this.dom.timelineScrubber.max = Math.max(0, this.totalFrames - 1);
+        this.dom.timelineScrubber.value = this.currentFrame;
+      }
     }
 
     moveShot(fromIndex, toIndex) {
@@ -711,21 +717,7 @@
       const movedShot = this.project.shots.splice(fromIndex, 1)[0];
       this.project.shots.splice(toIndex, 0, movedShot);
 
-      // Recalculate startFrame sequentially for all shots
-      let acc = 0;
-      for (let i = 0; i < this.project.shots.length; i++) {
-        this.project.shots[i].startFrame = acc;
-        acc += this.project.shots[i].durationFrames;
-      }
-      this.totalFrames = acc;
-      this.project.totalFrames = acc;
-      this.project.durationSeconds = acc / (this.fps || 30);
-      if (this.project.scenes && this.project.scenes[0]) {
-        this.project.scenes[0].durationFrames = acc;
-      }
-      if (this.dom.timelineScrubber) {
-        this.dom.timelineScrubber.max = this.totalFrames - 1;
-      }
+      this.retimeTransitions();
 
       // Sync activeShotIndex to new index of moved shot
       this.activeShotIndex = toIndex;
@@ -740,7 +732,8 @@
           durationSeconds: this.project.durationSeconds,
           canvas: Object.assign({}, this.project.canvas),
           shots: this.project.shots.map(s => new window.ReferenceShot(s)),
-          audioClips: this.project.audioClips
+          audioClips: this.project.audioClips,
+          transitions: this.project.transitions
         };
       }
 
@@ -866,7 +859,7 @@
       });
     }
 
-    updateTimelineTracks() {
+    updateTimelineTracks(syncTransitionEditor = true) {
       if (!this.dom.timelineVideoTrack || !this.project.shots) return;
       this.dom.timelineVideoTrack.innerHTML = '';
       const totalF = this.totalFrames || 720;
@@ -875,6 +868,28 @@
         block.className = 'cs-shot-block' + (idx === this.activeShotIndex ? ' active' : '');
         const pct = ((s.durationFrames / totalF) * 100).toFixed(2);
         block.style.width = `${pct}%`;
+        if (Array.isArray(this.project.transitions)) {
+          block.style.position = 'absolute';
+          block.style.left = 100 * s.startFrame / totalF + '%';
+          if (idx % 2 === 1) block.style.top = '17px';
+          block.style.height = '19px';
+          const join = window.StudioTransitionEngine.between(this.project, this.project.shots[idx - 1], s);
+          if (join && join.type !== 'cut') {
+            const marker = document.createElement('button');
+            marker.type = 'button';
+            marker.className = 'cs-transition-marker';
+            marker.textContent = this.transitionEditor.label(join.type);
+            marker.title = join.beat || marker.textContent;
+            marker.style.left = 100 * s.startFrame / totalF + '%';
+            marker.addEventListener('click', () => {
+              this.transitionEditor.index = idx;
+              this.transitionEditor.host.open = true;
+              this.transitionEditor.sync();
+              this.seekFrame(s.startFrame, { preserveShot: true });
+            });
+            this.dom.timelineVideoTrack.appendChild(marker);
+          }
+        }
         block.title = `Shot ${idx + 1}: ${s.title || s.purpose} (${s.durationFrames}f)`;
         block.innerHTML = `
           <span class="cs-shot-block-label" data-shot-title></span>
@@ -888,13 +903,14 @@
         this.dom.timelineVideoTrack.appendChild(block);
       });
       this.updateMotionTimeline(totalF);
+      if (syncTransitionEditor) this.transitionEditor?.sync();
     }
 
     updateMotionTimeline(totalFrames) {
       const captionTrack = document.getElementById('cs-motion-caption-track');
       const audioTrack = document.getElementById('cs-motion-audio-track');
       if (!captionTrack || !audioTrack) return;
-      const visible = this.project.shots.some(shot => shot.customData?.motion?.version === 1);
+      const visible = Array.isArray(this.project.transitions) || this.project.shots.some(shot => shot.customData?.motion?.version === 1);
       captionTrack.hidden = audioTrack.hidden = !visible;
       audioTrack.parentElement.querySelector('.cs-legacy-audio-track').hidden = visible;
       if (!visible) return;
@@ -922,6 +938,7 @@
           inbox: ['Inbox music', 'Música del buzón', 'Indboksmusik'],
           delivery: ['Delivery music', 'Música del envío', 'Leveringsmusik'],
           hall: ['Hall ambience', 'Ambiente del pasillo', 'Gangens baggrundslyd'],
+          'prop-hit': ['Envelope impact', 'Golpe del sobre', 'Kuvertslag'],
           'door-hit': ['Door impact', 'Golpe de puerta', 'Dørslag']
         };
         const language = Math.max(0, ['en', 'es', 'da'].indexOf(this.project.locale));
@@ -953,7 +970,8 @@
           this.totalFrames,
           width,
           height,
-          { mode: this.renderMode || 'production', reducedMotionPreview: this.motionEditor?.reduced }
+          { mode: this.renderMode || 'production', reducedMotionPreview: this.motionEditor?.reduced,
+            inspectorShotId: this.project.shots[this.activeShotIndex]?.id }
         );
         this.layoutEditor?.afterRender(resolved);
         this.motionEditor?.afterRender(resolved);
@@ -1290,7 +1308,7 @@
     }
 
     syncLayoutSoundtrack() {
-      if (!this.project.shots?.some(shot => shot.customData?.layout?.version === 1)) return;
+      if (!this.project.transitions && !this.project.shots?.some(shot => shot.customData?.layout?.version === 1)) return;
       const builtinThemes = new Map([
         ['saas-master-audio', 'saas'], ['parrot-comedy-audio', 'comedy'], ['noir-suspense-audio', 'suspense']
       ]);
@@ -1368,6 +1386,8 @@
         }, options);
 
         this.syncLayoutSoundtrack();
+        if (this.hasParrotMotion()) await window.StudioPuppet.prepare(this.assetBlobs.get(window.StudioPuppet.asset.id));
+        await this.transitionEditor?.restore();
         const res = await this.renderAdapter.render(this.project, renderOpts, (prog) => {
           if (this.dom.exportProgressBar && this.dom.exportProgressText) {
             this.dom.exportProgressBar.style.width = `${prog.percent}%`;
@@ -1405,27 +1425,25 @@
         }
 
         // Clean serialization of cinematic shots
-        if (this.project.shots) {
-          this.project.shots = this.project.shots.map(s => ({
-            id: s.id,
-            purpose: s.purpose,
-            title: s.title,
-            startFrame: s.startFrame,
-            durationFrames: s.durationFrames,
-            headline: s.headline,
-            subhead: s.subhead,
-            badge: s.badge,
-            accentColor: s.accentColor,
-            secondaryColor: s.secondaryColor,
-            backgroundColor: s.backgroundColor,
-            directorNotes: s.directorNotes,
-            artDirection: s.artDirection,
-            cameraMove: s.cameraMove,
-            motif: s.motif || 'default',
-            motifTitle: s.motifTitle || '',
-            customData: s.customData || {}
-          }));
-        }
+        const savedShots = this.project.shots?.map(s => ({
+          id: s.id,
+          purpose: s.purpose,
+          title: s.title,
+          startFrame: s.startFrame,
+          durationFrames: s.durationFrames,
+          headline: s.headline,
+          subhead: s.subhead,
+          badge: s.badge,
+          accentColor: s.accentColor,
+          secondaryColor: s.secondaryColor,
+          backgroundColor: s.backgroundColor,
+          directorNotes: s.directorNotes,
+          artDirection: s.artDirection,
+          cameraMove: s.cameraMove,
+          motif: s.motif || 'default',
+          motifTitle: s.motifTitle || '',
+          customData: s.customData || {}
+        }));
 
         // Schema coherence: sync scenes duration to total cinematic frames
         if (this.project.scenes && this.project.scenes[0]) {
@@ -1437,12 +1455,15 @@
         const savedAudioClips = (this.project.audioClips || []).map(c => ({
           clipId: c.clipId,
           startSample: c.startSample,
+          shotId: c.shotId,
+          offsetFrames: c.offsetFrames,
           durationSamples: c.durationSamples,
           volume: c.volume,
           theme: c.theme || (this.project.visualDirection === 'character-comedy' ? 'comedy' : (this.project.visualDirection === 'minimal-suspense' ? 'suspense' : 'saas'))
         }));
         const projectToPackage = Object.assign({}, this.project, {
           brandMode: this.project.brandMode || 'branded',
+          shots: savedShots,
           audioClips: savedAudioClips
         });
 
@@ -1481,6 +1502,7 @@
           this.project = res.project;
           this.assetBlobs = res.assets || new Map();
           this.lastOpenedUnpack = res;
+          await this.transitionEditor?.restore();
 
           if (this.dom.titleInput) this.dom.titleInput.value = this.project.title;
 
@@ -1549,7 +1571,7 @@
       setTimeout(() => this.playbackLoop(), 1000 / this.fps);
     }
 
-    seekFrame(frame) {
+    seekFrame(frame, { preserveShot = false } = {}) {
       this.currentFrame = frame;
       if (this.dom.timelineScrubber) this.dom.timelineScrubber.value = frame;
       if (this.dom.frameDisplay) {
@@ -1558,10 +1580,10 @@
       }
 
       // Track active shot index in cinematic project
-      if (this.project.shots && this.project.shots.length > 0) {
+      if (!preserveShot && this.project.shots && this.project.shots.length > 0) {
         for (let i = 0; i < this.project.shots.length; i++) {
           const s = this.project.shots[i];
-          if (frame >= s.startFrame && (frame < s.startFrame + s.durationFrames || i === this.project.shots.length - 1)) {
+          if (frame >= s.startFrame && (frame < this.project.shots[i + 1]?.startFrame || i === this.project.shots.length - 1)) {
             if (this.activeShotIndex !== i) {
               this.activeShotIndex = i;
               this.updateShotInspectorUI();

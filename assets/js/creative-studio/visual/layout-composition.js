@@ -191,7 +191,7 @@
       panel(ctx, x, y, w, h - offset, tokens.radius, backdrop);
       const floor = y + h * .86;
       panel(ctx, x + w * .14, floor, w * .66, h * .04, h * .02, '#b68765');
-      drawMotionLayer(ctx, states, 'puppet', box, state => root.StudioPuppet.draw(ctx, box, state, 'calm'), box);
+      drawMotionLayer(ctx, states, 'puppet', box, state => root.StudioPuppet.draw(ctx, box, Number.isFinite(shot.customData?.continuityGaze) ? { ...state, eyeDirection: shot.customData.continuityGaze } : state, 'calm'), box);
       const prop = { x: x + w * .66, y: y + h * .24, width: w * .31, height: h * .55 };
       if (states.has('prop')) drawMotionLayer(ctx, states, 'prop', prop, state => {
         const size = Math.min(prop.width * .53, prop.height * .35);
@@ -251,7 +251,29 @@
         panel(ctx, mx - size * .015, my + size * .04, size * .03, size * .20, tokens.radius / 3, '#d2dae9');
         panel(ctx, mx - size * .085, my + size * .22, size * .17, size * .025, tokens.radius / 3, '#d2dae9');
       }
-    } else if (shot.customData?.motion?.subjectVisual === 'doorway') {
+    } else if (shot.customData?.motion?.subjectVisual === 'stamp-desk') {
+      const light = ctx.createRadialGradient(x + .55 * w, y + .43 * h, 0, x + .55 * w, y + .43 * h, .72 * w);
+      light.addColorStop(0, '#76544a');
+      light.addColorStop(1, '#242436');
+      panel(ctx, x, y, w, h - offset, tokens.radius, light);
+      panel(ctx, x + .10 * w, y + .73 * h, .80 * w, .09 * h, .025 * h, '#442c38');
+      panel(ctx, x + .61 * w, y + .59 * h, .21 * w, .14 * h, .022 * h, '#934a3e');
+      panel(ctx, x + .65 * w, y + .51 * h, .13 * w, .11 * h, .03 * h, '#ecb778');
+      panel(ctx, x + .69 * w, y + .35 * h, .05 * w, .19 * h, .025 * h, '#ecb778');
+      panel(ctx, x + .63 * w, y + .30 * h, .17 * w, .08 * h, .04 * h, '#f6ce93');
+      ctx.save();
+      ctx.translate(x + w * .36, y + h * .63);
+      ctx.rotate(-.16);
+      panel(ctx, -w * .18, -h * .105, w * .36, h * .21, h * .02, '#f5d09a');
+      ctx.strokeStyle = '#966248';
+      ctx.lineWidth = Math.max(1, h * .007);
+      ctx.beginPath();
+      ctx.moveTo(-w * .16, -h * .075);
+      ctx.lineTo(0, h * .018);
+      ctx.lineTo(w * .16, -h * .075);
+      ctx.stroke();
+      ctx.restore();
+    } else if (['doorway', 'empty-doorway'].includes(shot.customData?.motion?.subjectVisual)) {
       const opening = x + w * .61;
       const floor = y + h * .86;
       const light = ctx.createRadialGradient(opening, y + h * .52, 0, opening, y + h * .52, w * .65);
@@ -271,17 +293,19 @@
       ctx.lineTo(x + w * .44, floor + h * .035);
       ctx.lineTo(left + w * .025, floor);
       ctx.fill();
-      ctx.fillStyle = '#1c1a2a';
-      ctx.beginPath();
-      ctx.ellipse(opening, y + h * .40, w * .067, h * .13, -.1, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(opening - w * .10, y + h * .54);
-      ctx.quadraticCurveTo(opening, y + h * .46, opening + w * .10, y + h * .55);
-      ctx.lineTo(opening + w * .14, floor);
-      ctx.lineTo(opening - w * .14, floor);
-      ctx.fill();
-      panel(ctx, x + w * .408, y + h * .57, w * .014, h * .023, 3, '#fff0bb');
+      if (shot.customData.motion.subjectVisual === 'doorway') {
+        ctx.fillStyle = '#1c1a2a';
+        ctx.beginPath();
+        ctx.ellipse(opening, y + h * .40, w * .067, h * .13, -.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(opening - w * .10, y + h * .54);
+        ctx.quadraticCurveTo(opening, y + h * .46, opening + w * .10, y + h * .55);
+        ctx.lineTo(opening + w * .14, floor);
+        ctx.lineTo(opening - w * .14, floor);
+        ctx.fill();
+        panel(ctx, x + w * .408, y + h * .57, w * .014, h * .023, 3, '#fff0bb');
+      }
     } else if (preset === 'punchline') {
       ctx.fillStyle = palette.accent;
       ctx.textAlign = 'center';
@@ -487,6 +511,8 @@
     ctx.restore();
   }
 
+  const overlapLayouts = new WeakMap();
+
   function render(ctx, shot, layout, frame, width, height, locale = 'en', fps = 30, options = {}) {
     const { scale: measureScale } = solver.geometry(width, height);
     const typography = shot.customData?.typography?.version === 1 ? shot.customData.typography : null;
@@ -495,27 +521,37 @@
       content: String(content || '')
     });
     const captionNode = typography ? makeNode('caption', shot.subhead) : null;
-    const intrinsic = {};
-    ctx.save();
-    for (const [role, value, ideal, weight] of [['title', shot.headline, tokens.type.title, 790], ['caption', shot.subhead, tokens.type.body, 550]]) {
-      if (!layout.blocks?.[role]?.intrinsic) continue;
-      const fontSize = ideal * measureScale;
-      if (typography) {
-        const node = makeNode(role, value);
-        const typeScale = measureScale * 720 / 1080;
-        ctx.font = `${node.weight} ${node.size * typeScale}px ${root.StudioFonts.family(node.family, node.size)}`;
-        const lines = node.content.split(/\r?\n/);
-        intrinsic[role] = {
-          width: Math.max(...lines.map(line => ctx.measureText(line).width)) + tokens.space.padding * measureScale,
-          height: node.size * node.lineHeight * Math.max(2, lines.length) * typeScale
-        };
-        continue;
+    const fingerprint = options.cacheLayout ? JSON.stringify([width, height, layout, typography, shot.headline, shot.subhead,
+      root.StudioFonts?.loaded('display'), root.StudioFonts?.loaded('sans'), root.StudioFonts?.loaded('serif')]) : null;
+    const cached = fingerprint && overlapLayouts.get(shot);
+    const geometry = cached?.fingerprint === fingerprint ? cached.geometry : measureLayout();
+    if (fingerprint && cached?.fingerprint !== fingerprint) overlapLayouts.set(shot, { fingerprint, geometry });
+    const resolved = { ...geometry, warnings: geometry.warnings.slice() };
+
+    function measureLayout() {
+      const intrinsic = {};
+      ctx.save();
+      for (const [role, value, ideal, weight] of [['title', shot.headline, tokens.type.title, 790], ['caption', shot.subhead, tokens.type.body, 550]]) {
+        if (!layout.blocks?.[role]?.intrinsic) continue;
+        const fontSize = ideal * measureScale;
+        if (typography) {
+          const node = makeNode(role, value);
+          const typeScale = measureScale * 720 / 1080;
+          ctx.font = `${node.weight} ${node.size * typeScale}px ${root.StudioFonts.family(node.family, node.size)}`;
+          const lines = node.content.split(/\r?\n/);
+          intrinsic[role] = {
+            width: Math.max(...lines.map(line => ctx.measureText(line).width)) + tokens.space.padding * measureScale,
+            height: node.size * node.lineHeight * Math.max(2, lines.length) * typeScale
+          };
+          continue;
+        }
+        ctx.font = `${weight} ${fontSize}px ${tokens.type.family}`;
+        intrinsic[role] = { width: ctx.measureText(String(value || '')).width + tokens.space.padding * measureScale, height: fontSize * 2 * tokens.type.lineHeight };
       }
-      ctx.font = `${weight} ${fontSize}px ${tokens.type.family}`;
-      intrinsic[role] = { width: ctx.measureText(String(value || '')).width + tokens.space.padding * measureScale, height: fontSize * 2 * tokens.type.lineHeight };
+      ctx.restore();
+      return solver.resolve(layout, width, height, intrinsic, Boolean(typography));
     }
-    ctx.restore();
-    const resolved = solver.resolve(layout, width, height, intrinsic, Boolean(typography));
+
     const { blocks, scale, warnings } = resolved;
     const available = captionNode ? captionNode.endFrame - captionNode.startFrame : shot.durationFrames;
     const timing = captionTiming(String(shot.subhead || ''), available, fps, locale.slice(0, 2));
@@ -540,6 +576,7 @@
       ctx.fillRect(0, height - inset, width, inset);
     }
     for (const role of [...solver.roles].sort((a, b) => blocks[a].depth - blocks[b].depth)) {
+      if (options.hideText && role !== 'subject') continue;
       const box = blocks[role];
       if (role === 'subject') {
         drawMotionLayer(ctx, states, role, box, state => drawSubject(ctx, shot, layout, box,
