@@ -2,10 +2,11 @@
   'use strict';
 
   const compatibility = {
-    cut: [], fade: ['ease'], wipe: ['direction', 'ease'], shape: ['mask', 'ease'],
-    match: [], occlusion: ['direction', 'ease'], smear: ['direction', 'ease'],
+    cut: [], fade: ['ease', 'clearText'], wipe: ['direction', 'ease', 'clearText'], shape: ['mask', 'ease', 'clearText'],
+    match: [], occlusion: ['direction', 'ease', 'clearText'], smear: ['direction', 'ease', 'clearText'],
     silhouette: [], shared: ['ease', 'owner']
   };
+  const supports = (join, property) => compatibility[join?.type]?.includes(property) === true;
   const types = ['cut', 'fade', 'wipe', 'shape', 'match', 'occlusion', 'smear', 'silhouette', 'shared'];
   const integer = (n, max) => Math.max(0, Math.min(max, Math.floor(Number(n) || 0)));
   const records = project => Array.isArray(project.transitions) ? project.transitions : [];
@@ -48,11 +49,11 @@
       return { incoming, index, frame };
     }
     const pre = integer(join.pre, overlap - 1);
-    const post = integer(join.post, overlap - pre - 1);
+    const post = join.type === 'silhouette' ? 0 : integer(join.post, overlap - pre - 1);
     const duration = Math.max(1, integer(join.duration || overlap, overlap - pre - post));
     const elapsed = frame - incoming.startFrame - pre;
     const raw = duration === 1 || join.type === 'silhouette' ? Number(elapsed >= 0) : Math.max(0, Math.min(1, elapsed / (duration - 1)));
-    const progress = compatibility[join.type].includes('ease')
+    const progress = supports(join, 'ease')
       ? Math.max(0, Math.min(1, root.StudioEasings.evaluate(join.ease, raw))) : raw;
     return { incoming, outgoing, index, join, progress, clock: raw, overlap, frame };
   }
@@ -119,7 +120,7 @@
     return p < .5 ? previous : next;
   }
 
-  const api = { compatibility, types, between, schedule, at, render };
+  const api = { compatibility, supports, types, between, schedule, at, render };
   root.StudioTransitionEngine = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);

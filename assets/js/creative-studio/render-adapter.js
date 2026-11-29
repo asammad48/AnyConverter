@@ -181,8 +181,8 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
     const width = options.width || (project.canvas && project.canvas.width) || 1280;
     const height = options.height || (project.canvas && project.canvas.height) || 720;
     const fps = options.fps || (project.canvas && (project.canvas.fpsNumerator || 30) / (project.canvas.fpsDenominator || 1)) || 30;
-    const durationSeconds = options.durationSeconds || 2;
-    const totalFrames = Math.round(durationSeconds * fps);
+    const totalFrames = Math.round((options.durationSeconds || 2) * fps);
+    const durationSeconds = totalFrames / fps;
     const sampleRate = options.sampleRate || 48000;
     const totalAudioSamples = Math.round(totalFrames * sampleRate / fps);
     const includeAudio = options.includeAudio !== false;

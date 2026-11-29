@@ -75,3 +75,17 @@ assert.equal(left.size, 0);
 assert.deepEqual([...right.keys()], ['c']);
 assert.equal(prop.interpolate([pairs[0], { ...pairs[0], primitive: 'key' }], 1, { owner: 'outgoing' }).primitive, 'key');
 console.log('Opus packet durations, multiple descriptors, missing counterparts, delayed entrance and endpoint ownership passed.');
+
+const replacing = { ...element('valid', 'envelope', {}), replaces: 'prop' };
+for (const descriptor of [
+  null, { ...replacing, sharedId: '' }, { ...replacing, sharedId: ' ' },
+  { ...replacing, appearance: {} }, { ...replacing, transform: undefined },
+  { ...replacing, transform: { x: 'bad' } }, { ...replacing, entrance: { start: 5 } }
+]) {
+  assert.equal(prop.replacesProp({ customData: { sharedElements: [descriptor] } }), false);
+}
+assert.equal(prop.replacesProp({ customData: { sharedElements: [replacing] } }), true);
+assert.equal(prop.replacesProp({ customData: { sharedElements: [{ ...replacing, replaces: undefined }, replacing] } }), false);
+assert.equal(engine.supports({ type: 'shape' }, 'clearText'), true);
+for (const type of ['cut', 'match', 'silhouette', 'shared']) assert.equal(engine.supports({ type }, 'clearText'), false);
+console.log('Incomplete and duplicate descriptors and renderer compatibility regression passed.');

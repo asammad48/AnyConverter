@@ -34,7 +34,7 @@
     scale: ['Subject scale', 'Escala del sujeto', 'Motivets størrelse'],
     angle: ['Rotation', 'Rotación', 'Rotation'],
     brightness: ['Brightness', 'Brillo', 'Lysstyrke'],
-    gaze: ['Gaze direction', 'Dirección de mirada', 'Blikretning'],
+    gaze: ['Continuity gaze (fallback)', 'Mirada de continuidad (alternativa)', 'Kontinuitetsblik (reserve)'],
     sync: ['Audio beds stay in place. Linked cues follow their scene.', 'Las pistas conservan su posición. Los efectos vinculados siguen su escena.', 'Lydspor bliver liggende. Knyttede lyde følger scenen.'],
     linear: ['Linear', 'Lineal', 'Lineær'],
     bezier: ['Smooth', 'Suave', 'Blød'],
@@ -55,6 +55,7 @@
     disc: ['Disc', 'Disco', 'Skive'], tile: ['Rounded tile', 'Baldosa redondeada', 'Afrundet flise'],
     color: ['Color', 'Color', 'Farve'], opacity: ['Opacity', 'Opacidad', 'Opacitet'],
     element: ['Shared element', 'Elemento compartido', 'Delt element'],
+    remove: ['Remove element', 'Eliminar elemento', 'Fjern element'],
     add: ['Add element', 'Añadir elemento', 'Tilføj element'],
     replace: ['Replace the native motion prop', 'Sustituir el objeto animado nativo', 'Erstat den indbyggede bevægelige rekvisit'],
     entrance: ['Entrance start (frames, blank for none)', 'Inicio de entrada (fotogramas, vacío para ninguna)', 'Start på indgang (billeder, tom for ingen)'],
@@ -265,7 +266,7 @@
         el.disabled = !options.includes(key);
         if (el.disabled) el.parentElement.title = this.label('restricted');
       }
-      clearText.disabled = !['fade', 'wipe', 'shape', 'occlusion', 'smear'].includes(join.type);
+      clearText.disabled = !engine.supports(join, 'clearText');
       picker.disabled = !options.includes('mask');
       const scrub = field('scrub', Math.min(this.app.currentFrame, to.startFrame + overlap + 10), el => {
         this.app.seekFrame(Number(el.value), { preserveShot: true });
@@ -291,11 +292,18 @@
         const legend = document.createElement('legend');
         legend.textContent = this.label(side);
         group.append(legend);
-        const items = shot.customData?.sharedElements || root.StudioChoreography.descriptors(shot);
+        const items = root.StudioChoreography.descriptors(shot);
         const slot = Math.min(this.elementIndex.get(shot) || 0, items.length);
         const data = items[slot] || {};
+        const currentItem = () => root.StudioChoreography.descriptors(shot)[slot] || data;
+        const commitItems = next => {
+          shot.customData ||= {};
+          shot.customData.sharedElements = next;
+          delete shot.customData.sharedProp;
+          save();
+        };
         const update = patch => {
-          const current = shot.customData?.sharedElements || items;
+          const current = root.StudioChoreography.descriptors(shot);
           const item = { ...(current[slot] || {}), ...patch };
           if (item.sharedId && current.some((other, index) => index !== slot && other.sharedId === item.sharedId)) {
             status.textContent = this.label('duplicate');
@@ -305,19 +313,35 @@
           }
           const next = current.slice();
           next[slot] = item;
-          shot.customData ||= {};
-          shot.customData.sharedElements = next;
-          delete shot.customData.sharedProp;
-          save();
+          commitItems(next);
+        };
+        const remove = () => {
+          const next = root.StudioChoreography.descriptors(shot).filter((_, index) => index !== slot);
+          this.elementIndex.set(shot, Math.min(slot, next.length));
+          commitItems(next);
+          this.sync();
         };
         const prefix = side + '-';
         field('element', slot, el => { this.elementIndex.set(shot, Number(el.value)); this.sync(); },
           { prefix, choices: [...items.map((item, index) => [index, item.sharedId || String(index + 1)]), [items.length, this.label('add')]] }, group);
         field('sharedId', data.sharedId, el => {
-          update({ sharedId: el.value.trim(), appearance: (shot.customData?.sharedElements?.[slot] || data).appearance || { primitive: 'envelope' } });
+          const sharedId = el.value.trim();
+          if (!sharedId) {
+            if (data.sharedId) remove();
+            return;
+          }
+          update({ sharedId, appearance: data.appearance || { primitive: 'envelope' }, transform: data.transform || {} });
+          this.sync();
         }, { prefix, maxLength: 64 }, group);
+        const removeButton = document.createElement('button');
+        removeButton.type = 'button';
+        removeButton.id = 'cs-transition-' + prefix + 'remove';
+        removeButton.textContent = this.label('remove');
+        removeButton.disabled = !data.sharedId;
+        removeButton.addEventListener('click', remove);
+        group.append(removeButton);
         const updateAppearance = patch => update({ appearance: { primitive: 'envelope', ...data.appearance,
-          ...shot.customData?.sharedElements?.[slot]?.appearance, ...patch } });
+          ...currentItem().appearance, ...patch } });
         field('primitive', data.appearance?.primitive || 'envelope', el => updateAppearance({ primitive: el.value }),
           { prefix, choices: root.StudioChoreography.primitives.map(name => [name, this.label(name)]) }, group);
         field('color', data.appearance?.color || '#ffc780', el => updateAppearance({ color: el.value }), { prefix, type: 'color' }, group);
@@ -336,11 +360,16 @@
           field(key, current ?? fallback, el => {
             if (!Number.isFinite(el.valueAsNumber)) return;
             const value = Math.max(min, Math.min(max, el.valueAsNumber));
-            if (key !== 'gaze') return update({ transform: { ...data.transform, ...shot.customData?.sharedElements?.[slot]?.transform, [key]: value } });
+            if (key !== 'gaze') return update({ transform: { ...data.transform, ...currentItem().transform, [key]: value } });
             shot.customData ||= {};
             shot.customData.continuityGaze = value;
             save();
           }, { prefix, type: 'number', min, max, step }, group);
+        }
+        if (!data.sharedId) {
+          for (const control of group.querySelectorAll('input, select')) {
+            if (![prefix + 'element', prefix + 'sharedId', prefix + 'gaze'].some(key => control.id === 'cs-transition-' + key)) control.disabled = true;
+          }
         }
         body.append(group);
       }

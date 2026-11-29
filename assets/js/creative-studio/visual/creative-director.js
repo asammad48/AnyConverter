@@ -442,7 +442,7 @@
         const renderOptions = {
           ...options,
           cacheLayout: Boolean(state.outgoing),
-          hideText: !state.reduced && state.join?.clearText && state.progress > 0 && state.progress < 1
+          hideText: !state.reduced && transitions.supports(state.join, 'clearText') && state.join.clearText === true && state.progress > 0 && state.progress < 1
         };
         return transitions.render(ctx, state, width, height, (surface, shot) =>
           this.renderShot(surface, project, shot, f, totalFrames, width, height, renderOptions), options.inspectorShotId);

@@ -37,29 +37,38 @@
   };
 
   const bounded = (value, fallback, min, max) => Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback;
-  const validId = id => typeof id === 'string' && id.trim() && id.length <= 64;
+  const validId = id => typeof id === 'string' && id.trim() === id && id.length > 0 && id.length <= 64;
+  const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+  const valid = item => validId(item?.sharedId) && Object.hasOwn(primitives, item.appearance?.primitive) &&
+    record(item.transform) &&
+    ['x', 'y', 'scale', 'angle', 'brightness', 'opacity'].every(key =>
+      !Object.hasOwn(item.transform, key) || Number.isFinite(item.transform[key])) &&
+    (item.appearance.color === undefined || /^#[0-9a-f]{6}$/i.test(item.appearance.color)) &&
+    (item.entrance === undefined || (Number.isSafeInteger(item.entrance?.start) &&
+      Number.isSafeInteger(item.entrance?.end) && item.entrance.start >= 0 && item.entrance.end > item.entrance.start));
+
   function descriptors(shot) {
     const data = shot.customData;
-    if (Array.isArray(data?.sharedElements)) return data.sharedElements.filter(item =>
-      validId(item?.sharedId) && Object.hasOwn(primitives, item.appearance?.primitive));
     const old = data?.sharedProp;
-    return validId(old?.sharedId) ? [{
+    const items = Array.isArray(data?.sharedElements) ? data.sharedElements : old ? [{
       sharedId: old.sharedId, appearance: { primitive: 'envelope', color: old.color },
       transform: old, entrance: old.entrance, replaces: 'prop'
     }] : [];
+    const seen = new Set();
+    return items.filter(item => {
+      if (!valid(item) || seen.has(item.sharedId)) return false;
+      seen.add(item.sharedId);
+      return true;
+    });
   }
 
   function replacesProp(shot) {
-    const items = shot.customData?.sharedElements;
-    if (Array.isArray(items)) return items.some(item =>
-      item?.replaces === 'prop' && Object.hasOwn(primitives, item.appearance?.primitive));
-    return descriptors(shot).length > 0;
+    return descriptors(shot).some(item => item.replaces === 'prop');
   }
 
   function elements(shot, frame, reduced = false) {
     const items = new Map();
     for (const data of descriptors(shot)) {
-      if (items.has(data.sharedId)) continue;
       const { transform = {}, entrance, appearance, sharedId } = data;
       const local = frame - shot.startFrame;
       const active = !entrance || local >= entrance.start;

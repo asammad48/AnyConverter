@@ -191,7 +191,12 @@
       panel(ctx, x, y, w, h - offset, tokens.radius, backdrop);
       const floor = y + h * .86;
       panel(ctx, x + w * .14, floor, w * .66, h * .04, h * .02, '#b68765');
-      drawMotionLayer(ctx, states, 'puppet', box, state => root.StudioPuppet.draw(ctx, box, Number.isFinite(shot.customData?.continuityGaze) ? { ...state, eyeDirection: shot.customData.continuityGaze } : state, 'calm'), box);
+      drawMotionLayer(ctx, states, 'puppet', box, state => {
+        const gaze = shot.customData?.continuityGaze;
+        const pose = !state?.animated?.has('eyeDirection') && Number.isFinite(gaze)
+          ? { ...state, eyeDirection: Math.max(-1, Math.min(1, gaze)) } : state;
+        root.StudioPuppet.draw(ctx, box, pose, 'calm');
+      }, box);
       const prop = { x: x + w * .66, y: y + h * .24, width: w * .31, height: h * .55 };
       if (states.has('prop') && !root.StudioChoreography?.replacesProp(shot)) drawMotionLayer(ctx, states, 'prop', prop, state => {
         const size = Math.min(prop.width * .53, prop.height * .35);
