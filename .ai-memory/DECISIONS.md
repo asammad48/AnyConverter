@@ -2271,3 +2271,8 @@ Cinematic shots opt into frame-deterministic motion with versioned data in shot 
 **Date** 2026-11-28
 
 Named puppet actions are saved as separate bounded scene clips. New overlaps are rejected and replacing a selected clip preserves the others. Group transforms use the shot safe-box pivot, with fixed spacing for grouped native hero rows. Boundary diagnostics measure transformed draw envelopes in the canonical Canvas compositor. The Phase 10 register includes native timeline markers as a mandatory integration.
+
+
+## Creative Studio Phase 06 shot composition
+
+Library shots use versioned editable children in the existing cinematic shot archive format. Geometry reflows from stable layer identities according to canvas aspect. The gallery delegates rendering to the existing canonical evaluator. Raster replacements are decoded as stills and stored by hash with the project. Phase 05 scheduling supplies cut and sample timing for optional shot-local sound cues.

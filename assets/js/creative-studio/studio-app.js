@@ -110,6 +110,7 @@
       this.typographyEditor = window.StudioTypographyEditor ? new window.StudioTypographyEditor(this) : null;
       this.motionEditor = window.StudioMotionEditor ? new window.StudioMotionEditor(this) : null;
       this.transitionEditor = window.StudioTransitionEditor ? new window.StudioTransitionEditor(this) : null;
+      this.shotGallery = window.StudioShotGallery ? new window.StudioShotGallery(this) : null;
       this.bindEvents();
       window.StudioFonts?.prepare().then(() => {
         this.typographyEditor?.sync();
@@ -588,7 +589,11 @@
           transitions: cached.transitions
         };
       } else {
-        if (directionKey === 'transition-story') {
+        if (directionKey === 'shot-gallery') {
+          seq = { title: this.shotGallery.tr('newSequence'), totalFrames: 1, fps: 30, durationSeconds: 1 / 30,
+            canvas: { width: 1280, height: 720, fpsNumerator: 30, fpsDenominator: 1, background: '#102622' },
+            shots: [], audioClips: [], transitions: [] };
+        } else if (directionKey === 'transition-story') {
           seq = window.StudioTransitionStory.create(this.project.locale.slice(0, 2));
         } else if (directionKey === 'motion-showreel') {
           seq = window.StudioMotionShowreel.create(this.project.locale);
@@ -684,7 +689,17 @@
     updateActiveShot(field, value) {
       if (!this.project.shots || !this.project.shots[this.activeShotIndex]) return;
       const shot = this.project.shots[this.activeShotIndex];
-      shot[field] = value;
+      const composition = window.StudioShotComposition?.dataFor(shot);
+      if (composition && (field === 'headline' || field === 'subhead')) {
+        const key = field === 'headline' ? 'title' : 'caption';
+        const node = composition.children.find(child => child.id === key);
+        this.shotGallery.updateText(shot, node, value);
+        const input = this.shotGallery.host.querySelector('[data-field="' + key + '"]');
+        if (input) input.value = node.value;
+      } else {
+        if (composition && field === 'durationFrames') value = composition.durationFrames = Math.max(1, Math.min(18000, value));
+        shot[field] = value;
+      }
 
       if (field === 'durationFrames') {
         this.retimeTransitions();
@@ -698,7 +713,13 @@
     }
 
     retimeTransitions() {
+      for (const clip of this.project.audioClips || []) {
+        if (!['gallery-chirp', 'gallery-reveal'].includes(clip.clipId)) continue;
+        const shot = this.project.shots.find(item => item.id === clip.shotId);
+        if (shot) clip.offsetFrames = Math.round((shot.durationFrames - 1) * (clip.clipId === 'gallery-chirp' ? .22 : .24));
+      }
       this.totalFrames = window.StudioTransitionEngine.schedule(this.project);
+      this.syncLayoutSoundtrack();
       this.currentFrame = Math.max(0, Math.min(this.currentFrame, this.totalFrames - 1));
       if (this.dom.timelineScrubber) {
         this.dom.timelineScrubber.max = Math.max(0, this.totalFrames - 1);
@@ -763,6 +784,7 @@
     }
 
     updateShotInspectorUI() {
+      this.shotGallery?.sync();
       if (!this.project.shots || !this.project.shots[this.activeShotIndex]) return;
       const shot = this.project.shots[this.activeShotIndex];
       if (this.dom.shotSelect) this.dom.shotSelect.value = this.activeShotIndex;
@@ -815,6 +837,11 @@
     updateShotsListUI() {
       if (!this.dom.shotsList || !this.project.shots) return;
       this.dom.shotsList.innerHTML = '';
+      const countBadge = document.getElementById('cs-shots-count-badge');
+      if (countBadge) {
+        const unit = t({ en: 'Shots', es: 'Planos', da: 'Klip' });
+        countBadge.textContent = this.project.shots.length + ' ' + unit;
+      }
       const totalCount = this.project.shots.length;
       this.project.shots.forEach((s, idx) => {
         const item = document.createElement('div');
@@ -910,16 +937,16 @@
       const captionTrack = document.getElementById('cs-motion-caption-track');
       const audioTrack = document.getElementById('cs-motion-audio-track');
       if (!captionTrack || !audioTrack) return;
-      const visible = Array.isArray(this.project.transitions) || this.project.shots.some(shot => shot.customData?.motion?.version === 1);
+      const visible = Array.isArray(this.project.transitions) || this.project.shots.some(shot => shot.customData?.motion?.version === 1 || shot.customData?.gallery);
       captionTrack.hidden = audioTrack.hidden = !visible;
       audioTrack.parentElement.querySelector('.cs-legacy-audio-track').hidden = visible;
       if (!visible) return;
       captionTrack.replaceChildren();
       audioTrack.replaceChildren();
-      const blocks = (host, label, start, duration) => {
+      const blocks = (host, label, start, duration, cue = false) => {
         const block = document.createElement('button');
         block.type = 'button';
-        block.className = 'cs-clip cs-motion-clip';
+        block.className = cue ? 'cs-clip cs-motion-clip cs-gallery-audio-cue' : 'cs-clip cs-motion-clip';
         block.style.left = 100 * start / totalFrames + '%';
         block.style.width = 100 * Math.max(0, Math.min(duration, totalFrames - start)) / totalFrames + '%';
         block.textContent = block.title = label;
@@ -928,7 +955,7 @@
       };
       for (const shot of this.project.shots) {
         if (!shot.subhead) continue;
-        const caption = shot.customData?.typography?.caption;
+        const caption = shot.customData?.gallery ? null : shot.customData?.typography?.caption;
         const start = Math.max(0, caption?.startFrame || 0);
         const end = Math.min(shot.durationFrames, caption?.endFrame || shot.durationFrames);
         blocks(captionTrack, shot.subhead, shot.startFrame + start, Math.max(1, end - start));
@@ -937,13 +964,16 @@
         const names = {
           inbox: ['Inbox music', 'Música del buzón', 'Indboksmusik'],
           delivery: ['Delivery music', 'Música del envío', 'Leveringsmusik'],
+          'gallery-chirp': ['Reaction chirp', 'Gorjeo de reacción', 'Reaktionskvidder'],
+          'gallery-reveal': ['Reveal cue', 'Sonido de revelación', 'Afsløringslyd'],
+          'gallery-instrumental': ['Instrumental backing', 'Música instrumental', 'Instrumental baggrundsmusik'],
           hall: ['Hall ambience', 'Ambiente del pasillo', 'Gangens baggrundslyd'],
           'prop-hit': ['Envelope impact', 'Golpe del sobre', 'Kuvertslag'],
           'door-hit': ['Door impact', 'Golpe de puerta', 'Dørslag']
         };
         const language = Math.max(0, ['en', 'es', 'da'].indexOf(this.project.locale));
         blocks(audioTrack, names[clip.clipId]?.[language] || clip.clipId, clip.startSample * this.fps / 48000,
-          clip.durationSamples * this.fps / 48000);
+          clip.durationSamples * this.fps / 48000, Boolean(clip.shotId && clip.clipId?.startsWith('gallery-')));
       }
     }
 
@@ -1221,6 +1251,7 @@
     updateModeUI(mode) {
       const isVideo = (mode === 'video');
       const isCard = (mode === 'business-card');
+      if (this.shotGallery) this.shotGallery.mobile.hidden = !isVideo;
 
       if (this.dom.presetContainer) {
         this.dom.presetContainer.style.display = isVideo ? 'none' : 'inline-block';
@@ -1308,9 +1339,9 @@
     }
 
     syncLayoutSoundtrack() {
-      if (!this.project.transitions && !this.project.shots?.some(shot => shot.customData?.layout?.version === 1)) return;
+      if (!this.project.transitions && !this.project.shots?.some(shot => shot.customData?.layout?.version === 1 || shot.customData?.gallery)) return;
       const builtinThemes = new Map([
-        ['saas-master-audio', 'saas'], ['parrot-comedy-audio', 'comedy'], ['noir-suspense-audio', 'suspense']
+        ['saas-master-audio', 'saas'], ['gallery-instrumental', 'saas'], ['parrot-comedy-audio', 'comedy'], ['noir-suspense-audio', 'suspense']
       ]);
       const frames = this.totalFrames;
       const samples = Math.round(frames * 48000 / this.fps);
@@ -1507,6 +1538,8 @@
           this.project = res.project;
           this.assetBlobs = res.assets || new Map();
           this.lastOpenedUnpack = res;
+          await window.StudioShotComposition?.restore(this.project, this.assetBlobs);
+          this.shotGallery?.host.replaceChildren();
           await this.transitionEditor?.restore({ revealMissing: true });
 
           if (this.dom.titleInput) this.dom.titleInput.value = this.project.title;

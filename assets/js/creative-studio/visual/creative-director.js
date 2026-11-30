@@ -56,7 +56,15 @@
       const totalSamples = Math.round(durationSeconds * sampleRate);
       const pcm = new Float32Array(totalSamples);
 
-      if (theme === 'door-hit') {
+      if (theme === 'gallery-chirp' || theme === 'gallery-reveal') {
+        const chirp = theme === 'gallery-chirp';
+        for (let i = 0; i < totalSamples; i++) {
+          const t = i / sampleRate;
+          const envelope = Math.min(1, t * 90) * Math.exp(-t * (chirp ? 8 : 4));
+          const phase = 2 * Math.PI * (chirp ? 640 * t + 430 * t * t : 184 * t - 23 * t * t);
+          pcm[i] = envelope * (.26 * Math.sin(phase) + .08 * Math.sin(2 * phase));
+        }
+      } else if (theme === 'door-hit') {
         for (let i = 0; i < totalSamples; i++) {
           const t = i / sampleRate;
           pcm[i] = Math.min(1, t * 420) * Math.exp(-t * 12) *
@@ -461,6 +469,10 @@
       if (!(activeShot instanceof ReferenceShotClass) && ReferenceShotClass) {
         shotInstance = new ReferenceShotClass(activeShot);
       }
+
+      const gallery = typeof window !== 'undefined' && window.StudioShotComposition;
+      const composition = gallery && gallery.dataFor(activeShot);
+      if (composition) return gallery.render(ctx, activeShot, composition, shotLocalFrame, width, height, options);
 
       const layout = activeShot.customData?.layout;
       if (layout?.version === 1) {

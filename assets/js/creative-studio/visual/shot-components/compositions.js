@@ -1,0 +1,124 @@
+(function (root) {
+  'use strict';
+
+  function compose(pattern, mobile) {
+    const nodes = [];
+    const add = (id, type, box, options) => nodes.push({ id, type, box, ...options });
+    const text = (id, box, size, color = 'ink', align = 'left') => add(id, 'text', box, { size, color, align });
+    const shape = (id, box, glyph, color = 'accent', z = 0) => add(id, 'shape', box, { glyph, color, z });
+    const media = (id, box, glyph, z = 1) => add(id, 'media', box, { glyph, color: 'accent', z });
+    const line = (id, box) => shape(id, box, 'rule');
+    const section = [7, 8, 86, 8];
+    const title = [7, 17, 86, 15];
+    const caption = [7, 87, 86, 8];
+    const center = (id, box, size, color) => text(id, box, size, color, 'center');
+    const side = mobile ? [15, 38, 70, 43] : [57, 13, 36, 69];
+
+    if (pattern === 'hero') {
+      shape('orbit', mobile ? [17, 38, 66, 43] : [52, 8, 46, 76], 'orbit');
+      text('eyebrow', section, 19, 'accent');
+      text('title', mobile ? [7, 17, 86, 21] : [7, 24, 51, 42], 79);
+      line('underline', [7, mobile ? 40 : 69, 19, .6]);
+    } else if (pattern === 'statistic' || pattern === 'number') {
+      const hook = pattern === 'number';
+      text('title', section, 27);
+      if (hook) shape('burst', [7, 12, 86, 52], 'rings', 'shade');
+      else line('baseline', [7, 63, 86, .55]);
+      text('value', [7, 18, 86, 43], hook ? 205 : 174, 'accent', hook ? 'center' : 'left');
+      text('unit', [8, 65, 84, 10], 34, 'ink', hook ? 'center' : 'left');
+      text('source', [8, 76, 84, 8], 23, 'muted', hook ? 'center' : 'left');
+    } else if (pattern === 'process' || pattern === 'steps' || pattern === 'timeline') {
+      const timeline = pattern === 'timeline';
+      const steps = pattern === 'steps';
+      text('title', [7, 7, 86, 15], 53);
+      const vertical = mobile || steps;
+      if (timeline) line('axis', vertical ? [7, 27, .5, 51] : [7, 58, 86, .6]);
+      for (let i = 0; i < 3; i++) {
+        const x = 7 + i * 30;
+        const y = 27 + i * 18;
+        if (vertical) {
+          shape('panel' + i, [7 + (steps ? i * 6 : 0), y, 86 - (steps ? i * 6 : 0), 15], 'panel', 'surface');
+          text('marker' + i, [10 + (steps ? i * 6 : 0), y, 13, 15], 28, 'accent');
+          text('item' + i, [26 + (steps ? i * 6 : 0), y, 62 - (steps ? i * 6 : 0), 15], 35);
+          if (i < 2 && !timeline && !steps) shape('join' + i, [48, y + 16, 4, .5], 'rule');
+        } else {
+          if (timeline) {
+            shape('panel' + i, [x + 12, 56.5, 2, 3.5], 'dot');
+            center('marker' + i, [x, 35, 26, 14], 27, 'accent');
+            center('item' + i, [x + 1, 63, 24, 17], 36);
+          } else {
+            shape('panel' + i, [x, 34, 26, 39], 'panel', 'surface');
+            center('marker' + i, [x, 34, 26, 12], 27, 'accent');
+            center('item' + i, [x + 1, 48, 24, 19], 36);
+            if (i < 2) shape('join' + i, [x + 25, 50, 7, 4], 'arrow');
+          }
+        }
+      }
+    } else if (pattern === 'feature' || pattern === 'product') {
+      const feature = pattern === 'feature';
+      media('visual', feature ? side : mobile ? [9, 31, 82, 51] : [21, 22, 58, 59], feature ? 'files' : 'device');
+      text('title', feature ? (mobile ? [7, 8, 86, 15] : [7, 14, 48, 21]) : [7, 6, 86, 14], 58, 'ink', feature ? 'left' : 'center');
+      if (feature) {
+        text('item0', mobile ? [7, 22, 41, 14] : [7, 40, 48, 14], 32, 'accent');
+        text('item1', mobile ? [53, 22, 40, 14] : [7, 58, 48, 14], 32);
+      }
+    } else if (pattern === 'before' || pattern === 'comparison') {
+      const before = pattern === 'before';
+      text('title', [7, 7, 86, 15], 56);
+      for (let i = 0; i < 2; i++) {
+        const x = mobile ? 7 : 7 + 45 * i;
+        const y = mobile ? 26 + 29 * i : 27;
+        const w = mobile ? 86 : 41;
+        const h = mobile ? 25 : 54;
+        shape('panel' + i, [x, y, w, h], 'panel', i ? 'surface' : 'shade');
+        if (before) media('visual' + i, mobile ? [x + 3, y + 3, 23, h - 6] : [x + 9, y + 4, w - 18, 27], i ? 'device' : 'files');
+        text('label' + i, mobile ? [x + (before ? 29 : 5), y + 2, 53, 7] : [x + 4, y + (before ? 31 : 8), w - 8, 9], 23, 'accent');
+        text('item' + i, mobile ? [x + (before ? 29 : 5), y + 10, 53, 13] : [x + 4, y + (before ? 40 : 23), w - 8, 13], 35);
+      }
+    } else if (pattern === 'quote' || pattern === 'testimonial') {
+      const profile = pattern === 'testimonial';
+      if (profile) media('portrait', mobile ? [30, 9, 40, 26] : [7, 15, 31, 62], 'portrait');
+      else shape('mark', [9, 9, 22, 23], 'quote');
+      const copy = profile && !mobile ? [44, 23, 49, 43] : [9, 35, 82, 34];
+      text('title', copy, profile ? 56 : 79);
+      text('source', [copy[0], 71, copy[2], 10], 28, 'accent');
+    } else if (pattern === 'diagram') {
+      text('title', title, 54);
+      shape('links', [13, 37, 74, 42], 'links');
+      center('item0', [32, 35, 36, 13], 30, 'accent');
+      center('item1', [8, 67, 36, 13], 31);
+      center('item2', [56, 67, 36, 13], 31);
+    } else if (pattern === 'cta') {
+      shape('stamp', [31, 7, 38, 28], 'arrow');
+      center('title', [7, 32, 86, 27], 81);
+      shape('action-plate', [20, 64, 60, 15], 'panel', 'accent');
+      center('action', [23, 65, 54, 13], 31, 'dark');
+    } else if (pattern === 'corridor' || pattern === 'silhouette' || pattern === 'shadow') {
+      shape('set', [0, 0, 100, 85], pattern === 'shadow' ? 'beam' : 'corridor');
+      if (pattern !== 'corridor') media('character', [39, 15, 28, 68], 'silhouette', 2);
+      if (pattern === 'shadow') media('prop', [64, 50, 17, 28], 'key', 3);
+      text('title', [7, 8, 86, 15], 51);
+    } else {
+      const reaction = pattern === 'reaction';
+      const reveal = pattern === 'reveal';
+      const dialogue = pattern === 'dialogue';
+      const freeze = pattern === 'freeze';
+      shape('stage', [4, 6, 92, 78], freeze ? 'rings' : 'panel', 'surface');
+      if (reveal) {
+        media('prop', [25, 24, 50, 56], 'key', 2);
+      } else {
+        const character = dialogue ? [8, 25, 40, 53] : pattern === 'shoulder' ? [-16, 24, 60, 74] : [19, 25, 62, 56];
+        media('character', character, freeze || reaction ? 'reaction' : 'parrot', pattern === 'shoulder' ? 3 : 2);
+        if (dialogue) media('reply', [51, 30, 40, 48], 'reaction', 2);
+        if (pattern === 'shoulder') media('prop', [49, 29, 37, 43], 'device', 2);
+      }
+      center('title', [8, 8, 84, 16], freeze ? 66 : 53);
+    }
+
+    text('caption', caption, 26, 'ink', 'center');
+    return nodes;
+  }
+
+  root.StudioShotComponents = { compose };
+  if (typeof module !== 'undefined') module.exports = root.StudioShotComponents;
+})(typeof window === 'undefined' ? globalThis : window);

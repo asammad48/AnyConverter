@@ -1,3 +1,11 @@
+# AnyConverter Phase 06 handoff
+
+Phase 06 is on the local branch `feat/create-studio-phase-06`, based on owner-approved Phase 05 revision `96b39ac706a540a3e6842eb08bfa4cd8624d1384`. The editable 22-shot gallery and 40-second explainer were verified in the production editor. Independent review scored 83/100 with all categories above the floor.
+
+Local evidence includes both films, both editable archives and verified fallback and parity samples. Owner visual approval and separate push authorization are pending. [Phase 06 handoff](../reports/creative-studio/visual-quality/phase-06/PHASE_HANDOFF.md)
+
+---
+
 # AnyConverter Phase 04 source-audit revision
 
 The published Phase 04 baseline is c8e6073d86de4bb912e3fceb1afc25dee89aebeb. The owner requested mandatory repairs and withdrew final approval. The repair branch is local and awaits owner visual approval. Phase 05 has not started. [Revised Phase 04 gate](../reports/creative-studio/visual-quality/phase-04/FINAL_INDEPENDENT_PHASE_04_GATE.md)

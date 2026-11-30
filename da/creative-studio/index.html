@@ -55,7 +55,7 @@
   </script>
 
   <link rel="stylesheet" href="/assets/css/style.css?v=20261109">
-  <link rel="stylesheet" href="/assets/css/creative-studio.css?v=20261129">
+  <link rel="stylesheet" href="/assets/css/creative-studio.css?v=20261130b">
 </head>
 <body>
   <header id="site-header" class="site-header"></header>
@@ -87,6 +87,7 @@
           <option value="minimal-suspense">Minimalistisk Noir Spænding (9s Pilot)</option>
           <option value="motion-showreel">Bevægelsesfilm (20 sek.)</option>
           <option value="transition-story">Lukketid (30 sek.)</option>
+          <option value="shot-gallery">Gallerisekvens</option>
         </select>
         <select id="cs-render-mode-select" class="cs-select" aria-label="Rendering Kvalitet" title="Rendering Kvalitet">
           <option value="production" selected>Tilstand: Produktionskvalitet</option>
@@ -131,6 +132,7 @@
             <span class="cs-section-title" style="margin: 0;">Filmisk Scener</span>
             <span id="cs-shots-count-badge" style="font-size: 11px; font-weight: 600; background: rgba(56, 189, 248, 0.18); color: #38bdf8; padding: 2px 7px; border-radius: 4px;">5 Scener</span>
           </div>
+          <button type="button" class="cs-btn" id="cs-shot-gallery-open"></button>
           <div id="cs-shots-list" class="cs-layers-list"></div>
         </div>
 
@@ -177,6 +179,7 @@
       <section class="cs-stage">
         <!-- Viewport Toolbar -->
         <div class="cs-stage-toolbar">
+          <button type="button" class="cs-btn cs-gallery-mobile" id="cs-shot-gallery-mobile" hidden></button>
           <div style="display: flex; gap: 8px; align-items: center;">
             <span id="cs-status-badge" style="font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(16, 185, 129, 0.2); color: #10b981; font-weight: 600;">100% Klient-Side Motor</span>
             <div id="cs-card-side-toggle" style="display: none; border: 1px solid var(--cs-border); border-radius: 6px; overflow: hidden; margin-left: 8px;">
@@ -236,6 +239,7 @@
         <!-- Mode Group 1: Cinematic Shot Editor -->
         <div id="cs-inspector-video-group" class="cs-form-group" style="margin-top: 4px;">
           <details id="cs-layout-editor"></details>
+          <details id="cs-shot-gallery-editor" hidden></details>
           <span class="cs-section-title">Filmisk Scene Editor</span>
           <p style="font-size: 11px; color: var(--cs-text-muted); margin-bottom: 6px;">Rediger overskrift, fortælling og accentfarve for den aktive scene.</p>
           <label class="cs-form-label" for="cs-shot-select">Aktiv Scene</label>
@@ -385,15 +389,20 @@
   <script src="/assets/js/creative-studio/visual/puppet.js" defer></script>
   <script src="/assets/js/creative-studio/visual/motion-editor.js" defer></script>
   <script src="/assets/js/creative-studio/visual/motion-showreel.js" defer></script>
-  <script src="/assets/js/creative-studio/visual/layout-composition.js" defer></script>
+  <script src="/assets/js/creative-studio/visual/layout-composition.js?v=20261130" defer></script>
   <script src="/assets/js/creative-studio/visual/layout-editor.js?v=20261129" defer></script>
   <script src="/assets/js/creative-studio/visual/mask-engine.js" defer></script>
   <script src="/assets/js/creative-studio/visual/choreography.js" defer></script>
   <script src="/assets/js/creative-studio/visual/transition-engine.js" defer></script>
   <script src="/assets/js/creative-studio/visual/transition-story.js" defer></script>
   <script src="/assets/js/creative-studio/visual/transition-editor.js" defer></script>
-  <script src="/assets/js/creative-studio/visual/creative-director.js?v=20261129" defer></script>
+  <script src="/assets/js/creative-studio/visual/shot-components/compositions.js" defer></script>
+  <script src="/assets/js/creative-studio/visual/shot-components/illustrations.js" defer></script>
+  <script src="/assets/js/creative-studio/visual/shot-registry.js" defer></script>
+  <script src="/assets/js/creative-studio/visual/shot-composition.js" defer></script>
+  <script src="/assets/js/creative-studio/visual/shot-gallery.js" defer></script>
+  <script src="/assets/js/creative-studio/visual/creative-director.js?v=20261130" defer></script>
   <script src="/assets/js/creative-studio/render-adapter.js?v=20261129" defer></script>
-  <script src="/assets/js/creative-studio/studio-app.js?v=20261129" defer></script>
+  <script src="/assets/js/creative-studio/studio-app.js?v=20261130" defer></script>
 </body>
 </html>
