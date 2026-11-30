@@ -1,0 +1,8 @@
+# Fresh-session archive recovery
+
+1. Saved the eight-shot project with the production Save .acstudio action. The binary replacements travel under their content hashes, and the shot child descriptors, copy, sequence order, captions and sound clip times remain editable. [Original archive](evidence/product-explainer.acstudio)
+2. Created a clean Chromium context and opened the archive through the normal project file control. The feature preview at frame 420 matched the original preview byte-for-byte in decoded RGBA, including the imported image. [Original preview](evidence/master-feature.png) · [Reopened preview](evidence/reopened-feature.png)
+3. Selected the statistic and confirmed the value `24`. Changed its title to **Inventory conversion check** and its source to **Source: sample inventory, revision two**. Saved and re-exported from the same production controls. [Edited preview](evidence/reopened-statistic-edit.png) · [Edited archive](evidence/product-explainer-reopened.acstudio) · [Edited WebM](evidence/product-explainer-reopened.webm)
+4. Reopened the 22-shot library archive in a fresh context. Each of the 22 default previews matched its pre-save pixels exactly. The optional media slots were empty for the library archive. A separate damaged fixture omitted the feature image’s binary while preserving its reference. The editor opened the file and restored the feature illustration with a visible missing-media status. [Library archive](evidence/shot-library.acstudio) · [Missing-media fixture](evidence/optional-media-missing.acstudio) · [Fallback still](evidence/optional-media-fallback.png)
+
+The two full exports and their wall-clock timings are recorded in the parity report. [Parity report](PREVIEW_EXPORT_PARITY.md)

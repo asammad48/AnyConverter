@@ -1,0 +1,73 @@
+{
+  "gallerySource": "assets/js/creative-studio/visual/shot-components/illustrations.js",
+  "galleryMedia": {
+    "origin": "Original native vector motifs authored for AnyConverter including parrot, corridor, figure, keys, document plates and device frames.",
+    "externalMedia": false
+  },
+  "captionsAndExamples": {
+    "origin": "Original project copy. The example inventory count refers to the demonstration scenario. The 1896 Louis Sullivan phrase is public-domain source material."
+  },
+  "importedRasterFiles": [
+    {
+      "file": "feature-screen.png",
+      "origin": "Original UI illustration composed locally with ImageMagick. DejaVu Sans rendered as pixels.",
+      "rights": "Original, authored for this Phase 06 evidence. No external media.",
+      "sha256": "0a76ce51be6775992d70f3b2b76cc728d89c898803c7f124d9ab3a9317dbf798",
+      "sizeBytes": 19186
+    },
+    {
+      "file": "json-key.png",
+      "origin": "Original JSON field card composed locally with ImageMagick. DejaVu Sans Bold rendered as pixels.",
+      "rights": "Original, authored for this Phase 06 evidence. No external media.",
+      "sha256": "b1a4d8cefa7601088381d68be214c41ef95c08d5c6978e9f45b6edae4c403b5f",
+      "sizeBytes": 11024
+    }
+  ],
+  "archiveAssetRecords": [
+    {
+      "id": "sha256:0a76ce51be6775992d70f3b2b76cc728d89c898803c7f124d9ab3a9317dbf798",
+      "path": "assets/0a76ce51be6775992d70f3b2b76cc728d89c898803c7f124d9ab3a9317dbf798.png",
+      "mimeType": "image/png",
+      "sizeBytes": 19186,
+      "sha256": "0a76ce51be6775992d70f3b2b76cc728d89c898803c7f124d9ab3a9317dbf798"
+    },
+    {
+      "id": "sha256:b1a4d8cefa7601088381d68be214c41ef95c08d5c6978e9f45b6edae4c403b5f",
+      "path": "assets/b1a4d8cefa7601088381d68be214c41ef95c08d5c6978e9f45b6edae4c403b5f.png",
+      "mimeType": "image/png",
+      "sizeBytes": 11024,
+      "sha256": "b1a4d8cefa7601088381d68be214c41ef95c08d5c6978e9f45b6edae4c403b5f"
+    }
+  ],
+  "audio": [
+    {
+      "id": "gallery-instrumental",
+      "origin": "Existing AnyConverter SaaS procedural instrumental synthesis",
+      "startSample": 0,
+      "durationSamples": 1920000,
+      "sampleRate": 48000
+    },
+    {
+      "id": "gallery-chirp",
+      "origin": "Original procedural reaction cue",
+      "startSample": 1337600,
+      "durationSamples": 17760,
+      "sampleRate": 48000
+    },
+    {
+      "id": "gallery-reveal",
+      "origin": "Original procedural reveal cue",
+      "startSample": 1545600,
+      "durationSamples": 32640,
+      "sampleRate": 48000
+    }
+  ],
+  "typography": "Native system-ui in the composition, existing website fonts in the surrounding editor. Captions and typography remain editable.",
+  "statisticSource": {
+    "rows": 24,
+    "source": "Original local demonstration inventory",
+    "input": "sample-inventory.csv",
+    "referenceOutput": "sample-inventory.json",
+    "inputSha256": "83f97f2586c3a598a623609cd87276bcb1d52797fa2be00e5cb70b729270698e"
+  }
+}
