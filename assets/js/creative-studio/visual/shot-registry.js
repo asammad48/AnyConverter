@@ -91,7 +91,7 @@
   const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
   const keysAre = (value, allowed) => record(value) && Object.keys(value).every(key => allowed.includes(key));
 
-  function create({ intent, content = {}, palette = {}, assets = {}, direction, aspect = '16:9', durationFrames = 150, ...extra }) {
+  function create({ intent, content = {}, palette = {}, assets = {}, direction, sceneActions, aspect = '16:9', durationFrames = 150, ...extra }) {
     const entry = byId.get(intent);
     if (!entry || (direction !== undefined && !Object.hasOwn(directions, direction)) || !Object.hasOwn(variants, aspect) || !Number.isInteger(durationFrames) || durationFrames < 1 || durationFrames > 18000) {
       throw new TypeError('Invalid shot intent, aspect or duration');
@@ -100,6 +100,8 @@
         !keysAre(assets, entry.assetSlots.map(slot => slot.id)) || !keysAre(palette, paletteKeys)) {
       throw new TypeError('Unsupported shot parameter');
     }
+    if (sceneActions !== undefined && !root.StudioSceneActions?.validate(sceneActions,
+      entry.assetSlots.map(slot=>slot.id),durationFrames)) throw new TypeError('Invalid scene actions');
     const colors = {};
     for (const [index, key] of paletteKeys.entries()) {
       if (palette[key] !== undefined && !hex.test(palette[key])) throw new TypeError('Invalid palette color');
@@ -118,7 +120,8 @@
       }
       return node;
     });
-    return { version, intent, aspect, durationFrames, palette: colors, children, ...(direction === undefined ? {} : {direction}) };
+    return { version, intent, aspect, durationFrames, palette: colors, children, ...(direction === undefined ? {} : {direction}),
+      ...(sceneActions === undefined ? {} : {sceneActions}) };
   }
 
   function read(data) {
