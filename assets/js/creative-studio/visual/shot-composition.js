@@ -83,7 +83,11 @@
     if (direction) drawDirection(ctx, direction, palette, width, height);
     const scene = data.sceneActions;
     if (scene) {
-      const stage = { x:width*.06, y:height*.22, width:width*.88, height:height*.60 };
+      const stage = root.StudioSceneActions.stageBox(width,height,scene);
+      if (options.mode !== 'production' || options.inspectorShotId) {
+        resolved.warnings.push(...root.StudioSceneActions.diagnostics(scene,stage,
+          options.reducedMotionPreview?18000:frame,captionClip.y));
+      }
       root.StudioSceneActions.paint(ctx,scene,stage,frame,palette,(surface,slot,box)=>{
         const media = nodes.find(item=>item.id===slot);
         if (!media?.image || media.image.id!==media.assetId) {

@@ -699,7 +699,8 @@
         if (input) input.value = node.value;
       } else {
         if (composition && field === 'durationFrames') value = composition.durationFrames = Math.max(1,
-          Math.min(18000, value), (composition.sceneActions?.cues?.[0]?.frame ?? -1)+1);
+          Math.min(18000, value), (composition.sceneActions?.cues?.[0]?.frame ?? -1)+1,
+          ...((composition.sceneActions?.objects || []).map(item=>item.contact?.required ? item.contact.end+1 : 1)));
         shot[field] = value;
       }
 
@@ -1410,6 +1411,22 @@
           });
           if (!options.silent) alert(error);
           return { success: false, blocked: true, error };
+        }
+
+        if (requirePublishable) {
+          for (const shot of this.project.shots || []) {
+            const scene = window.StudioShotComposition?.dataFor(shot)?.sceneActions;
+            const missed = scene && window.StudioSceneActions.firstUnreachable(scene,window.StudioSceneActions.stageBox(
+              options.width || this.project.canvas.width, options.height || this.project.canvas.height,scene));
+            if (!missed) continue;
+            const error = t({
+              en: 'Required contact is unreachable. Adjust the actor or target in Scene actions.',
+              es: 'No se alcanza el contacto requerido. Ajusta el personaje o el objetivo.',
+              da: 'Påkrævet kontakt kan ikke nås. Juster figuren eller målet.'
+            }) + ' ' + missed.id + ' · ' + missed.frame;
+            if (!options.silent) alert(error);
+            return { success:false, blocked:true, error };
+          }
         }
 
         if (requirePublishable && this.project.shots.some(shot => {

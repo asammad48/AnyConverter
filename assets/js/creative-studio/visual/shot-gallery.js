@@ -40,6 +40,8 @@
     creator: ['Creator', 'Autoría', 'Skaber'],
     modifications: ['Modifications', 'Modificaciones', 'Ændringer'],
     assets: ['Assets', 'Recursos', 'Aktiver'],
+    contact: ['Contact target is out of reach', 'El objetivo queda fuera de alcance', 'Kontaktpunktet er uden for rækkevidde'],
+    collision: ['Scene objects or paths overlap', 'Los objetos o trayectorias se superponen', 'Sceneobjekter eller stier overlapper'],
     preparingMedia: ['Decoding requested frame', 'Decodificando el fotograma solicitado', 'Afkoder det valgte billede'],
     footageBehavior: ['Footage is silent. Short clips hold the last frame. Longer clips stop with the shot.', 'El vídeo no aporta audio. Los clips cortos mantienen el último fotograma y los largos se cortan al final del plano.', 'Videolyden bruges ikke. Korte klip fastholder sidste billede. Lange klip stopper med scenen.'],
     missing: ['Media missing. Select a replacement or use the illustration.', 'Archivo no disponible. Selecciona otro o usa la ilustración.', 'Mediet er utilgængeligt. Vælg en anden fil eller brug illustrationen.'],
@@ -520,7 +522,7 @@
     afterRender(resolved) {
       if (!this.warnings || !resolved?.gallery) return;
       const notes = resolved.warnings.map(warning => {
-        const kind = { text: 'overflow', timing: 'timeWarning', outside: 'geometryWarning', upscale: 'upscale', missing: 'missing', preparingMedia: 'preparingMedia', atlasGrid: 'gridError', formatMismatch: 'formatMismatch' }[warning.type];
+        const kind = { text: 'overflow', timing: 'timeWarning', outside: 'geometryWarning', upscale: 'upscale', missing: 'missing', preparingMedia: 'preparingMedia', atlasGrid: 'gridError', formatMismatch: 'formatMismatch', contact:'contact', collision:'collision' }[warning.type];
         return kind ? this.tr(kind) + ' · ' + this.name(warning.roles[0]) : '';
       }).filter(Boolean);
       const message = [...new Set(notes)].join('. ');

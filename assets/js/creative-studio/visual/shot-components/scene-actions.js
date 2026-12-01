@@ -3,11 +3,12 @@
 
   // Coordinates are stage-relative. Time is measured in shot frames.
   const idPattern = /^[a-z][a-z0-9-]{0,35}$/;
-  const kinds = ['group', 'card', 'dot', 'text', 'line', 'actor', 'media', 'quantity', 'bar'];
+  const kinds = ['group', 'card', 'dot', 'text', 'line', 'actor', 'media', 'quantity', 'bar', 'symbol'];
+  const symbols = ['snack','book','sun','molecule','hinge','lever','door'];
   const tones = ['ink', 'accent', 'muted', 'surface', 'shade', 'warning', 'blue', 'red', 'gold'];
   const states = ['normal', 'warning', 'complete', 'hidden'];
   const fields = ['x', 'y', 'angle', 'scale', 'opacity', 'state', 'count'];
-  const anchors = { center:[0,0], top:[0,-.5], bottom:[0,.5], left:[-.5,0], right:[.5,0], reach:[.30,-.12] };
+  const anchors = { center:[0,0], top:[0,-.5], bottom:[0,.5], left:[-.5,0], right:[.5,0], reach:[.30,-.12], grip:[-.33,0] };
   const object = value => value && typeof value === 'object' && !Array.isArray(value);
   const keys = (value, names) => object(value) && Object.keys(value).every(key => names.includes(key));
   const bounded = (n,min,max) => Number.isFinite(n) && n >= min && n <= max;
@@ -19,22 +20,26 @@
   const defaults = { angle:0, scale:1, opacity:1, state:'normal', count:0 };
 
   function validate(scene, slots = [], shotFrames = duration) {
-    if (!keys(scene,['version','objective','intent','replaceVisual','objects','links','camera','silent','provenance','cues','budget']) ||
+    if (!keys(scene,['version','objective','intent','replaceVisual','objects','links','camera','silent','provenance','cues','budget','stageAspect']) ||
       scene.version !== 1 || !text(scene.objective,180) || !scene.objective.trim() || !text(scene.intent,100) ||
       (scene.replaceVisual !== undefined && typeof scene.replaceVisual !== 'boolean') ||
+      (scene.stageAspect !== undefined && !bounded(scene.stageAspect,.4,3)) ||
       (scene.silent !== undefined && typeof scene.silent !== 'boolean') ||
       (scene.provenance !== undefined && !text(scene.provenance,240)) ||
       !Array.isArray(scene.objects) || !scene.objects.length || scene.objects.length > 60 ||
       !Array.isArray(scene.links) || scene.links.length > 60) return false;
     const known = new Map();
     for (const item of scene.objects) {
-      if (!keys(item,['id','kind','parent','x','y','w','h','label','tone','slot','value','max','pose','keys','contact']) ||
+      if (!keys(item,['id','kind','parent','x','y','w','h','label','tone','slot','value','max','pose','keys','contact','symbol','overlap']) ||
         !text(item.id,36) || !idPattern.test(item.id) || known.has(item.id) || !kinds.includes(item.kind) ||
         (item.parent !== undefined && (!known.has(item.parent) || known.get(item.parent)>=4)) ||
         !bounded(item.x,-1.5,1.5) || !bounded(item.y,-1.5,1.5) ||
         !bounded(item.w,0,1) || !bounded(item.h,0,1) ||
         (item.label !== undefined && !text(item.label,140)) ||
         (item.tone !== undefined && !tones.includes(item.tone)) ||
+        (item.symbol !== undefined && !symbols.includes(item.symbol)) ||
+        (item.kind === 'symbol' && !item.symbol) ||
+        (item.overlap !== undefined && typeof item.overlap !== 'boolean') ||
         (item.kind === 'media' && !slots.includes(item.slot)) ||
         (item.kind === 'bar' && (!bounded(item.max,1,1000000) || !bounded(item.value,0,item.max))) ||
         (item.kind === 'quantity' && (!Number.isInteger(item.value) || !bounded(item.value,0,30))) ||
@@ -52,17 +57,19 @@
     for (const item of scene.objects) {
       const contact = item.contact;
       if (contact !== undefined && (item.kind !== 'actor' ||
-        !keys(contact,['target','anchor','start','end']) || !known.has(contact.target) || contact.target===item.id ||
-        !Object.hasOwn(anchors,contact.anchor) || !Number.isInteger(contact.start) ||
+        !keys(contact,['target','anchor','start','end','required']) || !known.has(contact.target) || contact.target===item.id ||
+        (contact.required !== undefined && typeof contact.required !== 'boolean') ||
+        (contact.required && contact.end>=shotFrames) || !Object.hasOwn(anchors,contact.anchor) || !Number.isInteger(contact.start) ||
         !Number.isInteger(contact.end) || !bounded(contact.start,0,duration) ||
         !bounded(contact.end,contact.start+1,duration))) return false;
     }
     for (const link of scene.links) {
-      if (!keys(link,['from','to','start','end','tone','fromAnchor','toAnchor','label']) ||
+      if (!keys(link,['from','to','start','end','tone','fromAnchor','toAnchor','label','overlap']) ||
         !known.has(link.from) || !known.has(link.to) || link.from === link.to ||
         !Number.isInteger(link.start) || !Number.isInteger(link.end) || !bounded(link.start,0,duration) || !bounded(link.end,link.start+1,duration) ||
         (link.tone !== undefined && !tones.includes(link.tone)) ||
         [link.fromAnchor,link.toAnchor].some(a=>a !== undefined && !Object.hasOwn(anchors,a)) ||
+        (link.overlap !== undefined && typeof link.overlap !== 'boolean') ||
         (link.label !== undefined && !text(link.label,70))) return false;
     }
     if (scene.camera !== undefined && (!keys(scene.camera,['target','start','end','scale']) ||
@@ -130,6 +137,144 @@
     return [item.x+x*Math.cos(angle)-y*Math.sin(angle)/aspect,item.y+x*Math.sin(angle)*aspect+y*Math.cos(angle)];
   }
 
+  function stageBox(width,height,scene) {
+    const w=width*.88,h=height*.60,aspect=scene?.stageAspect;
+    const fittedWidth=aspect?Math.min(w,h*aspect):w;
+    const fittedHeight=aspect?Math.min(h,w/aspect):h;
+    return {x:width*.5-fittedWidth/2,y:height*.52-fittedHeight/2,width:fittedWidth,height:fittedHeight};
+  }
+  const poseFor = item => item.state==='warning'?'shock':item.state==='complete'?'excited':item.pose||'calm';
+
+  function projection(scene,box,items,time) {
+    const camera=scene.camera;
+    const focus=camera && items.get(camera.target);
+    const t=focus?progress(time,camera.start,camera.end):0;
+    const zoom=1+(focus?(camera.scale-1)*t:0);
+    const cx=.5+(focus?(focus.x-.5)*t:0);
+    const cy=.5+(focus?(focus.y-.5)*t:0);
+    return {zoom,cx,cy,point:([x,y])=>[box.x+box.width*(.5+(x-cx)*zoom),box.y+box.height*(.5+(y-cy)*zoom)]};
+  }
+
+  function contactAt(item,items,box,time,project) {
+    const contact=item.contact;
+    if (!contact || time<contact.start || time>contact.end) return null;
+    const target=items.get(contact.target);
+    if (!target?.opacity || !item.opacity) return {reachable:false,distance:null};
+    const aspect=box.width/box.height;
+    const [tx,ty]=anchor(target,contact.anchor,aspect);
+    const dx=(tx-item.x)*box.width/item.scale, dy=(ty-item.y)*box.height/item.scale;
+    const angle=item.angle*Math.PI/180, c=Math.cos(angle), s=Math.sin(angle);
+    const reachPoint=[dx*c+dy*s,dy*c-dx*s];
+    const w=item.w*box.width,h=item.h*box.height;
+    const rigBox={x:-w/2,y:-h/2,width:w,height:h};
+    const wing=root.StudioPuppet.wingGeometry(rigBox,{reachPoint},poseFor(item));
+    const [x,y]=wing.visible;
+    const visible=project.point([item.x+(x*c-y*s)*item.scale/box.width,item.y+(x*s+y*c)*item.scale/box.height]);
+    const targetPoint=project.point([tx,ty]);
+    const distance=Math.hypot(visible[0]-targetPoint[0],visible[1]-targetPoint[1]);
+    const visibleTarget=targetPoint[0]>=box.x && targetPoint[0]<=box.x+box.width &&
+      targetPoint[1]>=box.y && targetPoint[1]<=box.y+box.height;
+    return {reachPoint,visible,target:targetPoint,distance,reachable:wing.reachable===true && visibleTarget};
+  }
+
+  function firstUnreachable(scene,box) {
+    const required=scene.objects.filter(item=>item.contact?.required);
+    if (!required.length) return null;
+    const frames=new Set();
+    for (const {contact} of required) for(let frame=contact.start;frame<=contact.end;frame++) frames.add(frame);
+    for (const frame of frames) {
+      const items=resolve(scene,frame,box.width/box.height);
+      const project=projection(scene,box,items,frame);
+      for (const {id} of required) {
+        const result=contactAt(items.get(id),items,box,frame,project);
+        if (result && !result.reachable) return {id,frame,...result};
+      }
+    }
+    return null;
+  }
+
+  function pathFor(link,items,box,frame) {
+    const from=items.get(link.from),to=items.get(link.to);
+    if (frame<link.start || !from.opacity || !to.opacity) return null;
+    const aspect=box.width/box.height;
+    const a=anchor(from,link.fromAnchor,aspect), b=anchor(to,link.toAnchor,aspect);
+    const t=progress(frame,link.start,link.end);
+    const end=a.map((v,i)=>v+(b[i]-v)*t);
+    const angle=Math.atan2((b[1]-a[1])*box.height,(b[0]-a[0])*box.width);
+    const tip=Math.min(box.width,box.height)*.018;
+    const head=[-.52,.52].map(side=>[end[0]-tip*Math.cos(angle+side)/box.width,end[1]-tip*Math.sin(angle+side)/box.height]);
+    return {segments:[[a,end],[end,head[0]],[end,head[1]]],t,a,b};
+  }
+
+  function intersects([a,b],r) {
+    let enter=0,exit=1;
+    for(let axis=0;axis<2;axis++){
+      const delta=b[axis]-a[axis];
+      if (!delta) {
+        if(a[axis]<r[axis] || a[axis]>r[axis+2]) return false;
+      } else {
+        const x=(r[axis]-a[axis])/delta,y=(r[axis+2]-a[axis])/delta;
+        enter=Math.max(enter,Math.min(x,y));
+        exit=Math.min(exit,Math.max(x,y));
+      }
+    }
+    return enter<=exit;
+  }
+
+  function diagnostics(scene,box,frame,captionTop=Infinity) {
+    const aspect=box.width/box.height;
+    const items=resolve(scene,frame,aspect);
+    const project=projection(scene,box,items,frame);
+    const occupied=[];
+    const warnings=[];
+    const add=(type,roles)=>warnings.push({type,roles});
+    for(const item of items.values()){
+      const contact=contactAt(item,items,box,frame,project);
+      if(contact && !contact.reachable) add('contact',[item.id,item.contact.target]);
+      if(!item.opacity || item.kind==='group' || item.overlap) continue;
+      const theta=item.angle*Math.PI/180,c=Math.cos(theta),s=Math.sin(theta);
+      const corners=[[-1,-1],[-1,1],[1,-1],[1,1]].map(([u,v])=>{
+        const x=u*item.w*item.scale/2;
+        const y=(v>0 && item.kind==='symbol' && item.label ? .68 : v/2)*item.h*item.scale;
+        return project.point([item.x+x*c-y*s/aspect,item.y+x*s*aspect+y*c]);
+      });
+      const r=[Math.min(...corners.map(p=>p[0])),Math.min(...corners.map(p=>p[1])),
+        Math.max(...corners.map(p=>p[0])),Math.max(...corners.map(p=>p[1]))];
+      if(r[3]>captionTop && r[1]<captionTop) add('collision',[item.id,'caption']);
+      occupied.push({item,r});
+    }
+    const isText=item=>item.kind==='text'||Boolean(item.label);
+    for(let i=0;i<occupied.length;i++) for(const b of occupied.slice(i+1)){
+      const a=occupied[i];
+      if(a.item.parent===b.item.id||b.item.parent===a.item.id) continue;
+      if(!isText(a.item)&&!isText(b.item)&&a.item.kind!=='media'&&b.item.kind!=='media') continue;
+      if(a.r[0]<b.r[2]&&b.r[0]<a.r[2]&&a.r[1]<b.r[3]&&b.r[1]<a.r[3]) add('collision',[a.item.id,b.item.id]);
+    }
+    for(const link of scene.links){
+      if(link.overlap) continue;
+      const path=pathFor(link,items,box,frame);
+      if(!path) continue;
+      const lines=path.segments.map(segment=>segment.map(project.point));
+      if(lines.some(segment=>segment.some(point=>point[1]>captionTop))) add('collision',[link.from+' → '+link.to,'caption']);
+      if(link.label && path.t===1){
+        const unit=Math.min(box.width,box.height);
+        const center=project.point([(path.a[0]+path.b[0])/2,(path.a[1]+path.b[1])/2-unit*.03/box.height]);
+        const [x,y]=center, w=unit*.2*project.zoom,h=unit*.03*project.zoom;
+        for(const {item,r} of occupied){
+          if(x-w<r[2]&&r[0]<x+w&&y-h<r[3]&&r[1]<y+h) add('collision',[link.label,item.id]);
+        }
+        if(y+h>captionTop) add('collision',[link.label,'caption']);
+      }
+      for(const {item,r} of occupied){
+        if(item.id===link.from||item.id===link.to) continue;
+        const pad=project.zoom*Math.max(2,Math.min(box.width,box.height)*.006)/2;
+        const expanded=[r[0]-pad,r[1]-pad,r[2]+pad,r[3]+pad];
+        if(lines.some(segment=>intersects(segment,expanded))) add('collision',[item.id,link.from+' → '+link.to]);
+      }
+    }
+    return warnings;
+  }
+
   function label(ctx,value,width,height,color,unit) {
     if (!value) return;
     ctx.font = `600 ${Math.min(height*.66,width*.18,unit*.043)}px "DejaVu Sans", sans-serif`;
@@ -151,6 +296,61 @@
     lines.forEach((part,i)=>ctx.fillText(part,0,(i-(lines.length-1)/2)*spacing,width*.92));
   }
 
+  function drawSymbol(ctx,kind,w,h,ink) {
+    if (!w || !h) return;
+    ctx.save();
+    ctx.scale(w/100,h/100);
+    ctx.translate(-50,-50);
+    const shape=(color,x,y,width,height,radius)=>{
+      ctx.fillStyle=color;
+      ctx.beginPath();ctx.roundRect(x,y,width,height,radius);ctx.fill();
+    };
+    const disc=(color,x,y,radius)=>{
+      ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.fill();
+    };
+    if (kind==='snack') {
+      shape('#b97130',10,8,80,86,19);
+      shape('#f4c970',10,4,80,83,19);
+      ctx.fillStyle='#834923';
+      for (const [x,y,r] of [[29,24,5],[56,18,4],[68,38,7],[33,45,7],[51,68,5],[72,67,4],[25,68,3]]) disc('#834923',x,y,r);
+    } else if (kind==='sun') {
+      ctx.strokeStyle='#d28d25';ctx.lineWidth=4;
+      ctx.beginPath();
+      for(let i=0;i<8;i++){
+        const angle=i*Math.PI/4,c=Math.cos(angle),s=Math.sin(angle);
+        ctx.moveTo(50+33*c,50+33*s);ctx.lineTo(50+47*c,50+47*s);
+      }
+      ctx.stroke();disc('#f4bf4e',50,50,27);disc('#ffe498',42,42,11);
+    } else if (kind==='molecule') {
+      ctx.strokeStyle='#657d9c';ctx.lineWidth=11;
+      ctx.beginPath();ctx.moveTo(23,27);ctx.lineTo(52,53);ctx.lineTo(80,31);ctx.stroke();
+      disc('#699ee5',23,27,19);disc('#284e84',52,53,24);disc('#8cbcf3',80,31,17);
+      disc('#d1e7ff',17,22,5);disc('#8eb1e1',46,47,7);
+    } else if (kind==='book') {
+      shape('#251d27',9,4,82,94,8);
+      shape(ink,8,1,77,93,7);
+      shape('#e0bf90',17,12,10,71,2);
+      shape('#f1d9a7',33,14,42,10,2);
+      shape('#f1d9a7',34,71,36,4,1);
+    } else if (kind==='door') {
+      shape('#241e24',0,0,100,100,8);
+      shape('#695064',6,3,88,95,4);
+      shape('#44334a',14,9,71,39,4);
+      shape('#846075',14,53,71,37,4);
+      disc('#ecc18b',82,55,4);
+    } else if (kind==='hinge') {
+      disc('#4b3230',50,50,44);
+      disc('#e6ab6c',50,50,35);
+      disc('#76534f',50,50,14);
+      disc('#ffdfa7',45,43,8);
+    } else if (kind==='lever') {
+      shape('#523a36',2,20,96,65,18);
+      shape('#edc188',2,12,96,61,17);
+      shape('#fff0b4',13,19,72,13,5);
+    }
+    ctx.restore();
+  }
+
   function paint(ctx,scene,box,frame,palette,media,reduced=false) {
     const time = reduced ? duration : frame;
     const aspect = box.width/box.height;
@@ -158,43 +358,33 @@
     const unit = Math.min(box.width,box.height);
     const marks = { warning:'#e36d55', blue:'#3a79d8', red:'#bb4135', gold:'#c68b26' };
     const color = tone => marks[tone] || palette[tone] || palette.accent;
-    const camera = scene.camera;
-    const focus = camera && items.get(camera.target);
-    const zoom = focus ? 1+(camera.scale-1)*progress(time,camera.start,camera.end) : 1;
+    const project=projection(scene,box,items,time);
     const xx = v=>box.x+box.width*v;
     const yy = v=>box.y+box.height*v;
     ctx.save();
     ctx.beginPath();
     ctx.rect(box.x,box.y,box.width,box.height);
     ctx.clip();
-    if (focus && zoom>1) {
+    if (project.zoom>1) {
       ctx.translate(xx(.5),yy(.5));
-      ctx.scale(zoom,zoom);
-      ctx.translate(-xx(.5+(focus.x-.5)*(zoom-1)/(camera.scale-1 || 1)),-yy(.5+(focus.y-.5)*(zoom-1)/(camera.scale-1 || 1)));
+      ctx.scale(project.zoom,project.zoom);
+      ctx.translate(-xx(project.cx),-yy(project.cy));
     }
     for (const link of scene.links) {
-      const from = items.get(link.from);
-      const to = items.get(link.to);
-      if (time<link.start || !from.opacity || !to.opacity) continue;
-      const [fx,fy] = anchor(from,link.fromAnchor,aspect);
-      const [tx,ty] = anchor(to,link.toAnchor,aspect);
-      const t = progress(time,link.start,link.end);
-      const ex = xx(fx+(tx-fx)*t);
-      const ey = yy(fy+(ty-fy)*t);
-      const angle = Math.atan2(yy(ty)-yy(fy),xx(tx)-xx(fx));
-      const tip = unit*.018;
-      ctx.strokeStyle = color(link.tone);
-      ctx.lineWidth = Math.max(2,unit*.006);
+      const path=pathFor(link,items,box,time);
+      if(!path) continue;
+      ctx.strokeStyle=color(link.tone);
+      ctx.lineWidth=Math.max(2,unit*.006);
       ctx.beginPath();
-      ctx.moveTo(xx(fx),yy(fy));
-      ctx.lineTo(ex,ey);
-      ctx.lineTo(ex-tip*Math.cos(angle-.52),ey-tip*Math.sin(angle-.52));
-      ctx.moveTo(ex,ey);
-      ctx.lineTo(ex-tip*Math.cos(angle+.52),ey-tip*Math.sin(angle+.52));
+      for(const [a,b] of path.segments) {
+        ctx.moveTo(xx(a[0]),yy(a[1]));
+        ctx.lineTo(xx(b[0]),yy(b[1]));
+      }
       ctx.stroke();
-      if (link.label && t===1) {
+      if(link.label && path.t===1) {
+        const {a,b}=path;
         ctx.save();
-        ctx.translate(xx((fx+tx)/2),yy((fy+ty)/2)-unit*.03);
+        ctx.translate(xx((a[0]+b[0])/2),yy((a[1]+b[1])/2)-unit*.03);
         label(ctx,link.label,unit*.4,unit*.06,palette.ink,unit);
         ctx.restore();
       }
@@ -211,26 +401,20 @@
       const ink = item.state==='warning' ? color('warning') : color(item.tone);
       ctx.fillStyle = ink;
       if (item.kind==='actor') {
-        const contact = item.contact;
-        let reachOffset;
-        if (contact && time>=contact.start && time<=contact.end) {
-          const target = items.get(contact.target);
-          if (target.opacity) {
-            const [tx,ty] = anchor(target,contact.anchor,aspect);
-            const dx = (tx-item.x)*box.width/item.scale;
-            const dy = (ty-item.y)*box.height/item.scale;
-            const angle = item.angle*Math.PI/180;
-            reachOffset = [dx*Math.cos(angle)+dy*Math.sin(angle),dy*Math.cos(angle)-dx*Math.sin(angle)];
-          }
-        }
-        const pointing = item.pose==='point' || reachOffset;
+        const contact=contactAt(item,items,box,time,project);
+        const pointing=item.pose==='point'||contact?.reachPoint;
         root.StudioPuppet?.draw(ctx,{x:-w/2,y:-h/2,width:w,height:h},
-          {armPose:pointing?'point':undefined,eyeDirection:pointing?1:0,reachOffset},
-          item.state==='warning'?'shock':item.state==='complete'?'excited':item.pose||'calm');
+          {armPose:pointing?'point':undefined,eyeDirection:pointing?1:0,reachPoint:contact?.reachPoint},poseFor(item));
       } else if (item.kind==='media') {
         media(ctx,item.slot,{x:-w/2,y:-h/2,width:w,height:h});
       } else if (item.kind==='text') {
         label(ctx,item.label,w,h,palette.ink,unit);
+      } else if (item.kind==='symbol') {
+        drawSymbol(ctx,item.symbol,w,h,ink);
+        if(item.label) {
+          ctx.translate(0,h*.52);
+          label(ctx,item.label,w,h*.32,palette.ink,unit);
+        }
       } else if (item.kind==='dot' || item.kind==='quantity') {
         const count = item.kind==='dot' ? 1 : item.count;
         const radius = Math.min(h*.32,w/(Math.max(1,count)*2.75));
@@ -242,9 +426,14 @@
           ctx.restore();
         }
         for (let i=0;i<count;i++) {
-          ctx.beginPath();
-          ctx.arc((i-(count-1)/2)*radius*2.6,0,radius,0,Math.PI*2);
-          ctx.fill();
+          const x=(i-(count-1)/2)*radius*2.6;
+          if(item.symbol) {
+            ctx.save();ctx.translate(x,0);
+            drawSymbol(ctx,item.symbol,radius*2,radius*2,ink);
+            ctx.restore();
+          } else {
+            ctx.beginPath();ctx.arc(x,0,radius,0,Math.PI*2);ctx.fill();
+          }
         }
       } else {
         const width = item.kind==='bar' ? w*item.value/item.max : w;
@@ -258,6 +447,6 @@
     ctx.restore();
   }
 
-  root.StudioSceneActions = { validate, resolve, anchor, paint };
+  root.StudioSceneActions = { validate, resolve, anchor, stageBox, projection, contactAt, firstUnreachable, diagnostics, paint };
   if (typeof module!=='undefined') module.exports = root.StudioSceneActions;
 })(typeof window==='undefined'?globalThis:window);

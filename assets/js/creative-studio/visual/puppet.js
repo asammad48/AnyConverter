@@ -100,6 +100,25 @@
       [x + (px - pose.pivot[0]) * sx, y + (py - pose.pivot[1]) * sy]) };
   }
 
+  function wingGeometry(box, state, fallback) {
+    const id = Object.hasOwn(poses, state?.poseId) ? state.poseId : fallback;
+    const { shoulder, pivot } = poses[id] || poses.calm;
+    const scale = Math.min(box.width/310, box.height/280);
+    const squash = state?.squash || 0;
+    const sx = (id==='exit'?-1:1)*scale*(1+squash), sy=scale*(1-squash);
+    const origin = [box.x+box.width*.47,box.y+box.height*.86];
+    const start = [shoulder[0]-pivot[0],shoulder[1]-pivot[1]];
+    const target = state?.reachPoint;
+    const projected = ([x,y])=>[origin[0]+x*sx,origin[1]+y*sy];
+    if (!target || !sx || !sy) return {start, control:[38,-63], end:[82,-92], visible:projected([82,-92])};
+    const dx=(target[0]-origin[0])/sx-start[0];
+    const dy=(target[1]-origin[1])/sy-start[1];
+    const stretch=Math.min(1,146/(Math.hypot(dx,dy)||1));
+    const end=[start[0]+dx*stretch,start[1]+dy*stretch];
+    return {start, control:[(start[0]+end[0])/2,(start[1]+end[1])/2+14],
+      end,visible:projected(end),reachable:stretch===1};
+  }
+
   function draw(ctx, box, state, fallback) {
     if (!atlas?.naturalWidth) return false;
     const id = Object.hasOwn(poses, state?.poseId) ? state.poseId : fallback;
@@ -128,20 +147,9 @@
       ctx.lineWidth = 9;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(shoulder[0] - pivot[0], shoulder[1] - pivot[1]);
-      const [tx,ty] = state.reachOffset || [];
-      const reach = Number.isFinite(tx) && Number.isFinite(ty) ? {
-        x:(tx-box.width*-.03)/scale,
-        y:(ty-box.height*.36)/scale
-      } : { x:82, y:-92 };
-      const dx=reach.x-(shoulder[0]-pivot[0]);
-      const dy=reach.y-(shoulder[1]-pivot[1]);
-      const limit=Math.min(1,146/(Math.hypot(dx,dy)||1));
-      const endX=shoulder[0]-pivot[0]+dx*limit;
-      const endY=shoulder[1]-pivot[1]+dy*limit;
-      if (!state.reachOffset) ctx.quadraticCurveTo(38,-63,82,-92);
-      else ctx.quadraticCurveTo((endX+shoulder[0]-pivot[0])/2,
-        (endY+shoulder[1]-pivot[1])/2+14,endX,endY);
+      const wing=wingGeometry(box,state,fallback);
+      ctx.moveTo(...wing.start);
+      ctx.quadraticCurveTo(...wing.control,...wing.end);
       ctx.stroke();
     }
     ctx.restore();
@@ -154,7 +162,7 @@
     return new Uint8Array(await response.arrayBuffer());
   }
 
-  const api = { asset, poses, actions, actionTracks, editActions, sampleAction, geometry, prepare, archiveBytes, draw };
+  const api = { wingGeometry, asset, poses, actions, actionTracks, editActions, sampleAction, geometry, prepare, archiveBytes, draw };
   root.StudioPuppet = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);
