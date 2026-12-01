@@ -2,7 +2,7 @@
   'use strict';
 
   const version = 1;
-  const { compose } = root.StudioShotComponents || require('./shot-components/compositions');
+  const { compose, directions, directionBox } = root.StudioShotComponents || require('./shot-components/compositions');
   const rows = [
     ['hero', 'hook', ['Title hero', 'Portada', 'Forside'], 'Introduce one strong promise.', 'Convert with clarity', { eyebrow: 'THE FILE WORKFLOW', caption: 'Start with the format you already have.' }, 'left title / orbit', 4, 'drift'],
     ['statistic', 'proof', ['Statistic', 'Estadística', 'Statistik'], 'Put a measured result in context.', 'Steps to a converted file', { value: '3', unit: 'steps', source: 'Source: workflow walkthrough', caption: 'Choose, convert, download.' }, 'left metric', 5, 'rise'],
@@ -78,14 +78,22 @@
   }));
   const byId = new Map(entries.map(entry => [entry.id, entry]));
   const hex = /^#[0-9a-f]{6}$/i;
+  const formats = ['PNG','JPEG','WEBP','AVIF','GIF','CSV','JSON'];
+  function formatMismatch(data) {
+    if (!data.observedFormat || !data.children.some(node => node.id === 'visual' && node.assetId)) return false;
+    const title = data.children.find(node => node.id === 'title').value;
+    const claims = title.match(/\b(?:PNG|JPE?G|WEBP|AVIF|GIF|CSV|JSON)\b/gi) || [];
+    return claims.length > 0 && !claims.some(claim => claim.toUpperCase().replace(/^JPG$/, 'JPEG') === data.observedFormat);
+  }
+
   const paletteKeys = ['background', 'surface', 'shade', 'ink', 'accent', 'muted'];
 
   const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
   const keysAre = (value, allowed) => record(value) && Object.keys(value).every(key => allowed.includes(key));
 
-  function create({ intent, content = {}, palette = {}, assets = {}, aspect = '16:9', durationFrames = 150, ...extra }) {
+  function create({ intent, content = {}, palette = {}, assets = {}, direction, aspect = '16:9', durationFrames = 150, ...extra }) {
     const entry = byId.get(intent);
-    if (!entry || !Object.hasOwn(variants, aspect) || !Number.isInteger(durationFrames) || durationFrames < 1 || durationFrames > 18000) {
+    if (!entry || (direction !== undefined && !Object.hasOwn(directions, direction)) || !Object.hasOwn(variants, aspect) || !Number.isInteger(durationFrames) || durationFrames < 1 || durationFrames > 18000) {
       throw new TypeError('Invalid shot intent, aspect or duration');
     }
     if (Object.keys(extra).length || !keysAre(content, Object.keys(entry.defaults)) ||
@@ -93,9 +101,9 @@
       throw new TypeError('Unsupported shot parameter');
     }
     const colors = {};
-    for (const key of paletteKeys) {
+    for (const [index, key] of paletteKeys.entries()) {
       if (palette[key] !== undefined && !hex.test(palette[key])) throw new TypeError('Invalid palette color');
-      colors[key] = palette[key] ?? palettes[entry.purpose][key];
+      colors[key] = palette[key] ?? directions[direction]?.colors[index] ?? palettes[entry.purpose][key];
     }
     const children = compose(intent, variants[aspect]).map(node => {
       if (node.type === 'text') {
@@ -110,11 +118,13 @@
       }
       return node;
     });
-    return { version, intent, aspect, durationFrames, palette: colors, children };
+    return { version, intent, aspect, durationFrames, palette: colors, children, ...(direction === undefined ? {} : {direction}) };
   }
 
   function read(data) {
-    if (!keysAre(data, ['version', 'intent', 'aspect', 'durationFrames', 'palette', 'children']) || data.version !== version || !byId.has(data.intent) || !Object.hasOwn(variants, data.aspect) ||
+    if (!keysAre(data, ['version', 'intent', 'aspect', 'durationFrames', 'palette', 'children', 'direction', 'observedFormat']) || data.version !== version ||
+      (data.observedFormat !== undefined && (data.intent !== 'product' || !formats.includes(data.observedFormat))) ||
+      (data.direction !== undefined && !Object.hasOwn(directions, data.direction)) || !byId.has(data.intent) || !Object.hasOwn(variants, data.aspect) ||
       !keysAre(data.palette, paletteKeys) || !Array.isArray(data.children) || !Number.isInteger(data.durationFrames) ||
       data.durationFrames < 1 || data.durationFrames > 18000) return null;
     const expected = compose(data.intent, variants[data.aspect]);
@@ -136,6 +146,8 @@
     }) ? data : null;
   }
 
-  root.StudioShotRegistry = { version, entries, create, read, limit, clean, get: id => byId.get(id), layout: (id, aspect) => compose(id, variants[aspect]) };
+  root.StudioShotRegistry = { version, entries, create, read, limit, clean, directions, directionBox, formats, formatMismatch,
+    directionPalette: id => Object.fromEntries(paletteKeys.map((key,index)=>[key,directions[id].colors[index]])),
+    get: id => byId.get(id), layout: (id, aspect) => compose(id, variants[aspect]) };
   if (typeof module !== 'undefined') module.exports = root.StudioShotRegistry;
 })(typeof window === 'undefined' ? globalThis : window);

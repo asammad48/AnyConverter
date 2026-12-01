@@ -1410,6 +1410,19 @@
           return { success: false, blocked: true, error };
         }
 
+        if (requirePublishable && this.project.shots.some(shot => {
+          const data = window.StudioShotComposition?.dataFor(shot);
+          return data && window.StudioShotRegistry.formatMismatch(data);
+        })) {
+          const error = t({
+            en: 'A product shot headline disagrees with the declared format visible in its media. Correct the headline or check the visible-format field.',
+            es: 'El titular del producto no coincide con el formato visible declarado. Corrige el titular o revisa el formato visible.',
+            da: 'Produktoverskriften stemmer ikke med det angivne synlige format. Ret overskriften, eller tjek formatfeltet.'
+          });
+          if (!options.silent) alert(error);
+          return { success: false, blocked: true, error };
+        }
+
         if (requirePublishable && window.StudioShotComposition?.mediaNodes(this.project).some(node => {
           if (!node.assetId) return false;
           const asset = this.project.assets?.find(asset => asset.id === node.assetId);

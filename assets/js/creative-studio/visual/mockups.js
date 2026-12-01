@@ -8,7 +8,7 @@
     ctx.fill();
   }
 
-  function draw(ctx, box, device, color, sourceAspect = 1.6) {
+  function draw(ctx, box, device, color, sourceAspect = 1.6, adaptiveFrame = false) {
     if (device === 'none') return box;
     const { x, y, width, height } = box;
     const unit = Math.min(width, height);
@@ -17,11 +17,12 @@
       const bezelRatio = .018;
       const deckRatio = .035;
       const screenRatio = lidRatio - 2 * bezelRatio;
-      const heightRatio = screenRatio / 1.6 + 2 * bezelRatio + deckRatio;
+      const screenAspect = adaptiveFrame ? Math.max(1.45, Math.min(2.5, sourceAspect)) : 1.6;
+      const heightRatio = screenRatio / screenAspect + 2 * bezelRatio + deckRatio;
       const base = Math.min(width, height / heightRatio);
       const lid = base * lidRatio;
       const bezel = base * bezelRatio;
-      const screen = { width: base * screenRatio, height: base * screenRatio / 1.6 };
+      const screen = { width: base * screenRatio, height: base * screenRatio / screenAspect };
       const lidHeight = screen.height + bezel * 2;
       const deck = base * deckRatio;
       const left = x + (width - lid) / 2;

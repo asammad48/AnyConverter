@@ -15,13 +15,48 @@
     return width / height > 1.2 ? '16:9' : height / width > 1.2 ? '9:16' : '1:1';
   }
 
+  function drawDirection(ctx, profile, palette, width, height) {
+    if (profile.motif === 'light') {
+      const glow = ctx.createRadialGradient(width*.62,height*.4,0,width*.62,height*.4,Math.max(width,height)*.65);
+      glow.addColorStop(0, palette.surface);
+      glow.addColorStop(1, palette.background);
+      ctx.fillStyle = glow;
+      ctx.fillRect(0,0,width,height);
+      return;
+    }
+    ctx.save();
+    ctx.globalAlpha = .23;
+    ctx.strokeStyle = palette.shade;
+    ctx.lineWidth = Math.max(1,width / 900);
+    ctx.beginPath();
+    if (profile.motif === 'rings') {
+      for (const radius of [.22,.34,.46]) ctx.ellipse(width*.54,height*.47,width*radius,height*radius,0,0,Math.PI*2);
+    } else {
+      const spacing = profile.motif === 'rules' ? height / 5 : height / 15;
+      for (let y = spacing; y < height*.85; y += spacing) {
+        ctx.moveTo(width*.05,y);
+        ctx.lineTo(width*.95,y);
+      }
+      if (profile.motif === 'grid') {
+        for (let x = width*.1; x < width; x += width*.1) {
+          ctx.moveTo(x, height*.05);
+          ctx.lineTo(x, height*.85);
+        }
+      }
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function render(ctx, shot, data, frame, width, height, options = {}) {
     const aspect = aspectFor(width, height);
     const key = data.intent + ':' + aspect;
     if (!layouts.has(key)) layouts.set(key, registry.layout(data.intent, aspect));
     const entry = registry.get(data.intent);
+    const direction = registry.directions[data.direction];
     const nodes = layouts.get(key).map((layout, index) => {
       const child = data.children[index];
+      if (direction) layout = { ...layout, box: registry.directionBox(layout, data.intent, aspect, direction) };
       if (layout.type === 'text') return { ...layout, value: child.value };
       if (layout.type === 'media') {
         const { assetId, x, y, scale, z, treatment, atlas, visual, requiredMedia } = child;
@@ -29,10 +64,12 @@
       }
       return { ...layout, fill: child.fill };
     });
-    const palette = { ...data.palette, dark: '#101c17' };
+    const lightDirection = direction && ['explain','corporate','editorial'].includes(data.direction);
+    const palette = { ...data.palette, dark: lightDirection ? '#ffffff' : '#101c17' };
     const unit = aspect === '9:16' ? width / 870 : Math.min(width / 1280, height / 720);
     const actual = frame / Math.max(1, shot.durationFrames - 1);
     const resolved = { ...root.StudioLayoutSolver.geometry(width, height), warnings: [], textMetrics: [] };
+    if (registry.formatMismatch(data)) resolved.warnings.push({ type: 'formatMismatch', roles: ['title'] });
     const states = root.StudioMotionGraph.evaluate(shot.customData.motion, frame, shot.durationFrames, {
       reduced: options.reducedMotionPreview, absoluteFrame: options.absoluteFrame
     });
@@ -43,15 +80,17 @@
     ctx.save();
     ctx.fillStyle = palette.background;
     ctx.fillRect(0, 0, width, height);
+    if (direction) drawDirection(ctx, direction, palette, width, height);
     nodes.sort((a, b) => (a.type === 'text' ? 10 : a.z) - (b.type === 'text' ? 10 : b.z));
     for (const node of nodes) {
       const isCaption = node.id === 'caption';
       if (node.id === 'prop' && !node.assetId && node.visual === undefined && root.StudioChoreography.replacesProp(shot)) continue;
       if (options.hideText && node.type === 'text') continue;
       const index = Number(node.id.at(-1));
-      const delay = entry.entrance === 'sequence' && Number.isInteger(index) ? index * .075 :
+      const progressive = direction && data.intent === 'diagram' && (node.id === 'links' || Number.isInteger(index));
+      const delay = progressive ? (node.id === 'links' ? direction.stagger : index ? direction.stagger * (index + 1) : 0) : entry.entrance === 'sequence' && Number.isInteger(index) ? index * .075 :
         entry.entrance === 'reveal' && node.id === 'prop' ? .17 : entry.entrance === 'snap' ? .045 : 0;
-      const entrance = Math.max(0, Math.min(1, (actual - delay) / (entry.entrance === 'snap' ? .07 : .18)));
+      const entrance = Math.max(0, Math.min(1, (actual - delay) / (entry.entrance === 'snap' ? .07 : direction?.pace || .18)));
       const state = states.get(node.id);
       const authoredMotion = root.StudioMotionGraph.chain(states, node.id).some(item => item.animated.size || item.action);
       const idle = options.reducedMotionPreview || isCaption || entry.entrance === 'hold' || authoredMotion;
@@ -66,8 +105,10 @@
       const h = height * bh / 100;
       const moving = entry.entrance === 'drift' && node.id === entry.focalNode && !idle;
       const travel = moving ? (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, actual)))) / 2 : 0;
-      const x = width * (bx + travel * 2.4) / 100;
-      const y = height * (by + (1 - tween) * 3) / 100;
+      const drift = direction ? Math.min(travel * 1.2, Math.max(0, 100 - bx - bw)) : travel * 2.4;
+      const drop = direction && !isCaption ? Math.min((1 - tween) * 1.4, Math.max(0, 85 - by - bh)) : (1 - tween) * 3;
+      const x = width * (bx + drift) / 100;
+      const y = height * (by + drop) / 100;
       ctx.save();
       const lane = isCaption ? captionClip : compositionClip;
       ctx.beginPath();
@@ -75,20 +116,21 @@
       ctx.clip();
       const bounds = { x, y, width: w, height: h };
       root.StudioLayoutComposition.drawMotionLayer(ctx, states, node.id, bounds, () => {
-        ctx.globalAlpha *= entry.entrance === 'reveal' && node.id === 'prop' ? tween : .38 + .62 * tween;
+        ctx.globalAlpha *= progressive ? tween : entry.entrance === 'reveal' && node.id === 'prop' ? tween : .38 + .62 * tween;
         const color = state?.color || node.fill || palette[node.color];
         if (node.type === 'text') {
           const track = isCaption ? 'caption' : node.id === 'action' ? 'cta' : 'title';
           const type = shot.customData.typography?.[node.id] || (track === 'cta' ? shot.customData.typography?.cta : undefined);
-          const typeScale = unit * 720 / 1080;
+          const typeScale = unit * 720 / 1080 * (direction && aspect === '9:16' ? 1.14 : 1);
           const cue = { ...root.StudioKineticType.cue(type, track, shot.durationFrames, 310), content: node.value, singleLine: node.id === 'value' };
           if (!type) Object.assign(cue, { size: Math.max(22, node.size) * 1.5, weight: node.size >= 45 ? 700 : 400, lineHeight: 1.12 });
+          if (!type && direction && !isCaption) cue.family = direction.family;
           if (options.reducedMotionPreview) cue.effect = 'none';
           const box = { x: x + 6 * unit, y, width: w - 12 * unit, height: h };
           const on = frame >= cue.startFrame && frame < cue.endFrame && node.value.trim();
-          const dark = '#0d1918';
+          const dark = lightDirection ? palette.surface : '#0d1918';
           if (isCaption && on && cue.contrast === 'panel') {
-            if (cue.backdrop === 'pattern') root.StudioLayoutComposition.drawCaptionPattern(ctx, bounds, [dark, '#172c29', '#203b37'], unit);
+            if (cue.backdrop === 'pattern') root.StudioLayoutComposition.drawCaptionPattern(ctx, bounds, lightDirection ? [dark, palette.shade, palette.background] : [dark, '#172c29', '#203b37'], unit);
             else {
               ctx.fillStyle = dark;
               ctx.beginPath();
@@ -166,7 +208,7 @@
             if (node.treatment || node.atlas) {
               const role = reaction && actual >= .22 ? 'react' : speaking ? 'talk' : 'idle';
               const { source, pivot } = root.StudioPoseAtlas.resolve(ctx, image.seek ? undefined : node.atlas, image.bitmap, role, actual);
-              const scale = root.StudioMediaPresenter.draw(ctx, source, rigBox, node.treatment, actual, options.reducedMotionPreview, pivot, Boolean(image.seek), image.vector);
+              const scale = root.StudioMediaPresenter.draw(ctx, source, rigBox, node.treatment, actual, options.reducedMotionPreview, pivot, Boolean(image.seek), image.vector, Boolean(direction));
               if (!image.vector && scale > 1.05) resolved.warnings.push({ type: 'upscale', roles: [node.id] });
             } else {
               const crop = root.StudioFocalCrop.fit(image.bitmap.width, image.bitmap.height, rigBox, 'contain');
@@ -185,6 +227,11 @@
             });
           }
         } else {
+          if (progressive && node.id === 'links') {
+            ctx.beginPath();
+            ctx.rect(x, y, w, h * tween);
+            ctx.clip();
+          }
           draw(ctx, node.glyph, x, y, w, h, color, palette);
         }
       }, null, isCaption ? captionClip : compositionClip);

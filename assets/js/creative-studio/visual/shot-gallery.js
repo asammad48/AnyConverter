@@ -43,6 +43,7 @@
     preparingMedia: ['Decoding requested frame', 'Decodificando el fotograma solicitado', 'Afkoder det valgte billede'],
     footageBehavior: ['Footage is silent. Short clips hold the last frame. Longer clips stop with the shot.', 'El vídeo no aporta audio. Los clips cortos mantienen el último fotograma y los largos se cortan al final del plano.', 'Videolyden bruges ikke. Korte klip fastholder sidste billede. Lange klip stopper med scenen.'],
     missing: ['Media missing. Select a replacement or use the illustration.', 'Archivo no disponible. Selecciona otro o usa la ilustración.', 'Mediet er utilgængeligt. Vælg en anden fil eller brug illustrationen.'],
+    formatMismatch: ['The headline disagrees with the declared format visible in the media.', 'El titular no coincide con el formato visible declarado.', 'Overskriften stemmer ikke med det angivne synlige format.'],
     budgetError: ['This project has reached its local media budget. Try a smaller file or a smaller project.', 'Este proyecto alcanzó su límite de medios locales. Prueba con un archivo o proyecto más pequeño.', 'Projektet har nået grænsen for lokale medier. Prøv en mindre fil eller et mindre projekt.'],
     upscale: ['Media enlarged beyond source resolution', 'Archivo ampliado más allá de su resolución original', 'Mediet forstørres ud over kildeopløsningen'],
     poseAtlas: ['Pose atlas', 'Atlas de poses', 'Posesamling'],
@@ -373,6 +374,39 @@
         app.render();
       });
       this.host.append(this.label(this.tr('accent'), accent));
+      const direction = make('select', 'cs-select');
+      const localeIndex = { en:0, es:1, da:2 }[app.locale] ?? ({ en:0, es:1, da:2 }[document.documentElement.lang] || 0);
+      direction.add(new Option(['Existing layout','Diseño original','Oprindeligt layout'][localeIndex], ''));
+      for (const [id, profile] of Object.entries(registry.directions)) {
+        direction.add(new Option(profile.names[localeIndex], id));
+      }
+      direction.value = data.direction || '';
+      direction.dataset.galleryDirection = '';
+      direction.addEventListener('change', () => {
+        if (direction.value) {
+          data.direction = direction.value;
+          data.palette = registry.directionPalette(direction.value);
+        } else {
+          delete data.direction;
+          data.palette = registry.create({ intent: data.intent }).palette;
+        }
+        accent.value = data.palette.accent;
+        app.render();
+      });
+      this.host.append(this.label(['Art direction','Dirección de arte','Visuel stil'][localeIndex], direction));
+      if (data.intent === 'product') {
+        const observed = make('select', 'cs-select');
+        observed.dataset.observedFormat = '';
+        observed.add(new Option(['Unspecified','Sin indicar','Ikke angivet'][localeIndex], ''));
+        for (const format of registry.formats) observed.add(new Option(format, format));
+        observed.value = data.observedFormat || '';
+        observed.addEventListener('change', () => {
+          if (observed.value) data.observedFormat = observed.value;
+          else delete data.observedFormat;
+          app.render();
+        });
+        this.host.append(this.label(['Format visible in the media','Formato visible en el medio','Synligt format i mediet'][localeIndex], observed));
+      }
       this.warnings = make('p', 'cs-gallery-status');
       this.warnings.setAttribute('role', 'status');
       this.host.append(this.warnings);
@@ -436,7 +470,7 @@
     afterRender(resolved) {
       if (!this.warnings || !resolved?.gallery) return;
       const notes = resolved.warnings.map(warning => {
-        const kind = { text: 'overflow', timing: 'timeWarning', outside: 'geometryWarning', upscale: 'upscale', missing: 'missing', preparingMedia: 'preparingMedia', atlasGrid: 'gridError' }[warning.type];
+        const kind = { text: 'overflow', timing: 'timeWarning', outside: 'geometryWarning', upscale: 'upscale', missing: 'missing', preparingMedia: 'preparingMedia', atlasGrid: 'gridError', formatMismatch: 'formatMismatch' }[warning.type];
         return kind ? this.tr(kind) + ' · ' + this.name(warning.roles[0]) : '';
       }).filter(Boolean);
       const message = [...new Set(notes)].join('. ');

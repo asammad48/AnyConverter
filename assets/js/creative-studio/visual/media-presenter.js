@@ -102,7 +102,7 @@
     ctx.restore();
   }
 
-  function draw(ctx, source, box, authored, progress, reduced, pivot, live = false, vector = false) {
+  function draw(ctx, source, box, authored, progress, reduced, pivot, live = false, vector = false, adaptiveFrame = false) {
     const settings = Object.assign(Object.fromEntries(Object.entries(ranges).map(([key, range]) => [key, range[2]])),
       { fit: 'contain', device: 'none', look: 'original', frameColor: '#202b34' }, authored);
     const unit = Math.min(box.width, box.height);
@@ -120,7 +120,7 @@
     }
     const sourceWidth = source.videoWidth || source.width;
     const sourceHeight = source.videoHeight || source.height;
-    const screen = root.StudioMockups.draw(ctx, box, active ? settings.device : 'none', settings.frameColor, sourceWidth / sourceHeight);
+    const screen = root.StudioMockups.draw(ctx, box, active ? settings.device : 'none', settings.frameColor, sourceWidth / sourceHeight, adaptiveFrame);
     const inset = Math.min(screen.width, screen.height) * settings.safe;
     const target = { x: screen.x + inset, y: screen.y + inset, width: screen.width - 2 * inset, height: screen.height - 2 * inset };
     const motion = reduced || settings.fit !== 'cover' ? 0 : settings.parallax;

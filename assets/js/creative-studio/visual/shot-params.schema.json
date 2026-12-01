@@ -5,6 +5,7 @@
   "additionalProperties": false,
   "required": ["intent"],
   "properties": {
+    "direction": { "enum": ["explain", "product", "corporate", "playful", "cinematic", "editorial"] },
     "intent": { "enum": ["hero", "statistic", "process", "feature", "before", "comparison", "quote", "diagram", "product", "timeline", "testimonial", "cta", "reaction", "reveal", "dialogue", "shoulder", "freeze", "number", "steps", "corridor", "silhouette", "shadow"] },
     "aspect": { "enum": ["16:9", "9:16", "1:1"], "default": "16:9" },
     "durationFrames": { "type": "integer", "minimum": 1, "maximum": 18000, "default": 150 },

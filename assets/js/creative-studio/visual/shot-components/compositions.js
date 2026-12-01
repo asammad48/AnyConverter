@@ -1,6 +1,35 @@
 (function (root) {
   'use strict';
 
+  const directions = Object.freeze({
+    explain: { names: ['Educational', 'Educativa', 'Undervisning'], colors: ['#f7efde','#e8dcc3','#f1e3ca','#172852','#234aa1','#3c4d6c'], family:'sans', motif:'grid', margin:6, pace:.13, stagger:.19 },
+    product: { names: ['Premium product', 'Producto premium', 'Premiumprodukt'], colors: ['#0e1426','#202c48','#293859','#f7f3ec','#fcc887','#c5d1ec'], family:'display', motif:'light', margin:5, pace:.22, stagger:.14 },
+    corporate: { names: ['Professional', 'Profesional', 'Professionel'], colors: ['#eaf0f7','#d5e1ee','#c7d8e8','#142b45','#185d67','#3b576f'], family:'sans', motif:'rules', margin:8, pace:.16, stagger:.12 },
+    playful: { names: ['Playful character', 'Personaje lúdico', 'Legende figur'], colors: ['#302348','#493362','#563e6e','#fff2dd','#ffd180','#eee0ff'], family:'display', motif:'rings', margin:5, pace:.17, stagger:.17 },
+    cinematic: { names: ['Cinematic suspense', 'Suspenso cinematográfico', 'Filmisk spænding'], colors: ['#11141b','#202634','#2b3445','#f5eee1','#f0bc79','#bdbecb'], family:'serif', motif:'light', margin:10, pace:.33, stagger:.23 },
+    editorial: { names: ['Minimal editorial', 'Editorial minimalista', 'Minimalistisk redaktionel'], colors: ['#f3eee6','#e6dfd6','#ddd5c9','#292027','#853449','#554853'], family:'serif', motif:'rules', margin:11, pace:.1, stagger:.1 }
+  });
+
+  function directionBox(node, intent, aspect, profile) {
+    const [x,y,w,h] = node.box;
+    const m = profile.margin;
+    const portrait = aspect === '9:16';
+    if (node.id === 'caption') return [m, 86, 100-2*m, 11];
+    if (node.id === 'visual' && intent === 'product') {
+      return portrait ? [m,24,100-2*m,57] : [m+3,23,94-2*m,58];
+    }
+    if (intent === 'feature' && portrait) {
+      const boxes = { title:[m,7,100-2*m,16], item0:[m,25,43,13], item1:[53,25,47-m,13],
+        visual:[m,40,100-2*m,41] };
+      return boxes[node.id] || node.box;
+    }
+    if (node.id === 'character' && ['reaction','freeze'].includes(intent)) {
+      return portrait ? [8,28,84,52] : [20,23,60,57];
+    }
+    if (node.id === 'title' && x >= 0 && x+w <= 100 && w >= 80) return [m,y,100-2*m,h];
+    return node.box;
+  }
+
   function compose(pattern, mobile) {
     const nodes = [];
     const add = (id, type, box, options) => nodes.push({ id, type, box, ...options });
@@ -119,6 +148,6 @@
     return nodes;
   }
 
-  root.StudioShotComponents = { compose };
+  root.StudioShotComponents = { compose, directions, directionBox };
   if (typeof module !== 'undefined') module.exports = root.StudioShotComponents;
 })(typeof window === 'undefined' ? globalThis : window);
