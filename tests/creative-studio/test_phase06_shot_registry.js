@@ -12,7 +12,7 @@ for (const entry of registry.entries) {
   assert.equal(new Set(ids).size, ids.length);
   assert.ok(ids.includes(entry.focalNode));
   for (const aspect of aspects) {
-    const data = registry.create({ intent: entry.id, aspect, content: { title: 'Ærø España '.repeat(30) } });
+    const data = registry.create({ intent: entry.id, aspect, content: { title: 'Ærø España '.repeat(10) } });
     assert.deepEqual(data.children.map(child => child.id), ids, entry.id + ' ' + aspect);
     assert.deepEqual(registry.read(JSON.parse(JSON.stringify(data))), data);
     for (const child of data.children) {
@@ -47,3 +47,32 @@ for (const options of [
 ]) assert.throws(() => registry.create(options), TypeError);
 
 console.log('22 registered shot patterns validated across three aspects, including stable layer IDs, copy limits, fallback slots and archive version checks.');
+
+assert.throws(() => registry.create({ intent: 'hero', content: { value: '12' } }), /Unsupported/);
+assert.throws(() => registry.create({ intent: 'hero', assets: { visual: 'sha256:' + 'b'.repeat(64) } }), /Unsupported/);
+assert.throws(() => registry.create({ intent: 'hero', content: { title: 'Æ'.repeat(121) } }), /Invalid shot copy/);
+assert.throws(() => registry.create({ intent: 'hero', durationFrames: 30, script: 'untrusted' }), /Unsupported/);
+
+const current = registry.create({ intent: 'hero' });
+const shape = current.children.find(child => child.type === 'shape');
+shape.fill = '#0a7d51';
+assert.equal(registry.read(current), current);
+shape.fill = 'not a color';
+assert.equal(registry.read(current), null);
+delete shape.fill;
+assert.equal(registry.read(current), current);
+shape.externalField = true;
+assert.equal(registry.read(current), null);
+delete shape.externalField;
+
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
+const { AcStudioArchive } = require('../../assets/js/creative-studio/archive');
+const published = join(__dirname, '../../reports/creative-studio/visual-quality/phase-06/evidence');
+const archive = new AcStudioArchive();
+for (const file of ['product-explainer.acstudio', 'shot-library.acstudio']) {
+  const { project } = archive.unpackage(readFileSync(join(published, file)));
+  for (const shot of project.shots) assert.ok(registry.read(shot.customData.gallery), file + ' ' + shot.id);
+}
+
+console.log('Intent-specific validation, edit revalidation and published version 1 archive compatibility passed.');

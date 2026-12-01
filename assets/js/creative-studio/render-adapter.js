@@ -200,7 +200,7 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
     }
     const caps = await this.checkCapabilities();
     const { WebMMuxerLib } = this._resolveMuxers();
-    const offline = Boolean(caps.webCodecsSupported && WebMMuxerLib && typeof document !== 'undefined');
+    const offline = Boolean(caps.supportedVideoCodecs.includes('vp8') && WebMMuxerLib && typeof document !== 'undefined');
     const canEncodeAudio = caps.audioEncoderSupported && caps.supportedAudioCodecs.includes('opus') && includeAudio;
     if (includeAudio && (project.audioClips?.length || options.getAudioSamples) && (!offline || !canEncodeAudio)) {
       this.isRendering = false;

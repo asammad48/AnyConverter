@@ -884,3 +884,53 @@
   border-color: #f7e5b5;
   color: #18251d;
 }
+
+.cs-shot-gallery {
+  background: var(--cs-surface);
+  color: var(--cs-text);
+  border-color: var(--cs-border-light);
+}
+.cs-gallery-card {
+  background: var(--cs-surface-card);
+  border-color: var(--cs-border-light);
+}
+.cs-gallery-card :is(strong, span) { color: var(--cs-text); }
+.cs-gallery-card:focus-visible { outline-color: var(--cs-accent); }
+#cs-shot-gallery-editor .cs-gallery-field { color: var(--cs-text); }
+.cs-shot-gallery :is(button, input, select):focus-visible {
+  outline: 2px solid var(--cs-accent);
+  outline-offset: 2px;
+}
+@media (max-width: 768px) {
+  .cs-shot-gallery :is(button, input, select) { min-height: 44px; }
+}
+
+.cs-shot-gallery .cs-gallery-guidance,
+.cs-shot-gallery .cs-gallery-status { color: var(--cs-text); }
+
+@media (max-width: 560px) {
+  .cs-app-container:has(#cs-shot-gallery-editor:not([hidden])) .cs-header {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    align-items: center;
+  }
+  .cs-app-container:has(#cs-shot-gallery-editor:not([hidden])) .cs-header > div {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    max-width: none;
+  }
+}
+
+:root:not(.dark) .cs-shot-gallery {
+  --cs-surface: #f7faf9;
+  --cs-surface-card: #fff;
+  --cs-text: #18322b;
+  --cs-border-light: #728f84;
+  --cs-accent: #176447;
+  color-scheme: light;
+}
+:root:not(.dark) .cs-shot-gallery :is(input, select, button.cs-btn) {
+  background: var(--cs-surface-card);
+  color: var(--cs-text);
+  border-color: var(--cs-border-light);
+}

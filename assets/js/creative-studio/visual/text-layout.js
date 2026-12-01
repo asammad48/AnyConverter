@@ -84,7 +84,7 @@
     do {
       step = size * node.lineHeight;
       count = Math.min(node.maxLines, Math.floor(box.height / step));
-      lines = wrap(ctx, node, size, box.width);
+      lines = node.singleLine ? [node.content.replace(/\s+/gu, ' ').trim()] : wrap(ctx, node, size, box.width);
       truncated = lines.length > count || lines.some(line => measure(ctx, node, size, line).width > box.width);
       if (!truncated || size <= floor || node.overflow === 'ellipsis') break;
       size = Math.max(floor, size * .92);
@@ -150,6 +150,7 @@
       ctx.save();
       const lineP = progress(frame, node, index, rows.length);
       const effect = node.effect;
+      const inheritedOpacity = palette.inheritOpacity ? ctx.globalAlpha : 1;
       let baseline = row.baseline;
       if (effect === 'rise' || effect === 'line') baseline += (1 - ease(lineP)) * step * .55;
       if (effect === 'rise') {
@@ -157,9 +158,9 @@
         ctx.rect(box.x, row.baseline - row.ascent - 1, box.width, row.ascent + row.descent + 3);
         ctx.clip();
       }
-      if (['rise', 'line', 'echo'].includes(effect)) ctx.globalAlpha = ease(lineP);
-      if (effect === 'tracking' && !('letterSpacing' in ctx)) ctx.globalAlpha = ease(p);
-      if (effect === 'suspense') ctx.globalAlpha = lineP ** 2;
+      if (['rise', 'line', 'echo'].includes(effect)) ctx.globalAlpha = inheritedOpacity * ease(lineP);
+      if (effect === 'tracking' && !('letterSpacing' in ctx)) ctx.globalAlpha = inheritedOpacity * ease(p);
+      if (effect === 'suspense') ctx.globalAlpha = inheritedOpacity * lineP ** 2;
       const paint = (text, x, styled, width) => {
         font(ctx, node, size, styled && node.spanStyle === 'bold');
         if (effect === 'tracking' && 'letterSpacing' in ctx) {

@@ -1,5 +1,7 @@
 # PHASE 06 — Professionally Designed Shot Library and Composition Components
 
+> **Current governance applies.** Follow the [master independent ChatGPT approval policy](00_MASTER_RESEARCH_ARCHITECTURE_AND_STOP_RULES.md#independent-chatgpt-quality-approval) and [review handoff](PHASE_REVIEW_HANDOFF.md). ChatGPT reviews intermediate phases. The owner personally accepts the complete product at final release and separately authorizes publication, PRs, merges, deployment and each subsequent phase. Earlier prompts or status strings in this document are superseded wherever they conflict with that policy.
+
 **Project:** AnyConverter Creative Studio — Visual Quality Programme  
 **Scope:** Visual design, creative composition, editing and visual evidence only  
 **Sequence:** 6 of 16  

@@ -646,6 +646,6 @@
     return resolved;
   }
 
-  root.StudioLayoutComposition = { render, captionTiming, text };
+  root.StudioLayoutComposition = { render, captionTiming, text, drawCaptionPattern, drawMotionLayer };
   if (typeof module !== 'undefined') module.exports = root.StudioLayoutComposition;
 })(typeof window === 'undefined' ? globalThis : window);

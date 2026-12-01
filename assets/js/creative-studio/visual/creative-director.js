@@ -472,7 +472,7 @@
 
       const gallery = typeof window !== 'undefined' && window.StudioShotComposition;
       const composition = gallery && gallery.dataFor(activeShot);
-      if (composition) return gallery.render(ctx, activeShot, composition, shotLocalFrame, width, height, options);
+      if (composition) return gallery.render(ctx, activeShot, composition, shotLocalFrame, width, height, { ...options, absoluteFrame: f, fps: project.fps, locale: project.locale });
 
       const layout = activeShot.customData?.layout;
       if (layout?.version === 1) {

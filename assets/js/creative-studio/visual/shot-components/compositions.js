@@ -8,9 +8,9 @@
     const shape = (id, box, glyph, color = 'accent', z = 0) => add(id, 'shape', box, { glyph, color, z });
     const media = (id, box, glyph, z = 1) => add(id, 'media', box, { glyph, color: 'accent', z });
     const line = (id, box) => shape(id, box, 'rule');
-    const section = [7, 8, 86, 8];
+    const section = [7, 7, 86, 11];
     const title = [7, 17, 86, 15];
-    const caption = [7, 87, 86, 8];
+    const caption = [7, 86, 86, 12];
     const center = (id, box, size, color) => text(id, box, size, color, 'center');
     const side = mobile ? [15, 38, 70, 43] : [57, 13, 36, 69];
 
@@ -23,10 +23,10 @@
       const hook = pattern === 'number';
       text('title', section, 27);
       if (hook) shape('burst', [7, 12, 86, 52], 'rings', 'shade');
-      else line('baseline', [7, 63, 86, .55]);
-      text('value', [7, 18, 86, 43], hook ? 205 : 174, 'accent', hook ? 'center' : 'left');
-      text('unit', [8, 65, 84, 10], 34, 'ink', hook ? 'center' : 'left');
-      text('source', [8, 76, 84, 8], 23, 'muted', hook ? 'center' : 'left');
+      else line('baseline', [7, mobile ? 56 : 60, 86, .55]);
+      text('value', mobile ? [7, 20, 86, 35] : [7, 19, 86, 40], hook ? 205 : 174, 'accent', hook ? 'center' : 'left');
+      text('unit', mobile ? [8, 58, 84, 9] : [8, 61, 84, 10], 34, 'ink', hook ? 'center' : 'left');
+      text('source', mobile ? [8, 68, 84, 15] : [8, 72, 84, 11], mobile ? 33 : 29, 'muted', hook ? 'center' : 'left');
     } else if (pattern === 'process' || pattern === 'steps' || pattern === 'timeline') {
       const timeline = pattern === 'timeline';
       const steps = pattern === 'steps';
@@ -89,14 +89,14 @@
       center('item1', [8, 67, 36, 13], 31);
       center('item2', [56, 67, 36, 13], 31);
     } else if (pattern === 'cta') {
-      shape('stamp', [31, 7, 38, 28], 'arrow');
+      shape('stamp', [38, 12, 24, 18], 'arrow');
       center('title', [7, 32, 86, 27], 81);
       shape('action-plate', [20, 64, 60, 15], 'panel', 'accent');
       center('action', [23, 65, 54, 13], 31, 'dark');
     } else if (pattern === 'corridor' || pattern === 'silhouette' || pattern === 'shadow') {
       shape('set', [0, 0, 100, 85], pattern === 'shadow' ? 'beam' : 'corridor');
       if (pattern !== 'corridor') media('character', [39, 15, 28, 68], 'silhouette', 2);
-      if (pattern === 'shadow') media('prop', [64, 50, 17, 28], 'key', 3);
+      if (pattern === 'shadow') media('prop', [62, 39, 29, 37], 'key', 3);
       text('title', [7, 8, 86, 15], 51);
     } else {
       const reaction = pattern === 'reaction';

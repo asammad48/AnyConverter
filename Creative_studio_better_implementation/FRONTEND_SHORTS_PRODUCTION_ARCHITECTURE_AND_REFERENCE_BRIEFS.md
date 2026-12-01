@@ -1,5 +1,7 @@
 # AnyConverter Visual Studio — Browser-Only Short-Form Production Architecture (V2)
 
+> **Current governance applies.** Follow the [master independent ChatGPT approval policy](00_MASTER_RESEARCH_ARCHITECTURE_AND_STOP_RULES.md#independent-chatgpt-quality-approval) and [review handoff](PHASE_REVIEW_HANDOFF.md). ChatGPT reviews intermediate phases. The owner personally accepts the complete product at final release and separately authorizes publication, PRs, merges, deployment and each subsequent phase. Earlier prompts or status strings in this document are superseded wherever they conflict with that policy.
+
 **This is not a server implementation request and not a one-shot command.** Use the master roadmap and individual phase specs; do not implement past the current owner-authorized phase.
 
 ## Planned AI-guided Blender extension

@@ -1,5 +1,7 @@
 # AnyConverter Creative Studio — 16 Phases + Browser-Native Short-Form Studio (Complete V2)
 
+> **Current governance applies.** Follow the [master independent ChatGPT approval policy](00_MASTER_RESEARCH_ARCHITECTURE_AND_STOP_RULES.md#independent-chatgpt-quality-approval) and [review handoff](PHASE_REVIEW_HANDOFF.md). ChatGPT reviews intermediate phases. The owner personally accepts the complete product at final release and separately authorizes publication, PRs, merges, deployment and each subsequent phase. Earlier prompts or status strings in this document are superseded wherever they conflict with that policy.
+
 **All 16 original phase scopes are preserved and extended. Read README and MASTER before Phase 01. No push until owner-finalized phase + explicit push permission.**
 
 [Phase 17 — AI-Guided Blender Production](17_AI_GUIDED_BLENDER_PRODUCTION.md) is a separately authorized extension after the original 16-phase program. Use the individual roadmap files for the current Blender handoff notes.

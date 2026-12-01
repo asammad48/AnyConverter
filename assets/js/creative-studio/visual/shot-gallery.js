@@ -23,6 +23,23 @@
     accent: ['Accent color', 'Color de acento', 'Accentfarve'],
     count: ['matching shots', 'planos encontrados', 'matchende klip'],
     append: ['Add to current sequence', 'Añadir a la secuencia actual', 'Føj til den aktuelle sekvens'],
+    panel: ['Panel', 'Panel', 'Felt'],
+    axis: ['Axis', 'Eje', 'Akse'],
+    join: ['Connector', 'Conector', 'Forbindelse'],
+    set: ['Set', 'Escenario', 'Scenografi'],
+    stage: ['Stage', 'Escena', 'Scene'],
+    stamp: ['Arrow', 'Flecha', 'Pil'],
+    mark: ['Quote mark', 'Comillas', 'Citattegn'],
+    burst: ['Rings', 'Anillos', 'Ringe'],
+    orbit: ['Orbit', 'Órbita', 'Bane'],
+    underline: ['Underline', 'Subrayado', 'Understregning'],
+    baseline: ['Baseline', 'Línea base', 'Grundlinje'],
+    links: ['Branches', 'Ramas', 'Grene'],
+    'action-plate': ['Action plate', 'Panel de acción', 'Handlingsfelt'],
+    shapeFill: ['Shape color', 'Color de forma', 'Formfarve'],
+    overflow: ['Text shortened in preview', 'Texto recortado en la vista previa', 'Tekst forkortet i forhåndsvisningen'],
+    timeWarning: ['Caption needs a longer reading hold', 'El subtítulo necesita más tiempo', 'Underteksten kræver længere læsetid'],
+    geometryWarning: ['Layer extends outside its safe lane', 'La capa supera su zona segura', 'Laget går uden for det sikre område'],
     title: ['Title', 'Título', 'Titel'],
     caption: ['Caption', 'Subtítulo', 'Undertekst'],
     value: ['Value', 'Valor', 'Værdi'],
@@ -70,7 +87,7 @@
       this.mobile.hidden = false;
       for (const button of [this.opener, this.mobile]) {
         button.textContent = this.tr('open');
-        button.addEventListener('click', () => this.open());
+        button.addEventListener('click', () => this.open(button));
       }
       this.thumbnails = new Map();
     }
@@ -90,7 +107,8 @@
       return label;
     }
 
-    open() {
+    open(launcher) {
+      this.launcher = launcher;
       if (!this.dialog) this.build();
       const galleryActive = this.app.project.visualDirection === 'shot-gallery';
       this.target.options[0].disabled = galleryActive;
@@ -105,6 +123,10 @@
       const heading = make('h2', '', this.tr('open'));
       heading.id = 'cs-shot-gallery-title';
       dialog.setAttribute('aria-labelledby', heading.id);
+      dialog.addEventListener('close', () => {
+        if (!this.committed) this.launcher?.focus();
+        this.committed = false;
+      });
       const close = make('button', 'cs-btn', this.tr('close'));
       close.type = 'button';
       close.addEventListener('click', () => dialog.close());
@@ -147,11 +169,20 @@
       document.body.append(dialog);
     }
 
+    description(entry) {
+      return entry.translations[this.locale - 1]?.[0] || entry.description;
+    }
+
+    defaults(entry) {
+      return { ...entry.defaults, ...entry.translations[this.locale - 1]?.[1] };
+    }
+
     results() {
-      const query = this.search.value.trim().toLocaleLowerCase();
+      const searchText = value => value.normalize('NFD').replace(/\p{Mark}/gu, '').toLocaleLowerCase().trim();
+      const query = searchText(this.search.value);
       const purpose = this.purpose.value;
       const entries = registry.entries.filter(entry => (purpose === 'all' || entry.purpose === purpose) &&
-        [entry.id, ...entry.names, entry.description, this.tr(entry.purpose)].join(' ').toLocaleLowerCase().includes(query));
+        searchText([entry.id, ...entry.names, this.description(entry), this.tr(entry.purpose), ...Object.values(this.defaults(entry))].join(' ')).includes(query));
       this.observer.disconnect();
       this.list.replaceChildren();
       this.status.textContent = entries.length ? entries.length + ' ' + this.tr('count') : this.tr('empty');
@@ -165,22 +196,29 @@
         canvas.dataset.shot = entry.id;
         canvas.setAttribute('aria-hidden', 'true');
         button.append(canvas, make('strong', '', entry.names[this.locale]), make('span', '', this.tr(entry.purpose)));
-        button.title = this.locale === 0 ? entry.description : this.tr(entry.purpose);
+        button.title = this.description(entry);
         button.addEventListener('click', () => this.insert(entry));
         this.list.append(button);
         this.observer.observe(canvas);
       }
     }
 
-    thumbnail(canvas, intent) {
+    characterMotion(gallery) {
+      return gallery.children.some(node => ['parrot', 'reaction'].includes(node.glyph))
+        ? { version: 1, puppet: 'parrot', layers: [] } : undefined;
+    }
+
+    async thumbnail(canvas, intent) {
       const ctx = canvas.getContext('2d');
       if (!this.thumbnails.has(intent)) {
         const sample = make('canvas');
         sample.width = canvas.width;
         sample.height = canvas.height;
-        const gallery = registry.create({ intent });
+        const gallery = registry.create({ intent, content: this.defaults(registry.get(intent)) });
+        const motion = this.characterMotion(gallery);
+        if (motion) await root.StudioPuppet.prepare().catch(() => {});
         root.CreativeDirector.renderFrame(sample.getContext('2d'), {
-          shots: [{ startFrame: 0, durationFrames: 150, customData: { gallery } }]
+          shots: [{ startFrame: 0, durationFrames: 150, customData: { gallery, motion } }]
         }, 75, 150, sample.width, sample.height);
         this.thumbnails.set(intent, sample);
       }
@@ -192,17 +230,20 @@
       if (this.target.value === 'sequence') app.switchArtDirection('shot-gallery');
       const { width, height } = app.project.canvas;
       const durationFrames = Math.round(entry.holdSeconds * app.fps);
-      const gallery = registry.create({ intent: entry.id, aspect: composition.aspectFor(width, height), durationFrames });
+      const content = this.defaults(entry);
+      const gallery = registry.create({ intent: entry.id, content, aspect: composition.aspectFor(width, height), durationFrames });
       app.project.shots ||= [];
       const shot = new root.ReferenceShot({
         id: 'shot-' + crypto.randomUUID(), title: entry.names[this.locale], purpose: entry.purpose,
-        headline: entry.defaults.title, subhead: entry.defaults.caption, durationFrames,
-        artDirection: 'shot-gallery', customData: { gallery }
+        headline: content.title, subhead: content.caption, durationFrames,
+        artDirection: 'shot-gallery', customData: { gallery, motion: this.characterMotion(gallery) }
       });
       app.project.shots.push(shot);
+      if (shot.customData.motion) app.prepareMotionAssets();
       app.retimeTransitions();
       app.updateShotSelectOptions();
       app.selectShot(app.project.shots.length - 1);
+      this.committed = true;
       this.dialog.close();
       this.host.open = true;
       if (matchMedia('(max-width: 1024px)').matches) app.dom.sidebarRight?.classList.add('mobile-open');
@@ -213,6 +254,7 @@
       node.value = registry.clean(value, registry.limit(node.id));
       if (node.id === 'title') shot.headline = node.value;
       if (node.id === 'caption') shot.subhead = node.value;
+      if (this.app.typographyEditor?.track === node.id) this.app.typographyEditor.sync();
     }
 
     sync() {
@@ -250,6 +292,9 @@
         app.render();
       });
       this.host.append(this.label(this.tr('accent'), accent));
+      this.warnings = make('p', 'cs-gallery-status');
+      this.warnings.setAttribute('role', 'status');
+      this.host.append(this.warnings);
       for (const node of data.children) {
         if (node.type === 'text') {
           const field = make('textarea', 'cs-input');
@@ -265,9 +310,19 @@
             app.updateMotionTimeline(app.totalFrames);
             app.render();
           });
-          this.host.append(this.label(this.name(node.id), field));
+          this.host.append(this.label(this.name(node.id) + ' · ' + registry.limit(node.id), field));
         }
         if (node.type === 'media') this.media(node, data);
+        if (node.type === 'shape') {
+          const fill = make('input');
+          fill.type = 'color';
+          fill.value = node.fill || data.palette[node.color] || data.palette.accent;
+          fill.addEventListener('input', () => {
+            node.fill = fill.value;
+            app.render();
+          });
+          this.host.append(this.label(this.tr('shapeFill') + ' · ' + this.name(node.id), fill));
+        }
       }
       const audio = make('input');
       audio.type = 'checkbox';
@@ -294,6 +349,16 @@
         app.selectShot(Math.min(index, app.project.shots.length - 1));
       });
       this.host.append(remove);
+    }
+
+    afterRender(resolved) {
+      if (!this.warnings || !resolved?.gallery) return;
+      const notes = resolved.warnings.map(warning => {
+        const kind = { text: 'overflow', timing: 'timeWarning', outside: 'geometryWarning' }[warning.type];
+        return kind ? this.tr(kind) + ' · ' + this.name(warning.roles[0]) : '';
+      }).filter(Boolean);
+      const message = [...new Set(notes)].join('. ');
+      if (this.warnings.textContent !== message) this.warnings.textContent = message;
     }
 
     cue(shot, intent) {

@@ -17,7 +17,7 @@ The current `_renderCanonicalScene()` explicitly draws the debug title/orb/progr
 3. **VisualRecipe is safer than executable AI output.** A strict JSON recipe validates shot IDs, durations, layout, text and asset references; native rules and templates work without AI. A Claude/ChatGPT-produced recipe can be imported after validation but must never execute arbitrary JS.
 4. **Fewer genuinely polished assets beat many generic templates.** Start with a published-quality SaaS vertical slice and then build reusable design systems and component families.
 5. **Maintain visual parity and editability.** What the creator sees in the UI must match decoded video frames, and all source assets, text, timing, and keyframes must survive `.acstudio` reopen. No diagnostic overlays in production.
-6. **Human acceptance is non-negotiable.** Exact frame counts and pixel drift do not determine quality. Use a visual scorecard plus owner viewing and comments.
+6. **Independent review is mandatory.** Review creative quality and technical evidence together. The owner personally accepts the complete product at final release.
 
 ## Six shortcomings from existing exports and direct fixes
 
@@ -58,26 +58,23 @@ The current `_renderCanonicalScene()` explicitly draws the debug title/orb/progr
 
 [Phase 17 — AI-Guided Blender Production](17_AI_GUIDED_BLENDER_PRODUCTION.md) adds a reviewed prompt-to-scene workflow through an optional local Blender add-on. Phases 07, 09 and 12 provide the import, planning and 3D foundations. Phase 17 requires the Phase 16 release-gate review and a separate owner START.
 
-## Contract for each phase
+## Independent ChatGPT quality approval
 
-**DO NOT begin all phases when handed the zip. Execute Phase 01 only.** Every subsequent phase requires a separately sent owner command. AGY must work through implement → live localhost visual QA → repair all issues → regenerate actual video/contact sheet → full project save/reopen/edit/export → owner review → only authorized push → STOP.
+This policy governs every open and future phase. It supersedes earlier instructions that assign intermediate acceptance to the owner or specify different creative thresholds. The owner personally accepts the complete product at the final production release gate.
 
-A complete phase consists of real app UI interaction, independently playable export, narrative contact sheet, source diff, scoped defect register, practical fallback for unsupported browsers, no existing-site regressions, and owner acceptance. Test scripts calling render functions directly are supporting unit evidence, never substitutes for user journeys.
+1. Implement only the explicitly authorized phase. Exercise real production workflows, run regressions against accepted phases, repair all identified phase defects and regenerate affected evidence.
+2. Assemble the [independent review handoff](PHASE_REVIEW_HANDOFF.md) and give ChatGPT access through explicitly authorized GitHub publication or a sanitized review archive. Verify access before treating the evidence as reviewable.
+3. Obtain an independent ChatGPT audit of the exact implementation revision, full source diff, architecture, production workflows, visual evidence, playable media, regressions and integration. AGY's checks and scores are supporting evidence.
+4. Record the independent decision. **PASS** means technically and visually acceptable within scope. **CONDITIONAL PASS** means acceptable with explicit limitations. **REJECT** requires corrections before advancing. **BLOCKED** means evidence or verification capability is insufficient. Unresolved critical or major functional defects, major architectural defects or failed quality thresholds preclude PASS and CONDITIONAL PASS.
+5. Publication, PR creation, merging, deployment and starting another phase each require separate explicit owner authorization. An independent decision grants none of these. Use local branches and commits during implementation and repair. If the owner authorizes publishing evidence for review, publish only the authorized scope.
+6. At final release, require the independent audit, personal owner acceptance of the complete product and separate deployment authorization.
 
-## Mandatory git, approval, and phase-isolation policy
+### Quality gates
 
-**NO REMOTE PUSH DURING IMPLEMENTATION OR REPAIR OF THIS PHASE.** This is explicit owner instruction and overrides earlier prompts that said to push after testing.
-
-1. Work exclusively on a local visual-quality feature branch derived from `feat/creative-studio-recovery`. Do **not** work directly on `main` or modify the base branch unnecessarily. Name suggestion: `feat/creative-studio-visual-quality` (local until approved).
-2. Local saves, working-tree changes and **local commits** are permitted for safety checkpoints. Do **not** run `git push`, create a remote PR, merge branches, deploy or trigger production publishing during an unfinished phase.
-3. Do **not** push just because automated tests or AGY's own visual review passed. The owner must **see and approve the actual video/still evidence and explicitly authorize a push for the finalized phase**. Approval to proceed to the next phase is also separate; never infer it.
-4. Return a phase report with `AWAITING_OWNER_VISUAL_APPROVAL` and a list of exact files changed. The owner may provide corrections; implement **all** feedback within the same phase, repeat export + QA and request re-review.
-5. Only after explicit owner authorization may AGY push the approved phase's local commit(s) to the designated feature branch. **Never push partially complete or rejected phase work.** Still do not merge to `main` or deploy without separate explicit approval.
-6. **STOP after the approved phase.** Start phase N+1 only when the owner explicitly sends a new instruction. A zip containing all phases is NOT authorization to run them all.
-7. No code changes outside Creative Studio visuals and directly necessary shared adapters without written justification. Preserve old public URLs, EN/ES/DA, sitemap, and existing tool functionality.
-
-**Owner feedback protocol:** `PHASE NN: REJECTED — [specific visual or functional faults]. Repair all in the same phase. Do not push or advance.` / `PHASE NN: APPROVED FOR PUSH — push only finalized phase changes, then stop.` / `PHASE NN+1: START — implement the next phase only.`
-
+- Phase creative target **90/100**. Final production target **95/100**. Every applicable category must reach **80%** of its maximum. Explain exclusions and reweight fairly. Scores must reflect genuine improvements.
+- Zero unresolved critical or major functional defects and zero unresolved major architectural defects.
+- Controls must affect the advertised behavior. Evidence must demonstrate real reusable functionality through production workflows. Preserve audio, assets, editable properties and animations across save, reopen and export, and visibly report unsupported behavior or loss.
+- Extend the unified composition architecture and reuse previously accepted typography, motion, layout, character, transition and media services. Maintain frontend-first processing, zero managed backend, zero platform-funded AI and the existing licensing and dependency constraints.
 
 ## Project invariants and anti-simulation rules
 
@@ -91,7 +88,7 @@ A complete phase consists of real app UI interaction, independently playable exp
 - Accessibility, EN/ES/DA localization and three aspect ratios must be considered from the beginning; later phases deepen the implementation.
 
 
-## Visual quality rubric (owner-led, not automatically certifiable)
+## Independent visual quality rubric
 
 | Category | Maximum |
 |---|---:|
@@ -106,7 +103,7 @@ A complete phase consists of real app UI interaction, independently playable exp
 | Brand coherence and overall consistency | 5 |
 | **Total** | **100** |
 
-A phase is eligible for approval at **80/100 minimum overall**, with no dimension below **60% of its maximum**. “Not applicable” categories must be explicitly documented and reweighted fairly, never silently awarded full points. Even a passing score does **not** replace the owner's visual approval. Record what is visibly weak and repair it before any push.
+The independent reviewer applies the quality gates above to this rubric and explains each score and each applicable limitation.
 
 
 ## Visual benchmarks for the completed programme
@@ -174,10 +171,10 @@ Visual score breakdown: ...
 P0/P1/P2 and visual defects: ...
 Changes needed to clear gate: ...
 Exact changed source files: ...
-STOP: Awaiting owner feedback.
+STOP: Awaiting independent ChatGPT review and separate owner authorization for any gated action.
 ```
 
-If owner rejects, AGY must respond to **all** reported visual defects within the same phase and repeat every affected check, with no push. If owner approves a phase, that still does not independently authorize next-phase implementation or deployment.
+If ChatGPT rejects the phase, repair all reported defects within the same phase and repeat affected checks before re-review. Owner authorization remains separate for publication, advancement and deployment.
 
 ## Startup prompt — deliver ONLY Phase 01 first
 
@@ -186,8 +183,8 @@ AGY — read 00_MASTER_RESEARCH_ARCHITECTURE_AND_STOP_RULES.md and 01_VISUAL_BAS
 Implement PHASE 01 ONLY. The previous outputs look like engineering tests, not publishable videos.
 Build one real 20–25s premium SaaS film with five purposeful shots and a documented original visual direction.
 Use the actual Creative Studio browser UI, export real media, assemble a before/after contact sheet,
-test edit/reopen/export and fix all defects. Return complete evidence for the owner to view.
-DO NOT PUSH ANY CODE before the owner explicitly accepts final Phase 01 and authorizes that push.
+test edit/reopen/export and fix all defects. Prepare accessible evidence for independent ChatGPT review.
+Obtain explicit owner authorization before publishing any source or evidence to GitHub.
 Do not merge, deploy or start Phase 02. End with PHASE 01: AWAITING_OWNER_VISUAL_APPROVAL.
 ```
 
@@ -271,14 +268,9 @@ This amendment **extends and does not replace** the original 16 phase scopes abo
 7. **No hidden financial dependency:** no AnyConverter server, new SaaS fees, compulsory API key, server-saved user videos, silent model downloads or Remotion license purchase.
 8. **Public content quality:** no engineering text, frame counts, frame counter overlays, stock/demo watermark, generic orb or filler geometry. Each shot must convey an idea, emotion, cause or payoff.
 
-## Phase-by-phase owner decision and STOP contract
+## Phase isolation and release controls
 
-- Begin **Phase 01 only**. AGY may read all 16 and plan dependencies but not implement the next phase.
-- Use local working branch. **NO `git push` or remote PR, remote branch creation, merge, deploy, CDN upload or code publishing until the owner first reviews and finalizes the current phase and then explicitly says 'APPROVED FOR PUSH'.** Local commits allowed.
-- AGY may show local evidence through the established review channel, but if a file cannot be physically viewed by the owner, the phase is *not approved*; arrange actual playable accessible proof within existing review environment without pushing source code.
-- If owner critiques ten defects, reproduce and fix all ten in same phase, regenerate every affected proof and run all regressions before one new handoff. No one-defect-at-a-time response unless safety demands it.
-- Owner approval to push phase N is not approval to merge, deploy or start phase N+1. AGY stops after each phase even if its own QA passes.
-- **Never label a phase PASS FOR PRODUCTION based only on ffprobe frame counts, generically worded reports or screenshots from a custom test renderer.** Human visual acceptance of authentic artifacts is required.
+Follow [Independent ChatGPT quality approval](#independent-chatgpt-quality-approval) and the [review handoff](PHASE_REVIEW_HANDOFF.md). Only the owner authorizes publication, PR creation, merging, deployment or another START. Final release also requires the owner's personal acceptance.
 
 ## Research links — primary resources, re-verify versions/licensing at implementation time
 

@@ -81,7 +81,7 @@
       this.button('apply-action', ['Add action', 'Añadir acción', 'Tilføj handling'], () => this.apply(true));
       this.button('replace-action', ['Replace selected action', 'Reemplazar acción', 'Erstat valgt handling'], () => this.apply(true, true));
       this.button('remove-action', ['Remove selected action', 'Eliminar acción', 'Fjern valgt handling'], () => {
-        const clips = this.layers().find(layer => layer.id === 'puppet')?.actions;
+        const clips = this.layers().find(layer => layer.id === this.actionTarget())?.actions;
         if (clips && this.actionIndex >= 0) clips.splice(this.actionIndex, 1);
         this.actionIndex = -1;
         this.refresh();
@@ -164,12 +164,23 @@
       return this.app.project.shots?.[this.app.activeShotIndex];
     }
 
+    gallery() {
+      return root.StudioShotComposition?.dataFor(this.shot());
+    }
+
+    actionTarget() {
+      const gallery = this.gallery();
+      if (!gallery) return 'puppet';
+      const child = gallery.children.find(node => node.id === this.target);
+      return child && !child.assetId && ['parrot', 'reaction'].includes(child.glyph) ? child.id : null;
+    }
+
     layers(create = false) {
       const shot = this.shot();
       if (!shot) return [];
       if (create) {
         const data = shot.customData ||= {};
-        data.layout ||= { version: 1, preset: ({ 'character-comedy': 'dialogue', 'minimal-suspense': 'silhouette' })[shot.artDirection] || 'hero', blocks: {} };
+        if (!data.gallery) data.layout ||= { version: 1, preset: ({ 'character-comedy': 'dialogue', 'minimal-suspense': 'silhouette' })[shot.artDirection] || 'hero', blocks: {} };
         if (entryIds.includes(this.target)) {
           data.layout.preset = 'hero';
           data.typography ||= { version: 1 };
@@ -199,9 +210,10 @@
       const start = Math.min(shot.durationFrames - 1, Math.max(0, Math.round(Number(this.fields.start.value))));
       const duration = Math.max(1, Math.min(shot.durationFrames - start - (action ? 0 : 1), 3600, Math.round(Number(this.fields.duration.value))));
       if (!action && !this.fields.preset.value) return;
+      if (action && !this.actionTarget()) return;
       if (action) {
         const puppet = root.StudioPuppet;
-        const previous = this.layers().find(item => item.id === 'puppet')?.actions || [];
+        const previous = this.layers().find(item => item.id === this.actionTarget())?.actions || [];
         const clip = { name: this.fields.action.value, start, duration: Math.min(duration, shot.durationFrames - start) };
         const next = puppet.editActions(previous, clip, replace ? this.actionIndex : -1);
         if (!next) {
@@ -213,11 +225,11 @@
         this.pendingActions = next;
         this.actionIndex = next.indexOf(clip);
       }
-      if (action) this.target = 'puppet';
+      if (action) this.target = this.actionTarget();
       const layer = this.layer(true);
       if (action) {
         shot.customData.motion.puppet = 'parrot';
-        if (!['dialogue', 'character-right', 'character-center', 'reaction'].includes(shot.customData.layout.preset)) {
+        if (!shot.customData.gallery && !['dialogue', 'character-right', 'character-center', 'reaction'].includes(shot.customData.layout.preset)) {
           shot.customData.layout.preset = 'dialogue';
         }
         root.StudioPuppet.prepare().then(() => this.app.render()).catch(error => this.showError(error));
@@ -276,7 +288,7 @@
       if (!this.shot() || !input.validity.valid) return;
       if (id === 'action-clip') {
         this.actionIndex = Number(input.value);
-        const clip = this.layers().find(layer => layer.id === 'puppet')?.actions?.[this.actionIndex];
+        const clip = this.layers().find(layer => layer.id === this.actionTarget())?.actions?.[this.actionIndex];
         if (clip) {
           this.fields.start.value = clip.start;
           this.fields.duration.value = clip.duration;
@@ -364,7 +376,10 @@
       f.duration.max = Math.max(1, Math.min(3600, max + 1 - Number(f.start.value)));
       f.start.value = Math.min(max, Number(f.start.value));
       f.duration.value = Math.min(Number(f.duration.max), Number(f.duration.value));
-      f.layer.replaceChildren(...Object.keys(labels).concat(entryIds).map(id => new Option(this.name(id), id)));
+      const gallery = this.gallery();
+      const ids = gallery ? [...gallery.children.map(node => node.id), 'group', 'group-inner'] : Object.keys(labels).concat(entryIds);
+      if (!ids.includes(this.target)) this.target = ids[0];
+      f.layer.replaceChildren(...ids.map(id => new Option(gallery && !id.startsWith('group') ? this.app.shotGallery.name(id) : this.name(id), id)));
       f.layer.value = this.target;
       const supported = this.supported();
       const explanation = this.tr(['This property or preset does not render on the selected layer.',
@@ -386,19 +401,21 @@
       f['add-track'].title = f.apply.title = explanation;
       if (!supported.length) this.feedback.textContent = explanation;
       else if (this.feedback.textContent === explanation) this.feedback.textContent = '';
-      const clips = this.layers().find(layer => layer.id === 'puppet')?.actions || [];
+      const clips = this.layers().find(layer => layer.id === this.actionTarget())?.actions || [];
       f['action-clip'].replaceChildren(new Option(this.tr(['New action', 'Nueva acción', 'Ny handling']), -1),
         ...clips.map((clip, i) => new Option(this.name(clip.name) + ' · ' + clip.start + '–' + (clip.start + clip.duration - 1), i)));
       if (!(this.actionIndex >= 0 && this.actionIndex < clips.length)) this.actionIndex = -1;
       f['action-clip'].value = this.actionIndex;
-      f['replace-action'].disabled = f['remove-action'].disabled = this.actionIndex < 0;
+      f.action.disabled = f['action-clip'].disabled = f['apply-action'].disabled = !this.actionTarget();
+      f['replace-action'].disabled = f['remove-action'].disabled = !this.actionTarget() || this.actionIndex < 0;
       const layer = this.layer();
       f.parent.replaceChildren(new Option(this.tr(['None', 'Ninguno', 'Ingen']), ''),
         ...['group', 'group-inner'].filter(id => id !== this.target &&
           !graph.chain(new Map(this.layers().map(layer => [layer.id, layer])), id).some(layer => layer.id === this.target))
           .map(id => new Option(this.name(id), id)));
       f.parent.value = layer?.parentId || '';
-      f.parent.disabled = this.target === 'camera';
+      f.parent.disabled = this.target === 'camera' || Boolean(gallery && this.target === 'caption');
+      f.parent.title = f.parent.disabled ? explanation : '';
       f['clip-intent'].checked = Boolean(layer?.clipIntent);
       f.offset.value = layer?.offset || 0;
       f.stagger.value = layer?.stagger || 0;

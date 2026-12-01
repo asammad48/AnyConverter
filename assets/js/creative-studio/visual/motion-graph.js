@@ -40,6 +40,13 @@
 
   function supported(id, shot) {
     const data = shot?.customData;
+    if (data?.gallery) {
+      if (['group', 'group-inner'].includes(id)) return transforms;
+      const child = root.StudioShotRegistry?.read(data.gallery)?.children.find(node => node.id === id);
+      if (!child) return [];
+      const rig = data.motion?.puppet === 'parrot' && !child.assetId && ['parrot', 'reaction'].includes(child.glyph);
+      return [...transforms, ...(child.type === 'media' ? [] : ['color', 'underline']), ...(rig ? extras.puppet : [])];
+    }
     const layout = data?.layout?.preset;
     const kind = id?.startsWith('entry-') ? 'entry' : id?.startsWith('group') ? 'group' : id;
     if (!Object.hasOwn(extras, kind)) return [];
@@ -148,7 +155,7 @@
         }
       }
       const puppet = root.StudioPuppet;
-      const action = layer.id === 'puppet' ? puppet?.sampleAction(layer.actions, localFrame, sample) : null;
+      const action = (layer.id === 'puppet' || ['character', 'reply'].includes(layer.id) && graph.puppet === 'parrot') ? puppet?.sampleAction(layer.actions, localFrame, sample) : null;
       if (action) {
         state.action = action.name;
         // Add relative performance motion to independently authored base tracks.

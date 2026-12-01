@@ -2276,3 +2276,13 @@ Named puppet actions are saved as separate bounded scene clips. New overlaps are
 ## Creative Studio Phase 06 shot composition
 
 Library shots use versioned editable children in the existing cinematic shot archive format. Geometry reflows from stable layer identities according to canvas aspect. The gallery delegates rendering to the existing canonical evaluator. Raster replacements are decoded as stills and stored by hash with the project. Phase 05 scheduling supplies cut and sample timing for optional shot-local sound cues.
+
+
+## Phase 06 shared renderer integration
+
+The gallery determines responsive intent staging and maps stable child IDs to the shared text and motion evaluators. An authored track or active named action takes precedence over a child’s built-in entrance. The Phase 04 parrot atlas is shared across gallery archetypes. Archive identity and reference validation remain deterministic.
+
+
+## Independent Creative Studio review
+
+ChatGPT independently audits each phase and the final release. AGY verification is supporting evidence. The owner retains final production acceptance and separate authorization for publication, PRs, merges, deployment and each subsequent START. [Governing policy](../Creative_studio_better_implementation/00_MASTER_RESEARCH_ARCHITECTURE_AND_STOP_RULES.md#independent-chatgpt-quality-approval)

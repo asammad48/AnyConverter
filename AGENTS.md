@@ -68,6 +68,10 @@ At the conclusion of each task:
 
 ---
 
+## Creative Studio phase governance
+
+Use the [master independent ChatGPT approval policy](Creative_studio_better_implementation/00_MASTER_RESEARCH_ARCHITECTURE_AND_STOP_RULES.md#independent-chatgpt-quality-approval) and [review handoff procedure](Creative_studio_better_implementation/PHASE_REVIEW_HANDOFF.md) for all Creative Studio phases. The owner personally accepts the final product and separately authorizes publication, PRs, merges, deployment and subsequent phases.
+
 ## 4. Workflows
 
 ### Workflow 1: SEO-REDESIGN

@@ -1,5 +1,7 @@
 # AGY — Phase Repair, Approval and Push Commands
 
+> **Current governance applies.** Follow the [master independent ChatGPT approval policy](00_MASTER_RESEARCH_ARCHITECTURE_AND_STOP_RULES.md#independent-chatgpt-quality-approval) and [review handoff](PHASE_REVIEW_HANDOFF.md). ChatGPT reviews intermediate phases. The owner personally accepts the complete product at final release and separately authorizes publication, PRs, merges, deployment and each subsequent phase. Earlier prompts or status strings in this document are superseded wherever they conflict with that policy.
+
 ## Rule of engagement
 
 AGY runs one visual phase at a time. The owner may reject a phase as many times as needed. The agent MUST fix all issues in that SAME phase, regenerate evidence and stop. **NO `git push` until the owner explicitly finalizes the phase and authorizes push.** No merges or deployments without separate owner approval.

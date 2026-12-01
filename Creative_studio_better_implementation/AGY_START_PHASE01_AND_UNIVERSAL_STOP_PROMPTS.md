@@ -1,5 +1,7 @@
 # AGY — V2 Browser Creative Production: Copy-Ready Master Instruction
 
+> **Current governance applies.** Follow the [master independent ChatGPT approval policy](00_MASTER_RESEARCH_ARCHITECTURE_AND_STOP_RULES.md#independent-chatgpt-quality-approval) and [review handoff](PHASE_REVIEW_HANDOFF.md). ChatGPT reviews intermediate phases. The owner personally accepts the complete product at final release and separately authorizes publication, PRs, merges, deployment and each subsequent phase. Earlier prompts or status strings in this document are superseded wherever they conflict with that policy.
+
 ```text
 AGY / ANTIGRAVITY, read the entire updated AnyConverter 16-phase V2 pack. The original 16-phase visual-quality plan is unchanged. Each phase also contains a mandatory V2 addendum applying the actual source Short production stack: Blender-prepared character poses/glTF, Remotion-quality native composition, browser Kokoro if supported, Web Audio sound design, a validated timeline.json, and existing WebCodecs output.
 

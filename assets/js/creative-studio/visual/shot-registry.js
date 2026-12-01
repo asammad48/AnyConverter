@@ -10,7 +10,7 @@
     ['feature', 'explain', ['Feature stack', 'Funciones', 'Funktioner'], 'Show capabilities next to the product visual.', 'Format controls', { item0: 'Common file types', item1: 'Download the result', caption: 'Keep the output ready for its next destination.' }, 'media flank', 6, 'drift'],
     ['before', 'proof', ['Before / after', 'Antes / después', 'Før / efter'], 'Show one transformation on two plates.', 'A file, transformed', { label0: 'BEFORE', label1: 'AFTER', item0: 'Raw rows', item1: 'Structured records', caption: 'The same information, ready for another tool.' }, 'paired plates', 5, 'sequence'],
     ['comparison', 'proof', ['Comparison', 'Comparación', 'Sammenligning'], 'Compare two options on equal footing.', 'Choose your output', { label0: 'CSV', label1: 'JSON', item0: 'Rows and columns', item1: 'Nested records', caption: 'Choose the structure the destination expects.' }, 'balanced columns', 5, 'rise'],
-    ['quote', 'story', ['Quote', 'Cita', 'Citat'], 'Pause to give an attributed statement space.', '“Form follows function.”', { source: 'Louis Sullivan, 1896', caption: 'Let the job determine the format.' }, 'oversized quotation', 5, 'hold'],
+    ['quote', 'story', ['Quote', 'Cita', 'Citat'], 'Pause to give an attributed statement space.', '“Form ever follows function.”', { source: 'Louis Sullivan, 1896', caption: 'Let the job determine the format.' }, 'oversized quotation', 5, 'hold'],
     ['diagram', 'explain', ['Explainer diagram', 'Diagrama explicativo', 'Forklarende diagram'], 'Show one source branching into two outputs.', 'One source, two routes', { item0: 'Source', item1: 'Spreadsheet', item2: 'Application', caption: 'The destination determines the route.' }, 'center branch', 5, 'sequence'],
     ['product', 'explain', ['Product mockup', 'Maqueta de producto', 'Produktmodel'], 'Put a single interface in focus.', 'See the result', { caption: 'Check the preview before sharing.' }, 'center screen', 5, 'drift'],
     ['timeline', 'explain', ['Timeline', 'Cronología', 'Tidslinje'], 'Mark milestones along an editorial time axis.', 'The handoff', { marker0: '09:00', marker1: '09:10', marker2: '09:20', item0: 'Collect', item1: 'Review', item2: 'Deliver', caption: 'Three moments in a handoff.' }, 'time axis', 5, 'sequence'],
@@ -27,6 +27,28 @@
     ['silhouette', 'suspense', ['Ominous silhouette', 'Silueta ominosa', 'Truende silhuet'], 'Hold on an unreadable figure.', 'Someone is there', { caption: 'The figure waits at the end of the hall.' }, 'figure against depth', 5, 'hold'],
     ['shadow', 'suspense', ['Shadow reveal', 'Revelación en la sombra', 'Afsløring i skyggen'], 'Let the light expose a hidden prop.', 'Something catches the light', { caption: 'A key appears at the edge of the beam.' }, 'beam and prop', 5, 'reveal']
   ];
+  const translations = [[["Promesa inicial del vídeo",{"title":"Convierte con claridad","caption":"Empieza con el formato que ya tienes.","eyebrow":"EL FLUJO DE ARCHIVOS"}],["Indled videoen med et klart løfte",{"title":"Konvertér med overblik","caption":"Begynd med det format, du allerede har.","eyebrow":"ARBEJDET MED FILER"}]],
+    [["Dato con medida y fuente",{"title":"Pasos para convertir un archivo","caption":"Elige, convierte y descarga.","unit":"pasos","source":"Fuente: demostración del proceso"}],["Vis en måling med kilde",{"title":"Trin til en konverteret fil","caption":"Vælg, konvertér og download.","unit":"trin","source":"Kilde: gennemgang af arbejdsgangen"}]],
+    [["Secuencia ordenada de principio a fin",{"title":"De archivo a resultado","caption":"Tres decisiones en orden.","item0":"Elige un archivo","item1":"Selecciona un formato","item2":"Guarda el resultado"}],["Vis en sekvens fra start til slut",{"title":"Fra fil til resultat","caption":"Tre valg i rækkefølge.","item0":"Vælg en fil","item1":"Vælg format","item2":"Gem resultatet"}]],
+    [["Lista de funciones junto a la imagen",{"title":"Controles de formato","caption":"Prepara el resultado para el siguiente paso.","item0":"Formatos habituales","item1":"Descarga el resultado"}],["Vis funktioner ved siden af billedet",{"title":"Formatvalg","caption":"Gør resultatet klar til næste trin.","item0":"Almindelige filtyper","item1":"Download resultatet"}]],
+    [["Transformación visual en dos paneles",{"title":"Un archivo transformado","caption":"La misma información, lista para otra herramienta.","label0":"ANTES","label1":"DESPUÉS","item0":"Filas sin procesar","item1":"Registros estructurados"}],["Vis forandring i to felter",{"title":"En fil i ny form","caption":"De samme oplysninger til et andet værktøj.","label0":"FØR","label1":"EFTER","item0":"Rå rækker","item1":"Strukturerede poster"}]],
+    [["Contrasta dos alternativas",{"title":"Elige el resultado","caption":"Elige la estructura que espera el destino.","item0":"Filas y columnas","item1":"Registros anidados"}],["Sammenlign to muligheder",{"title":"Vælg dit output","caption":"Vælg strukturen, som modtageren forventer.","item0":"Rækker og kolonner","item1":"Indlejrede poster"}]],
+    [["Pausa con una cita atribuida",{"title":"«La forma sigue a la función».","caption":"Deja que la tarea determine el formato."}],["En pause med et navngivet citat",{"title":"»Form følger funktion.«","caption":"Lad opgaven bestemme formatet."}]],
+    [["Diagrama con ramas y destinos",{"title":"Un origen, dos rutas","caption":"El destino determina la ruta.","item0":"Origen","item1":"Hoja de cálculo","item2":"Aplicación"}],["Diagram med forgreninger og mål",{"title":"Én kilde, to veje","caption":"Målet bestemmer vejen.","item0":"Kilde","item1":"Regneark","item2":"Program"}]],
+    [["Interfaz de producto en primer plano",{"title":"Mira el resultado","caption":"Revisa la vista previa antes de compartir."}],["Vis produktets grænseflade",{"title":"Se resultatet","caption":"Kontrollér forhåndsvisningen, før du deler."}]],
+    [["Hitos en orden cronológico",{"title":"La entrega","caption":"Tres momentos de una entrega.","item0":"Recopila","item1":"Revisa","item2":"Entrega"}],["Milepæle i kronologisk rækkefølge",{"title":"Overdragelsen","caption":"Tre punkter i en overdragelse.","item0":"Indsaml","item1":"Gennemgå","item2":"Aflevér"}]],
+    [["Testimonio con retrato y atribución",{"title":"«Primero miro la vista previa».","caption":"Revisa el resultado antes de compartir.","source":"Ejemplo ilustrativo"}],["Udtalelse med portræt og afsender",{"title":"»Jeg tjekker forhåndsvisningen først.«","caption":"Gennemgå resultatet, før du deler.","source":"Eksempel på arbejdsgang"}]],
+    [["Cierre con una acción clara",{"title":"¿Todo listo para convertir?","caption":"Abre el conversor para empezar.","action":"Elige un archivo"}],["Slut med en klar handling",{"title":"Klar til at konvertere?","caption":"Åbn konverteren for at begynde.","action":"Vælg en fil"}]],
+    [["Primer plano de expresión y sorpresa",{"title":"Espera, ¿funcionó?","caption":"El loro ve el archivo convertido."}],["Nærbillede af en overrasket figur",{"title":"Vent, virkede det?","caption":"Papegøjen opdager den konverterede fil."}]],
+    [["Aparición de un solo objeto",{"title":"La llave","caption":"Había algo más en la caja."}],["Afslør én rekvisit",{"title":"Nøglen","caption":"Der var én ting mere i æsken."}]],
+    [["Turnos de diálogo y miradas",{"title":"«¿Listo?» «Ya está».","caption":"La segunda voz interrumpe."}],["Dialog med skiftende blik",{"title":"»Klar?« »Allerede.«","caption":"Den anden stemme bryder ind."}]],
+    [["Encuadre desde detrás del personaje",{"title":"Mira la vista previa","caption":"Sigue la mirada del loro."}],["Billede bag figurens skulder",{"title":"Se forhåndsvisningen","caption":"Følg papegøjens blik."}]],
+    [["Pausa en la reacción final",{"title":"Esa era mi señal.","caption":"Deja un momento para la reacción."}],["Hold den afsluttende reaktion",{"title":"Det var mit stikord.","caption":"Giv reaktionen et øjeblik."}]],
+    [["Cifra grande como entrada",{"title":"Aquí va la cifra","caption":"El proceso de un vistazo.","unit":"pasos","source":"Elige, convierte y guarda"}],["Stort tal som indledning",{"title":"Her er tallet","caption":"Arbejdsgangen i ét blik.","unit":"trin","source":"Vælg, konvertér og gem"}]],
+    [["Instrucciones paso a paso",{"title":"Haz el cambio","caption":"Sigue cada paso en orden.","item0":"Abre la herramienta","item1":"Elige el resultado","item2":"Revisa el archivo"}],["En vejledning trin for trin",{"title":"Skift format","caption":"Følg hvert trin i rækkefølge.","item0":"Åbn værktøjet","item1":"Vælg output","item2":"Kontrollér filen"}]],
+    [["Perspectiva profunda y punto lejano",{"title":"Al otro lado de la puerta","caption":"Una línea de luz corta la oscuridad."}],["Dyb perspektiv og fjernt fokus",{"title":"På den anden side af døren","caption":"En stribe lys bryder mørket."}]],
+    [["Figura amenazante en penumbra",{"title":"Hay alguien ahí","caption":"La figura espera al fondo del pasillo."}],["Truende figur i halvmørke",{"title":"Der er nogen","caption":"Figuren venter for enden af gangen."}]],
+    [["Una luz descubre una pista",{"title":"Algo refleja la luz","caption":"Una llave aparece al borde del haz."}],["En lyskegle afslører et spor",{"title":"Noget fanger lyset","caption":"En nøgle dukker op i kanten af lyset."}]]];
   const palettes = {
     hook: { background: '#102622', surface: '#233f35', shade: '#385448', ink: '#f2f4e7', accent: '#d0ed8e', muted: '#b4c8bc' },
     explain: { background: '#102423', surface: '#25403c', shade: '#39564e', ink: '#f2f4e7', accent: '#ade0ad', muted: '#b2c7bc' },
@@ -42,12 +64,12 @@
   const variants = { '16:9': false, '9:16': true, '1:1': true };
   const roles = { hero: 'title', statistic: 'value', number: 'value', cta: 'action' };
 
-  const entries = Object.freeze(rows.map(([id, purpose, names, description, title, defaults, focalRegion, holdSeconds, entrance]) => {
+  const entries = Object.freeze(rows.map(([id, purpose, names, description, title, defaults, focalRegion, holdSeconds, entrance], index) => {
     const nodes = compose(id, false);
     const text = nodes.filter(node => node.type === 'text');
     return Object.freeze({
-      id, purpose, names: Object.freeze(names), description, focalRegion, holdSeconds, entrance,
-      exit: 'hard cut', captionLane: Object.freeze([7, 87, 86, 8]),
+      id, purpose, names: Object.freeze(names), description, translations: translations[index], focalRegion, holdSeconds, entrance,
+      exit: 'hard cut', captionLane: Object.freeze([7, 86, 86, 12]),
       mobileBehavior: 'Reflow to a compact composition with a reserved bottom caption lane',
       focalNode: roles[id] || nodes.find(node => node.type === 'media')?.id || 'title',
       assetSlots: Object.freeze(nodes.filter(node => node.type === 'media').map(node => Object.freeze({ id: node.id, required: false, fallback: node.glyph }))),
@@ -58,10 +80,17 @@
   const hex = /^#[0-9a-f]{6}$/i;
   const paletteKeys = ['background', 'surface', 'shade', 'ink', 'accent', 'muted'];
 
-  function create({ intent, content = {}, palette = {}, assets = {}, aspect = '16:9', durationFrames = 150 }) {
+  const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+  const keysAre = (value, allowed) => record(value) && Object.keys(value).every(key => allowed.includes(key));
+
+  function create({ intent, content = {}, palette = {}, assets = {}, aspect = '16:9', durationFrames = 150, ...extra }) {
     const entry = byId.get(intent);
     if (!entry || !Object.hasOwn(variants, aspect) || !Number.isInteger(durationFrames) || durationFrames < 1 || durationFrames > 18000) {
       throw new TypeError('Invalid shot intent, aspect or duration');
+    }
+    if (Object.keys(extra).length || !keysAre(content, Object.keys(entry.defaults)) ||
+        !keysAre(assets, entry.assetSlots.map(slot => slot.id)) || !keysAre(palette, paletteKeys)) {
+      throw new TypeError('Unsupported shot parameter');
     }
     const colors = {};
     for (const key of paletteKeys) {
@@ -70,13 +99,13 @@
     }
     const children = compose(intent, variants[aspect]).map(node => {
       if (node.type === 'text') {
-        const value = content[node.id] ?? entry.defaults[node.id];
-        if (typeof value !== 'string') throw new TypeError('Invalid shot copy');
+        const value = Object.hasOwn(content, node.id) ? content[node.id] : entry.defaults[node.id];
+        if (typeof value !== 'string' || Array.from(value.normalize('NFC')).length > limit(node.id)) throw new TypeError('Invalid shot copy');
         return { ...node, value: clean(value, limit(node.id)) };
       }
       if (node.type === 'media') {
         const assetId = assets[node.id] || null;
-        if (assetId && !hash.test(assetId)) throw new TypeError('Invalid shot asset reference');
+        if (Object.hasOwn(assets, node.id) && (typeof assets[node.id] !== 'string' || !hash.test(assetId))) throw new TypeError('Invalid shot asset reference');
         return { ...node, assetId, x: 0, y: 0, scale: 1 };
       }
       return node;
@@ -85,16 +114,17 @@
   }
 
   function read(data) {
-    if (data?.version !== version || !byId.has(data.intent) || !Object.hasOwn(variants, data.aspect) ||
-      !data.palette || !Array.isArray(data.children) || !Number.isInteger(data.durationFrames) ||
+    if (!keysAre(data, ['version', 'intent', 'aspect', 'durationFrames', 'palette', 'children']) || data.version !== version || !byId.has(data.intent) || !Object.hasOwn(variants, data.aspect) ||
+      !keysAre(data.palette, paletteKeys) || !Array.isArray(data.children) || !Number.isInteger(data.durationFrames) ||
       data.durationFrames < 1 || data.durationFrames > 18000) return null;
     const expected = compose(data.intent, variants[data.aspect]);
     if (data.children.length !== expected.length || !paletteKeys.every(key => typeof data.palette[key] === 'string' && hex.test(data.palette[key]))) return null;
     return expected.every((node, index) => {
       const child = data.children[index];
-      if (!child || child.id !== node.id || child.type !== node.type) return false;
+      const adjustable = { text: ['value'], shape: ['fill'], media: ['assetId', 'x', 'y', 'scale'] }[node.type];
+      if (!keysAre(child, [...Object.keys(node), ...adjustable]) || child.id !== node.id || child.type !== node.type) return false;
       if (node.type === 'text') return typeof child.value === 'string' && clean(child.value, limit(node.id)) === child.value;
-      if (node.type === 'shape') return true;
+      if (node.type === 'shape') return child.fill === undefined || typeof child.fill === 'string' && hex.test(child.fill);
       return (child.assetId === null || typeof child.assetId === 'string' && hash.test(child.assetId)) &&
         [child.x, child.y].every(value => Number.isFinite(value) && Math.abs(value) <= 20) &&
         Number.isFinite(child.scale) && child.scale >= .5 && child.scale <= 1.5 &&

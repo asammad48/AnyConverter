@@ -219,10 +219,11 @@
 
     afterRender(resolved) {
       if (!this.host) return;
-      const layout = this.layout();
-      this.resolved = resolved;
+      const gallery = Boolean(this.shot()?.customData?.gallery);
+      const layout = gallery ? null : this.layout();
+      this.resolved = resolved?.gallery ? null : resolved;
       if (this.fittedWidth !== this.canvas.width || this.fittedHeight !== this.canvas.height) this.fit();
-      this.canvas.classList.toggle('cs-layout-draggable', Boolean(resolved));
+      this.canvas.classList.toggle('cs-layout-draggable', Boolean(this.resolved));
       const { width, height } = this.app.project.canvas;
       this.controls.format.value = width + 'x' + height;
       this.controls.preset.value = layout?.preset || '';
@@ -237,8 +238,9 @@
       for (const key of ['block', 'anchor', 'align', 'depth', 'palette', 'pose', 'letterbox', 'overlap', 'distribute']) {
         this.controls[key].disabled = !layout;
       }
+      this.controls.preset.disabled = gallery;
       const warnings = resolved?.warnings || [];
-      const messages = [];
+      const messages = gallery ? [this.tr('Gallery staging is edited in Shot Layers.', 'La composición de galería se edita en Capas del plano.', 'Gallerikompositionen redigeres i Kliplag.')] : [];
       if (warnings.some(item => item.type === 'overlap' && !item.intentional)) {
         messages.push(this.tr('Blocks overlap. The layout moved or resized a block to keep it clear.', 'Hay bloques superpuestos. El diseño los reubica o redimensiona.', 'Blokke overlapper. Layoutet flytter eller tilpasser en blok.'));
       }

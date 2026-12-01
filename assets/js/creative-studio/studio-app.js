@@ -788,6 +788,17 @@
       if (!this.project.shots || !this.project.shots[this.activeShotIndex]) return;
       const shot = this.project.shots[this.activeShotIndex];
       if (this.dom.shotSelect) this.dom.shotSelect.value = this.activeShotIndex;
+      const gallery = Boolean(shot.customData?.gallery);
+      const compatibility = t({
+        en: 'Change gallery colors and artwork in Shot Layers.',
+        es: 'Cambia los colores y las ilustraciones en Capas del plano.',
+        da: 'Redigér farver og illustrationer i Kliplag.'
+      });
+      for (const control of [this.dom.shotAccent, this.dom.shotMotifSelect, this.dom.brandModeSelect]) {
+        if (!control) continue;
+        control.disabled = gallery;
+        control.title = gallery ? compatibility : '';
+      }
       if (this.dom.shotHeadline) this.dom.shotHeadline.value = shot.headline || '';
       if (this.dom.shotSubhead) this.dom.shotSubhead.value = shot.subhead || '';
       if (this.dom.shotAccent) this.dom.shotAccent.value = shot.accentColor || '#38bdf8';
@@ -955,7 +966,7 @@
       };
       for (const shot of this.project.shots) {
         if (!shot.subhead) continue;
-        const caption = shot.customData?.gallery ? null : shot.customData?.typography?.caption;
+        const caption = shot.customData?.typography?.caption;
         const start = Math.max(0, caption?.startFrame || 0);
         const end = Math.min(shot.durationFrames, caption?.endFrame || shot.durationFrames);
         blocks(captionTrack, shot.subhead, shot.startFrame + start, Math.max(1, end - start));
@@ -1005,6 +1016,7 @@
         );
         this.layoutEditor?.afterRender(resolved);
         this.motionEditor?.afterRender(resolved);
+        this.shotGallery?.afterRender(resolved);
         return;
       }
 
@@ -1438,11 +1450,19 @@
         }
         return res;
       } catch (err) {
-        const message = err.message === 'AUTHORED_AUDIO_UNSUPPORTED' ? t({
-          en: 'This browser cannot export the authored audio. Use a browser with WebCodecs Opus support.',
-          es: 'Este navegador no puede exportar el audio del proyecto. Usa un navegador compatible con Opus en WebCodecs.',
-          da: 'Denne browser kan ikke eksportere projektets lyd. Brug en browser med Opus i WebCodecs.'
-        }) : err.message;
+        const capabilityMessage = {
+          AUTHORED_AUDIO_UNSUPPORTED: {
+            en: 'This browser cannot export the project’s audio. Save the editable project (.acstudio), then reopen it in a browser with VP8 and Opus encoding, such as a supported Chromium or Firefox build.',
+            es: 'Este navegador no puede exportar el audio del proyecto. Guarda el proyecto editable (.acstudio) y vuelve a abrirlo en un navegador que codifique VP8 y Opus, como una versión compatible de Chromium o Firefox.',
+            da: 'Browseren kan ikke eksportere projektets lyd. Gem det redigerbare projekt (.acstudio), og åbn det i en browser med VP8- og Opus-kodning, f.eks. en understøttet version af Chromium eller Firefox.'
+          },
+          NO_SUPPORTED_VIDEO_ENCODER: {
+            en: 'Video export is unavailable in this browser. Save the editable project (.acstudio) and reopen it in a supported Chromium or Firefox build to export.',
+            es: 'Este navegador no puede exportar vídeo. Guarda el proyecto editable (.acstudio) y ábrelo en una versión compatible de Chromium o Firefox para exportarlo.',
+            da: 'Videoeksport er ikke tilgængelig i denne browser. Gem det redigerbare projekt (.acstudio), og åbn det i en understøttet version af Chromium eller Firefox for at eksportere.'
+          }
+        }[String(err.message).split(':')[0]];
+        const message = capabilityMessage ? t(capabilityMessage) : err.message;
         if (!options.silent && typeof alert === 'function') alert(message);
         return { success: false, error: message };
       }

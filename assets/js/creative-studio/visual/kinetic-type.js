@@ -13,7 +13,7 @@
   const clamp = (value, min, max, fallback) => typeof value === 'number' && Number.isFinite(value)
     ? Math.max(min, Math.min(max, value)) : fallback;
 
-  function cue(input, track, duration) {
+  function cue(input, track, duration, maximumSize = 150) {
     input = input && typeof input === 'object' ? input : {};
     const fallback = { title: 'hook', caption: 'caption', cta: 'cta' }[track];
     const role = Object.hasOwn(roles, input.role) ? input.role : fallback;
@@ -22,7 +22,7 @@
     const end = Math.round(clamp(input.endFrame, start + 1, duration, duration));
     return {
       role, family: ['sans', 'serif', 'display'].includes(input.family) ? input.family : family,
-      size: clamp(input.size, 20, 150, size), weight: input.weight === 400 || input.weight === 700 ? input.weight : weight,
+      size: clamp(input.size, 20, maximumSize, size), weight: input.weight === 400 || input.weight === 700 ? input.weight : weight,
       lineHeight: clamp(input.lineHeight, 1, 1.8, 1.18), tracking: clamp(input.tracking, -1, 6, 0),
       maxLines: Math.round(clamp(input.maxLines, 1, 12, track === 'cta' ? 2 : 6)),
       baseline: ['top', 'middle', 'bottom'].includes(input.baseline) ? input.baseline : 'middle',

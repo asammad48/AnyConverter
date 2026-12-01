@@ -1,5 +1,7 @@
 # AnyConverter Creative Studio — 16 Sequential Visual-Quality Phases
 
+> **Current governance applies.** Follow the [master independent ChatGPT approval policy](00_MASTER_RESEARCH_ARCHITECTURE_AND_STOP_RULES.md#independent-chatgpt-quality-approval) and [review handoff](PHASE_REVIEW_HANDOFF.md). ChatGPT reviews intermediate phases. The owner personally accepts the complete product at final release and separately authorizes publication, PRs, merges, deployment and each subsequent phase. Earlier prompts or status strings in this document are superseded wherever they conflict with that policy.
+
 **Start with `00_MASTER_RESEARCH_ARCHITECTURE_AND_STOP_RULES.md` and `01_VISUAL_BASELINE_AND_VERTICAL_SLICE.md`.**
 
 This package contains a deep-research-based roadmap, **16 separate detailed AGY implementation specifications**, and owner repair/finalization prompts. It is for the native visual composition and user experience. It is NOT authorization to deploy, merge or execute all phases.

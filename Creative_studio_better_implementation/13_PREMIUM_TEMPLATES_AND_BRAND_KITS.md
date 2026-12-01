@@ -1,5 +1,7 @@
 # PHASE 13 — Small Premium Template Collection and User Brand Kits
 
+> **Current governance applies.** Follow the [master independent ChatGPT approval policy](00_MASTER_RESEARCH_ARCHITECTURE_AND_STOP_RULES.md#independent-chatgpt-quality-approval) and [review handoff](PHASE_REVIEW_HANDOFF.md). ChatGPT reviews intermediate phases. The owner personally accepts the complete product at final release and separately authorizes publication, PRs, merges, deployment and each subsequent phase. Earlier prompts or status strings in this document are superseded wherever they conflict with that policy.
+
 **Project:** AnyConverter Creative Studio — Visual Quality Programme  
 **Scope:** Visual design, creative composition, editing and visual evidence only  
 **Sequence:** 13 of 16  
@@ -51,7 +53,7 @@ Provide a screen recording or Playwright trace of **the real page at `http://loc
 ## 5. Acceptance criteria (all mandatory before owner review)
 
 1. 8 templates visually differentiated in composition, not merely color
-2. At least 3 templates pass 80/100 human review independently
+2. At least 3 templates pass 90/100 human review independently
 3. Brand substitution does not create unreadable/overflowing text
 4. No forbidden/debug assets or license problems
 5. Templates remain editable and work offline
@@ -92,7 +94,7 @@ For a proposed dependency, record licence, browser compatibility, bundle size, p
 | Brand coherence and overall consistency | 5 |
 | **Total** | **100** |
 
-A phase is eligible for approval at **80/100 minimum overall**, with no dimension below **60% of its maximum**. “Not applicable” categories must be explicitly documented and reweighted fairly, never silently awarded full points. Even a passing score does **not** replace the owner's visual approval. Record what is visibly weak and repair it before any push.
+A phase is eligible for approval at **90/100 minimum overall**, with no dimension below **80% of its maximum**. “Not applicable” categories must be explicitly documented and reweighted fairly, never silently awarded full points. An independent ChatGPT decision is required. The owner personally accepts the complete product at final release. Record what is visibly weak and repair it before any push.
 
 
 ## Required independently inspectable evidence

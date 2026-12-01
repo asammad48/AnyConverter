@@ -99,12 +99,36 @@
       const shot = this.shot();
       if (!shot || !this.host) return;
       const typography = shot.customData?.typography;
-      const values = cue(typography?.[this.track], this.track, shot.durationFrames);
+      const gallery = root.StudioShotComposition?.dataFor(shot);
+      const nodes = gallery?.children.filter(node => node.type === 'text');
+      const currentlyGallery = Boolean(gallery);
+      if (this.hadGallery !== currentlyGallery || currentlyGallery) {
+        const options = nodes ? nodes.map(node => [node.id, this.app.shotGallery.name(node.id)]) :
+          [['title', this.tr('Headline', 'Titular', 'Overskrift')], ['caption', this.tr('Caption', 'Subtítulo', 'Undertekst')], ['cta', this.tr('Call to action', 'Llamada a la acción', 'Handlingsopfordring')]];
+        if (!options.some(([id]) => id === this.track)) this.track = 'title';
+        this.fields.track.replaceChildren(...options.map(([id, label]) => new Option(label, id)));
+        this.hadGallery = currentlyGallery;
+      }
+      const node = nodes?.find(item => item.id === this.track);
+      const role = this.track === 'caption' ? 'caption' : ['action', 'cta'].includes(this.track) ? 'cta' : 'title';
+      this.fields.size.max = gallery ? 310 : 150;
+      const values = cue(typography?.[this.track], role, shot.durationFrames, Number(this.fields.size.max));
+      if (node && !typography?.[this.track]) Object.assign(values, {
+        size: Math.round(Math.max(22, node.size) * 1.5), weight: node.size >= 45 ? 700 : 400, lineHeight: 1.12
+      });
       for (const [key, input] of Object.entries(this.fields)) {
-        input.disabled = ['contrast', 'backdrop'].includes(key) && this.track !== 'caption';
+        input.disabled = ['contrast', 'backdrop'].includes(key) && this.track !== 'caption' ||
+          Boolean(gallery && (key === 'cta' || key === 'maxLines' && node?.id === 'value' || key === 'backdrop' && values.contrast !== 'panel'));
+        input.title = input.disabled && gallery ? this.tr('This control does not apply to the selected layer.', 'Este control no se aplica a la capa seleccionada.', 'Denne kontrol gælder ikke for det valgte lag.') : '';
         input.value = key === 'track' ? this.track : key === 'cta' ? typography?.ctaCopy || '' : values[key];
       }
+      const counter = this.fields.effect.querySelector('option[value="counter"]');
+      counter.disabled = Boolean(node && !/^\d+$/u.test(node.value.trim()));
+      counter.title = counter.disabled ? this.tr(
+        'Count-up requires one whole number.', 'La cuenta requiere un número entero.', 'Optælling kræver ét helt tal.'
+      ) : '';
       this.updateStatus(values.family);
+      if (counter.disabled) this.status.textContent += ' ' + counter.title;
     }
 
     updateStatus(family) {
@@ -126,14 +150,16 @@
         return;
       }
       const shot = this.shot();
-      if (!shot || (input.type === 'number' && !input.validity.valid)) return;
+      if (!shot || input.disabled || (input.type === 'number' && !input.validity.valid)) return;
       const data = shot.customData ||= {};
-      data.layout ||= { version: 1, preset: ({ 'character-comedy': 'dialogue', 'minimal-suspense': 'silhouette' })[shot.artDirection] || 'product', blocks: {} };
+      if (!data.gallery) data.layout ||= { version: 1, preset: ({ 'character-comedy': 'dialogue', 'minimal-suspense': 'silhouette' })[shot.artDirection] || 'product', blocks: {} };
       const typography = data.typography ||= { version: 1 };
       if (key === 'cta') typography.ctaCopy = input.value;
       else {
         const value = input.type === 'number' || key === 'weight' ? Number(input.value) : input.value;
-        const settings = typography[this.track] ||= {};
+        const settings = typography[this.track] ||= data.gallery
+          ? { size: Number(this.fields.size.value), weight: Number(this.fields.weight.value), lineHeight: Number(this.fields.lineHeight.value) }
+          : {};
         if (key === 'role') {
           delete settings.family;
           delete settings.weight;
@@ -142,6 +168,7 @@
         settings[key] = value;
         if (key !== 'phrase') this.sync();
       }
+      if (data.gallery) this.app.updateMotionTimeline(this.app.totalFrames);
       this.app.render();
     }
   }

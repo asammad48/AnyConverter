@@ -57,6 +57,7 @@
     element: ['Shared element', 'Elemento compartido', 'Delt element'],
     remove: ['Remove element', 'Eliminar elemento', 'Fjern element'],
     add: ['Add element', 'Añadir elemento', 'Tilføj element'],
+    replaceUnavailable: ['This shot has no replaceable native prop.', 'El plano no tiene una utilería nativa sustituible.', 'Klippet har ingen indbygget rekvisit, der kan erstattes.'],
     replace: ['Replace the native motion prop', 'Sustituir el objeto animado nativo', 'Erstat den indbyggede bevægelige rekvisit'],
     entrance: ['Entrance start (frames, blank for none)', 'Inicio de entrada (fotogramas, vacío para ninguna)', 'Start på indgang (billeder, tom for ingen)'],
     duplicate: ['Each ID must be unique within a shot.', 'Cada ID debe ser único dentro del plano.', 'Hvert ID skal være unikt i klippet.'],
@@ -345,8 +346,13 @@
         field('primitive', data.appearance?.primitive || 'envelope', el => updateAppearance({ primitive: el.value }),
           { prefix, choices: root.StudioChoreography.primitives.map(name => [name, this.label(name)]) }, group);
         field('color', data.appearance?.color || '#ffc780', el => updateAppearance({ color: el.value }), { prefix, type: 'color' }, group);
-        field('replace', data.replaces === 'prop', el => update({ replaces: el.checked ? 'prop' : undefined }),
+        const replace = field('replace', data.replaces === 'prop', el => update({ replaces: el.checked ? 'prop' : undefined }),
           { prefix, type: 'checkbox' }, group);
+        const gallery = root.StudioShotComposition?.dataFor(shot);
+        if (gallery && !gallery.children.some(node => node.id === 'prop' && !node.assetId)) {
+          replace.disabled = true;
+          replace.title = this.label('replaceUnavailable');
+        }
         field('entrance', data.entrance?.start, el => {
           const start = el.valueAsNumber;
           update({ entrance: Number.isInteger(start) && start >= 0 ? { start, end: start + 12 } : undefined });

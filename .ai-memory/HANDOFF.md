@@ -1,3 +1,23 @@
+# Phase 06 enhanced correction
+
+The enhanced revision addresses the prior 86/100 assessment with a visible record conversion, a coherent shelf-identification story, consistent native parrot identity, shared motion groups, mobile toolbar and localized export recovery. The prior score is historical. Independent review of the enhanced evidence remains pending. Publication and Phase 07 require separate owner authorization. [Enhanced handoff](../reports/creative-studio/visual-quality/phase-06/enhanced/PHASE_HANDOFF.md)
+
+---
+
+# Current Creative Studio governance
+
+Independent ChatGPT reviews intermediate phases. The creative targets are 90/100 for phases and 95/100 for final production, with an 80% minimum in every applicable category. The owner personally accepts the complete product at final release and separately authorizes publication, PRs, merges, deployment and each subsequent phase.
+
+Phase 06 remains open. Its earlier 86/100 visual assessment used the former gate and does not meet the new target or authorize advancement. [Independent review procedure](../Creative_studio_better_implementation/PHASE_REVIEW_HANDOFF.md)
+
+---
+
+# Phase 06 local correction
+
+The published Phase 06 code and evidence were audited and revised locally. Gallery children now use the shared Phase 02–05 layout, typography, motion, rig and transition capabilities. New verification includes a 1,200-frame exact repeat and a second rig composition. The revised independent score is 86/100. The correction is awaiting owner visual approval and separate publication authorization. [Correction gate](../reports/creative-studio/visual-quality/phase-06/FINAL_INDEPENDENT_PHASE_06_GATE.md)
+
+---
+
 # AnyConverter Phase 06 handoff
 
 Phase 06 is on the local branch `feat/create-studio-phase-06`, based on owner-approved Phase 05 revision `96b39ac706a540a3e6842eb08bfa4cd8624d1384`. The editable 22-shot gallery and 40-second explainer were verified in the production editor. Independent review scored 83/100 with all categories above the floor.
