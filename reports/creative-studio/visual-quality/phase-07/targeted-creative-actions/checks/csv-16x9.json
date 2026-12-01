@@ -1,0 +1,32 @@
+{
+  "plan": {
+    "frames": 372,
+    "timeline": [
+      {
+        "id": "shot-b178a54e-f420-499e-9bb6-e49d2785c7c0",
+        "start": 0,
+        "duration": 128,
+        "title": "From CSV rows to JSON records",
+        "contract": "Map the CSV header fields to two exact JSON records"
+      },
+      {
+        "id": "shot-7622cc99-eeb9-481b-afc0-d5a647c1bc8b",
+        "start": 128,
+        "duration": 143,
+        "title": "Export JSON from CSV Query"
+      },
+      {
+        "id": "shot-52b2d69a-8afd-4d07-9bcf-7bee2e93f285",
+        "start": 271,
+        "duration": 101,
+        "title": "Check the resulting JSON"
+      }
+    ],
+    "audio": []
+  },
+  "previewFrame": 76,
+  "restore": {
+    "total": 372,
+    "actions": 1
+  }
+}

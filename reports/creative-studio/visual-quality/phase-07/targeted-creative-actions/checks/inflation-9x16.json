@@ -1,0 +1,32 @@
+{
+  "plan": {
+    "frames": 356,
+    "timeline": [
+      {
+        "id": "shot-7941e807-bf51-47d6-8e68-af1e429206e5",
+        "start": 0,
+        "duration": 102,
+        "title": "The same cash buys less"
+      },
+      {
+        "id": "shot-59ffd958-32b6-4355-ae0a-58159b82a90b",
+        "start": 102,
+        "duration": 128,
+        "title": "When the shelf price rises",
+        "contract": "Compare purchasing power with a fixed twelve-dollar budget"
+      },
+      {
+        "id": "shot-5acf54ad-8b89-4db2-93c0-2903ecfd1d8f",
+        "start": 230,
+        "duration": 126,
+        "title": "Inflation and buying power"
+      }
+    ],
+    "audio": []
+  },
+  "previewFrame": 61,
+  "restore": {
+    "total": 356,
+    "actions": 1
+  }
+}

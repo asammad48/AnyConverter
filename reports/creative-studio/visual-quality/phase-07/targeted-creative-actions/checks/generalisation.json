@@ -1,0 +1,80 @@
+{
+  "proceduralStarter": {
+    "input": "Load example control",
+    "system": {
+      "version": 1,
+      "objective": "Show a change",
+      "intent": "Compare states",
+      "replaceVisual": true,
+      "objects": [
+        {
+          "id": "source",
+          "kind": "card",
+          "x": 0.27,
+          "y": 0.5,
+          "w": 0.28,
+          "h": 0.17,
+          "label": "A"
+        },
+        {
+          "id": "target",
+          "kind": "card",
+          "x": 0.73,
+          "y": 0.5,
+          "w": 0.28,
+          "h": 0.17,
+          "label": "B",
+          "keys": [
+            {
+              "frame": 0,
+              "opacity": 0.35
+            },
+            {
+              "frame": 30,
+              "opacity": 1
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": "source",
+          "to": "target",
+          "start": 5,
+          "end": 30,
+          "fromAnchor": "right",
+          "toAnchor": "left"
+        }
+      ]
+    }
+  },
+  "manualDataScene": {
+    "input": [
+      [
+        "North tank",
+        45
+      ],
+      [
+        "East tank",
+        70
+      ],
+      [
+        "South tank",
+        26
+      ]
+    ],
+    "capacity": 100,
+    "system": "Bar lengths computed from the supplied data",
+    "manual": "Scene, framing and captions authored"
+  },
+  "keyword": {
+    "brief": "Organize a schedule and milestones for a neighborhood seed swap",
+    "recommendations": [
+      "Roadmap",
+      "Calendar"
+    ],
+    "unmatched": []
+  },
+  "automatedStoryboard": "Not tested",
+  "optionalExternalAI": "Not used"
+}

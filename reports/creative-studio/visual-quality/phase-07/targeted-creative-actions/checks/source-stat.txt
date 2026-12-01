@@ -1,0 +1,12 @@
+ assets/js/creative-studio/studio-app.js            |  20 +-
+ assets/js/creative-studio/visual/puppet.js         |  14 +-
+ .../visual/shot-components/scene-actions.js        | 263 +++++++++++++++++++++
+ .../js/creative-studio/visual/shot-composition.js  |  16 ++
+ assets/js/creative-studio/visual/shot-gallery.js   |  50 ++++
+ .../creative-studio/visual/shot-params.schema.json |  18 ++
+ assets/js/creative-studio/visual/shot-registry.js  |  11 +-
+ creative-studio/index.html                         |  11 +-
+ da/creative-studio/index.html                      |  11 +-
+ es/creative-studio/index.html                      |  11 +-
+ .../creative-studio/test_phase07_scene_actions.js  |  33 +++
+ 11 files changed, 437 insertions(+), 21 deletions(-)

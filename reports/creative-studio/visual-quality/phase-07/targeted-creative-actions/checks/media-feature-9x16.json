@@ -1,0 +1,52 @@
+{
+  "plan": {
+    "frames": 750,
+    "timeline": [
+      {
+        "id": "shot-449b191d-5063-49a0-ae3d-9138c6d4ddc6",
+        "start": 0,
+        "duration": 125,
+        "title": "One original. A web-ready copy."
+      },
+      {
+        "id": "shot-88ecbcf8-1b1b-4112-a8ea-5edf430a5668",
+        "start": 125,
+        "duration": 145,
+        "title": "Select PNG and check the size",
+        "contract": "Inspect the actual PNG conversion controls"
+      },
+      {
+        "id": "shot-34c2dc40-e0a4-4d80-ac60-c2c472cb225b",
+        "start": 270,
+        "duration": 180,
+        "title": "Switch to JPG for this comparison"
+      },
+      {
+        "id": "shot-2f025725-e4c7-4b59-898a-2e28a5f9c7de",
+        "start": 450,
+        "duration": 175,
+        "title": "Compare original and JPG detail",
+        "contract": "Compare matched crops of the original and smaller JPG"
+      },
+      {
+        "id": "shot-c82bba86-e188-4952-b350-8b17b8d42d59",
+        "start": 625,
+        "duration": 125,
+        "title": "Make your web copy"
+      }
+    ],
+    "audio": [
+      {
+        "clipId": "gallery-instrumental",
+        "theme": "saas",
+        "startSample": 0,
+        "durationSamples": 1200000
+      }
+    ]
+  },
+  "previewFrame": 75,
+  "restore": {
+    "total": 750,
+    "actions": 2
+  }
+}

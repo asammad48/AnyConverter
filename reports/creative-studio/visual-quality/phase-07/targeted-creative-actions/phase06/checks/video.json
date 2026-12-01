@@ -1,0 +1,160 @@
+{
+  "plan": {
+    "plan": {
+      "title": "From CSV to JSON",
+      "frames": 1200,
+      "fps": 30,
+      "shots": [
+        {
+          "start": 0,
+          "duration": 150,
+          "title": "A better route for your data"
+        },
+        {
+          "start": 150,
+          "duration": 180,
+          "title": "Choose, convert, save"
+        },
+        {
+          "start": 330,
+          "duration": 180,
+          "title": "Check the preview"
+        },
+        {
+          "start": 510,
+          "duration": 150,
+          "title": "Same data, new structure"
+        },
+        {
+          "start": 660,
+          "duration": 150,
+          "title": "A sample inventory"
+        },
+        {
+          "start": 810,
+          "duration": 120,
+          "title": "Did we keep every row?"
+        },
+        {
+          "start": 930,
+          "duration": 150,
+          "title": "Check the field names"
+        },
+        {
+          "start": 1080,
+          "duration": 120,
+          "title": "Your JSON is ready"
+        }
+      ]
+    },
+    "geometry": [
+      {
+        "aspect": "landscape",
+        "width": 1280,
+        "height": 720,
+        "examples": 22
+      },
+      {
+        "aspect": "portrait",
+        "width": 720,
+        "height": 1280,
+        "examples": 22
+      },
+      {
+        "aspect": "square",
+        "width": 960,
+        "height": 960,
+        "examples": 22
+      }
+    ]
+  },
+  "streams": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "vp8",
+        "width": 1280,
+        "height": 720,
+        "color_range": "pc",
+        "color_space": "bt709",
+        "nb_read_frames": "1200"
+      },
+      {
+        "codec_name": "opus",
+        "nb_read_frames": "2001"
+      }
+    ],
+    "format": {
+      "duration": "40.000000"
+    },
+    "video": {
+      "codec_name": "vp8",
+      "width": 1280,
+      "height": 720,
+      "color_range": "pc",
+      "color_space": "bt709",
+      "nb_read_frames": "1200"
+    }
+  },
+  "sameFrameParity": [
+    {
+      "frame": 87,
+      "meanRGB": 0.973,
+      "p95": 2,
+      "passes3and10": true
+    },
+    {
+      "frame": 254,
+      "meanRGB": 1.194,
+      "p95": 2,
+      "passes3and10": true
+    },
+    {
+      "frame": 434,
+      "meanRGB": 1.142,
+      "p95": 2,
+      "passes3and10": true
+    },
+    {
+      "frame": 597,
+      "meanRGB": 1.1,
+      "p95": 3,
+      "passes3and10": true
+    },
+    {
+      "frame": 747,
+      "meanRGB": 0.568,
+      "p95": 2,
+      "passes3and10": true
+    },
+    {
+      "frame": 879,
+      "meanRGB": 1.271,
+      "p95": 2,
+      "passes3and10": true
+    },
+    {
+      "frame": 1017,
+      "meanRGB": 1.562,
+      "p95": 2,
+      "passes3and10": true
+    },
+    {
+      "frame": 1149,
+      "meanRGB": 1.401,
+      "p95": 2,
+      "passes3and10": true
+    }
+  ],
+  "assetHashes": {
+    "assets/0a76ce51be6775992d70f3b2b76cc728d89c898803c7f124d9ab3a9317dbf798.png": {
+      "sha256": "0a76ce51be6775992d70f3b2b76cc728d89c898803c7f124d9ab3a9317dbf798",
+      "bytes": 19186
+    },
+    "assets/b1a4d8cefa7601088381d68be214c41ef95c08d5c6978e9f45b6edae4c403b5f.png": {
+      "sha256": "b1a4d8cefa7601088381d68be214c41ef95c08d5c6978e9f45b6edae4c403b5f",
+      "bytes": 11024
+    }
+  }
+}

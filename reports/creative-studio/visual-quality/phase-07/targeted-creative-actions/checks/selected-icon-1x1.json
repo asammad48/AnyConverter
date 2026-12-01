@@ -1,0 +1,46 @@
+{
+  "plan": {
+    "frames": 540,
+    "timeline": [
+      {
+        "id": "shot-e4fcdf80-3839-4288-951e-b70cfb863148",
+        "start": 0,
+        "duration": 108,
+        "title": "One breach can unlock many accounts",
+        "contract": "Show propagation between linked accounts"
+      },
+      {
+        "id": "shot-33fd93d8-a83c-43c5-bad5-a03bc8f0ae76",
+        "start": 108,
+        "duration": 108,
+        "title": "Give every account a different key",
+        "contract": "Show independent credentials"
+      },
+      {
+        "id": "shot-1ede6b2f-3e20-47a4-b0d6-1cdfc3b2517a",
+        "start": 216,
+        "duration": 108,
+        "title": "Add a second sign-in factor"
+      },
+      {
+        "id": "shot-3b1fdb7a-6783-49e3-af49-e00e5f75f890",
+        "start": 324,
+        "duration": 108,
+        "title": "Keep a recovery route",
+        "contract": "Show independent ways to restore account access"
+      },
+      {
+        "id": "shot-6f02b8ce-2fbb-445a-a08e-2929b50fec13",
+        "start": 432,
+        "duration": 108,
+        "title": "Start with your email"
+      }
+    ],
+    "audio": []
+  },
+  "previewFrame": 64,
+  "restore": {
+    "total": 540,
+    "actions": 3
+  }
+}
