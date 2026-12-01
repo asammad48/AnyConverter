@@ -28,7 +28,7 @@
       !Array.isArray(scene.links) || scene.links.length > 60) return false;
     const known = new Map();
     for (const item of scene.objects) {
-      if (!keys(item,['id','kind','parent','x','y','w','h','label','tone','slot','value','max','pose','keys']) ||
+      if (!keys(item,['id','kind','parent','x','y','w','h','label','tone','slot','value','max','pose','keys','contact']) ||
         !text(item.id,36) || !idPattern.test(item.id) || known.has(item.id) || !kinds.includes(item.kind) ||
         (item.parent !== undefined && (!known.has(item.parent) || known.get(item.parent)>=4)) ||
         !bounded(item.x,-1.5,1.5) || !bounded(item.y,-1.5,1.5) ||
@@ -48,6 +48,14 @@
           !Object.entries(key).every(([field,value])=>field === 'frame' || validState(field,value))) return false;
         previous = key.frame;
       }
+    }
+    for (const item of scene.objects) {
+      const contact = item.contact;
+      if (contact !== undefined && (item.kind !== 'actor' ||
+        !keys(contact,['target','anchor','start','end']) || !known.has(contact.target) || contact.target===item.id ||
+        !Object.hasOwn(anchors,contact.anchor) || !Number.isInteger(contact.start) ||
+        !Number.isInteger(contact.end) || !bounded(contact.start,0,duration) ||
+        !bounded(contact.end,contact.start+1,duration))) return false;
     }
     for (const link of scene.links) {
       if (!keys(link,['from','to','start','end','tone','fromAnchor','toAnchor','label']) ||
@@ -202,7 +210,22 @@
       const ink = item.state==='warning' ? color('warning') : color(item.tone);
       ctx.fillStyle = ink;
       if (item.kind==='actor') {
-        root.StudioPuppet?.draw(ctx,{x:-w/2,y:-h/2,width:w,height:h},{armPose:item.pose==='point'?'point':undefined,eyeDirection:item.pose==='point'?1:0},item.state==='warning'?'shock':item.state==='complete'?'excited':item.pose||'calm');
+        const contact = item.contact;
+        let reachOffset;
+        if (contact && time>=contact.start && time<=contact.end) {
+          const target = items.get(contact.target);
+          if (target.opacity) {
+            const [tx,ty] = anchor(target,contact.anchor,aspect);
+            const dx = (tx-item.x)*box.width/item.scale;
+            const dy = (ty-item.y)*box.height/item.scale;
+            const angle = item.angle*Math.PI/180;
+            reachOffset = [dx*Math.cos(angle)+dy*Math.sin(angle),dy*Math.cos(angle)-dx*Math.sin(angle)];
+          }
+        }
+        const pointing = item.pose==='point' || reachOffset;
+        root.StudioPuppet?.draw(ctx,{x:-w/2,y:-h/2,width:w,height:h},
+          {armPose:pointing?'point':undefined,eyeDirection:pointing?1:0,reachOffset},
+          item.state==='warning'?'shock':item.state==='complete'?'excited':item.pose||'calm');
       } else if (item.kind==='media') {
         media(ctx,item.slot,{x:-w/2,y:-h/2,width:w,height:h});
       } else if (item.kind==='text') {

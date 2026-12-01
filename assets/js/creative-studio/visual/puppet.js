@@ -129,7 +129,19 @@
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(shoulder[0] - pivot[0], shoulder[1] - pivot[1]);
-      ctx.quadraticCurveTo(38, -63, 82, -92);
+      const [tx,ty] = state.reachOffset || [];
+      const reach = Number.isFinite(tx) && Number.isFinite(ty) ? {
+        x:(tx-box.width*-.03)/scale,
+        y:(ty-box.height*.36)/scale
+      } : { x:82, y:-92 };
+      const dx=reach.x-(shoulder[0]-pivot[0]);
+      const dy=reach.y-(shoulder[1]-pivot[1]);
+      const limit=Math.min(1,146/(Math.hypot(dx,dy)||1));
+      const endX=shoulder[0]-pivot[0]+dx*limit;
+      const endY=shoulder[1]-pivot[1]+dy*limit;
+      if (!state.reachOffset) ctx.quadraticCurveTo(38,-63,82,-92);
+      else ctx.quadraticCurveTo((endX+shoulder[0]-pivot[0])/2,
+        (endY+shoulder[1]-pivot[1])/2+14,endX,endY);
       ctx.stroke();
     }
     ctx.restore();
