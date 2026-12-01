@@ -37,7 +37,7 @@
     if (!live && cached?.key === key) return cached.canvas;
     const canvas = live && effectCanvases.has(source)
       ? effectCanvases.get(source) : ctx.canvas.ownerDocument.createElement('canvas');
-    const scale = Math.min(1, 768 / Math.max(source.width, source.height));
+    const scale = Math.min(1, (live ? 1280 : 2560) / Math.max(source.width, source.height));
     canvas.width = Math.max(1, Math.round(source.width * scale));
     canvas.height = Math.max(1, Math.round(source.height * scale));
     const brush = canvas.getContext('2d', { willReadFrequently: true });

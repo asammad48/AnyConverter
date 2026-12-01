@@ -23,6 +23,10 @@
     })) };
   }
 
+  function fits(atlas,source) {
+    return source.width % atlas.columns === 0 && source.height % atlas.rows === 0;
+  }
+
   function cell(atlas, pose, source) {
     const width = Math.floor(source.width / atlas.columns);
     const height = Math.floor(source.height / atlas.rows);
@@ -30,7 +34,7 @@
   }
 
   function resolve(ctx, atlas, source, role, progress) {
-    if (!atlas || !valid(atlas)) return { source };
+    if (!atlas || !valid(atlas) || !fits(atlas,source)) return { source };
     let eligible = atlas.poses.filter(pose => pose.role === role);
     if (!eligible.length) eligible = atlas.poses.filter(pose => pose.role === 'idle');
     if (!eligible.length) eligible = atlas.poses;
@@ -52,6 +56,7 @@
   }
 
   function silhouette(canvas, atlas, pose, source) {
+    if (!fits(atlas,source)) return false;
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     const [x, y, width, height] = cell(atlas, pose, source);
     if (!width || !height) return false;
@@ -63,5 +68,21 @@
     return hasTransparency;
   }
 
-  root.StudioPoseAtlas = { cell, grid, resolve, roles, silhouette, valid };
+  function edgePreview(canvas,atlas,pose,source) {
+    if (!fits(atlas,source)) return;
+    const ctx = canvas.getContext('2d');
+    const [x,y,width,height] = cell(atlas,pose,source);
+    const w = canvas.width / 2;
+    ctx.fillStyle = '#152326';
+    ctx.fillRect(0,0,w,canvas.height);
+    ctx.fillStyle = '#f1f5f0';
+    ctx.fillRect(w,0,w,canvas.height);
+    const scale = Math.min(w / width,canvas.height / height);
+    const dw=width*scale, dh=height*scale;
+    const dx=(w-dw)/2, dy=(canvas.height-dh)/2;
+    ctx.drawImage(source,x,y,width,height,dx,dy,dw,dh);
+    ctx.drawImage(source,x,y,width,height,w+dx,dy,dw,dh);
+  }
+
+  root.StudioPoseAtlas = { cell, fits, grid, resolve, roles, silhouette, edgePreview, valid };
 })(window);

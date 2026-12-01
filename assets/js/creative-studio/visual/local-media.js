@@ -50,13 +50,15 @@
     }
   }
 
-  function mediaEvent(video, event, start) {
+  function mediaEvent(video, event, start, signal) {
     return new Promise((resolve, reject) => {
       const timeout = setTimeout(() => finish(new Error('Media decode timed out')), 8000);
       const ready = () => finish();
+      const aborted = () => finish(new DOMException('Media closed', 'AbortError'));
       const failed = () => finish(new Error('Unsupported video codec'));
       function finish(error) {
         clearTimeout(timeout);
+        signal?.removeEventListener('abort', aborted);
         video.removeEventListener(event, ready);
         video.removeEventListener('error', failed);
         if (error) reject(error);
@@ -64,6 +66,8 @@
       }
       video.addEventListener(event, ready, { once: true });
       video.addEventListener('error', failed, { once: true });
+      if (signal?.aborted) return aborted();
+      signal?.addEventListener('abort', aborted, { once: true });
       try { start(); } catch (error) { finish(error); }
     });
   }
@@ -77,7 +81,9 @@
     video.playsInline = true;
     video.preload = 'auto';
     const url = URL.createObjectURL(new Blob([bytes], { type: mime }));
+    const lifetime = new AbortController();
     const close = () => {
+      lifetime.abort();
       video.removeAttribute('src');
       video.load();
       URL.revokeObjectURL(url);
@@ -98,17 +104,26 @@
     const ctx = frame.getContext('2d');
     ctx.drawImage(video, 0, 0);
     let position = 0;
+    const duration = video.duration;
+    const target = seconds => Math.min(Math.max(0, duration - .001), seconds);
     return {
-      frame, close,
+      frame, close, duration,
+      ready: seconds => !lifetime.signal.aborted && target(seconds) === position,
       seek(seconds) {
-        const time = Math.min(Math.max(0, video.duration - .001), seconds);
+        const time = target(seconds);
         if (pending.has(time)) return pending.get(time);
         if (!pending.size && time === position) return null;
         const task = queue.then(async () => {
           if (time === position) return;
           if (Math.abs(video.currentTime - time) > 1e-6) {
-            await mediaEvent(video, 'seeked', () => { video.currentTime = time; });
+            await mediaEvent(video, 'seeked', () => { video.currentTime = time; }, lifetime.signal);
+            // Give the browser a presentation turn before capturing the decoded seek result.
+            await new Promise(resolve => {
+              const timer = setTimeout(() => { cancelAnimationFrame(present); resolve(); }, 32);
+              const present = requestAnimationFrame(() => { clearTimeout(timer); resolve(); });
+            });
           }
+          if (lifetime.signal.aborted) return;
           const bitmap = await createImageBitmap(video);
           try {
             ctx.drawImage(bitmap, 0, 0);

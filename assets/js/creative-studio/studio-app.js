@@ -1015,7 +1015,11 @@
               if (this.project === project) this.render();
             }, error => {
               this.pendingMediaPreview = null;
-              this.motionEditor?.showError(error);
+              if (error.name === 'AbortError') {
+                if (this.project === project) this.render();
+              } else {
+                this.motionEditor?.showError(error);
+              }
             });
           }
         }
@@ -1394,6 +1398,32 @@
         const isDraft = options.isDraft === true;
         const requirePublishable = options.requirePublishable !== undefined ? options.requirePublishable : !isDraft;
 
+        if (requirePublishable && window.StudioShotComposition?.mediaNodes(this.project).some(node =>
+          (node.requiredMedia && !window.StudioShotComposition.hasImage(node)) ||
+          (node.visual && !window.StudioProceduralCatalog.valid(node.visual)))) {
+          const error = t({
+            en: 'Required media is unavailable. Select a replacement in the Assets tray or explicitly switch the layer to typography only.',
+            es: 'Falta un archivo requerido. Selecciona un reemplazo o usa solo tipografía.',
+            da: 'Et påkrævet medie mangler. Vælg en erstatning eller brug kun typografi.'
+          });
+          if (!options.silent) alert(error);
+          return { success: false, blocked: true, error };
+        }
+
+        if (requirePublishable && window.StudioShotComposition?.mediaNodes(this.project).some(node => {
+          if (!node.requiredMedia || !node.assetId) return false;
+          const asset = this.project.assets?.find(asset => asset.id === node.assetId);
+          return window.StudioAssetRegistry.rightsStatus(asset?.rights) !== 'recorded';
+        })) {
+          const error = t({
+            en: 'Resolve missing or restricted asset rights in the Assets tray before publishing.',
+            es: 'Resuelve los derechos pendientes o restringidos antes de publicar.',
+            da: 'Afklar manglende eller begrænsede rettigheder før udgivelse.'
+          });
+          if (!options.silent) alert(error);
+          return { success: false, blocked: true, error };
+        }
+
         // Pre-Export Semantic Suitability & Publishability Guard (for cinematic-saas direction)
         const isSaaSProject = !this.project.visualDirection || this.project.visualDirection === 'cinematic-saas';
         if (isSaaSProject && this.project.shots && window.ReferenceShot && window.ReferenceShot.evaluateSuitability) {
@@ -1550,7 +1580,9 @@
             projectToPackage.assets = [...(projectToPackage.assets || []), asset];
           }
         }
-        const zipBuffer = this.archive.package(projectToPackage, binaryAssets);
+        const zipBuffer = this.archive.package(projectToPackage, binaryAssets, {
+          credits: window.StudioAssetRegistry?.credits(projectToPackage.assets || [])
+        });
         const blob = new Blob([zipBuffer], { type: 'application/x-acstudio+zip' });
         this.lastSavedBlob = blob;
         this.lastSavedZip = zipBuffer;

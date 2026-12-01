@@ -132,6 +132,8 @@ class AcStudioArchive {
       data: Buffer.from(JSON.stringify(manifest, null, 2), 'utf8')
     });
 
+    if (options.credits) entries.push({ name:'CREDITS.txt', data:Buffer.from(options.credits,'utf8') });
+
     // 3. Encode into PKWARE ZIP format
     return this._createZip(entries, options);
   }
@@ -156,10 +158,14 @@ class AcStudioArchive {
     let projectRaw = null;
     const assets = new Map();
     let totalDecompressedBytes = 0;
+    const names = new Set();
 
     for (const entry of entries) {
       // 1. Path traversal defense
       this._validateEntryPath(entry.name);
+      const normalized = entry.name.toLowerCase();
+      if (names.has(normalized)) throw new Error('Duplicate archive entry: ' + entry.name);
+      names.add(normalized);
 
       // 2. Decompression bounds & zip bomb defense
       totalDecompressedBytes += entry.data.length;
@@ -193,7 +199,9 @@ class AcStudioArchive {
         if (actualSha !== expectedSha) {
           throw new Error(`Asset checksum failure for '${entry.name}': computed sha256 does not match path`);
         }
-        assets.set(`sha256:${actualSha}`, entry.data);
+        const id = `sha256:${actualSha}`;
+        if (assets.has(id)) throw new Error('Duplicate archive asset: ' + id);
+        assets.set(id, entry.data);
       }
     }
 
@@ -348,6 +356,7 @@ class AcStudioArchive {
   _readZip(buf) {
     const entries = [];
     let pos = 0;
+    let decodedBytes = 0;
 
     // Scan for Local File Headers
     while (pos < buf.length - 30) {
@@ -361,6 +370,8 @@ class AcStudioArchive {
         continue;
       }
 
+      const flags = buf.readUInt16LE(pos + 6);
+      if (flags & 9) throw new Error('Encrypted archives and streaming ZIP descriptors are unsupported');
       const method = buf.readUInt16LE(pos + 8);
       const compressedSize = buf.readUInt32LE(pos + 18);
       const uncompressedSize = buf.readUInt32LE(pos + 22);
@@ -369,14 +380,23 @@ class AcStudioArchive {
       const name = buf.toString('utf8', pos + 30, pos + 30 + nameLen);
 
       const dataStart = pos + 30 + nameLen + extraLen;
-      const rawData = buf.slice(dataStart, dataStart + compressedSize);
+      const dataEnd = dataStart + compressedSize;
+      if (dataEnd > buf.length || !nameLen) throw new Error('Truncated archive entry');
+      this._validateEntryPath(name);
+      decodedBytes += uncompressedSize;
+      if (entries.length >= this.maxEntryCount || uncompressedSize > this.maxFileSize ||
+        decodedBytes > this.maxTotalDecompressed ||
+        (method === 8 && uncompressedSize > this.maxCompressionRatio * compressedSize)) {
+        throw new Error('ZIP entry exceeds decompression limits');
+      }
+      const rawData = buf.slice(dataStart, dataEnd);
 
       let data;
       if (method === 0) {
         data = rawData;
       } else if (method === 8) {
         if (nodeZlib && typeof nodeZlib.inflateRawSync === 'function') {
-          data = nodeZlib.inflateRawSync(rawData);
+          data = nodeZlib.inflateRawSync(rawData, { maxOutputLength: Math.max(1,uncompressedSize) });
         } else if (typeof DecompressionStream !== 'undefined') {
           // Browser native decompression stream fallback if available
           throw new Error('Decompression in browser requires uncompressed store or DecompressionStream');
@@ -387,8 +407,11 @@ class AcStudioArchive {
         throw new Error(`Unsupported compression method in ZIP: ${method}`);
       }
 
+      if (data.length !== uncompressedSize || this._crc32(data) !== buf.readUInt32LE(pos + 14)) {
+        throw new Error('Archive checksum failure for ' + name);
+      }
       entries.push({ name, data });
-      pos = dataStart + compressedSize;
+      pos = dataEnd;
     }
 
     return entries;

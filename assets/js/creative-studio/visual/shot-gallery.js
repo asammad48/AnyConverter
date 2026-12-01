@@ -19,6 +19,17 @@
     empty: ['No matching shots', 'No hay planos que coincidan', 'Ingen klip matcher'],
     newSequence: ['Gallery sequence', 'Secuencia de galería', 'Gallerisekvens'],
     target: ['Insert into', 'Insertar en', 'Indsæt i'],
+    rightsConfirmed: ['I reviewed the source license and restrictions', 'He revisado la licencia y las restricciones', 'Jeg har gennemgået licens og vilkår'],
+    attributionRequired: ['Attribution required', 'Requiere atribución', 'Kreditering påkrævet'],
+    shareAlike: ['Share-alike terms', 'Condiciones de compartir igual', 'Del på samme vilkår'],
+    privacyStrip: ['Remove photo metadata on import', 'Eliminar metadatos de la foto al importar', 'Fjern fotometadata ved import'],
+    licenseId: ['License identifier', 'Identificador de licencia', 'Licens-id'],
+    licenseUrl: ['License URL', 'URL de licencia', 'Licensadresse'],
+    creator: ['Creator', 'Autoría', 'Skaber'],
+    modifications: ['Modifications', 'Modificaciones', 'Ændringer'],
+    assets: ['Assets', 'Recursos', 'Aktiver'],
+    preparingMedia: ['Decoding requested frame', 'Decodificando el fotograma solicitado', 'Afkoder det valgte billede'],
+    footageBehavior: ['Footage is silent. Short clips hold the last frame. Longer clips stop with the shot.', 'El vídeo no aporta audio. Los clips cortos mantienen el último fotograma y los largos se cortan al final del plano.', 'Videolyden bruges ikke. Korte klip fastholder sidste billede. Lange klip stopper med scenen.'],
     missing: ['Media missing. Select a replacement or use the illustration.', 'Archivo no disponible. Selecciona otro o usa la ilustración.', 'Mediet er utilgængeligt. Vælg en anden fil eller brug illustrationen.'],
     budgetError: ['This project has reached its local media budget. Try a smaller file or a smaller project.', 'Este proyecto alcanzó su límite de medios locales. Prueba con un archivo o proyecto más pequeño.', 'Projektet har nået grænsen for lokale medier. Prøv en mindre fil eller et mindre projekt.'],
     upscale: ['Media enlarged beyond source resolution', 'Archivo ampliado más allá de su resolución original', 'Mediet forstørres ud over kildeopløsningen'],
@@ -38,6 +49,7 @@
     later: ['Move later', 'Mover después', 'Flyt tilbage'],
     alphaPresent: ['Transparency detected', 'Transparencia detectada', 'Gennemsigtighed fundet'],
     alphaMissing: ['No transparency detected', 'Sin transparencia', 'Ingen gennemsigtighed fundet'],
+    alphaEdge: ['Pose edges on dark and light backgrounds', 'Bordes de la pose en fondos oscuro y claro', 'Posens kanter på mørk og lys baggrund'],
     gridError: ['Use up to 32 cells that evenly divide the image.', 'Usa hasta 32 celdas que dividan la imagen por igual.', 'Brug op til 32 celler, som deler billedet ligeligt.'],
     treatment: ['Media treatment', 'Tratamiento de medios', 'Mediebehandling'],
     fit: ['Fit', 'Ajuste', 'Tilpasning'],
@@ -412,7 +424,7 @@
     afterRender(resolved) {
       if (!this.warnings || !resolved?.gallery) return;
       const notes = resolved.warnings.map(warning => {
-        const kind = { text: 'overflow', timing: 'timeWarning', outside: 'geometryWarning', upscale: 'upscale', missing: 'missing' }[warning.type];
+        const kind = { text: 'overflow', timing: 'timeWarning', outside: 'geometryWarning', upscale: 'upscale', missing: 'missing', preparingMedia: 'preparingMedia', atlasGrid: 'gridError' }[warning.type];
         return kind ? this.tr(kind) + ' · ' + this.name(warning.roles[0]) : '';
       }).filter(Boolean);
       const message = [...new Set(notes)].join('. ');
@@ -454,53 +466,82 @@
       restore.type = 'button';
       const status = make('span');
       status.setAttribute('role', 'status');
+      const stripMetadata = make('input');
+      stripMetadata.type = 'checkbox';
       const rights = make('div');
       const atlasHost = make('div');
       const assetFor = () => app.project.assets?.find(asset => asset.id === node.assetId);
       const refresh = () => {
         const asset = assetFor();
         status.textContent = node.assetId && composition.hasImage(node) ? asset?.originalFileName || this.name(node.id)
-          : node.assetId ? this.tr('missing') : '';
+          : node.assetId || node.requiredMedia ? this.tr('missing') : '';
         if (asset?.width && asset.height && composition.hasImage(node)) {
           const orientation = asset.width === asset.height ? 'square' : asset.width > asset.height ? 'landscape' : 'portraitSource';
           status.textContent += ' · ' + asset.width + ' × ' + asset.height + ' · ' + this.tr(orientation);
         }
+        if (asset?.mimeType?.startsWith('video/') && composition.hasImage(node)) status.textContent += ' · ' + this.tr('footageBehavior');
+        if (node.visual) status.textContent = root.StudioProceduralCatalog.get(node.visual.id)?.label[this.locale] || '';
         rights.replaceChildren();
         atlasHost.replaceChildren();
         if (!asset) return;
+        const review = make('p', '', root.StudioAssetRegistry.rightsStatus(asset.rights));
+        rights.append(review);
         const bitmap = composition.bitmapFor(node);
         if (bitmap && asset.mimeType === 'image/png') atlasHost.append(this.poseAtlas(node, bitmap));
-        for (const key of ['license', 'attribution', 'sourceUrl']) {
+        for (const key of ['license', 'licenseId', 'licenseUrl', 'creator', 'attribution', 'sourceUrl', 'modifications']) {
           const field = make('input', 'cs-input');
           field.maxLength = 500;
-          field.type = key === 'sourceUrl' ? 'url' : 'text';
+          field.type = key.endsWith('Url') ? 'url' : 'text';
           field.value = asset.rights?.[key] || '';
           field.addEventListener('change', () => {
-            if (key === 'sourceUrl' && field.value && !/^https?:\/\//i.test(field.value)) {
+            if (key.endsWith('Url') && field.value && !/^https?:\/\//i.test(field.value)) {
               field.value = asset.rights?.[key] || '';
               return;
             }
             asset.rights = { ...asset.rights, [key]: field.value.trim() };
+            review.textContent = root.StudioAssetRegistry.rightsStatus(asset.rights);
           });
           rights.append(this.label(this.tr(key), field));
+        }
+        for (const [key, label] of [['confirmed','rightsConfirmed'],['attributionRequired','attributionRequired'],['shareAlike','shareAlike']]) {
+          const field = make('input');
+          field.type = 'checkbox';
+          field.checked = Boolean(asset.rights?.[key]);
+          field.addEventListener('change', () => {
+            asset.rights = { ...asset.rights, [key]: field.checked };
+            review.textContent = root.StudioAssetRegistry.rightsStatus(asset.rights);
+          });
+          rights.append(this.label(this.tr(label), field));
         }
       };
       refresh();
       let revision = 0;
-      const replace = async file => {
+      const replace = async (file, provenance, method = 'local-file') => {
         if (!file) return;
         const project = app.project;
         const blobs = app.assetBlobs;
         const current = ++revision;
         let media;
-        const mime = root.StudioLocalMedia.fileType(file);
+        let mime = root.StudioLocalMedia.fileType(file);
         try {
           if (!root.StudioLocalMedia.types.test(mime)) throw new Error('Unsupported media');
           const limit = (mime.startsWith('video/') ? 48 : 15) * 1024 * 1024;
           if (file.size > limit) throw new Error('Media exceeds its size limit');
-          const bytes = new Uint8Array(await file.arrayBuffer());
-          const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+          let bytes = new Uint8Array(await file.arrayBuffer());
           media = await composition.load(bytes, mime);
+          if (method === 'local-file' && stripMetadata.checked && /^image\/(jpeg|webp|png)$/.test(mime)) {
+            const canvas = document.createElement('canvas');
+            canvas.width = media.bitmap.width;
+            canvas.height = media.bitmap.height;
+            canvas.getContext('2d').drawImage(media.bitmap, 0, 0);
+            const derivative = await new Promise(resolve => canvas.toBlob(resolve,'image/png'));
+            if (!derivative || derivative.size > limit) throw new Error('Metadata-free image exceeds limit');
+            bytes = new Uint8Array(await derivative.arrayBuffer());
+            mime = 'image/png';
+            method = 'local-metadata-stripped';
+            provenance = { ...provenance, modifications: 'Re-encoded with orientation applied and source metadata removed' };
+          }
+          const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
           if (current !== revision || app.project !== project || !project.shots.some(shot => composition.dataFor(shot) === data)) return;
           const id = 'sha256:' + Array.from(digest, n => n.toString(16).padStart(2, '0')).join('');
           const existingBytes = Array.from(blobs.values()).reduce((total, entry) => total + entry.byteLength, 0);
@@ -512,15 +553,28 @@
           blobs.set(id, bytes);
           project.assets ||= [];
           if (!project.assets.some(asset => asset.id === id)) project.assets.push({
-            id, mimeType: mime, originalFileName: file.name, source: 'import', sizeBytes: bytes.length,
-            width: media.bitmap.width, height: media.bitmap.height, extractionMethod: 'local-file',
-            rights: { license: '', attribution: '', sourceUrl: '' }
+            id, mimeType: mime, originalFileName: method === 'local-metadata-stripped' ? file.name.replace(/\.[^.]+$/, '') + '.png' : file.name, source: 'import', sizeBytes: bytes.length,
+            width: media.bitmap.width, height: media.bitmap.height, extractionMethod: method, durationSeconds: media.duration,
+            rights: provenance || { license: '', attribution: '', sourceUrl: '' }
           });
+          else if (provenance?.confirmed && root.StudioAssetRegistry.rightsStatus(project.assets.find(asset=>asset.id===id)?.rights) !== 'recorded') {
+            const existing = project.assets.find(asset => asset.id === id);
+            if (!existing.rights?.licenseId && !existing.rights?.license) existing.rights = provenance;
+          }
+          if (node.assetId !== id) delete node.atlas;
           node.assetId = id;
+          delete node.visual;
+          node.requiredMedia = true;
           composition.setImage(node, media);
           media = null;
           refresh();
           app.render();
+          const record = assetFor();
+          const bitmap = composition.bitmapFor(node);
+          root.StudioAssetRegistry.remember(record, bytes, bitmap).catch(() => {
+            if (current === revision) status.textContent += ' · ' + this.tr('budgetError');
+          });
+          return true;
         } catch {
           if (current === revision) status.textContent = this.tr(mime.startsWith('model/') ? 'modelError' : 'fileError');
         } finally {
@@ -540,12 +594,37 @@
       restore.addEventListener('click', () => {
         revision++;
         node.assetId = null;
+        delete node.visual;
+        delete node.atlas;
+        delete node.requiredMedia;
         composition.clearImage(node);
         input.value = '';
         refresh();
         app.render();
       });
-      group.append(this.label(this.name(node.id), input), restore, status, rights, this.treatment(node), atlasHost);
+      const assets = make('button', 'cs-btn', this.tr('assets'));
+      assets.type = 'button';
+      assets.addEventListener('click', () => root.StudioAssetTray.launch({
+        locale: this.locale, project: app.project, query: data.children.find(child => child.id === 'title')?.value || '',
+        opener: assets, file: input,
+        bind: async choice => {
+          if (!assets.isConnected || app.project.shots?.[app.activeShotIndex]?.customData?.gallery !== data) return false;
+          if (choice.file) return replace(choice.file, choice.rights, choice.method);
+          revision++;
+          composition.clearImage(node);
+          node.assetId = null;
+          delete node.atlas;
+          delete node.requiredMedia;
+          if (choice.unresolved) {
+            delete node.visual;
+            node.requiredMedia = true;
+          } else node.visual = choice.visual === null ? null : { ...choice.visual };
+          refresh();
+          app.render();
+          return true;
+        }
+      }));
+      group.append(this.label(this.name(node.id), input), this.label(this.tr('privacyStrip'), stripMetadata), assets, restore, status, rights, this.treatment(node), atlasHost);
       for (const [key, label, min, max, step] of [
         ['x', 'horizontal', -20, 20, 1], ['y', 'vertical', -20, 20, 1],
         ['scale', 'scale', .5, 1.5, .05], ['z', 'depth', 0, 8, 1]
@@ -591,6 +670,12 @@
           canvas.width = 56;
           canvas.height = 56;
           const alpha = atlasApi.silhouette(canvas, atlas, pose, bitmap);
+          const edge=make('canvas');
+          edge.width=112;
+          edge.height=56;
+          edge.setAttribute('role','img');
+          edge.setAttribute('aria-label',this.tr('alphaEdge'));
+          atlasApi.edgePreview(edge,atlas,pose,bitmap);
           canvas.setAttribute('aria-hidden', 'true');
           const name = make('input', 'cs-input');
           name.maxLength = 60;
@@ -603,7 +688,7 @@
             pose.role = role.value;
             this.app.render();
           });
-          group.append(canvas, make('span', '', this.tr(alpha ? 'alphaPresent' : 'alphaMissing')),
+          group.append(canvas, edge, make('span', '', this.tr(alpha ? 'alphaPresent' : 'alphaMissing')),
             this.label(this.tr('poseName'), name), this.label(this.tr('role'), role));
           for (const [axis, key] of [['x', 'pivotX'], ['y', 'pivotY']]) {
             const input = range(0, 1, .01, pose[axis]);

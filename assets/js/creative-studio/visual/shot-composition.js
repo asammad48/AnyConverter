@@ -24,8 +24,8 @@
       const child = data.children[index];
       if (layout.type === 'text') return { ...layout, value: child.value };
       if (layout.type === 'media') {
-        const { assetId, x, y, scale, z, treatment, atlas } = child;
-        return { ...layout, assetId, x, y, scale, z, treatment, atlas, image: images.get(child) };
+        const { assetId, x, y, scale, z, treatment, atlas, visual, requiredMedia } = child;
+        return { ...layout, assetId, x, y, scale, z, treatment, atlas, visual, requiredMedia, image: images.get(child) };
       }
       return { ...layout, fill: child.fill };
     });
@@ -46,7 +46,7 @@
     nodes.sort((a, b) => (a.type === 'text' ? 10 : a.z) - (b.type === 'text' ? 10 : b.z));
     for (const node of nodes) {
       const isCaption = node.id === 'caption';
-      if (node.id === 'prop' && !node.assetId && root.StudioChoreography.replacesProp(shot)) continue;
+      if (node.id === 'prop' && !node.assetId && node.visual === undefined && root.StudioChoreography.replacesProp(shot)) continue;
       if (options.hideText && node.type === 'text') continue;
       const index = Number(node.id.at(-1));
       const delay = entry.entrance === 'sequence' && Number.isInteger(index) ? index * .075 :
@@ -126,7 +126,7 @@
             }
           }
           const image = node.image;
-          const rig = shot.customData.motion?.puppet === 'parrot' && ['parrot', 'reaction'].includes(node.glyph) && !node.assetId;
+          const rig = shot.customData.motion?.puppet === 'parrot' && ['parrot', 'reaction'].includes(node.glyph) && !node.assetId && node.visual === undefined;
           const rigBox = { x: mx, y: my, width: mw, height: mh };
           let rigDrawn = false;
           if (rig) {
@@ -149,7 +149,20 @@
             ctx.restore();
           }
           if (rigDrawn) return;
+          if (node.visual !== undefined) {
+            if (node.visual && root.StudioProceduralCatalog.valid(node.visual)) {
+              root.StudioProceduralCatalog.draw(ctx, node.visual, rigBox, palette.accent);
+            } else if (node.visual) resolved.warnings.push({ type:'missing', roles:[node.id] });
+            return;
+          }
+          if (image?.ready && !image.ready(frame / (options.fps || 30))) {
+            resolved.warnings.push({ type: 'preparingMedia', roles: [node.id] });
+            return;
+          }
           if (image && image.id === node.assetId) {
+            if (node.atlas && !root.StudioPoseAtlas.fits(node.atlas,image.bitmap)) {
+              resolved.warnings.push({ type:'atlasGrid', roles:[node.id] });
+            }
             if (node.treatment || node.atlas) {
               const role = reaction && actual >= .22 ? 'react' : speaking ? 'talk' : 'idle';
               const { source, pivot } = root.StudioPoseAtlas.resolve(ctx, image.seek ? undefined : node.atlas, image.bitmap, role, actual);
@@ -161,7 +174,8 @@
               if (crop.scale > 1.05) resolved.warnings.push({ type: 'upscale', roles: [node.id] });
             }
           } else {
-            if (node.assetId) resolved.warnings.push({ type: 'missing', roles: [node.id] });
+            if (node.assetId || node.requiredMedia) resolved.warnings.push({ type: 'missing', roles: [node.id] });
+            if (node.requiredMedia) return;
             const ratio = ['parrot', 'reaction', 'key', 'silhouette', 'portrait'].includes(node.glyph) ? 1 : 1.42;
             const fw = Math.min(mw, mh * ratio);
             const fh = Math.min(mh, mw / ratio);
@@ -183,20 +197,51 @@
     return resolved;
   }
 
+  function rasterDimensions(bytes, mime) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const tag = (offset,n) => String.fromCharCode(...bytes.subarray(offset,offset+n));
+    if (mime === 'image/png' && bytes.length >= 33 &&
+      [137,80,78,71,13,10,26,10].every((n,i)=>bytes[i]===n) && tag(12,4)==='IHDR') {
+      return [view.getUint32(16),view.getUint32(20)];
+    }
+    if (mime === 'image/jpeg' && view.byteLength >= 4 && view.getUint16(0)===0xffd8) {
+      for (let offset=2; offset+3<bytes.length;) {
+        if (bytes[offset++]!==0xff) break;
+        while (bytes[offset]===0xff) offset++;
+        const marker=bytes[offset++];
+        if (marker===0xda || marker===0xd9 || offset+2>bytes.length) break;
+        const length=view.getUint16(offset);
+        if (length<2 || offset+length>bytes.length) break;
+        if (marker>=0xc0 && marker<=0xcf && ![0xc4,0xc8,0xcc].includes(marker) && length>=7) {
+          return [view.getUint16(offset+5),view.getUint16(offset+3)];
+        }
+        offset+=length;
+      }
+    }
+    if (mime==='image/webp' && tag(0,4)==='RIFF' && tag(8,4)==='WEBP' && view.byteLength>=30) {
+      const kind=tag(12,4);
+      const length=view.getUint32(16,true);
+      if (length+20<=bytes.length) {
+        if (kind==='VP8X' && length>=10) {
+          const u24=i=>bytes[i]+256*bytes[i+1]+65536*bytes[i+2];
+          return [1+u24(24),1+u24(27)];
+        }
+        if (kind==='VP8 ' && length>=10 && bytes[23]===0x9d && bytes[24]===1 && bytes[25]===0x2a) {
+          return [view.getUint16(26,true)&0x3fff,view.getUint16(28,true)&0x3fff];
+        }
+        if (kind==='VP8L' && length>=5 && bytes[20]===0x2f) {
+          const bits=view.getUint32(21,true);
+          return [1+(bits&0x3fff),1+((bits>>>14)&0x3fff)];
+        }
+      }
+    }
+    throw new TypeError('Raster format and file header differ');
+  }
+
   async function decode(bytes, mime) {
     if (mime === 'image/svg+xml') return root.StudioLocalMedia.svgImage(bytes);
-    const png = [137, 80, 78, 71, 13, 10, 26, 10].every((byte, index) => bytes[index] === byte);
-    const jpeg = bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255;
-    const webp = String.fromCharCode(...bytes.subarray(0, 4)) === 'RIFF' &&
-      String.fromCharCode(...bytes.subarray(8, 12)) === 'WEBP';
-    if (!(mime === 'image/png' && png || mime === 'image/jpeg' && jpeg || mime === 'image/webp' && webp)) {
-      throw new TypeError('Raster format and file signature differ');
-    }
-    if (png) {
-      if (bytes.length < 33) throw new Error('Incomplete PNG');
-      const header = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-      if (header.getUint32(16) * header.getUint32(20) > 24000000) throw new Error('Image too large');
-    }
+    const [width,height] = rasterDimensions(bytes,mime);
+    if (!width || !height || width*height>24e6) throw new Error('Image dimensions exceed limits');
     // Decode a still bitmap so animated raster containers cannot advance on wall-clock time.
     const bitmap = await createImageBitmap(new Blob([bytes], { type: mime }));
     if (bitmap.width * bitmap.height > 24e6) {
@@ -242,7 +287,7 @@
     if (bytes.length > (video ? 48 : 15) * 1024 * 1024) throw new Error('Media exceeds its size limit');
     if (video) {
       const source = await root.StudioLocalMedia.videoSource(bytes, mime);
-      return { bitmap: source.frame, seek: source.seek, close: source.close };
+      return { bitmap: source.frame, seek: source.seek, ready: source.ready, duration: source.duration, close: source.close };
     }
     const bitmap = await (mime.startsWith('model/') ? root.StudioModelPoster.load(bytes, mime) : decode(bytes, mime));
     return { bitmap, close: () => bitmap.close() };
@@ -275,7 +320,7 @@
     images.set(node, { ...source, id: node.assetId });
   }
 
-  root.StudioShotComposition = { dataFor, aspectFor, render, restore, decode, load, frameTasks, clearImage, setImage, canAttach,
+  root.StudioShotComposition = { dataFor, aspectFor, render, restore, decode, load, frameTasks, clearImage, setImage, canAttach, mediaNodes,
     release: project => mediaNodes(project).forEach(clearImage),
     bitmapFor: node => images.get(node)?.bitmap,
     hasImage: node => images.get(node)?.id === node.assetId };

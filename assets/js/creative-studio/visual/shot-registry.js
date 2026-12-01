@@ -121,7 +121,7 @@
     if (data.children.length !== expected.length || !paletteKeys.every(key => typeof data.palette[key] === 'string' && hex.test(data.palette[key]))) return null;
     return expected.every((node, index) => {
       const child = data.children[index];
-      const adjustable = { text: ['value'], shape: ['fill'], media: ['assetId', 'x', 'y', 'scale', 'treatment', 'atlas'] }[node.type];
+      const adjustable = { text: ['value'], shape: ['fill'], media: ['assetId', 'x', 'y', 'scale', 'treatment', 'atlas', 'visual', 'requiredMedia'] }[node.type];
       if (!keysAre(child, [...Object.keys(node), ...adjustable]) || child.id !== node.id || child.type !== node.type) return false;
       if (node.type === 'text') return typeof child.value === 'string' && clean(child.value, limit(node.id)) === child.value;
       if (node.type === 'shape') return child.fill === undefined || typeof child.fill === 'string' && hex.test(child.fill);
@@ -130,7 +130,9 @@
         Number.isFinite(child.scale) && child.scale >= .5 && child.scale <= 1.5 &&
         Number.isInteger(child.z) && child.z >= 0 && child.z <= 8 &&
         (child.treatment === undefined || root.StudioMediaPresenter?.valid(child.treatment)) &&
-        (child.atlas === undefined || root.StudioPoseAtlas?.valid(child.atlas));
+        (child.atlas === undefined || root.StudioPoseAtlas?.valid(child.atlas)) &&
+        (child.visual === undefined || (!child.assetId && root.StudioProceduralCatalog?.reference(child.visual))) &&
+        (child.requiredMedia === undefined || typeof child.requiredMedia === 'boolean');
     }) ? data : null;
   }
 
