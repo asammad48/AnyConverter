@@ -1,0 +1,89 @@
+{
+  "chromium": {
+    "version": "156.0.8078.79",
+    "checks": [
+      {
+        "locale": "en",
+        "project": "selected-icon",
+        "offline": true,
+        "direction": "explain",
+        "digest": "bdbe2e836f925256add770eb51e3db511e5d05b5999cc5f14e46dfa7f02d148b",
+        "length": 540
+      },
+      {
+        "locale": "es",
+        "project": "media-feature",
+        "offline": true,
+        "direction": "product",
+        "digest": "be87f723d36f6623992fcb8ba5a72ea1bf7876f433b9ee5afa0382253006b122",
+        "length": 750
+      },
+      {
+        "locale": "da",
+        "project": "selected-icon",
+        "offline": true,
+        "direction": "explain",
+        "digest": "bdbe2e836f925256add770eb51e3db511e5d05b5999cc5f14e46dfa7f02d148b",
+        "length": 540
+      }
+    ]
+  },
+  "firefox": {
+    "version": "157.0",
+    "checks": [
+      {
+        "locale": "en",
+        "project": "selected-icon",
+        "offline": true,
+        "direction": "explain",
+        "digest": "1f9f133148055dc116b163c12ef9267a3caf562d6d9a992ee5874f9f14bb52cf",
+        "length": 540
+      },
+      {
+        "locale": "es",
+        "project": "media-feature",
+        "offline": true,
+        "direction": "product",
+        "digest": "c774faa29c5364e1cefb4a566bf27dba14da4bdaa44a876e26840b87f494d5e5",
+        "length": 750
+      },
+      {
+        "locale": "da",
+        "project": "selected-icon",
+        "offline": true,
+        "direction": "explain",
+        "digest": "d627bd2bfb3cc63bd8c601dd446156376f3a3c8f2b0a94f384e54913f799bb16",
+        "length": 540
+      }
+    ]
+  },
+  "webkit": {
+    "version": "27.2",
+    "checks": [
+      {
+        "locale": "en",
+        "project": "selected-icon",
+        "offline": true,
+        "direction": "explain",
+        "digest": "662f8606c5ac34eb7be347506f37021b36272e01da07f04f16d6c01277c5d9d6",
+        "length": 540
+      },
+      {
+        "locale": "es",
+        "project": "media-feature",
+        "offline": true,
+        "direction": "product",
+        "digest": "c9927c970143d41f674abd3c25fd37327c3ab8ec5270fdeec50b46543c21bc37",
+        "length": 750
+      },
+      {
+        "locale": "da",
+        "project": "selected-icon",
+        "offline": true,
+        "direction": "explain",
+        "digest": "662f8606c5ac34eb7be347506f37021b36272e01da07f04f16d6c01277c5d9d6",
+        "length": 540
+      }
+    ]
+  }
+}

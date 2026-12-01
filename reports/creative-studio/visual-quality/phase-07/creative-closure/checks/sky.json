@@ -1,0 +1,47 @@
+{
+  "shots": [
+    [
+      "shot-c3f1f2ce-ee9f-4d0a-b5ed-d04fcbe2b952",
+      0,
+      110,
+      "hero",
+      "Why does the sky look blue?",
+      "editorial"
+    ],
+    [
+      "shot-8d216df0-49f8-4ccb-ad8d-d08054b90520",
+      110,
+      149,
+      "diagram",
+      "Air scatters sunlight",
+      "editorial"
+    ],
+    [
+      "shot-7ba458a2-0bb5-4c01-b4b2-b31315f94da6",
+      259,
+      128,
+      "comparison",
+      "Look away from the Sun",
+      "editorial"
+    ]
+  ],
+  "formats": [
+    "9:16"
+  ],
+  "probe": {
+    "brief": "Why does sunlight scattered by air make the daytime sky look blue?",
+    "matchingCards": 0,
+    "mode": "gallery search only"
+  },
+  "errors": [],
+  "diagnostics": {
+    "9:16": []
+  },
+  "frameRecords": {
+    "9:16": {
+      "samples": 387,
+      "uniqueFrames": 387,
+      "warnings": {}
+    }
+  }
+}

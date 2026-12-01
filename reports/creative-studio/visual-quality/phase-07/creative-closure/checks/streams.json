@@ -1,0 +1,254 @@
+{
+  "csv-16x9": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "vp8",
+        "width": 1280,
+        "height": 720,
+        "color_range": "pc",
+        "color_space": "bt709",
+        "nb_read_frames": "372"
+      },
+      {
+        "codec_name": "opus",
+        "nb_read_frames": "621"
+      }
+    ],
+    "format": {
+      "duration": "12.400000"
+    }
+  },
+  "inflation-9x16": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "vp8",
+        "width": 720,
+        "height": 1280,
+        "color_range": "pc",
+        "color_space": "bt709",
+        "nb_read_frames": "356"
+      },
+      {
+        "codec_name": "opus",
+        "nb_read_frames": "594"
+      }
+    ],
+    "format": {
+      "duration": "11.866666"
+    }
+  },
+  "library-16x9": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "vp8",
+        "width": 1280,
+        "height": 720,
+        "color_range": "pc",
+        "color_space": "bt709",
+        "nb_read_frames": "415"
+      },
+      {
+        "codec_name": "opus",
+        "nb_read_frames": "692"
+      }
+    ],
+    "format": {
+      "duration": "13.833333"
+    }
+  },
+  "media-feature-16x9": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "vp8",
+        "width": 1280,
+        "height": 720,
+        "color_range": "pc",
+        "color_space": "bt709",
+        "nb_read_frames": "750"
+      },
+      {
+        "codec_name": "opus",
+        "nb_read_frames": "1251"
+      }
+    ],
+    "format": {
+      "duration": "25.000000"
+    }
+  },
+  "media-feature-1x1": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "vp8",
+        "width": 960,
+        "height": 960,
+        "color_range": "pc",
+        "color_space": "bt709",
+        "nb_read_frames": "750"
+      },
+      {
+        "codec_name": "opus",
+        "nb_read_frames": "1251"
+      }
+    ],
+    "format": {
+      "duration": "25.000000"
+    }
+  },
+  "media-feature-9x16": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "vp8",
+        "width": 720,
+        "height": 1280,
+        "color_range": "pc",
+        "color_space": "bt709",
+        "nb_read_frames": "750"
+      },
+      {
+        "codec_name": "opus",
+        "nb_read_frames": "1251"
+      }
+    ],
+    "format": {
+      "duration": "25.000000"
+    }
+  },
+  "parrot-1x1": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "vp8",
+        "width": 960,
+        "height": 960,
+        "color_range": "pc",
+        "color_space": "bt709",
+        "nb_read_frames": "375"
+      },
+      {
+        "codec_name": "opus",
+        "nb_read_frames": "626"
+      }
+    ],
+    "format": {
+      "duration": "12.500000"
+    }
+  },
+  "productivity-1x1": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "vp8",
+        "width": 960,
+        "height": 960,
+        "color_range": "pc",
+        "color_space": "bt709",
+        "nb_read_frames": "342"
+      },
+      {
+        "codec_name": "opus",
+        "nb_read_frames": "571"
+      }
+    ],
+    "format": {
+      "duration": "11.400000"
+    }
+  },
+  "selected-icon-16x9": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "vp8",
+        "width": 1280,
+        "height": 720,
+        "color_range": "pc",
+        "color_space": "bt709",
+        "nb_read_frames": "540"
+      },
+      {
+        "codec_name": "opus",
+        "nb_read_frames": "901"
+      }
+    ],
+    "format": {
+      "duration": "18.000000"
+    }
+  },
+  "selected-icon-1x1": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "vp8",
+        "width": 960,
+        "height": 960,
+        "color_range": "pc",
+        "color_space": "bt709",
+        "nb_read_frames": "540"
+      },
+      {
+        "codec_name": "opus",
+        "nb_read_frames": "901"
+      }
+    ],
+    "format": {
+      "duration": "18.000000"
+    }
+  },
+  "selected-icon-9x16": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "vp8",
+        "width": 720,
+        "height": 1280,
+        "color_range": "pc",
+        "color_space": "bt709",
+        "nb_read_frames": "540"
+      },
+      {
+        "codec_name": "opus",
+        "nb_read_frames": "901"
+      }
+    ],
+    "format": {
+      "duration": "18.000000"
+    }
+  },
+  "sky-9x16": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "vp8",
+        "width": 720,
+        "height": 1280,
+        "color_range": "pc",
+        "color_space": "bt709",
+        "nb_read_frames": "387"
+      },
+      {
+        "codec_name": "opus",
+        "nb_read_frames": "646"
+      }
+    ],
+    "format": {
+      "duration": "12.900000"
+    }
+  }
+}

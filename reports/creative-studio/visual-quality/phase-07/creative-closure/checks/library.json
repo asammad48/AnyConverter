@@ -1,0 +1,43 @@
+{
+  "shots": [
+    [
+      "shot-839d5d94-64bb-44b3-ba9e-c746e75635da",
+      0,
+      149,
+      "corridor",
+      "Closing time",
+      "cinematic"
+    ],
+    [
+      "shot-806ce081-ba7c-4129-bceb-3d880d7ece4c",
+      149,
+      146,
+      "corridor",
+      "Then silence",
+      "cinematic"
+    ],
+    [
+      "shot-2397682a-8111-4039-858b-615d50274b98",
+      295,
+      120,
+      "quote",
+      "Was it the shelf or the floor?",
+      "cinematic"
+    ]
+  ],
+  "formats": [
+    "16:9"
+  ],
+  "probe": null,
+  "errors": [],
+  "diagnostics": {
+    "16:9": []
+  },
+  "frameRecords": {
+    "16:9": {
+      "samples": 415,
+      "uniqueFrames": 415,
+      "warnings": {}
+    }
+  }
+}

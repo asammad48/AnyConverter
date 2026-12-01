@@ -1,0 +1,7 @@
+# Phase 07 creative composition
+
+Six opt-in art directions share the gallery registry and the canonical frame evaluator. A validated project field selects palette, type family, margins, background treatment and entrance timing. Omitting that field preserves the inherited layout and motion. The local selector is provided in English, Spanish and Danish. An explicitly authored typography track takes precedence over the direction default.
+
+The composition layer reflows the feature and product patterns for portrait and independently samples square and landscape. A selected art direction enables a laptop panel fitted to the source aspect within bounded limits. Existing crop, treatment, caption, motion and SVG paths remain shared across preview and export. Light profiles put transparent SVG media on a high-contrast panel without changing the original asset. Diagram links, the root and the child labels are revealed in sequence using the existing canvas renderer. Reduced-motion preview shows the settled content. The existing puppet, authored atlas and timeline systems remain responsible for pose identity, pivots and cues.
+
+The product-shot media format field is a human declaration. A disjoint set of headline format tokens blocks publishable export. The gate covers a narrow class of explicit errors and cannot read pixels, infer source versus destination reliably, or verify the truth of unrelated product claims. The validated frontend-only registry and local asset paths remain in use.

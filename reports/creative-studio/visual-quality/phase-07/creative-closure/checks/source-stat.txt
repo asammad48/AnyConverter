@@ -1,0 +1,13 @@
+ assets/js/creative-studio/studio-app.js            | 13 ++++
+ .../js/creative-studio/visual/media-presenter.js   |  4 +-
+ assets/js/creative-studio/visual/mockups.js        |  7 ++-
+ .../visual/shot-components/compositions.js         | 31 ++++++++-
+ .../js/creative-studio/visual/shot-composition.js  | 73 +++++++++++++++++++---
+ assets/js/creative-studio/visual/shot-gallery.js   | 36 ++++++++++-
+ .../creative-studio/visual/shot-params.schema.json |  1 +
+ assets/js/creative-studio/visual/shot-registry.js  | 28 ++++++---
+ creative-studio/index.html                         | 14 ++---
+ da/creative-studio/index.html                      | 14 ++---
+ es/creative-studio/index.html                      | 14 ++---
+ .../test_phase07_creative_directions.js            | 30 +++++++++
+ 12 files changed, 219 insertions(+), 46 deletions(-)

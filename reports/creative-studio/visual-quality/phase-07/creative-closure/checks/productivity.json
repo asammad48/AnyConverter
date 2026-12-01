@@ -1,0 +1,43 @@
+{
+  "shots": [
+    [
+      "shot-e0a22e82-92f1-4e33-946d-4616c0b0f492",
+      0,
+      120,
+      "process",
+      "Stop rebuilding the same checklist",
+      "corporate"
+    ],
+    [
+      "shot-51ec70d1-61ce-4da3-a37a-a6fc09345fa8",
+      120,
+      117,
+      "comparison",
+      "Give each job a clear next step",
+      "corporate"
+    ],
+    [
+      "shot-7562d4c3-f14d-46e8-9da0-359e00004611",
+      237,
+      105,
+      "cta",
+      "Start with one recurring job",
+      "corporate"
+    ]
+  ],
+  "formats": [
+    "1:1"
+  ],
+  "probe": null,
+  "errors": [],
+  "diagnostics": {
+    "1:1": []
+  },
+  "frameRecords": {
+    "1:1": {
+      "samples": 342,
+      "uniqueFrames": 342,
+      "warnings": {}
+    }
+  }
+}

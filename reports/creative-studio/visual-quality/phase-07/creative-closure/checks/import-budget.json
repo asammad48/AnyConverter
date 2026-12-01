@@ -1,0 +1,11 @@
+{
+  "privacy": {
+    "method": "local-metadata-stripped",
+    "png": true,
+    "width": 60,
+    "height": 120,
+    "exif": false
+  },
+  "attachedBeforeRace": 3,
+  "lastBound": "newer.svg"
+}

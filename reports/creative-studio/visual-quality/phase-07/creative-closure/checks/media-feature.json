@@ -1,0 +1,73 @@
+{
+  "shots": [
+    [
+      "shot-449b191d-5063-49a0-ae3d-9138c6d4ddc6",
+      0,
+      125,
+      "feature",
+      "One original. A web-ready copy.",
+      "product"
+    ],
+    [
+      "shot-88ecbcf8-1b1b-4112-a8ea-5edf430a5668",
+      125,
+      145,
+      "product",
+      "Select PNG and check the size",
+      "product"
+    ],
+    [
+      "shot-34c2dc40-e0a4-4d80-ac60-c2c472cb225b",
+      270,
+      180,
+      "product",
+      "Compare the preview and result",
+      "product"
+    ],
+    [
+      "shot-2f025725-e4c7-4b59-898a-2e28a5f9c7de",
+      450,
+      175,
+      "reaction",
+      "Check the crest and beak",
+      "playful"
+    ],
+    [
+      "shot-c82bba86-e188-4952-b350-8b17b8d42d59",
+      625,
+      125,
+      "cta",
+      "Make your web copy",
+      "product"
+    ]
+  ],
+  "formats": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "probe": null,
+  "errors": [],
+  "diagnostics": {
+    "16:9": [],
+    "9:16": [],
+    "1:1": []
+  },
+  "frameRecords": {
+    "16:9": {
+      "samples": 750,
+      "uniqueFrames": 750,
+      "warnings": {}
+    },
+    "9:16": {
+      "samples": 750,
+      "uniqueFrames": 750,
+      "warnings": {}
+    },
+    "1:1": {
+      "samples": 750,
+      "uniqueFrames": 750,
+      "warnings": {}
+    }
+  }
+}

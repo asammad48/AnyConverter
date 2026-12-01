@@ -1,0 +1,15 @@
+Black-frame detector segments: []
+
+
+  Integrated loudness:
+    I:         -18.8 LUFS
+    Threshold: -28.8 LUFS
+
+  Loudness range:
+    LRA:         0.8 LU
+    Threshold: -38.7 LUFS
+    LRA low:   -19.1 LUFS
+    LRA high:  -18.3 LUFS
+
+  True peak:
+    Peak:       -9.0 dBFS

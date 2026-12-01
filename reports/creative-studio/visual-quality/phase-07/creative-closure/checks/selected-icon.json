@@ -1,0 +1,73 @@
+{
+  "shots": [
+    [
+      "shot-e4fcdf80-3839-4288-951e-b70cfb863148",
+      0,
+      108,
+      "feature",
+      "One breach can unlock many accounts",
+      "explain"
+    ],
+    [
+      "shot-33fd93d8-a83c-43c5-bad5-a03bc8f0ae76",
+      108,
+      108,
+      "before",
+      "Give every account a different key",
+      "explain"
+    ],
+    [
+      "shot-1ede6b2f-3e20-47a4-b0d6-1cdfc3b2517a",
+      216,
+      108,
+      "product",
+      "Add a second sign-in factor",
+      "explain"
+    ],
+    [
+      "shot-3b1fdb7a-6783-49e3-af49-e00e5f75f890",
+      324,
+      108,
+      "diagram",
+      "Keep a recovery route",
+      "explain"
+    ],
+    [
+      "shot-6f02b8ce-2fbb-445a-a08e-2929b50fec13",
+      432,
+      108,
+      "cta",
+      "Start with your email",
+      "explain"
+    ]
+  ],
+  "formats": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "probe": null,
+  "errors": [],
+  "diagnostics": {
+    "16:9": [],
+    "9:16": [],
+    "1:1": []
+  },
+  "frameRecords": {
+    "16:9": {
+      "samples": 540,
+      "uniqueFrames": 540,
+      "warnings": {}
+    },
+    "9:16": {
+      "samples": 540,
+      "uniqueFrames": 540,
+      "warnings": {}
+    },
+    "1:1": {
+      "samples": 540,
+      "uniqueFrames": 540,
+      "warnings": {}
+    }
+  }
+}

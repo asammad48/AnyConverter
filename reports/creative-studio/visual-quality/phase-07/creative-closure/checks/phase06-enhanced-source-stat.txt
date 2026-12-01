@@ -1,0 +1,20 @@
+ assets/js/creative-studio/render-adapter.js        |   2 +-
+ assets/js/creative-studio/studio-app.js            |  32 +-
+ .../js/creative-studio/visual/creative-director.js |   2 +-
+ assets/js/creative-studio/visual/kinetic-type.js   |   4 +-
+ .../creative-studio/visual/layout-composition.js   |   2 +-
+ assets/js/creative-studio/visual/layout-editor.js  |  10 +-
+ assets/js/creative-studio/visual/motion-editor.js  |  37 +-
+ assets/js/creative-studio/visual/motion-graph.js   |   9 +-
+ .../visual/shot-components/compositions.js         |  16 +-
+ .../js/creative-studio/visual/shot-composition.js  | 162 +++++--
+ assets/js/creative-studio/visual/shot-gallery.js   |  89 +++-
+ .../creative-studio/visual/shot-params.schema.json |  26 +-
+ assets/js/creative-studio/visual/shot-registry.js  |  54 ++-
+ assets/js/creative-studio/visual/text-layout.js    |   9 +-
+ .../js/creative-studio/visual/transition-editor.js |   8 +-
+ .../js/creative-studio/visual/typography-editor.js |  37 +-
+ .../test_phase06_gallery_browser.js                | 508 +++++++++++++++++++++
+ .../test_phase06_gallery_integration.js            | 245 ++++++++++
+ .../creative-studio/test_phase06_shot_registry.js  |  31 +-
+ 19 files changed, 1167 insertions(+), 116 deletions(-)

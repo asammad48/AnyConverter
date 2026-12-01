@@ -1,0 +1,26 @@
+{
+  "media-feature-16x9.acstudio": {
+    "assets": 6,
+    "identicalOriginalPayloads": true
+  },
+  "media-feature-9x16.acstudio": {
+    "assets": 6,
+    "identicalOriginalPayloads": true
+  },
+  "media-feature-1x1.acstudio": {
+    "assets": 6,
+    "identicalOriginalPayloads": true
+  },
+  "selected-icon-16x9.acstudio": {
+    "assets": 1,
+    "identicalOriginalPayloads": true
+  },
+  "selected-icon-9x16.acstudio": {
+    "assets": 1,
+    "identicalOriginalPayloads": true
+  },
+  "selected-icon-1x1.acstudio": {
+    "assets": 1,
+    "identicalOriginalPayloads": true
+  }
+}
