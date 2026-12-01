@@ -20,6 +20,12 @@ async function metrics(page) {
   }));
 }
 
+async function confirmFixtureRights(page, slot) {
+  const media = page.locator('[data-slot="' + slot + '"]').locator('xpath=ancestor::fieldset[1]');
+  await media.getByLabel('I own publishing rights to this media', { exact:true }).check();
+  await media.getByLabel('I reviewed the source license and restrictions', { exact:true }).check();
+}
+
 async function characterComposition(browser) {
   const page = await browser.newPage({ viewport, acceptDownloads: true });
   await enter(page);
@@ -42,6 +48,7 @@ async function characterComposition(browser) {
     if (id === 'shoulder') {
       await page.locator('[data-slot=prop]').setInputFiles(path.join(output, 'library-spine.png'));
       await page.waitForFunction(() => app.project.shots[app.activeShotIndex].customData.gallery.children.some(node => node.id === 'prop' && node.assetId));
+      await confirmFixtureRights(page, 'prop');
     }
   }
   if (process.env.PHASE06_EVIDENCE) {
@@ -55,6 +62,7 @@ async function characterComposition(browser) {
     for (const [slot, file] of [['visual0', 'library-spine.png'], ['visual1', 'library-shelf.png']]) {
       await page.locator('[data-slot=' + slot + ']').setInputFiles(path.join(output, file));
       await page.waitForFunction(slot => app.project.shots[app.activeShotIndex].customData.gallery.children.some(node => node.id === slot && node.assetId), slot);
+      await confirmFixtureRights(page, slot);
     }
     await page.locator('#cs-shot-duration').fill('90');
     await seek(page, (await shotStarts(page)).at(-1) + 48);
@@ -187,6 +195,7 @@ async function browserCoverage(name, type, options) {
     await edit(page, 'title', 'Ærø y Málaga');
     await page.locator('[data-slot=visual]').setInputFiles(path.join(output, 'feature-screen.png'));
     await page.waitForFunction(() => app.project.shots[0].customData.gallery.children.some(node => node.assetId));
+    await confirmFixtureRights(page, 'visual');
     await typography(page, 'title', { family:'serif', effect:'word' });
     await motion(page, 'visual', 'focus-zoom');
     await page.locator('#cs-shot-duration').fill('60');
@@ -237,7 +246,9 @@ async function main() {
   await browser.close();
   const matrix = {};
   for (const [name, type] of [['chromium', chromium], ['firefox', firefox], ['webkit', webkit]]) {
-    matrix[name] = await browserCoverage(name, type, name === 'chromium' ? browserOptions : {});
+    const options = name === 'chromium' ? browserOptions : {};
+    if (name === 'webkit' && process.env.WEBKIT_PATH) options.executablePath = process.env.WEBKIT_PATH;
+    matrix[name] = await browserCoverage(name, type, options);
   }
   await fs.writeFile(path.join(output, 'browser-compatibility.json'), JSON.stringify(matrix, null, 2));
   assert.ok(matrix.chromium?.checks?.export?.startsWith('downloaded'));

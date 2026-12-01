@@ -4,7 +4,7 @@ const fs = require('node:fs/promises');
 const { chromium, firefox, webkit } = require('playwright');
 const { PNG } = require('pngjs');
 const output = path.resolve(process.env.PHASE06_EVIDENCE || 'reports/creative-studio/visual-quality/phase-06/revised/evidence');
-const base = 'http://localhost:3000';
+const base = process.env.STUDIO_TEST_ORIGIN || 'http://localhost:3000';
 const open = '#cs-shot-gallery-open';
 const fields = '#cs-shot-gallery-editor';
 const canvas = '#cs-canvas';
@@ -80,7 +80,7 @@ async function reopen(page, filename) {
 async function select(page, index) {
   await page.locator('#cs-shots-list .cs-shot-item').nth(index).locator('[data-shot-title]').click();
   const editor = page.locator(fields);
-  if (!await editor.evaluate(el => el.open)) await editor.locator('summary').click();
+  if (!await editor.evaluate(el => el.open)) await editor.locator(':scope > summary').click();
 }
 async function panel(page, selector) {
   const details = page.locator(selector);

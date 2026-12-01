@@ -9,7 +9,8 @@ async function main() {
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',args:['--no-sandbox']});
   try{
     const page=await browser.newPage({viewport:{width:1440,height:960}});
-    await page.goto('http://localhost:3000/creative-studio/');
+    const origin = process.env.STUDIO_TEST_ORIGIN || 'http://localhost:3000';
+    await page.goto(origin + '/creative-studio/');
     await page.waitForFunction(()=>app?.initialized);
     const panel=page.locator('#cs-shot-gallery-editor');
     async function shot(){

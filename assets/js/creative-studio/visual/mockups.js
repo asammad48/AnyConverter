@@ -13,12 +13,17 @@
     const { x, y, width, height } = box;
     const unit = Math.min(width, height);
     if (device === 'laptop') {
-      const base = Math.min(width, height * 1.76);
-      const lid = base * .92;
-      const bezel = base * .018;
-      const screen = { width: lid - bezel * 2, height: (lid - bezel * 2) / 1.6 };
+      const lidRatio = .92;
+      const bezelRatio = .018;
+      const deckRatio = .035;
+      const screenRatio = lidRatio - 2 * bezelRatio;
+      const heightRatio = screenRatio / 1.6 + 2 * bezelRatio + deckRatio;
+      const base = Math.min(width, height / heightRatio);
+      const lid = base * lidRatio;
+      const bezel = base * bezelRatio;
+      const screen = { width: base * screenRatio, height: base * screenRatio / 1.6 };
       const lidHeight = screen.height + bezel * 2;
-      const deck = base * .035;
+      const deck = base * deckRatio;
       const left = x + (width - lid) / 2;
       const top = y + (height - lidHeight - deck) / 2;
       rectangle(ctx, { x: left, y: top, width: lid, height: lidHeight }, bezel * .65, color);
