@@ -4,7 +4,7 @@
   // Coordinates are stage-relative. Time is measured in shot frames.
   const idPattern = /^[a-z][a-z0-9-]{0,35}$/;
   const kinds = ['group', 'card', 'dot', 'text', 'line', 'actor', 'media', 'quantity', 'bar'];
-  const tones = ['ink', 'accent', 'muted', 'surface', 'shade', 'warning'];
+  const tones = ['ink', 'accent', 'muted', 'surface', 'shade', 'warning', 'blue', 'red', 'gold'];
   const states = ['normal', 'warning', 'complete', 'hidden'];
   const fields = ['x', 'y', 'angle', 'scale', 'opacity', 'state', 'count'];
   const anchors = { center:[0,0], top:[0,-.5], bottom:[0,.5], left:[-.5,0], right:[.5,0], reach:[.30,-.12] };
@@ -76,7 +76,7 @@
           scene.objects.some(item=>item.id===row.object && item.kind==='quantity' && item.value===Math.floor(budget.total/row.price) &&
             !item.keys?.some(key=>key.count!==undefined)))) return false;
     }
-    return scene.cues === undefined || (Array.isArray(scene.cues) && scene.cues.length<=1 && scene.cues.every(cue=>
+    return scene.cues === undefined || (Array.isArray(scene.cues) && scene.cues.length<=1 && (!scene.silent || !scene.cues.length) && scene.cues.every(cue=>
       keys(cue,['frame','kind']) && Number.isInteger(cue.frame) && bounded(cue.frame,0,shotFrames-1) && cue.kind==='tap'));
   }
 
@@ -156,7 +156,8 @@
     const aspect = box.width/box.height;
     const items = resolve(scene,time,aspect);
     const unit = Math.min(box.width,box.height);
-    const color = (tone) => tone==='warning' ? '#e36d55' : palette[tone] || palette.accent;
+    const marks = { warning:'#e36d55', blue:'#3a79d8', red:'#bb4135', gold:'#c68b26' };
+    const color = tone => marks[tone] || palette[tone] || palette.accent;
     const camera = scene.camera;
     const focus = camera && items.get(camera.target);
     const zoom = focus ? 1+(camera.scale-1)*progress(time,camera.start,camera.end) : 1;
