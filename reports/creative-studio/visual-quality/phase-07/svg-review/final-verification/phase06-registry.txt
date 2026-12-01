@@ -1,0 +1,2 @@
+22 registered shot patterns validated across three aspects, including stable layer IDs, copy limits, fallback slots and archive version checks.
+Intent-specific validation, edit revalidation and published version 1 archive compatibility passed.

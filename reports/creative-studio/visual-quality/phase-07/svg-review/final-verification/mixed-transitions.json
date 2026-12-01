@@ -1,0 +1,38 @@
+{
+  "hard-cut": {
+    "time": 720,
+    "frames": 840,
+    "transition": "cut",
+    "cue": 1198400
+  },
+  "fade": {
+    "time": 710,
+    "frames": 822,
+    "transition": "fade",
+    "cue": 1169600
+  },
+  "wipe": {
+    "time": 710,
+    "frames": 822,
+    "transition": "wipe",
+    "cue": 1169600
+  },
+  "rounded-matte": {
+    "time": 710,
+    "frames": 822,
+    "transition": "shape",
+    "cue": 1169600
+  },
+  "image-matte": {
+    "time": 710,
+    "frames": 822,
+    "transition": "shape",
+    "cue": 1169600
+  },
+  "shared": {
+    "time": 710,
+    "frames": 822,
+    "transition": "shared",
+    "cue": 1169600
+  }
+}

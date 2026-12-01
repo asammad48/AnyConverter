@@ -8,3 +8,9 @@
 - `checks/` contains project identity, browser observations, vector and sanitizer probes, and regression output.
 - `assets/` provides the media inputs and specific Iconify samples. See `ASSET_MANIFEST.md`.
 - `SHA256SUMS` enumerates and hashes all packaged files apart from the manifest itself.
+
+## Final technical verification
+
+- [Defect register and acceptance status](DEFECT_REGISTER.md) records closure of the major SVG issue and distinguishes technical foundation acceptance from the formal creative gate.
+- [Regression results](final-verification/REGRESSION_RESULTS.md) records the laptop bounds, Phase 06 gallery, and raster-budget checks.
+- [Preview/export tolerance](final-verification/PREVIEW_EXPORT_TOLERANCE.md) and [RGB measurements](final-verification/rgb-comparison.json) explain the earlier unnormalized diagnostics. These use the reviewed movie and preview images at the original evidence revision.
