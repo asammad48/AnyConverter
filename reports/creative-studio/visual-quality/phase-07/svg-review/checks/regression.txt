@@ -1,0 +1,6 @@
+Transition timing, hard-cut boundaries, roll, audio anchors, reorder and shared ownership passed.
+Opus packet durations, multiple descriptors, missing counterparts, delayed entrance and endpoint ownership passed.
+Incomplete and duplicate descriptors and renderer compatibility regression passed.
+22 registered shot patterns validated across three aspects, including stable layer IDs, copy limits, fallback slots and archive version checks.
+Intent-specific validation, edit revalidation and published version 1 archive compatibility passed.
+Credits round trip and four archive rejection cases passed.

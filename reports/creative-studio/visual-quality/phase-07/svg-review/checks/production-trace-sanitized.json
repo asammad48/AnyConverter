@@ -1,0 +1,2158 @@
+{
+  "methodCounts": {
+    "newPage": 1,
+    "goto": 1,
+    "waitForFunction": 11,
+    "click": 17,
+    "fill": 39,
+    "blur": 17,
+    "waitForSelector": 59,
+    "setInputFiles": 5,
+    "check": 11,
+    "selectOption": 13,
+    "evaluateExpression": 2,
+    "__waitInfo__": 2
+  },
+  "events": [
+    {
+      "type": "context-options",
+      "browserName": "chromium"
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@6",
+      "method": "newPage",
+      "class": "BrowserContext",
+      "startTime": 800.498
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@6",
+      "endTime": 1081.408
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@9",
+      "method": "goto",
+      "class": "Frame",
+      "startTime": 1085.316
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@9",
+      "endTime": 2032.667
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@11",
+      "method": "waitForFunction",
+      "class": "Frame",
+      "startTime": 2090.518
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@11",
+      "endTime": 2117.291
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@13",
+      "method": "click",
+      "class": "Frame",
+      "startTime": 2126.097
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@13",
+      "endTime": 2288.889
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@15",
+      "method": "click",
+      "class": "Frame",
+      "startTime": 2309.071
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@15",
+      "endTime": 2424.077
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@17",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 2441.283
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@17",
+      "endTime": 2488.046
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@19",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 2510.083
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@19",
+      "endTime": 2541.236
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@21",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 2560.782
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@21",
+      "endTime": 2598.045
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@23",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 2612.689
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@23",
+      "endTime": 2652.3
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@25",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 2670.845
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@25",
+      "endTime": 2713.128
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@27",
+      "method": "blur",
+      "class": "Frame",
+      "startTime": 2731.05
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@27",
+      "endTime": 2750.911
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@29",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 2757.772
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@29",
+      "endTime": 2768.902
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@33",
+      "method": "waitForFunction",
+      "class": "Frame",
+      "startTime": 2783.846
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@33",
+      "endTime": 2797.831
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@35",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 2802.977
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@35",
+      "endTime": 2812.874
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@39",
+      "method": "setInputFiles",
+      "class": "Frame",
+      "startTime": 2836.776
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@39",
+      "endTime": 2868.05
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@41",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 2876.691
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@41",
+      "endTime": 2931.633
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@43",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 2951.416
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@43",
+      "endTime": 2982.941
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@45",
+      "method": "blur",
+      "class": "Frame",
+      "startTime": 2992.125
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@45",
+      "endTime": 3015.425
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@47",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 3025.945
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@47",
+      "endTime": 3077.12
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@49",
+      "method": "blur",
+      "class": "Frame",
+      "startTime": 3085.2
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@49",
+      "endTime": 3103.172
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@51",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 3116.628
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@51",
+      "endTime": 3145.608
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@53",
+      "method": "blur",
+      "class": "Frame",
+      "startTime": 3155.067
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@53",
+      "endTime": 3175.08
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@55",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 3187.93
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@55",
+      "endTime": 3211.84
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@57",
+      "method": "blur",
+      "class": "Frame",
+      "startTime": 3221.915
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@57",
+      "endTime": 3238.604
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@59",
+      "method": "check",
+      "class": "Frame",
+      "startTime": 3254.74
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@59",
+      "endTime": 3316.131
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@61",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 3328.176
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@61",
+      "endTime": 3338.17
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@65",
+      "method": "click",
+      "class": "Frame",
+      "startTime": 3344.92
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@65",
+      "endTime": 3400.589
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@67",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 3407.594
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@67",
+      "endTime": 3420.373
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@71",
+      "method": "selectOption",
+      "class": "Frame",
+      "startTime": 3427.39
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@71",
+      "endTime": 3449.452
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@73",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 3469.214
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@73",
+      "endTime": 3489.196
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@77",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 3499.117
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@77",
+      "endTime": 3514.571
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@81",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 3526.353
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@81",
+      "endTime": 3550.508
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@85",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 3558.053
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@85",
+      "endTime": 3569.127
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@89",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 3581.407
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@89",
+      "endTime": 3602.105
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@93",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 3612.066
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@93",
+      "endTime": 3646.891
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@97",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 3658.921
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@97",
+      "endTime": 3679.258
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@101",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 3686.944
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@101",
+      "endTime": 3695.566
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@105",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 3707.58
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@105",
+      "endTime": 3726.648
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@109",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 3735.87
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@109",
+      "endTime": 3744.492
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@113",
+      "method": "check",
+      "class": "Frame",
+      "startTime": 3755.64
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@113",
+      "endTime": 3847.996
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@115",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 3858.768
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@115",
+      "endTime": 3867.68
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@119",
+      "method": "click",
+      "class": "Frame",
+      "startTime": 3892.83
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@119",
+      "endTime": 3971.219
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@121",
+      "method": "click",
+      "class": "Frame",
+      "startTime": 3980.415
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@121",
+      "endTime": 4140.051
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@123",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 4163.168
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@123",
+      "endTime": 4194.228
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@125",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 4214.896
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@125",
+      "endTime": 4240.501
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@127",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 4257.078
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@127",
+      "endTime": 4351.318
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@129",
+      "method": "blur",
+      "class": "Frame",
+      "startTime": 4375.156
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@129",
+      "endTime": 4395.78
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@131",
+      "method": "setInputFiles",
+      "class": "Frame",
+      "startTime": 4401.743
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@131",
+      "endTime": 4428.645
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@133",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 4436.25
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@133",
+      "endTime": 4480.585
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@135",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 4492.477
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@135",
+      "endTime": 4519.693
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@137",
+      "method": "blur",
+      "class": "Frame",
+      "startTime": 4527.393
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@137",
+      "endTime": 4546.714
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@139",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 4560.037
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@139",
+      "endTime": 4590.048
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@141",
+      "method": "blur",
+      "class": "Frame",
+      "startTime": 4598.88
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@141",
+      "endTime": 4620.724
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@143",
+      "method": "check",
+      "class": "Frame",
+      "startTime": 4636.809
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@143",
+      "endTime": 4689.764
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@145",
+      "method": "check",
+      "class": "Frame",
+      "startTime": 4703.93
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@145",
+      "endTime": 4764.446
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@147",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 4777.116
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@147",
+      "endTime": 4788.093
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@151",
+      "method": "click",
+      "class": "Frame",
+      "startTime": 4794.227
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@151",
+      "endTime": 4815.371
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@153",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 4821.414
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@153",
+      "endTime": 4835.452
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@157",
+      "method": "selectOption",
+      "class": "Frame",
+      "startTime": 4842.66
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@157",
+      "endTime": 4870.219
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@159",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 4896.121
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@159",
+      "endTime": 4916.687
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@163",
+      "method": "selectOption",
+      "class": "Frame",
+      "startTime": 4927.207
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@163",
+      "endTime": 4954.179
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@165",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 4972.946
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@165",
+      "endTime": 4984.286
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@169",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 4990.401
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@169",
+      "endTime": 4999.02
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@173",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 5016.388
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@173",
+      "endTime": 5038.997
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@177",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 5049.41
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@177",
+      "endTime": 5072.927
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@181",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 5090.618
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@181",
+      "endTime": 5115.389
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@185",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 5124.301
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@185",
+      "endTime": 5134.955
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@189",
+      "method": "click",
+      "class": "Frame",
+      "startTime": 5148.298
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@189",
+      "endTime": 5245.168
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@191",
+      "method": "click",
+      "class": "Frame",
+      "startTime": 5253.532
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@191",
+      "endTime": 5466.971
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@193",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 5488.631
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@193",
+      "endTime": 5522.212
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@195",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 5538.434
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@195",
+      "endTime": 5571.907
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@197",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 5594.665
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@197",
+      "endTime": 5748.272
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@199",
+      "method": "blur",
+      "class": "Frame",
+      "startTime": 5772.974
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@199",
+      "endTime": 5792.05
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@201",
+      "method": "setInputFiles",
+      "class": "Frame",
+      "startTime": 5799.985
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@201",
+      "endTime": 5835.876
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@203",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 5844.82
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@203",
+      "endTime": 5911.298
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@205",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 5919.814
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@205",
+      "endTime": 5957.986
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@207",
+      "method": "blur",
+      "class": "Frame",
+      "startTime": 5970.13
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@207",
+      "endTime": 5988.629
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@209",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 6008.938
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@209",
+      "endTime": 6039.812
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@211",
+      "method": "blur",
+      "class": "Frame",
+      "startTime": 6050.991
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@211",
+      "endTime": 6067.425
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@213",
+      "method": "check",
+      "class": "Frame",
+      "startTime": 6086.927
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@213",
+      "endTime": 6164.439
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@215",
+      "method": "check",
+      "class": "Frame",
+      "startTime": 6178.5
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@215",
+      "endTime": 6228.984
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@217",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 6244.577
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@217",
+      "endTime": 6257.449
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@221",
+      "method": "click",
+      "class": "Frame",
+      "startTime": 6265.592
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@221",
+      "endTime": 6326.947
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@223",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 6334.611
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@223",
+      "endTime": 6346.213
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@227",
+      "method": "selectOption",
+      "class": "Frame",
+      "startTime": 6354.906
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@227",
+      "endTime": 6375.954
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@229",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 6396.724
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@229",
+      "endTime": 6412.152
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@233",
+      "method": "selectOption",
+      "class": "Frame",
+      "startTime": 6421.339
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@233",
+      "endTime": 6451.98
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@235",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 6471.356
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@235",
+      "endTime": 6482.389
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@239",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 6489.293
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@239",
+      "endTime": 6498.273
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@243",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 6510.468
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@243",
+      "endTime": 6535.414
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@247",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 6543.031
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@247",
+      "endTime": 6568.294
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@251",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 6590.188
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@251",
+      "endTime": 6614.506
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@255",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 6621.379
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@255",
+      "endTime": 6631.161
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@259",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 6642.299
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@259",
+      "endTime": 6663.901
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@263",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 6671.333
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@263",
+      "endTime": 6680.821
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@267",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 6691.343
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@267",
+      "endTime": 6714.629
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@271",
+      "method": "waitForFunction",
+      "class": "Frame",
+      "startTime": 6732.215
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@271",
+      "endTime": 6781.653
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@273",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 6789.206
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@273",
+      "endTime": 6800.374
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@277",
+      "method": "setInputFiles",
+      "class": "Frame",
+      "startTime": 6817.016
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@277",
+      "endTime": 6834.53
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@279",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 6843.957
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@279",
+      "endTime": 6897.737
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@281",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 6908.924
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@281",
+      "endTime": 6956.771
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@283",
+      "method": "blur",
+      "class": "Frame",
+      "startTime": 6966.509
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@283",
+      "endTime": 6983.486
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@285",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 6996.846
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@285",
+      "endTime": 7031.617
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@287",
+      "method": "blur",
+      "class": "Frame",
+      "startTime": 7045.523
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@287",
+      "endTime": 7074.826
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@289",
+      "method": "check",
+      "class": "Frame",
+      "startTime": 7095.852
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@289",
+      "endTime": 7216.842
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@291",
+      "method": "check",
+      "class": "Frame",
+      "startTime": 7231.623
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@291",
+      "endTime": 7281.204
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@293",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 7298.161
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@293",
+      "endTime": 7312.829
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@297",
+      "method": "waitForFunction",
+      "class": "Frame",
+      "startTime": 7325.869
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@297",
+      "endTime": 7358.538
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@299",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 7366.668
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@299",
+      "endTime": 7380.092
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@303",
+      "method": "click",
+      "class": "Frame",
+      "startTime": 7407.271
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@303",
+      "endTime": 7512.293
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@305",
+      "method": "click",
+      "class": "Frame",
+      "startTime": 7520.339
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@305",
+      "endTime": 7752.073
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@307",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 7770.011
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@307",
+      "endTime": 7812.041
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@309",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 7832.822
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@309",
+      "endTime": 7890.405
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@311",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 7911.754
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@311",
+      "endTime": 8085.627
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@313",
+      "method": "blur",
+      "class": "Frame",
+      "startTime": 8113.278
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@313",
+      "endTime": 8132.109
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@315",
+      "method": "setInputFiles",
+      "class": "Frame",
+      "startTime": 8141.854
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@315",
+      "endTime": 8167.164
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@317",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 8176.21
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@317",
+      "endTime": 8212.997
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@319",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 8224.654
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@319",
+      "endTime": 8252.421
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@321",
+      "method": "blur",
+      "class": "Frame",
+      "startTime": 8260.38
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@321",
+      "endTime": 8280.91
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@323",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 8293.937
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@323",
+      "endTime": 8334.535
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@325",
+      "method": "blur",
+      "class": "Frame",
+      "startTime": 8347.246
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@325",
+      "endTime": 8363.752
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@327",
+      "method": "check",
+      "class": "Frame",
+      "startTime": 8375.695
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@327",
+      "endTime": 8441.464
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@329",
+      "method": "check",
+      "class": "Frame",
+      "startTime": 8459.094
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@329",
+      "endTime": 8503.538
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@331",
+      "method": "click",
+      "class": "Frame",
+      "startTime": 8519.474
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@331",
+      "endTime": 8565.903
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@333",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 8572.088
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@333",
+      "endTime": 8605.529
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@335",
+      "method": "click",
+      "class": "Frame",
+      "startTime": 8616.923
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@335",
+      "endTime": 8723.47
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@337",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 8734.479
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@337",
+      "endTime": 8771.727
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@339",
+      "method": "selectOption",
+      "class": "Frame",
+      "startTime": 8782.69
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@339",
+      "endTime": 8813.337
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@341",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 8829.746
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@341",
+      "endTime": 8859.072
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@343",
+      "method": "selectOption",
+      "class": "Frame",
+      "startTime": 8869.651
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@343",
+      "endTime": 8905.353
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@345",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 8927.03
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@345",
+      "endTime": 8954.377
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@347",
+      "method": "selectOption",
+      "class": "Frame",
+      "startTime": 8969.518
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@347",
+      "endTime": 8997.647
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@349",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 9012.538
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@349",
+      "endTime": 9043.748
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@351",
+      "method": "selectOption",
+      "class": "Frame",
+      "startTime": 9054.7
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@351",
+      "endTime": 9084.851
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@353",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 9102.321
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@353",
+      "endTime": 9136.401
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@355",
+      "method": "selectOption",
+      "class": "Frame",
+      "startTime": 9152.496
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@355",
+      "endTime": 9184.908
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@357",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 9201.728
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@357",
+      "endTime": 9258.106
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@359",
+      "method": "selectOption",
+      "class": "Frame",
+      "startTime": 9275.394
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@359",
+      "endTime": 9306.877
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@361",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 9325.412
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@361",
+      "endTime": 9358.799
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@363",
+      "method": "selectOption",
+      "class": "Frame",
+      "startTime": 9368.825
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@363",
+      "endTime": 9400.678
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@365",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 9418.896
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@365",
+      "endTime": 9453.775
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@367",
+      "method": "selectOption",
+      "class": "Frame",
+      "startTime": 9467.914
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@367",
+      "endTime": 9498.661
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@369",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 9516.387
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@369",
+      "endTime": 9535.172
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@373",
+      "method": "check",
+      "class": "Frame",
+      "startTime": 9548.458
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@373",
+      "endTime": 9636.663
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@375",
+      "method": "click",
+      "class": "Frame",
+      "startTime": 9651.374
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@375",
+      "endTime": 9748.481
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@377",
+      "method": "click",
+      "class": "Frame",
+      "startTime": 9759.822
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@377",
+      "endTime": 10053.164
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@379",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 10064.172
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@379",
+      "endTime": 10092.523
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@381",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 10108.963
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@381",
+      "endTime": 10137.157
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@383",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 10152.995
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@383",
+      "endTime": 10179.54
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@385",
+      "method": "fill",
+      "class": "Frame",
+      "startTime": 10191.396
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@385",
+      "endTime": 10417.076
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@387",
+      "method": "blur",
+      "class": "Frame",
+      "startTime": 10440.475
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@387",
+      "endTime": 10462.768
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@389",
+      "method": "evaluateExpression",
+      "class": "Frame",
+      "startTime": 10470.029
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@389",
+      "endTime": 10479.018
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@391",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 10487.385
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@391",
+      "endTime": 10498.377
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@395",
+      "method": "waitForFunction",
+      "class": "Frame",
+      "startTime": 10517.668
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@395",
+      "endTime": 10551.271
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@397",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 10558.337
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@397",
+      "endTime": 10585.939
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@401",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 10614.237
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@401",
+      "endTime": 10624.181
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@405",
+      "method": "waitForFunction",
+      "class": "Frame",
+      "startTime": 10643.649
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@405",
+      "endTime": 10675.748
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@407",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 10680.324
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@407",
+      "endTime": 10688.863
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@411",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 10705.567
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@411",
+      "endTime": 10714.835
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@415",
+      "method": "waitForFunction",
+      "class": "Frame",
+      "startTime": 10738.819
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@415",
+      "endTime": 10809.253
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@417",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 10815.358
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@417",
+      "endTime": 10824.582
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@421",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 10843.088
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@421",
+      "endTime": 10852.669
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@425",
+      "method": "waitForFunction",
+      "class": "Frame",
+      "startTime": 10867.977
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@425",
+      "endTime": 10924.831
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@427",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 10930.898
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@427",
+      "endTime": 10941.029
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@431",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 10956.218
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@431",
+      "endTime": 10965.099
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@435",
+      "method": "waitForFunction",
+      "class": "Frame",
+      "startTime": 10982.307
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@435",
+      "endTime": 11015.377
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@437",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 11021.302
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@437",
+      "endTime": 11032.133
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@441",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 11045.764
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@441",
+      "endTime": 11054.101
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@445",
+      "method": "waitForFunction",
+      "class": "Frame",
+      "startTime": 11066.494
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@445",
+      "endTime": 11086.489
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@447",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 11091.913
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@447",
+      "endTime": 11100
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@451",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 11113.212
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@451",
+      "endTime": 11122.028
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@455",
+      "method": "waitForFunction",
+      "class": "Frame",
+      "startTime": 11136.691
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@455",
+      "endTime": 11161.08
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@457",
+      "method": "waitForSelector",
+      "class": "Frame",
+      "startTime": 11165.604
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@457",
+      "endTime": 11174.986
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@461",
+      "method": "__waitInfo__",
+      "class": "Page",
+      "startTime": 11186.458
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@464",
+      "method": "click",
+      "class": "Frame",
+      "startTime": 11186.944
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@464",
+      "endTime": 11239.381
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@461",
+      "endTime": 11296.054
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@468",
+      "method": "__waitInfo__",
+      "class": "Page",
+      "startTime": 11315.181
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@471",
+      "method": "click",
+      "class": "Frame",
+      "startTime": 11315.34
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@471",
+      "endTime": 11562.207
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@468",
+      "endTime": 29216.681
+    },
+    {
+      "type": "before",
+      "callId": "vcjn@475",
+      "method": "evaluateExpression",
+      "class": "Frame",
+      "startTime": 29240.718
+    },
+    {
+      "type": "after",
+      "callId": "vcjn@475",
+      "endTime": 29268.62
+    }
+  ]
+}

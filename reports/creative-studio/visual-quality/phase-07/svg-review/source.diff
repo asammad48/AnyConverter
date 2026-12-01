@@ -1,0 +1,478 @@
+diff --git a/assets/js/creative-studio/visual/local-media.js b/assets/js/creative-studio/visual/local-media.js
+index 746010d0..c1b13602 100644
+--- a/assets/js/creative-studio/visual/local-media.js
++++ b/assets/js/creative-studio/visual/local-media.js
+@@ -28,28 +28,40 @@
+     const viewBox = element.getAttribute('viewBox')?.trim().split(/[\s,]+/).map(Number);
+     const natural = dimensions.every(Boolean) ? dimensions : viewBox?.slice(2);
+     if (natural?.length !== 2 || natural.some(value => !Number.isFinite(value) || value <= 0 || value > 4096)) throw new Error('SVG dimensions exceed limits');
++    if (doc.createTreeWalker(element, NodeFilter.SHOW_PROCESSING_INSTRUCTION).nextNode()) {
++      throw new Error('Unsupported SVG processing instruction');
++    }
++    if (!element.hasAttribute('viewBox')) {
++      element.setAttribute('viewBox', `0 0 ${natural[0]} ${natural[1]}`);
++    }
+     element.setAttribute('width', String(natural[0]));
+     element.setAttribute('height', String(natural[1]));
+     const clean = new XMLSerializer().serializeToString(element);
+-    return new Blob([clean], { type: 'image/svg+xml' });
++    return { blob: new Blob([clean], { type: 'image/svg+xml' }), width: natural[0], height: natural[1] };
+   }
+ 
+-  async function svgImage(bytes) {
+-    const url = URL.createObjectURL(svgBlob(bytes));
++  async function svgSource(bytes) {
++    const { blob, width, height } = svgBlob(bytes);
++    const url = URL.createObjectURL(blob);
+     try {
+       const image = new Image();
+       image.src = url;
+       await image.decode();
+-      const canvas = document.createElement('canvas');
+-      canvas.width = image.naturalWidth;
+-      canvas.height = image.naturalHeight;
+-      canvas.getContext('2d').drawImage(image, 0, 0);
+-      return createImageBitmap(canvas);
++      return { image, width, height };
+     } finally {
+       URL.revokeObjectURL(url);
+     }
+   }
+ 
++  async function svgImage(bytes) {
++    const { image } = await svgSource(bytes);
++    const canvas = document.createElement('canvas');
++    canvas.width = image.naturalWidth;
++    canvas.height = image.naturalHeight;
++    canvas.getContext('2d').drawImage(image, 0, 0);
++    return createImageBitmap(canvas);
++  }
++
+   function mediaEvent(video, event, start, signal) {
+     return new Promise((resolve, reject) => {
+       const timeout = setTimeout(() => finish(new Error('Media decode timed out')), 8000);
+@@ -146,5 +158,5 @@
+     return file.type;
+   }
+ 
+-  root.StudioLocalMedia = { types, fileType, svgImage, videoSource };
++  root.StudioLocalMedia = { types, fileType, svgImage, svgSource, videoSource };
+ })(window);
+diff --git a/assets/js/creative-studio/visual/media-presenter.js b/assets/js/creative-studio/visual/media-presenter.js
+index 109df6ea..57aa2f0e 100644
+--- a/assets/js/creative-studio/visual/media-presenter.js
++++ b/assets/js/creative-studio/visual/media-presenter.js
+@@ -29,17 +29,24 @@
+   const effectCache = new WeakMap();
+   const effectCanvases = new WeakMap();
+   const noisePatterns = new WeakMap();
++  const vectorEffects = new WeakMap();
+ 
+-  function treatedPixels(ctx, source, settings, live) {
++  function treatedPixels(ctx, source, settings, live, vectorSize) {
+     if (!settings.separation && !['duotone', 'toon'].includes(settings.look)) return source;
+-    const key = settings.look + ':' + settings.separation;
+-    const cached = effectCache.get(source);
+-    if (!live && cached?.key === key) return cached.canvas;
+-    const canvas = live && effectCanvases.has(source)
++    const vector = Boolean(vectorSize);
++    const cached = vector ? vectorEffects.get(ctx) : effectCache.get(source);
++    const width = vector ? vectorSize.width : source.width;
++    const height = vector ? vectorSize.height : source.height;
++    const scale = Math.min(1, (vector ? 4096 : live ? 1280 : 2560) / Math.max(width,height),
++      vector ? Math.sqrt(4000000 / (width * height)) : 1);
++    const w = Math.max(1,Math.round(width * scale));
++    const h = Math.max(1,Math.round(height * scale));
++    const key = `${settings.look}:${settings.separation}:${w}:${h}`;
++    if (!live && cached?.key === key && (!vector || cached.source === source)) return cached.canvas;
++    const canvas = vector && cached ? cached.canvas : live && effectCanvases.has(source)
+       ? effectCanvases.get(source) : ctx.canvas.ownerDocument.createElement('canvas');
+-    const scale = Math.min(1, (live ? 1280 : 2560) / Math.max(source.width, source.height));
+-    canvas.width = Math.max(1, Math.round(source.width * scale));
+-    canvas.height = Math.max(1, Math.round(source.height * scale));
++    canvas.width = w;
++    canvas.height = h;
+     const brush = canvas.getContext('2d', { willReadFrequently: true });
+     brush.drawImage(source, 0, 0, canvas.width, canvas.height);
+     const pixels = brush.getImageData(0, 0, canvas.width, canvas.height);
+@@ -65,7 +72,8 @@
+       }
+     }
+     brush.putImageData(pixels, 0, 0);
+-    if (live) effectCanvases.set(source, canvas);
++    if (vector) vectorEffects.set(ctx, { key, canvas, source });
++    else if (live) effectCanvases.set(source, canvas);
+     else effectCache.set(source, { key, canvas });
+     return canvas;
+   }
+@@ -94,7 +102,7 @@
+     ctx.restore();
+   }
+ 
+-  function draw(ctx, source, box, authored, progress, reduced, pivot, live = false) {
++  function draw(ctx, source, box, authored, progress, reduced, pivot, live = false, vector = false) {
+     const settings = Object.assign(Object.fromEntries(Object.entries(ranges).map(([key, range]) => [key, range[2]])),
+       { fit: 'contain', device: 'none', look: 'original', frameColor: '#202b34' }, authored);
+     const unit = Math.min(box.width, box.height);
+@@ -110,13 +118,15 @@
+       ctx.fill();
+       ctx.shadowColor = 'transparent';
+     }
+-    const screen = root.StudioMockups.draw(ctx, box, active ? settings.device : 'none', settings.frameColor);
++    const sourceWidth = source.videoWidth || source.width;
++    const sourceHeight = source.videoHeight || source.height;
++    const screen = root.StudioMockups.draw(ctx, box, active ? settings.device : 'none', settings.frameColor, sourceWidth / sourceHeight);
+     const inset = Math.min(screen.width, screen.height) * settings.safe;
+     const target = { x: screen.x + inset, y: screen.y + inset, width: screen.width - 2 * inset, height: screen.height - 2 * inset };
+     const motion = reduced || settings.fit !== 'cover' ? 0 : settings.parallax;
+     const easing = (1 - Math.cos(Math.PI * progress)) / 2;
+     const focalX = Math.max(0, Math.min(1, settings.focalX + (easing - .5) * motion));
+-    const crop = root.StudioFocalCrop.fit(source.videoWidth || source.width, source.videoHeight || source.height,
++    const crop = root.StudioFocalCrop.fit(sourceWidth, sourceHeight,
+       target, settings.fit, pivot?.[0] ?? focalX, pivot?.[1] ?? settings.focalY, 1 + motion);
+     if (pivot && settings.fit === 'contain') {
+       crop.x = target.x + Math.max(0, Math.min(target.width - crop.width, target.width / 2 - pivot[0] * crop.width));
+@@ -126,7 +136,12 @@
+     ctx.roundRect(target.x, target.y, target.width, target.height, unit * settings.radius);
+     ctx.clip();
+     ctx.filter = filters[settings.look] || 'none';
+-    ctx.drawImage(treatedPixels(ctx, source, settings, live), crop.x, crop.y, crop.width, crop.height);
++    const transform = vector && ctx.getTransform();
++    const vectorSize = transform && {
++      width: crop.width * Math.hypot(transform.a,transform.b),
++      height: crop.height * Math.hypot(transform.c,transform.d)
++    };
++    ctx.drawImage(treatedPixels(ctx, source, settings, live, vectorSize), crop.x, crop.y, crop.width, crop.height);
+     ctx.filter = 'none';
+     if (settings.grain) grain(ctx, target, settings.grain);
+     if (settings.vignette) {
+diff --git a/assets/js/creative-studio/visual/mockups.js b/assets/js/creative-studio/visual/mockups.js
+index 4f3cf501..9e70263d 100644
+--- a/assets/js/creative-studio/visual/mockups.js
++++ b/assets/js/creative-studio/visual/mockups.js
+@@ -8,29 +8,50 @@
+     ctx.fill();
+   }
+ 
+-  function draw(ctx, box, device, color) {
++  function draw(ctx, box, device, color, sourceAspect = 1.6) {
+     if (device === 'none') return box;
+     const { x, y, width, height } = box;
+     const unit = Math.min(width, height);
+-    const narrow = device === 'phone' ? Math.min(width, height * .51) : width;
+-    const left = x + (width - narrow) / 2;
+-    const bezel = unit * (device === 'browser' ? .018 : .035);
+-    const header = device === 'browser' ? unit * .10 : bezel;
+-    const footer = device === 'laptop' ? unit * .095 : bezel;
+-    rectangle(ctx, { x: left, y, width: narrow, height }, unit * (device === 'phone' ? .065 : .035), color);
+-    if (device === 'browser') {
++    if (device === 'laptop') {
++      const base = Math.min(width, height * 1.76);
++      const lid = base * .92;
++      const bezel = base * .018;
++      const screen = { width: lid - bezel * 2, height: (lid - bezel * 2) / 1.6 };
++      const lidHeight = screen.height + bezel * 2;
++      const deck = base * .035;
++      const left = x + (width - lid) / 2;
++      const top = y + (height - lidHeight - deck) / 2;
++      rectangle(ctx, { x: left, y: top, width: lid, height: lidHeight }, bezel * .65, color);
++      rectangle(ctx, { x: x + (width - base) / 2, y: top + lidHeight,
++        width: base, height: deck }, deck * .38, '#78868d');
++      rectangle(ctx, { x: x + width / 2 - base * .07, y: top + lidHeight,
++        width: base * .14, height: deck * .31 }, deck * .13, '#4c5962');
++      return { x: left + bezel, y: top + bezel, ...screen };
++    }
++    const browser = device === 'browser';
++    const bezel = unit * (browser ? .014 : .035);
++    const header = browser ? unit * .072 : bezel;
++    const aspect = Math.max(.7,Math.min(2.8,sourceAspect));
++    const available = height - header - bezel;
++    const innerWidth = browser ? Math.min(width - 2 * bezel, available * aspect) : Math.min(width, height * .51) - 2 * bezel;
++    const innerHeight = browser ? innerWidth / aspect : available;
++    const frameWidth = innerWidth + 2 * bezel;
++    const frameHeight = innerHeight + header + bezel;
++    const left = x + (width - frameWidth) / 2;
++    const top = y + (height - frameHeight) / 2;
++    rectangle(ctx, { x: left, y: top, width: frameWidth, height: frameHeight },
++      unit * (browser ? .025 : .065), color);
++    if (browser) {
+       for (let index = 0; index < 3; index++) {
+         ctx.fillStyle = ['#f1958a', '#f2bf73', '#83c7a3'][index];
+         ctx.beginPath();
+-        ctx.arc(left + unit * (.045 + index * .032), y + header / 2, unit * .009, 0, 2 * Math.PI);
++        ctx.arc(left + unit * (.027 + index * .025), top + header / 2, unit * .007, 0, 2 * Math.PI);
+         ctx.fill();
+       }
+-      rectangle(ctx, { x: left + narrow * .25, y: y + header * .27, width: narrow * .53, height: header * .46 }, header * .2, '#ffffff30');
+-    }
+-    if (device === 'laptop') {
+-      rectangle(ctx, { x, y: y + height - footer * .57, width, height: footer * .57 }, footer * .25, '#78868d');
++      rectangle(ctx, { x: left + frameWidth * .25, y: top + header * .27,
++        width: frameWidth * .53, height: header * .46 }, header * .2, '#ffffff30');
+     }
+-    return { x: left + bezel, y: y + header, width: narrow - 2 * bezel, height: height - header - footer };
++    return { x: left + bezel, y: top + header, width: innerWidth, height: innerHeight };
+   }
+ 
+   root.StudioMockups = { draw };
+diff --git a/assets/js/creative-studio/visual/shot-composition.js b/assets/js/creative-studio/visual/shot-composition.js
+index 1c19eb3a..5bd3016a 100644
+--- a/assets/js/creative-studio/visual/shot-composition.js
++++ b/assets/js/creative-studio/visual/shot-composition.js
+@@ -166,12 +166,12 @@
+             if (node.treatment || node.atlas) {
+               const role = reaction && actual >= .22 ? 'react' : speaking ? 'talk' : 'idle';
+               const { source, pivot } = root.StudioPoseAtlas.resolve(ctx, image.seek ? undefined : node.atlas, image.bitmap, role, actual);
+-              const scale = root.StudioMediaPresenter.draw(ctx, source, rigBox, node.treatment, actual, options.reducedMotionPreview, pivot, Boolean(image.seek));
+-              if (scale > 1.05) resolved.warnings.push({ type: 'upscale', roles: [node.id] });
++              const scale = root.StudioMediaPresenter.draw(ctx, source, rigBox, node.treatment, actual, options.reducedMotionPreview, pivot, Boolean(image.seek), image.vector);
++              if (!image.vector && scale > 1.05) resolved.warnings.push({ type: 'upscale', roles: [node.id] });
+             } else {
+               const crop = root.StudioFocalCrop.fit(image.bitmap.width, image.bitmap.height, rigBox, 'contain');
+               ctx.drawImage(image.bitmap, crop.x, crop.y, crop.width, crop.height);
+-              if (crop.scale > 1.05) resolved.warnings.push({ type: 'upscale', roles: [node.id] });
++              if (!image.vector && crop.scale > 1.05) resolved.warnings.push({ type: 'upscale', roles: [node.id] });
+             }
+           } else {
+             if (node.assetId || node.requiredMedia) resolved.warnings.push({ type: 'missing', roles: [node.id] });
+@@ -289,6 +289,10 @@
+       const source = await root.StudioLocalMedia.videoSource(bytes, mime);
+       return { bitmap: source.frame, seek: source.seek, ready: source.ready, duration: source.duration, close: source.close };
+     }
++    if (mime === 'image/svg+xml') {
++      const { image, width, height } = await root.StudioLocalMedia.svgSource(bytes);
++      return { bitmap: image, width, height, vector: true, close: () => image.removeAttribute('src') };
++    }
+     const bitmap = await (mime.startsWith('model/') ? root.StudioModelPoster.load(bytes, mime) : decode(bytes, mime));
+     return { bitmap, close: () => bitmap.close() };
+   }
+diff --git a/assets/js/creative-studio/visual/shot-gallery.js b/assets/js/creative-studio/visual/shot-gallery.js
+index 4336f823..494e9f75 100644
+--- a/assets/js/creative-studio/visual/shot-gallery.js
++++ b/assets/js/creative-studio/visual/shot-gallery.js
+@@ -575,7 +575,7 @@
+           project.assets ||= [];
+           if (!project.assets.some(asset => asset.id === id)) project.assets.push({
+             id, mimeType: mime, originalFileName: method === 'local-metadata-stripped' ? file.name.replace(/\.[^.]+$/, '') + '.png' : file.name, source: 'import', sizeBytes: bytes.length,
+-            width: media.bitmap.width, height: media.bitmap.height, extractionMethod: method, durationSeconds: media.duration,
++            width: media.width ?? media.bitmap.width, height: media.height ?? media.bitmap.height, extractionMethod: method, durationSeconds: media.duration,
+             rights: provenance || { license: '', attribution: '', sourceUrl: '' }
+           });
+           else if (provenance?.confirmed && root.StudioAssetRegistry.rightsStatus(project.assets.find(asset=>asset.id===id)?.rights) !== 'recorded') {
+diff --git a/creative-studio/index.html b/creative-studio/index.html
+index 9b647164..d55b692c 100644
+--- a/creative-studio/index.html
++++ b/creative-studio/index.html
+@@ -438,17 +438,17 @@
+   <script src="/assets/js/creative-studio/visual/shot-components/compositions.js?v=20261130d" defer></script>
+   <script src="/assets/js/creative-studio/visual/shot-components/illustrations.js" defer></script>
+   <script src="/assets/js/creative-studio/visual/focal-crop.js?v=20261201" defer></script>
+-  <script src="/assets/js/creative-studio/visual/mockups.js?v=20261201" defer></script>
+-  <script src="/assets/js/creative-studio/visual/media-presenter.js?v=20261201v3" defer></script>
++  <script src="/assets/js/creative-studio/visual/mockups.js?v=20261201svg" defer></script>
++  <script src="/assets/js/creative-studio/visual/media-presenter.js?v=20261201svg" defer></script>
+   <script src="/assets/js/creative-studio/visual/pose-atlas.js?v=20261201v3" defer></script>
+   <script src="/assets/js/creative-studio/visual/assets/procedural-catalog.js?v=20261201r1" defer></script>
+   <script src="/assets/js/creative-studio/visual/assets/asset-registry.js?v=20261201r1" defer></script>
+   <script src="/assets/js/creative-studio/visual/assets/asset-tray.js?v=20261201r1" defer></script>
+   <script src="/assets/js/creative-studio/visual/shot-registry.js?v=20261201v3" defer></script>
+-  <script src="/assets/js/creative-studio/visual/local-media.js?v=20261201v3" defer></script>
++  <script src="/assets/js/creative-studio/visual/local-media.js?v=20261201svg" defer></script>
+   <script src="/assets/js/creative-studio/visual/model-poster.js?v=20261201" defer></script>
+-  <script src="/assets/js/creative-studio/visual/shot-composition.js?v=20261201v3" defer></script>
+-  <script src="/assets/js/creative-studio/visual/shot-gallery.js?v=20261201r1" defer></script>
++  <script src="/assets/js/creative-studio/visual/shot-composition.js?v=20261201svg" defer></script>
++  <script src="/assets/js/creative-studio/visual/shot-gallery.js?v=20261201svg" defer></script>
+   <script src="/assets/js/creative-studio/visual/creative-director.js?v=20261130c" defer></script>
+   <script src="/assets/js/creative-studio/render-adapter.js?v=20261201" defer></script>
+   <script src="/assets/js/creative-studio/studio-app.js?v=20261201r1" defer></script>
+diff --git a/da/creative-studio/index.html b/da/creative-studio/index.html
+index 5a4addab..dd0c3ff4 100644
+--- a/da/creative-studio/index.html
++++ b/da/creative-studio/index.html
+@@ -400,17 +400,17 @@
+   <script src="/assets/js/creative-studio/visual/shot-components/compositions.js?v=20261130d" defer></script>
+   <script src="/assets/js/creative-studio/visual/shot-components/illustrations.js" defer></script>
+   <script src="/assets/js/creative-studio/visual/focal-crop.js?v=20261201" defer></script>
+-  <script src="/assets/js/creative-studio/visual/mockups.js?v=20261201" defer></script>
+-  <script src="/assets/js/creative-studio/visual/media-presenter.js?v=20261201v3" defer></script>
++  <script src="/assets/js/creative-studio/visual/mockups.js?v=20261201svg" defer></script>
++  <script src="/assets/js/creative-studio/visual/media-presenter.js?v=20261201svg" defer></script>
+   <script src="/assets/js/creative-studio/visual/pose-atlas.js?v=20261201v3" defer></script>
+   <script src="/assets/js/creative-studio/visual/assets/procedural-catalog.js?v=20261201r1" defer></script>
+   <script src="/assets/js/creative-studio/visual/assets/asset-registry.js?v=20261201r1" defer></script>
+   <script src="/assets/js/creative-studio/visual/assets/asset-tray.js?v=20261201r1" defer></script>
+   <script src="/assets/js/creative-studio/visual/shot-registry.js?v=20261201v3" defer></script>
+-  <script src="/assets/js/creative-studio/visual/local-media.js?v=20261201v3" defer></script>
++  <script src="/assets/js/creative-studio/visual/local-media.js?v=20261201svg" defer></script>
+   <script src="/assets/js/creative-studio/visual/model-poster.js?v=20261201" defer></script>
+-  <script src="/assets/js/creative-studio/visual/shot-composition.js?v=20261201v3" defer></script>
+-  <script src="/assets/js/creative-studio/visual/shot-gallery.js?v=20261201r1" defer></script>
++  <script src="/assets/js/creative-studio/visual/shot-composition.js?v=20261201svg" defer></script>
++  <script src="/assets/js/creative-studio/visual/shot-gallery.js?v=20261201svg" defer></script>
+   <script src="/assets/js/creative-studio/visual/creative-director.js?v=20261130c" defer></script>
+   <script src="/assets/js/creative-studio/render-adapter.js?v=20261201" defer></script>
+   <script src="/assets/js/creative-studio/studio-app.js?v=20261201r1" defer></script>
+diff --git a/es/creative-studio/index.html b/es/creative-studio/index.html
+index 76997961..0ff93e5e 100644
+--- a/es/creative-studio/index.html
++++ b/es/creative-studio/index.html
+@@ -400,17 +400,17 @@
+   <script src="/assets/js/creative-studio/visual/shot-components/compositions.js?v=20261130d" defer></script>
+   <script src="/assets/js/creative-studio/visual/shot-components/illustrations.js" defer></script>
+   <script src="/assets/js/creative-studio/visual/focal-crop.js?v=20261201" defer></script>
+-  <script src="/assets/js/creative-studio/visual/mockups.js?v=20261201" defer></script>
+-  <script src="/assets/js/creative-studio/visual/media-presenter.js?v=20261201v3" defer></script>
++  <script src="/assets/js/creative-studio/visual/mockups.js?v=20261201svg" defer></script>
++  <script src="/assets/js/creative-studio/visual/media-presenter.js?v=20261201svg" defer></script>
+   <script src="/assets/js/creative-studio/visual/pose-atlas.js?v=20261201v3" defer></script>
+   <script src="/assets/js/creative-studio/visual/assets/procedural-catalog.js?v=20261201r1" defer></script>
+   <script src="/assets/js/creative-studio/visual/assets/asset-registry.js?v=20261201r1" defer></script>
+   <script src="/assets/js/creative-studio/visual/assets/asset-tray.js?v=20261201r1" defer></script>
+   <script src="/assets/js/creative-studio/visual/shot-registry.js?v=20261201v3" defer></script>
+-  <script src="/assets/js/creative-studio/visual/local-media.js?v=20261201v3" defer></script>
++  <script src="/assets/js/creative-studio/visual/local-media.js?v=20261201svg" defer></script>
+   <script src="/assets/js/creative-studio/visual/model-poster.js?v=20261201" defer></script>
+-  <script src="/assets/js/creative-studio/visual/shot-composition.js?v=20261201v3" defer></script>
+-  <script src="/assets/js/creative-studio/visual/shot-gallery.js?v=20261201r1" defer></script>
++  <script src="/assets/js/creative-studio/visual/shot-composition.js?v=20261201svg" defer></script>
++  <script src="/assets/js/creative-studio/visual/shot-gallery.js?v=20261201svg" defer></script>
+   <script src="/assets/js/creative-studio/visual/creative-director.js?v=20261130c" defer></script>
+   <script src="/assets/js/creative-studio/render-adapter.js?v=20261201" defer></script>
+   <script src="/assets/js/creative-studio/studio-app.js?v=20261201r1" defer></script>
+diff --git a/tests/creative-studio/test_phase07_svg_quality.js b/tests/creative-studio/test_phase07_svg_quality.js
+new file mode 100644
+index 00000000..1649eb20
+--- /dev/null
++++ b/tests/creative-studio/test_phase07_svg_quality.js
+@@ -0,0 +1,130 @@
++const assert = require('node:assert/strict');
++const fs = require('node:fs/promises');
++const path = require('node:path');
++const playwright = require('playwright-core');
++
++const media = 'reports/creative-studio/visual-quality/phase-07/targeted-review/exports/selected-icon.acstudio';
++async function main() {
++  const output=process.env.PHASE07_OUTPUT || '/tmp/phase07-svg-review';
++  const origin=process.env.PHASE07_ORIGIN || 'http://localhost:3000';
++  const baseline=process.env.PHASE07_BASELINE==='1';
++  await fs.mkdir(output,{recursive:true});
++  const engine=process.env.PHASE07_ENGINE || 'chromium';
++  const engineOptions=engine==='chromium' ? {executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',args:['--no-sandbox']}
++    : engine==='webkit' ? {executablePath:process.env.PHASE07_WEBKIT} : {};
++  const browser=await playwright[engine].launch(engineOptions);
++  try {
++    const context=await browser.newContext({viewport:{width:1440,height:960},acceptDownloads:true});
++    const page=await context.newPage();
++    const errors=[];
++    page.on('pageerror',error=>errors.push(error.message));
++    await page.goto(origin+'/creative-studio/');
++    await page.waitForFunction(()=>app?.initialized);
++    if (!baseline) await context.setOffline(true);
++    await page.locator('#cs-file-input').setInputFiles(media);
++    await page.waitForFunction(()=>app.lastOpenedUnpack && app.project.shots.length===5);
++    const identity=await page.evaluate(async()=>{
++      const composition=StudioShotComposition;
++      const node=composition.mediaNodes(app.project).find(node=>node.assetId);
++      const asset=app.lastOpenedUnpack.assets.get(node.assetId);
++      const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',asset)),n=>n.toString(16).padStart(2,'0')).join('');
++      return { title:app.project.title, duration:app.totalFrames, assetId:node.assetId, hash,
++        nativeImage:composition.bitmapFor(node) instanceof HTMLImageElement,
++        shots:app.project.shots.map(s=>({id:s.id,start:s.startFrame,duration:s.durationFrames,
++          intent:s.customData.gallery.intent, title:s.customData.gallery.children.find(n=>n.id==='title').value})) };
++    });
++    assert.equal(identity.assetId,'sha256:'+identity.hash);
++    assert.equal(identity.nativeImage,!baseline);
++    assert.deepEqual(identity.shots.map(s=>s.intent),['feature','before','product','diagram','cta']);
++    assert.equal(identity.duration,540);
++    const exports=[];
++    async function render(name,width,height,short=false){
++      const job=page.waitForEvent('download',{timeout:120000});
++      if(short){
++        const result=await page.evaluate(({width,height})=>app.exportVideo({width,height,durationSeconds:2,silent:true}),{width,height});
++        if(!result?.success){
++          job.catch(()=>{});
++          exports.push({name,width,height,unavailable:result?.error||'Encoder unavailable'});
++          return;
++        }
++      } else {
++        await page.evaluate(({width,height})=>{
++          Object.assign(app.project.canvas,{width,height});
++          app.render();
++        },{width,height});
++        await page.locator('#cs-btn-export-video').click();
++      }
++      const received=await job;
++      await received.saveAs(path.join(output,name+'.webm'));
++      exports.push({name,width,height});
++    }
++    if(baseline) await render('selected-icon-before',1280,720);
++    else {
++      if(engine==='chromium') {
++        await render('selected-icon',1280,720);
++        await render('selected-icon-portrait',720,1280);
++        await render('selected-icon-square',960,960);
++        await render('selected-icon-1080p',1920,1080,true);
++        await render('selected-icon-2160p',3840,2160,true);
++      } else await render('selected-icon-'+engine,1280,720,true);
++      const sampleDir=process.env.PHASE07_ICONIFY_SAMPLES;
++      const samples=sampleDir ? await Promise.all([16,24,64].map(async size=>({
++        size,content:await fs.readFile(path.join(sampleDir,`lock-${size}.svg`),'utf8')
++      }))) : [];
++      const probes=await page.evaluate(async samples=>{
++        const result=[];
++        const svg=(dimension,viewBox)=>`<svg xmlns="http://www.w3.org/2000/svg" width="${dimension}" height="${dimension}"${viewBox?' viewBox="0 0 24 24"':''}><circle cx="12" cy="12" r="10" fill="#15d6b5"/></svg>`;
++        const fixtures = [[16,true],[24,true],[64,true],[32,false]].map(([size,viewBox])=>({
++          size,viewBox,content:svg(size,viewBox),origin:'user fixture'
++        }));
++        for(const sample of samples) fixtures.push({...sample,viewBox:true,origin:'Iconify Tabler API'});
++        for (const {size,viewBox,content,origin} of fixtures) {
++          const bytes=new TextEncoder().encode(content);
++          const media=await StudioShotComposition.load(bytes,'image/svg+xml');
++          try {
++            const canvas=document.createElement('canvas');
++            canvas.width=640;
++            canvas.height=480;
++            const ctx=canvas.getContext('2d');
++            ctx.drawImage(media.bitmap,80,0,480,480);
++            const alpha=ctx.getImageData(0,0,640,480).data;
++            let edge=0,opaque=0,clear=0;
++            for(let i=3;i<alpha.length;i+=4){
++              if(alpha[i]===255)opaque++;
++              else if(alpha[i])edge++;
++              else clear++;
++            }
++            const filtered=document.createElement('canvas');
++            filtered.width=640;
++            filtered.height=480;
++            StudioMediaPresenter.draw(filtered.getContext('2d'),media.bitmap,{x:80,y:0,width:480,height:480},
++              {fit:'cover',look:'duotone',parallax:.08},.6,false,undefined,false,true);
++            const pixels=filtered.getContext('2d').getImageData(0,0,640,480).data;
++            let effectPixels=0;
++            for(let i=3;i<pixels.length;i+=4) if(pixels[i]===255) effectPixels++;
++            result.push({size,viewBox,origin,edge,opaque,clear,effectPixels});
++          } finally { media.close(); }
++        }
++        return result;
++      },samples);
++      assert(probes.every(p=>p.opaque>10000 && p.clear>10000 && p.edge<6000 && p.effectPixels>10000));
++      const rejected=await page.evaluate(async()=>{
++        const invalid=['<script>0</script>','<image href="https://example.invalid/p.png"/>','<?xml-stylesheet href="https://example.invalid/s.css"?>'];
++        return await Promise.all(invalid.map(async child=>{
++          try {
++            const media=await StudioShotComposition.load(new TextEncoder().encode(
++              `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32">${child}</svg>`),'image/svg+xml');
++            media.close();
++            return false;
++          } catch { return true; }
++        }));
++      });
++      assert.deepEqual(rejected,[true,true,true]);
++      await fs.copyFile(media,path.join(output,'selected-icon.acstudio'));
++      await fs.writeFile(path.join(output,'vector-probes.json'),JSON.stringify({probes,rejected},null,2));
++    }
++    assert.deepEqual(errors,[]);
++    await fs.writeFile(path.join(output,baseline?'before-result.json':'after-result.json'),JSON.stringify({identity,exports,errors,offline:!baseline},null,2));
++  } finally { await browser.close(); }
++}
++main().catch(error=>{console.error(error);process.exitCode=1;});

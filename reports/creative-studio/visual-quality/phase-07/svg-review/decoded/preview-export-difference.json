@@ -1,0 +1,30 @@
+[
+  {
+    "frame": 70,
+    "meanAbsoluteRGB": 11.679
+  },
+  {
+    "frame": 226,
+    "meanAbsoluteRGB": 11.982
+  },
+  {
+    "frame": 320,
+    "meanAbsoluteRGB": 12.628
+  },
+  {
+    "frame": 365,
+    "meanAbsoluteRGB": 11.476
+  },
+  {
+    "frame": 454,
+    "meanAbsoluteRGB": 9.778
+  },
+  {
+    "frame": 540,
+    "meanAbsoluteRGB": 7.617
+  },
+  {
+    "frame": 675,
+    "meanAbsoluteRGB": 12.617
+  }
+]

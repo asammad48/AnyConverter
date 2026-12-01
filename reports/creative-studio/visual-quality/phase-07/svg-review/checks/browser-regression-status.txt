@@ -1,0 +1,2 @@
+Media security exit 0
+Phase 06 gallery integration exit 1

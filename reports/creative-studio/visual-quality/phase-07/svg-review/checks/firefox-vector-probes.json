@@ -1,0 +1,72 @@
+{
+  "probes": [
+    {
+      "size": 16,
+      "viewBox": true,
+      "origin": "user fixture",
+      "edge": 1462,
+      "opaque": 124880,
+      "clear": 180858,
+      "effectPixels": 145059
+    },
+    {
+      "size": 24,
+      "viewBox": true,
+      "origin": "user fixture",
+      "edge": 1462,
+      "opaque": 124880,
+      "clear": 180858,
+      "effectPixels": 145059
+    },
+    {
+      "size": 64,
+      "viewBox": true,
+      "origin": "user fixture",
+      "edge": 1462,
+      "opaque": 124880,
+      "clear": 180858,
+      "effectPixels": 145059
+    },
+    {
+      "size": 32,
+      "viewBox": false,
+      "origin": "user fixture",
+      "edge": 1072,
+      "opaque": 70117,
+      "clear": 236011,
+      "effectPixels": 81370
+    },
+    {
+      "size": 16,
+      "viewBox": true,
+      "origin": "Iconify Tabler API",
+      "edge": 1411,
+      "opaque": 54797,
+      "clear": 250992,
+      "effectPixels": 61819
+    },
+    {
+      "size": 24,
+      "viewBox": true,
+      "origin": "Iconify Tabler API",
+      "edge": 1411,
+      "opaque": 54797,
+      "clear": 250992,
+      "effectPixels": 61819
+    },
+    {
+      "size": 64,
+      "viewBox": true,
+      "origin": "Iconify Tabler API",
+      "edge": 1411,
+      "opaque": 54797,
+      "clear": 250992,
+      "effectPixels": 61819
+    }
+  ],
+  "rejected": [
+    true,
+    true,
+    true
+  ]
+}
