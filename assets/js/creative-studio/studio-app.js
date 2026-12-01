@@ -656,7 +656,8 @@
     }
 
     hasParrotMotion() {
-      return this.project.shots?.some(shot => shot.customData?.motion?.puppet === 'parrot');
+      return this.project.shots?.some(shot => shot.customData?.motion?.puppet === 'parrot' ||
+        window.StudioShotComposition?.dataFor(shot)?.sceneActions?.objects.some(item=>item.kind==='actor'));
     }
 
     prepareMotionAssets() {
@@ -697,7 +698,8 @@
         const input = this.shotGallery.host.querySelector('[data-field="' + key + '"]');
         if (input) input.value = node.value;
       } else {
-        if (composition && field === 'durationFrames') value = composition.durationFrames = Math.max(1, Math.min(18000, value));
+        if (composition && field === 'durationFrames') value = composition.durationFrames = Math.max(1,
+          Math.min(18000, value), (composition.sceneActions?.cues?.[0]?.frame ?? -1)+1);
         shot[field] = value;
       }
 
@@ -1408,6 +1410,20 @@
           });
           if (!options.silent) alert(error);
           return { success: false, blocked: true, error };
+        }
+
+        if (requirePublishable && this.project.shots.some(shot => {
+          const data = window.StudioShotComposition?.dataFor(shot);
+          return data?.sceneActions?.objects.some(item => item.kind === 'media' &&
+            !window.StudioShotComposition.hasImage(data.children.find(node=>node.id===item.slot)));
+        })) {
+          const error = t({
+            en: 'A scene action requires missing media. Add the source to its gallery media layer.',
+            es: 'Falta el medio de una acción. Añade el archivo a su capa de galería.',
+            da: 'En scenehandling mangler medie. Tilføj filen til det relevante gallerilag.'
+          });
+          if (!options.silent) alert(error);
+          return { success:false, blocked:true, error };
         }
 
         if (requirePublishable && this.project.shots.some(shot => {

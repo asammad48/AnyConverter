@@ -81,9 +81,25 @@
     ctx.fillStyle = palette.background;
     ctx.fillRect(0, 0, width, height);
     if (direction) drawDirection(ctx, direction, palette, width, height);
+    const scene = data.sceneActions;
+    if (scene) {
+      const stage = { x:width*.06, y:height*.22, width:width*.88, height:height*.60 };
+      root.StudioSceneActions.paint(ctx,scene,stage,frame,palette,(surface,slot,box)=>{
+        const media = nodes.find(item=>item.id===slot);
+        if (!media?.image || media.image.id!==media.assetId) {
+          resolved.warnings.push({ type:'missing', roles:[slot] });
+          return;
+        }
+        if (media.image.ready && !media.image.ready(frame/(options.fps||30))) return;
+        root.StudioMediaPresenter.draw(surface,media.image.bitmap,box,
+          { ...media.treatment, device:'none' },actual,options.reducedMotionPreview,undefined,Boolean(media.image.seek),media.image.vector);
+      },options.reducedMotionPreview);
+    }
     nodes.sort((a, b) => (a.type === 'text' ? 10 : a.z) - (b.type === 'text' ? 10 : b.z));
     for (const node of nodes) {
       const isCaption = node.id === 'caption';
+      if (scene?.replaceVisual && node.id !== 'title' && !isCaption) continue;
+      if (scene?.replaceVisual && node.id === 'title') node.box = [6,5,88,15];
       if (node.id === 'prop' && !node.assetId && node.visual === undefined && root.StudioChoreography.replacesProp(shot)) continue;
       if (options.hideText && node.type === 'text') continue;
       const index = Number(node.id.at(-1));

@@ -407,6 +407,56 @@
         });
         this.host.append(this.label(['Format visible in the media','Formato visible en el medio','Synligt format i mediet'][localeIndex], observed));
       }
+      const actions = make('details');
+      actions.append(make('summary', '', ['Scene actions', 'Acciones de escena', 'Scenehandlinger'][localeIndex]));
+      const contract = make('textarea', 'cs-input');
+      contract.rows = 8;
+      contract.maxLength = 48000;
+      contract.dataset.sceneActions = '';
+      contract.value = data.sceneActions ? JSON.stringify(data.sceneActions, null, 2) : '';
+      actions.append(this.label(['Editable scene JSON','JSON editable de escena','Redigerbar scene-JSON'][localeIndex], contract));
+      const template = make('button','cs-btn',['Load example','Cargar ejemplo','Indlæs eksempel'][localeIndex]);
+      template.type = 'button';
+      template.addEventListener('click',()=>{
+        contract.value = JSON.stringify({
+          version:1, objective:'Show a change', intent:'Compare states', replaceVisual:true,
+          objects:[{id:'source',kind:'card',x:.27,y:.5,w:.28,h:.17,label:'A'},
+            {id:'target',kind:'card',x:.73,y:.5,w:.28,h:.17,label:'B',keys:[{frame:0,opacity:.35},{frame:30,opacity:1}]}],
+          links:[{from:'source',to:'target',start:5,end:30,fromAnchor:'right',toAnchor:'left'}]
+        },null,2);
+      });
+      const apply = make('button','cs-btn',['Apply scene actions','Aplicar acciones','Anvend handlinger'][localeIndex]);
+      apply.type = 'button';
+      apply.dataset.applySceneActions = '';
+      const feedback = make('p');
+      feedback.setAttribute('role','status');
+      apply.addEventListener('click',()=>{
+        try {
+          const next = contract.value.trim() ? JSON.parse(contract.value) : undefined;
+          const slots = data.children.filter(node=>node.type==='media').map(node=>node.id);
+          if (next !== undefined && !root.StudioSceneActions.validate(next, slots, shot.durationFrames)) throw new Error();
+          if (next) data.sceneActions = next;
+          else delete data.sceneActions;
+          app.project.audioClips = (app.project.audioClips || []).filter(clip=>clip.shotId!==shot.id || clip.clipId!=='gallery-scene-tap');
+          if (next?.cues?.length) {
+            const length = .16;
+            app.project.audioClips.push({
+              clipId:'gallery-scene-tap', shotId:shot.id, startSample:0, offsetFrames:next.cues[0].frame,
+              theme:'door-hit', volume:.55, durationSamples:Math.round(length*48000),
+              pcmData:root.CreativeDirector.synthesizeAudibleAudio(length,'door-hit',48000)
+            });
+          }
+          if (next?.objects.some(item=>item.kind==='actor')) app.prepareMotionAssets();
+          app.retimeTransitions();
+          app.updateMotionTimeline(app.totalFrames);
+          app.render();
+          feedback.textContent = ['Scene actions applied.','Acciones aplicadas.','Scenehandlinger anvendt.'][localeIndex];
+        } catch {
+          feedback.textContent = ['Invalid scene contract. Verify object IDs, references, coordinates and timing.','Contrato inválido. Revisa los objetos, referencias, coordenadas y tiempos.','Ugyldig scenekontrakt. Kontrollér objekter, referencer, koordinater og timing.'][localeIndex];
+        }
+      });
+      actions.append(template,apply,feedback);
+      this.host.append(actions);
       this.warnings = make('p', 'cs-gallery-status');
       this.warnings.setAttribute('role', 'status');
       this.host.append(this.warnings);

@@ -122,13 +122,15 @@
   }
 
   function read(data) {
-    if (!keysAre(data, ['version', 'intent', 'aspect', 'durationFrames', 'palette', 'children', 'direction', 'observedFormat']) || data.version !== version ||
+    if (!keysAre(data, ['version', 'intent', 'aspect', 'durationFrames', 'palette', 'children', 'direction', 'observedFormat', 'sceneActions']) || data.version !== version ||
       (data.observedFormat !== undefined && (data.intent !== 'product' || !formats.includes(data.observedFormat))) ||
       (data.direction !== undefined && !Object.hasOwn(directions, data.direction)) || !byId.has(data.intent) || !Object.hasOwn(variants, data.aspect) ||
       !keysAre(data.palette, paletteKeys) || !Array.isArray(data.children) || !Number.isInteger(data.durationFrames) ||
       data.durationFrames < 1 || data.durationFrames > 18000) return null;
     const expected = compose(data.intent, variants[data.aspect]);
     if (data.children.length !== expected.length || !paletteKeys.every(key => typeof data.palette[key] === 'string' && hex.test(data.palette[key]))) return null;
+    if (data.sceneActions !== undefined && !root.StudioSceneActions?.validate(data.sceneActions,
+      expected.filter(node=>node.type==='media').map(node=>node.id), data.durationFrames)) return null;
     return expected.every((node, index) => {
       const child = data.children[index];
       const adjustable = { text: ['value'], shape: ['fill'], media: ['assetId', 'x', 'y', 'scale', 'treatment', 'atlas', 'visual', 'requiredMedia'] }[node.type];
