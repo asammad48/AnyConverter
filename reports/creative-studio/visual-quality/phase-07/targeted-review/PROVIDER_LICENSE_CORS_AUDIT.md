@@ -1,0 +1,9 @@
+# Provider license and CORS audit
+
+| Provider | Observed behavior | Implementation decision |
+| --- | --- | --- |
+| Iconify | Browser fetched search JSON and a single SVG from the localhost origin. The search API supports a results offset. The tray handles 429 and offers cancellation and an offline alternative. | Enable one collection. Pictogrammers’ upstream license text allows exceptions for individual icons, so the implemented collection is Tabler Icons. The Tabler MIT notice is exported with the project. |
+| Wikimedia Commons | Chromium read a site-info JSON response with the anonymous CORS origin parameter. Per-file terms and source-byte CORS remain separate questions. | Connector unavailable in the tray. No blanket reuse permission was inferred from the API. |
+| Openverse | The direct endpoint returned HTTP 403 in this environment. The browser fetch failed. | Connector unavailable in the tray. The Openverse API index does not itself clear downstream use or source access. |
+
+The app sends requests only after deliberate interaction. HTTPS interception in the Cloud test runner used the configured transport and pinned system-trusted proxy keys in the test launcher only. Fetch credentials are omitted and redirects are disallowed by the application. The application CSP adds exactly `https://api.iconify.design` to the studio locale connections. [Browser CORS sample](checks/provider-probe.json) · [Iconify API](https://iconify.design/docs/api/search.html) · [Tabler license](https://github.com/tabler/tabler-icons/blob/main/LICENSE) · [Pictogrammers collection license](https://github.com/Templarian/MaterialDesign/blob/master/LICENSE) · [Wikimedia reuse](https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia) · [Openverse API](https://docs.openverse.org/api/reference.html)

@@ -1,0 +1,1 @@
+No black ranges detected at 30 ms / 0.10 pixel threshold.

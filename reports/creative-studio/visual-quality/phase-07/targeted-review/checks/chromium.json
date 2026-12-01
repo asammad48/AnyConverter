@@ -1,0 +1,25 @@
+{
+  "engine": "chromium",
+  "errors": [],
+  "dialogs": [],
+  "version": "156.0.8078.79",
+  "authoring": true,
+  "recovered": {
+    "loaded": true,
+    "treatment": {
+      "device": "phone"
+    },
+    "fps": 30
+  },
+  "capabilities": {
+    "videoEncoder": "function",
+    "mediaRecorder": "function",
+    "audioEncoder": "function"
+  },
+  "exportFile": "chromium-Gallery sequence.webm",
+  "render": {
+    "success": true,
+    "mimeType": "video/webm;codecs=vp8",
+    "frameAccurate": true
+  }
+}

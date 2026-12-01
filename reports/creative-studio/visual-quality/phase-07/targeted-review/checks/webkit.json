@@ -1,0 +1,25 @@
+{
+  "engine": "webkit",
+  "errors": [],
+  "dialogs": [],
+  "version": "27.2",
+  "authoring": true,
+  "recovered": {
+    "loaded": true,
+    "treatment": {
+      "device": "phone"
+    },
+    "fps": 30
+  },
+  "capabilities": {
+    "videoEncoder": "function",
+    "mediaRecorder": "undefined",
+    "audioEncoder": "function"
+  },
+  "exportFile": "webkit-Gallery_sequence.webm",
+  "render": {
+    "success": true,
+    "mimeType": "video/webm;codecs=vp8",
+    "frameAccurate": true
+  }
+}
