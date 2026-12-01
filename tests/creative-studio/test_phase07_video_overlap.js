@@ -25,6 +25,8 @@ async function main() {
       const rights=edit.getByLabel('License identifier',{exact:true});
       await rights.fill('Original local QA fixture');
       await rights.blur();
+      await edit.getByLabel('I own publishing rights to this media',{exact:true}).check();
+      await edit.getByLabel('I reviewed the source license and restrictions',{exact:true}).check();
       await edit.getByText('Media treatment',{exact:true}).first().click();
       await edit.getByLabel('Device frame').first().selectOption(label.startsWith('Landscape')?'browser':'phone');
       await edit.getByLabel('Fit',{exact:true}).first().selectOption('cover');

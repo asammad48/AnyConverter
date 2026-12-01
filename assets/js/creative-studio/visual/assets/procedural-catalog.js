@@ -102,8 +102,23 @@
     ctx.restore();
   }
 
+  const concepts = [
+    ['password', 'contraseña contraseñas credencial credenciales', 'adgangskode adgangskoder kodeord'],
+    ['workflow process', 'flujo proceso procesos', 'arbejdsgang arbejdsgange proces'],
+    ['team organization', 'equipo organización jerarquía', 'hold organisation hierarki'],
+    ['data statistics', 'datos estadísticas gráfico', 'data statistik diagram'],
+    ['table records', 'tabla registros hoja', 'tabel poster regneark'],
+    ['chemistry molecule', 'química molécula átomos', 'kemi molekyle atomer'],
+    ['security protect', 'seguridad proteger protección', 'sikkerhed beskytte beskyttelse'],
+    ['schedule roadmap', 'calendario planificación hitos', 'kalender planlægning milepæle']
+  ];
   function suggest(query, locale = 0) {
     const tokens = new Set(query.toLocaleLowerCase().match(/[\p{L}\p{N}]+/gu) || []);
+    for (const concept of concepts) {
+      if (locale && concept[locale].split(' ').some(word=>tokens.has(word))) {
+        for (const word of concept[0].split(' ')) tokens.add(word);
+      }
+    }
     return entries.map(entry => {
       const terms = new Set((entry.tags + ' ' + entry.label[locale]).toLocaleLowerCase().match(/[\p{L}\p{N}]+/gu));
       return { entry, score: [...tokens].filter(token => terms.has(token)).length };

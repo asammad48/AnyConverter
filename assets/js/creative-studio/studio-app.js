@@ -1399,7 +1399,7 @@
         const requirePublishable = options.requirePublishable !== undefined ? options.requirePublishable : !isDraft;
 
         if (requirePublishable && window.StudioShotComposition?.mediaNodes(this.project).some(node =>
-          (node.requiredMedia && !window.StudioShotComposition.hasImage(node)) ||
+          ((node.requiredMedia || node.assetId) && !window.StudioShotComposition.hasImage(node)) ||
           (node.visual && !window.StudioProceduralCatalog.valid(node.visual)))) {
           const error = t({
             en: 'Required media is unavailable. Select a replacement in the Assets tray or explicitly switch the layer to typography only.',
@@ -1411,14 +1411,14 @@
         }
 
         if (requirePublishable && window.StudioShotComposition?.mediaNodes(this.project).some(node => {
-          if (!node.requiredMedia || !node.assetId) return false;
+          if (!node.assetId) return false;
           const asset = this.project.assets?.find(asset => asset.id === node.assetId);
           return window.StudioAssetRegistry.rightsStatus(asset?.rights) !== 'recorded';
         })) {
           const error = t({
-            en: 'Resolve missing or restricted asset rights in the Assets tray before publishing.',
-            es: 'Resuelve los derechos pendientes o restringidos antes de publicar.',
-            da: 'Afklar manglende eller begrænsede rettigheder før udgivelse.'
+            en: 'Resolve missing or restricted asset rights in the shot’s media layer before publishing.',
+            es: 'Resuelve los derechos pendientes o restringidos en la capa multimedia del plano antes de publicar.',
+            da: 'Afklar manglende eller begrænsede rettigheder i klippets medielag før udgivelse.'
           });
           if (!options.silent) alert(error);
           return { success: false, blocked: true, error };

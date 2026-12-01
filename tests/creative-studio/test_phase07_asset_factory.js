@@ -22,41 +22,44 @@ async function main() {
     const requests = [];
     page.on('requestfailed', request => { if (request.url().startsWith('https://api.iconify.design/')) requests.push(request.failure()?.errorText); });
     page.on('pageerror',error=>errors.push(error.message));
-    await page.goto('http://localhost:3000/creative-studio/');
+    await page.goto((process.env.PHASE07_ORIGIN || 'http://localhost:3000') + '/creative-studio/');
     await page.waitForFunction(()=>window.app?.initialized);
     await context.setOffline(true);
     const concepts = ['password safety and verification', 'organization workflow delivery', 'data table chart filter'];
     const suggestions = [];
-    async function insertShot(title, duration) {
+    const scenes = [
+      ['feature','One breach can unlock many accounts','Padlock',['Reusing a password connects your accounts','Break that connection at the source'],'A stolen password can be tried on other sites.'],
+      ['before','Give every account a different key','Key',['BEFORE','AFTER','One password everywhere','A unique passphrase for each'],'A password manager can create and store them.'],
+      ['product','Add a second sign-in factor','Two factors',[],'Use a passkey or authenticator when available.'],
+      ['diagram','Keep a recovery route','',['Account recovery','Backup codes offline','Trusted recovery email'],'Keep recovery codes somewhere you can reach safely.'],
+      ['cta','Start with your email','',['Update its password and sign-in settings'],'Secure the account that resets your other passwords.']
+    ];
+    for (const [i,[intent,title,icon,copy,caption]] of scenes.entries()) {
       await page.locator('#cs-shot-gallery-open').click();
-      await page.locator('[data-intent=feature]').click();
+      await page.locator('[data-intent='+intent+']').click();
       const panel = page.locator('#cs-shot-gallery-editor');
       await panel.locator('[data-field=title]').fill(title);
-      await panel.locator('[data-field=item0]').fill('Protect your account');
-      await panel.locator('[data-field=item1]').fill('Check your settings');
-      await panel.locator('[data-field=caption]').fill('Use a unique passphrase and a second sign-in factor.');
-      await page.locator('#cs-shot-duration').fill(String(duration));
+      await panel.locator('[data-field=caption]').fill(caption);
+      const keys = {feature:['item0','item1'],before:['label0','label1','item0','item1'],
+        diagram:['item0','item1','item2'],cta:['action']}[intent] || [];
+      for (const [index,key] of keys.entries()) await panel.locator('[data-field='+key+']').fill(copy[index]);
+      await page.locator('#cs-shot-duration').fill('108');
       await page.locator('#cs-shot-duration').blur();
-      await panel.getByRole('button',{name:'Assets',exact:true}).first().click();
-      return page.getByRole('dialog',{name:'Assets'});
-    }
-    const names = ['Padlock','Key','Two factors','Shield','Firewall'];
-    for (const [i,title] of ['Protect your password','Create a unique passphrase','Add a second sign-in factor','Limit access','Keep recovery information safe'].entries()) {
-      const tray = await insertShot(title, 108);
-      const query = tray.getByRole('searchbox');
-      if (i === 0) for (const concept of concepts) {
-        await query.fill(concept);
-        suggestions.push({concept, matches:await tray.locator('article h3').allTextContents()});
+      if (!icon) continue;
+      for (const [slot,name] of (intent==='before'?[[0,'Network'],[1,'Key']]:[[0,icon]])) {
+        await panel.getByRole('button',{name:'Assets',exact:true}).nth(slot).click();
+        const tray=page.getByRole('dialog',{name:'Assets'});
+        const query=tray.getByRole('searchbox');
+        if(i===0) for(const concept of concepts){
+          await query.fill(concept);
+          suggestions.push({concept,matches:await tray.locator('article h3').allTextContents()});
+        }
+        await tray.getByRole('button',{name:'Built-in',exact:true}).first().click();
+        await query.fill('');
+        await tray.locator('article').filter({has:page.getByRole('heading',{name,exact:true})})
+          .getByRole('button',{name:'Insert',exact:true}).click();
+        await tray.waitFor({state:'detached'});
       }
-      await tray.getByRole('button',{name:'Built-in',exact:true}).first().click();
-      await query.fill('');
-      const card=tray.locator('article').filter({has:page.getByRole('heading',{name:names[i],exact:true})});
-      if (i===4) {
-        await card.getByRole('spinbutton').fill('5');
-        await card.getByRole('spinbutton').blur();
-      }
-      await card.getByRole('button',{name:'Insert',exact:true}).click();
-      await tray.waitFor({state:'detached'});
     }
     assert.equal(await page.evaluate(()=>app.totalFrames),540);
     async function save(selector,name) {
@@ -68,7 +71,7 @@ async function main() {
     await save('#cs-btn-export-video','password-safety.webm');
     await page.locator('#cs-file-input').setInputFiles(path.join(output,'password-safety.acstudio'));
     await page.waitForFunction(()=>app.lastOpenedUnpack && app.project.shots.length===5);
-    assert.equal(await page.evaluate(()=>app.project.shots.every(shot=>shot.customData.gallery.children.some(node=>node.visual?.id))),true);
+    assert.equal(await page.evaluate(()=>new Set(app.project.shots.map(shot=>shot.customData.gallery.intent)).size===5),true);
     await page.screenshot({path:path.join(output,'offline-editor.png')});
     await context.setOffline(false);
     const panel = page.locator('#cs-shot-gallery-editor');

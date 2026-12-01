@@ -19,6 +19,18 @@
     empty: ['No matching shots', 'No hay planos que coincidan', 'Ingen klip matcher'],
     newSequence: ['Gallery sequence', 'Secuencia de galería', 'Gallerisekvens'],
     target: ['Insert into', 'Insertar en', 'Indsæt i'],
+    owned: ['I own publishing rights to this media', 'Tengo los derechos de publicación de este recurso', 'Jeg har udgivelsesrettighederne til dette medie'],
+    recorded: ['Rights recorded', 'Derechos registrados', 'Rettigheder registreret'],
+    unresolved: ['Specify a recognized license and credit or declare ownership', 'Indica una licencia reconocida y su crédito o declara la titularidad', 'Angiv en anerkendt licens og kreditering, eller erklær ejerskab'],
+    confirmation: ['Confirm the publishing rights and terms', 'Confirma los derechos y condiciones de publicación', 'Bekræft udgivelsesrettigheder og vilkår'],
+    restricted: ['License terms restrict publication', 'La licencia restringe la publicación', 'Licensen begrænser udgivelse'],
+    cacheRightsError: ['Rights saved in project. Cache update failed.', 'Derechos guardados en el proyecto. No se actualizó la caché.', 'Rettigheder gemt i projektet. Cachen blev ikke opdateret.'],
+    treatmentFilters: ['Some color looks require browser canvas filters.', 'Algunos estilos de color requieren filtros de lienzo del navegador.', 'Nogle farveudtryk kræver browserens lærredsfiltre.'],
+    treatmentAsset: ['Select a file to use media treatments.', 'Selecciona un archivo para aplicar tratamientos.', 'Vælg en fil for at bruge mediebehandling.'],
+    treatmentCover: ['Focal point and parallax require Cover.', 'El punto focal y el paralaje requieren Rellenar.', 'Fokuspunkt og parallakse kræver Udfyld.'],
+    treatmentPivot: ['The pose pivot controls focal placement.', 'El pivote de pose controla el encuadre.', 'Posens anker styrer placeringen.'],
+    treatmentOverlay: ['Choose a device frame or set glare above zero to edit overlay timing.', 'Elige un marco o aumenta el brillo para editar el intervalo.', 'Vælg en enhedsramme eller tilføj genskin for at ændre tidsintervallet.'],
+    treatmentColor: ['Enable a frame, shadow or stroke to use this color.', 'Activa marco, sombra o trazo para usar este color.', 'Aktivér ramme, skygge eller kontur for at bruge farven.'],
     rightsConfirmed: ['I reviewed the source license and restrictions', 'He revisado la licencia y las restricciones', 'Jeg har gennemgået licens og vilkår'],
     attributionRequired: ['Attribution required', 'Requiere atribución', 'Kreditering påkrævet'],
     shareAlike: ['Share-alike terms', 'Condiciones de compartir igual', 'Del på samme vilkår'],
@@ -471,7 +483,9 @@
       const rights = make('div');
       const atlasHost = make('div');
       const assetFor = () => app.project.assets?.find(asset => asset.id === node.assetId);
+      const treatment = this.treatment(node);
       const refresh = () => {
+        treatment.syncTreatment();
         const asset = assetFor();
         status.textContent = node.assetId && composition.hasImage(node) ? asset?.originalFileName || this.name(node.id)
           : node.assetId || node.requiredMedia ? this.tr('missing') : '';
@@ -484,10 +498,18 @@
         rights.replaceChildren();
         atlasHost.replaceChildren();
         if (!asset) return;
-        const review = make('p', '', root.StudioAssetRegistry.rightsStatus(asset.rights));
+        const registry = root.StudioAssetRegistry;
+        const review = make('p', '', this.tr(registry.rightsStatus(asset.rights)));
+        const setRights = (key, value) => {
+          asset.rights = { ...asset.rights, [key]: value };
+          if (key === 'licenseId' || key === 'licenseUrl' || key === 'userOwned') asset.rights.confirmed = false;
+          review.textContent = this.tr(registry.rightsStatus(asset.rights));
+          if (key !== 'confirmed') rights.querySelector('[data-rights-confirmed]').checked = Boolean(asset.rights.confirmed);
+          registry.updateRights(asset.id, asset.rights).catch(() => { status.textContent = this.tr('cacheRightsError'); });
+        };
         rights.append(review);
         const bitmap = composition.bitmapFor(node);
-        if (bitmap && asset.mimeType === 'image/png') atlasHost.append(this.poseAtlas(node, bitmap));
+        if (bitmap && asset.mimeType === 'image/png') atlasHost.append(this.poseAtlas(node, bitmap, treatment.syncTreatment));
         for (const key of ['license', 'licenseId', 'licenseUrl', 'creator', 'attribution', 'sourceUrl', 'modifications']) {
           const field = make('input', 'cs-input');
           field.maxLength = 500;
@@ -498,18 +520,17 @@
               field.value = asset.rights?.[key] || '';
               return;
             }
-            asset.rights = { ...asset.rights, [key]: field.value.trim() };
-            review.textContent = root.StudioAssetRegistry.rightsStatus(asset.rights);
+            setRights(key, field.value.trim());
           });
           rights.append(this.label(this.tr(key), field));
         }
-        for (const [key, label] of [['confirmed','rightsConfirmed'],['attributionRequired','attributionRequired'],['shareAlike','shareAlike']]) {
+        for (const [key, label] of [['userOwned','owned'],['confirmed','rightsConfirmed'],['attributionRequired','attributionRequired'],['shareAlike','shareAlike']]) {
           const field = make('input');
           field.type = 'checkbox';
           field.checked = Boolean(asset.rights?.[key]);
+          if (key === 'confirmed') field.dataset.rightsConfirmed = '';
           field.addEventListener('change', () => {
-            asset.rights = { ...asset.rights, [key]: field.checked };
-            review.textContent = root.StudioAssetRegistry.rightsStatus(asset.rights);
+            setRights(key, field.checked);
           });
           rights.append(this.label(this.tr(label), field));
         }
@@ -624,7 +645,7 @@
           return true;
         }
       }));
-      group.append(this.label(this.name(node.id), input), this.label(this.tr('privacyStrip'), stripMetadata), assets, restore, status, rights, this.treatment(node), atlasHost);
+      group.append(this.label(this.name(node.id), input), this.label(this.tr('privacyStrip'), stripMetadata), assets, restore, status, rights, treatment, atlasHost);
       for (const [key, label, min, max, step] of [
         ['x', 'horizontal', -20, 20, 1], ['y', 'vertical', -20, 20, 1],
         ['scale', 'scale', .5, 1.5, .05], ['z', 'depth', 0, 8, 1]
@@ -640,7 +661,7 @@
       }
       this.host.append(group);
     }
-    poseAtlas(node, bitmap) {
+    poseAtlas(node, bitmap, syncTreatment) {
       const details = make('details');
       const list = make('div');
       const status = make('p');
@@ -727,10 +748,12 @@
           }
           status.textContent = '';
           if (node.atlas?.columns !== width || node.atlas?.rows !== height) node.atlas = atlasApi.grid(width, height);
+          syncTreatment();
           redraw();
           this.app.render();
         }), button('clearGrid', () => {
           delete node.atlas;
+          syncTreatment();
           status.textContent = '';
           redraw();
           this.app.render();
@@ -742,29 +765,62 @@
       const details = make('details');
       details.append(make('summary', '', this.tr('treatment')));
       const { ranges, choices } = root.StudioMediaPresenter;
+      const fields = new Map();
+      const supportsFilters = 'filter' in document.createElement('canvas').getContext('2d');
+      const note = make('p');
+      note.id = 'cs-treatment-help-' + node.id;
+      details.append(note);
+      const add = (key, control) => {
+        fields.set(key, control);
+        control.setAttribute('aria-describedby',note.id);
+        details.append(this.label(this.tr(key),control));
+      };
+      details.syncTreatment = () => {
+        const reasons = new Set();
+        if (!supportsFilters) reasons.add(this.tr('treatmentFilters'));
+        const options = node.treatment || {};
+        for (const [key, input] of fields) {
+          let reason;
+          if (!node.assetId || !composition.hasImage(node)) reason = 'treatmentAsset';
+          else if (node.atlas && ['focalX','focalY'].includes(key)) reason = 'treatmentPivot';
+          else if (['focalX','focalY','parallax'].includes(key) && options.fit !== 'cover') reason = 'treatmentCover';
+          else if (['overlayStart','overlayEnd'].includes(key) && (!options.device || options.device === 'none') && !options.glare) reason = 'treatmentOverlay';
+          else if (key === 'frameColor' && (!options.device || options.device === 'none') && !options.shadow && !options.stroke) reason = 'treatmentColor';
+          input.disabled = Boolean(reason);
+          if (reason) reasons.add(this.tr(reason));
+        }
+        note.textContent = [...reasons].join(' ');
+      };
       const update = (key, value) => {
+        const input = fields.get(key);
+        if (input?.disabled) return;
         node.treatment = { ...node.treatment, [key]: value };
+        details.syncTreatment();
         this.app.render();
       };
       for (const [key, values] of Object.entries(choices)) {
         const select = make('select', 'cs-select');
-        for (const value of values) select.add(new Option(this.tr(value), value));
+        for (const value of values) {
+          const option = new Option(this.tr(value), value);
+          if (key === 'look' && !supportsFilters && !['original','duotone','toon'].includes(value)) option.disabled = true;
+          select.add(option);
+        }
         select.value = node.treatment?.[key] ?? values[0];
         select.setAttribute('aria-label', this.tr(key));
         select.addEventListener('change', () => update(key, select.value));
-        details.append(this.label(this.tr(key), select));
+        add(key, select);
       }
       for (const [key, [min, max, fallback]] of Object.entries(ranges)) {
         const input = make('input');
         Object.assign(input, { type: 'range', min, max, step: '.01', value: node.treatment?.[key] ?? fallback });
         input.addEventListener('input', () => update(key, input.valueAsNumber));
-        details.append(this.label(this.tr(key), input));
+        add(key, input);
       }
       const color = make('input');
       color.type = 'color';
       color.value = node.treatment?.frameColor ?? '#202b34';
       color.addEventListener('input', () => update('frameColor', color.value));
-      details.append(this.label(this.tr('frameColor'), color));
+      add('frameColor', color);
       return details;
     }
 

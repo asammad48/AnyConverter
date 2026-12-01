@@ -2,6 +2,7 @@
   'use strict';
   const budget = 64 * 1024 * 1024;
   const memory = new Map();
+  const rightsEdits = new Map();
   let database;
   let persistent = false;
 
@@ -48,7 +49,7 @@
     if (!db) {
       const used = [...memory.values()].reduce((n,r)=>n+(r.id===record.id?0:(r.cacheBytes || r.sizeBytes)),0);
       if (used + size > budget) throw new Error('Local storage budget exceeded');
-      memory.set(record.id, { ...record, bytes, thumbnail, cacheBytes:size, lastUsed: Date.now() });
+      memory.set(record.id, { ...record, rights: rightsEdits.get(record.id) ?? record.rights, bytes, thumbnail, cacheBytes:size, lastUsed: Date.now() });
       return;
     }
     return new Promise((resolve,reject) => {
@@ -63,7 +64,7 @@
           if (cursor.key !== record.id) used += cursor.value.cacheBytes || cursor.value.sizeBytes;
           cursor.continue();
         } else if (used <= budget) {
-          store.put({ ...record, bytes, thumbnail, cacheBytes:size, lastUsed: Date.now() });
+          store.put({ ...record, rights: rightsEdits.get(record.id) ?? record.rights, bytes, thumbnail, cacheBytes:size, lastUsed: Date.now() });
         } else {
           full = true;
           tx.abort();
@@ -101,15 +102,40 @@
     attributionRequired:true, commercialUse:true, redistribution:true, shareAlike:false, modifications:'Iconify color set to pale teal during retrieval'
   });
 
-  function rightsStatus(rights) {
-    rights ||= {};
-    const id = String(rights.licenseId || rights.license || '').trim();
-    if (!id || id.toUpperCase() === 'UNKNOWN') return 'unresolved';
-    if (/-NC(?:-|$)|-ND(?:-|$)/i.test(id)) return 'restricted';
-    if (rights.attributionRequired && !rights.attribution?.trim()) return 'unresolved';
-    if (rights.commercialUse === false || rights.redistribution === false) return 'restricted';
-    if ((rights.shareAlike || /-SA(?:-|$)/i.test(id)) && !rights.confirmed) return 'confirmation';
-    return 'recorded';
+  const text = value => typeof value === 'string' ? value.trim() : '';
+  const recognized = new Set(['MIT','ISC','BSD-2-CLAUSE','BSD-3-CLAUSE','APACHE-2.0','CC0-1.0',
+    'PDM-1.0','CC-BY-4.0','CC-BY-SA-4.0','LICENSEREF-ANYCONVERTER-PROJECT']);
+  function rightsStatus(rights = {}) {
+    const id = text(rights?.licenseId || rights?.license).toUpperCase();
+    if (/-NC(?:-|$)|-ND(?:-|$)/.test(id) || rights?.commercialUse === false || rights?.redistribution === false) return 'restricted';
+    if (rights?.userOwned === true) return rights.confirmed === true ? 'recorded' : 'confirmation';
+    if (!recognized.has(id)) return 'unresolved';
+    if ((rights.attributionRequired || /^(CC-BY|MIT|ISC|BSD|APACHE)/.test(id)) && !text(rights.attribution)) return 'unresolved';
+    return rights.confirmed === true ? 'recorded' : 'confirmation';
+  }
+
+  async function updateRights(id, rights) {
+    const next = { ...rights };
+    rightsEdits.set(id,next);
+    try {
+      const db = await open();
+      if (!db) {
+        if (memory.has(id)) memory.set(id,{ ...memory.get(id), rights:next });
+        return;
+      }
+      await new Promise((resolve,reject) => {
+        const tx = db.transaction('selected','readwrite');
+        const store = tx.objectStore('selected');
+        const request = store.get(id);
+        request.onsuccess = () => {
+          if (request.result) store.put({ ...request.result, rights:next });
+        };
+        tx.oncomplete = resolve;
+        tx.onabort = () => reject(tx.error);
+      });
+    } finally {
+      if (rightsEdits.get(id) === next) rightsEdits.delete(id);
+    }
   }
 
   function credits(records) {
@@ -169,7 +195,7 @@
     return new Uint8Array(await new Blob(chunks).arrayBuffer());
   }
 
-  root.StudioAssetRegistry = { records, remember, clear, rightsStatus, credits, search, selected,
+  root.StudioAssetRegistry = { records, remember, clear, rightsStatus, updateRights, credits, search, selected,
     async usage() {
       const cached = (await records()).reduce((sum, record) => sum + (record.cacheBytes || record.sizeBytes),0);
       const estimate = await navigator.storage?.estimate?.().catch(() => null);

@@ -3,8 +3,42 @@
   const catalog = root.StudioProceduralCatalog;
   const registry = root.StudioAssetRegistry;
   const words = {
+    steps:["Steps", "Pasos", "Trin"],
+    branches:["Branches", "Ramas", "Grene"],
+    satellites:["Satellites", "Satélites", "Satellitter"],
+    rows:["Rows", "Filas", "Rækker"],
+    columns:["Columns", "Columnas", "Kolonner"],
+    business:["Business", "Negocios", "Erhverv"],
+    education:["Education", "Educación", "Undervisning"],
+    security:["Security", "Seguridad", "Sikkerhed"],
+    data:["Data", "Datos", "Data"],
+    utility:["General", "General", "Generelt"],
+    diagram:["Diagram", "Diagrama", "Diagram"],
+    image:["Image", "Imagen", "Billede"],
+    video:["Video", "Vídeo", "Video"],
+    model:["Model", "Modelo", "Model"],
+    landscape:["Landscape", "Horizontal", "Liggende"],
+    portrait:["Portrait", "Vertical", "Stående"],
+    square:["Square", "Cuadrado", "Kvadratisk"],
+    line:["Line art", "Arte lineal", "Stregtegning"],
+    background:["Background", "Fondo", "Baggrund"],
+    transparent:["Transparent", "Transparente", "Gennemsigtig"],
+    opaque:["Opaque", "Opaco", "Uigennemsigtig"],
+    recorded:["Rights recorded", "Derechos registrados", "Rettigheder registreret"],
+    restricted:["Restricted", "Restringido", "Begrænset"],
+    confirmation:["Confirmation needed", "Falta confirmación", "Bekræftelse kræves"],
+    unknown:["Unknown license", "Licencia desconocida", "Ukendt licens"],
+    rightsUnresolved:["Rights unresolved", "Derechos pendientes", "Uafklarede rettigheder"],
+    import:["Local import", "Importación local", "Lokal import"],
+    bytes:["bytes", "bytes", "byte"],
+    session:["Session memory", "Memoria de sesión", "Sessionshukommelse"],
+    quota:["Origin quota", "Cuota del sitio", "Webstedets kvote"],
+    granted:["Persistent storage granted. Save a project for backups.", "Almacenamiento persistente concedido. Guarda el proyecto como copia.", "Vedvarende lager tildelt. Gem projektet som sikkerhedskopi."],
+    denied:["Persistence unavailable. Save a project for backups.", "Almacenamiento persistente no disponible. Guarda el proyecto como copia.", "Vedvarende lager utilgængeligt. Gem projektet som sikkerhedskopi."],
+    terms:["Attribution required. Use and modification are subject to the license terms.", "Atribución obligatoria. El uso y la modificación están sujetos a la licencia.", "Kreditering kræves. Brug og ændringer følger licensvilkårene."],
+
     assets:['Assets','Recursos','Aktiver'], suggest:['Suggested visuals','Recursos sugeridos','Foreslåede motiver'],
-    built:['Built-in','Integrados','Indbyggede'], online:['Find online','Buscar en línea','Find online'],
+    built:['Built-in','Integrados','Indbyggede'], online:['Find online','Buscar en línea','Søg online'],
     uploads:['My uploads','Mis archivos','Mine uploads'], recent:['Recently used','Usados recientemente','Senest brugt'],
     licenses:['Licenses','Licencias','Licenser'], close:['Close','Cerrar','Luk'],
     search:['Search or describe a concept','Busca o describe un concepto','Søg eller beskriv et emne'],
@@ -107,13 +141,13 @@
         ctx.clearRect(0,0,140,96);
         catalog.draw(ctx,value,{x:24,y:0,width:92,height:96},'#74cfb9');
       };
-      card.append(make('h3',entry.label[locale]),preview,make('p',entry.category + ' · AnyConverter · Built-in'));
+      card.append(make('h3',entry.label[locale]),preview,make('p',t(entry.category) + ' · AnyConverter · ' + t('built')));
       if (entry.parameter) {
         const [label,min,max,start] = entry.parameter;
         value.count = start;
         const control = make('input');
         Object.assign(control,{type:'number',min,max,step:1,value:start});
-        control.setAttribute('aria-label',label);
+        control.setAttribute('aria-label',t(label));
         control.addEventListener('change',()=>{
           const candidate = { ...value, count:control.valueAsNumber };
           if (catalog.valid(candidate)) value.count = candidate.count;
@@ -132,7 +166,8 @@
       card.className = 'cs-gallery-card';
       const rights = item.rights || {};
       card.append(make('h3',item.name || item.originalFileName),make('p',
-        [item.source || mode,rights.creator,rights.licenseId || rights.license || 'UNKNOWN',registry.rightsStatus(rights)].filter(Boolean).join(' · ')));
+        [t(item.source || mode),rights.creator,rights.licenseId || rights.license || t('unknown'),
+          t(registry.rightsStatus(rights) === 'unresolved' ? 'rightsUnresolved' : registry.rightsStatus(rights))].filter(Boolean).join(' · ')));
       if (rights.attribution) card.append(make('p',rights.attribution));
       if (item.thumbnail) {
         const image = make('img');
@@ -149,7 +184,7 @@
         terms.href = rights.licenseUrl;
         terms.target = '_blank';
         terms.rel = 'noopener noreferrer';
-        const details = make('p','Attribution required · Commercial use and modification allowed under terms');
+        const details = make('p',t('terms'));
         const label = make('label',t('approve'));
         const checked = make('input');
         checked.type = 'checkbox';
@@ -271,10 +306,10 @@
           } catch {status.textContent=t('invalid');}
         }),button('persist',async ()=>{
           const granted=await navigator.storage?.persist?.().catch(()=>false);
-          status.textContent=granted?'Persistent storage granted. Save a portable project for backups.':'Persistence unavailable. Save a portable project for backups.';
+          status.textContent=t(granted?'granted':'denied');
         }));
         registry.usage().then(({cached,budget,persistent,quota})=>{
-          if (active==='licenses') extras.append(make('p',`${cached} / ${budget} bytes · ${persistent?'IndexedDB':'Session memory'}${quota?` · origin quota ${quota} bytes`:''}`));
+          if (active==='licenses') extras.append(make('p',`${cached} / ${budget} ${t('bytes')} · ${persistent?'IndexedDB':t('session')}${quota?` · ${t('quota')} ${quota} ${t('bytes')}`:''}`));
         }).catch(()=>{});
       }
       if (!grid.children.length && !status.textContent && active!=='online') status.textContent=t('empty');
