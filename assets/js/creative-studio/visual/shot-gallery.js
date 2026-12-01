@@ -19,7 +19,63 @@
     empty: ['No matching shots', 'No hay planos que coincidan', 'Ingen klip matcher'],
     newSequence: ['Gallery sequence', 'Secuencia de galería', 'Gallerisekvens'],
     target: ['Insert into', 'Insertar en', 'Indsæt i'],
-    missing: ['Media missing · using illustration', 'Falta el archivo · se usa la ilustración', 'Mediet mangler · illustrationen bruges'],
+    missing: ['Media missing. Select a replacement or use the illustration.', 'Archivo no disponible. Selecciona otro o usa la ilustración.', 'Mediet er utilgængeligt. Vælg en anden fil eller brug illustrationen.'],
+    budgetError: ['This project has reached its local media budget. Try a smaller file or a smaller project.', 'Este proyecto alcanzó su límite de medios locales. Prueba con un archivo o proyecto más pequeño.', 'Projektet har nået grænsen for lokale medier. Prøv en mindre fil eller et mindre projekt.'],
+    upscale: ['Media enlarged beyond source resolution', 'Archivo ampliado más allá de su resolución original', 'Mediet forstørres ud over kildeopløsningen'],
+    poseAtlas: ['Pose atlas', 'Atlas de poses', 'Posesamling'],
+    columns: ['Columns', 'Columnas', 'Kolonner'],
+    rows: ['Rows', 'Filas', 'Rækker'],
+    applyGrid: ['Use grid', 'Usar cuadrícula', 'Brug gitter'],
+    clearGrid: ['Remove atlas settings', 'Quitar ajustes del atlas', 'Fjern poseindstillinger'],
+    poseName: ['Pose name', 'Nombre de la pose', 'Posenavn'],
+    role: ['Role', 'Función', 'Rolle'],
+    idle: ['Idle', 'Reposo', 'Hvile'],
+    talk: ['Talk', 'Habla', 'Tale'],
+    react: ['React', 'Reacción', 'Reaktion'],
+    pivotX: ['Pivot X', 'Pivote X', 'Anker X'],
+    pivotY: ['Pivot Y', 'Pivote Y', 'Anker Y'],
+    earlier: ['Move earlier', 'Mover antes', 'Flyt frem'],
+    later: ['Move later', 'Mover después', 'Flyt tilbage'],
+    alphaPresent: ['Transparency detected', 'Transparencia detectada', 'Gennemsigtighed fundet'],
+    alphaMissing: ['No transparency detected', 'Sin transparencia', 'Ingen gennemsigtighed fundet'],
+    gridError: ['Use up to 32 cells that evenly divide the image.', 'Usa hasta 32 celdas que dividan la imagen por igual.', 'Brug op til 32 celler, som deler billedet ligeligt.'],
+    treatment: ['Media treatment', 'Tratamiento de medios', 'Mediebehandling'],
+    fit: ['Fit', 'Ajuste', 'Tilpasning'],
+    contain: ['Contain', 'Encajar', 'Indpas'],
+    cover: ['Cover', 'Rellenar', 'Udfyld'],
+    device: ['Device frame', 'Marco de dispositivo', 'Enhedsramme'],
+    none: ['None', 'Ninguno', 'Ingen'],
+    laptop: ['Laptop', 'Portátil', 'Bærbar'],
+    phone: ['Phone', 'Teléfono', 'Telefon'],
+    browser: ['Browser', 'Navegador', 'Browser'],
+    focalX: ['Horizontal focal point', 'Punto focal horizontal', 'Vandret fokuspunkt'],
+    focalY: ['Vertical focal point', 'Punto focal vertical', 'Lodret fokuspunkt'],
+    radius: ['Corner radius', 'Radio de esquina', 'Hjørneradius'],
+    safe: ['Safe inset', 'Margen seguro', 'Sikker margen'],
+    shadow: ['Shadow', 'Sombra', 'Skygge'],
+    glare: ['Glare', 'Reflejo', 'Genskin'],
+    parallax: ['Parallax', 'Paralaje', 'Parallakse'],
+    vignette: ['Vignette', 'Viñeta', 'Vignet'],
+    stroke: ['Outline', 'Contorno', 'Omrids'],
+    frameColor: ['Frame color', 'Color del marco', 'Rammefarve'],
+    overlayStart: ['Frame overlay start (shot fraction)', 'Inicio del marco (fracción del plano)', 'Rammens start (andel af klip)'],
+    overlayEnd: ['Frame overlay end (shot fraction)', 'Fin del marco (fracción del plano)', 'Rammens slutning (andel af klip)'],
+    look: ['Color treatment', 'Tratamiento de color', 'Farvebehandling'],
+    original: ['Original', 'Original', 'Original'],
+    monochrome: ['Monochrome', 'Monocromo', 'Monokrom'],
+    warm: ['Warm', 'Cálido', 'Varm'],
+    cool: ['Cool', 'Frío', 'Kold'],
+    duotone: ['Duotone', 'Duotono', 'Duotone'],
+    toon: ['Posterized', 'Posterizado', 'Posteriseret'],
+    grain: ['Grain', 'Grano', 'Korn'],
+    separation: ['Remove top-left background color', 'Quitar color de fondo de la esquina superior izquierda', 'Fjern baggrundsfarven øverst til venstre'],
+    contrast: ['Contrast', 'Contraste', 'Kontrast'],
+    license: ['License or usage rights', 'Licencia o derechos de uso', 'Licens eller brugsrettigheder'],
+    attribution: ['Attribution', 'Atribución', 'Kreditering'],
+    sourceUrl: ['Source link', 'Enlace de origen', 'Kildelink'],
+    landscape: ['Landscape', 'Horizontal', 'Liggende'],
+    portraitSource: ['Portrait', 'Vertical', 'Stående'],
+    square: ['Square', 'Cuadrado', 'Kvadratisk'],
     accent: ['Accent color', 'Color de acento', 'Accentfarve'],
     count: ['matching shots', 'planos encontrados', 'matchende klip'],
     append: ['Add to current sequence', 'Añadir a la secuencia actual', 'Føj til den aktuelle sekvens'],
@@ -60,7 +116,8 @@
     scale: ['Scale', 'Escala', 'Størrelse'],
     depth: ['Layer depth', 'Profundidad', 'Lagdybde'],
     fallback: ['Use illustration', 'Usar ilustración', 'Brug illustration'],
-    fileError: ['Choose a valid PNG, JPEG or WebP under 15 MB.', 'Elige un PNG, JPEG o WebP válido de menos de 15 MB.', 'Vælg en gyldig PNG, JPEG eller WebP under 15 MB.'],
+    modelError: ['Use a self-contained, static untextured glTF or GLB under 12 MiB, or import pre-rendered PNG poses.', 'Usa glTF o GLB autónomo, estático y sin textura de menos de 12 MiB, o importa poses PNG prerenderizadas.', 'Brug en selvstændig, statisk glTF eller GLB uden tekstur under 12 MiB, eller importer forhåndsgengivne PNG-poser.'],
+    fileError: ['Choose a PNG, JPEG, WebP or safe SVG (up to 15 MiB), or re-encode footage as H.264 MP4 or VP8 WebM (up to 48 MiB).', 'Elige PNG, JPEG, WebP o SVG seguro (hasta 15 MiB), o convierte el vídeo a MP4 H.264 o WebM VP8 (hasta 48 MiB).', 'Vælg PNG, JPEG, WebP eller sikker SVG (op til 15 MiB), eller konvertér videoen til H.264 MP4 eller VP8 WebM (op til 48 MiB).'],
     remove: ['Remove this shot', 'Eliminar este plano', 'Fjern dette klip'],
     chirp: ['Reaction chirp', 'Gorjeo de reacción', 'Reaktionskvidder'],
     revealSound: ['Reveal cue', 'Sonido de revelación', 'Afsløringslyd'],
@@ -341,6 +398,7 @@
       remove.addEventListener('click', () => {
         const index = app.project.shots.indexOf(shot);
         if (index < 0 || app.project.shots.length < 2) return;
+        for (const node of data.children) composition.clearImage(node);
         app.project.shots.splice(index, 1);
         app.project.audioClips = app.project.audioClips?.filter(clip => clip.shotId !== shot.id);
         app.project.transitions = app.project.transitions?.filter(join => join.from !== shot.id && join.to !== shot.id);
@@ -354,7 +412,7 @@
     afterRender(resolved) {
       if (!this.warnings || !resolved?.gallery) return;
       const notes = resolved.warnings.map(warning => {
-        const kind = { text: 'overflow', timing: 'timeWarning', outside: 'geometryWarning' }[warning.type];
+        const kind = { text: 'overflow', timing: 'timeWarning', outside: 'geometryWarning', upscale: 'upscale', missing: 'missing' }[warning.type];
         return kind ? this.tr(kind) + ' · ' + this.name(warning.roles[0]) : '';
       }).filter(Boolean);
       const message = [...new Set(notes)].join('. ');
@@ -390,55 +448,104 @@
       group.append(make('legend', '', this.name(node.id)));
       const input = make('input', 'cs-input');
       input.type = 'file';
-      input.accept = 'image/png,image/jpeg,image/webp';
+      input.accept = 'image/png,image/jpeg,image/webp,image/svg+xml,video/mp4,video/webm,.gltf,.glb';
       input.dataset.slot = node.id;
       const restore = make('button', 'cs-btn', this.tr('fallback'));
       restore.type = 'button';
       const status = make('span');
       status.setAttribute('role', 'status');
-      if (node.assetId) {
-        const asset = app.project.assets?.find(asset => asset.id === node.assetId);
-        status.textContent = composition.hasImage(node) ? asset?.originalFileName || this.name(node.id) : this.tr('missing');
-      }
+      const rights = make('div');
+      const atlasHost = make('div');
+      const assetFor = () => app.project.assets?.find(asset => asset.id === node.assetId);
+      const refresh = () => {
+        const asset = assetFor();
+        status.textContent = node.assetId && composition.hasImage(node) ? asset?.originalFileName || this.name(node.id)
+          : node.assetId ? this.tr('missing') : '';
+        if (asset?.width && asset.height && composition.hasImage(node)) {
+          const orientation = asset.width === asset.height ? 'square' : asset.width > asset.height ? 'landscape' : 'portraitSource';
+          status.textContent += ' · ' + asset.width + ' × ' + asset.height + ' · ' + this.tr(orientation);
+        }
+        rights.replaceChildren();
+        atlasHost.replaceChildren();
+        if (!asset) return;
+        const bitmap = composition.bitmapFor(node);
+        if (bitmap && asset.mimeType === 'image/png') atlasHost.append(this.poseAtlas(node, bitmap));
+        for (const key of ['license', 'attribution', 'sourceUrl']) {
+          const field = make('input', 'cs-input');
+          field.maxLength = 500;
+          field.type = key === 'sourceUrl' ? 'url' : 'text';
+          field.value = asset.rights?.[key] || '';
+          field.addEventListener('change', () => {
+            if (key === 'sourceUrl' && field.value && !/^https?:\/\//i.test(field.value)) {
+              field.value = asset.rights?.[key] || '';
+              return;
+            }
+            asset.rights = { ...asset.rights, [key]: field.value.trim() };
+          });
+          rights.append(this.label(this.tr(key), field));
+        }
+      };
+      refresh();
       let revision = 0;
-      input.addEventListener('change', async () => {
-        const file = input.files[0];
+      const replace = async file => {
         if (!file) return;
         const project = app.project;
         const blobs = app.assetBlobs;
         const current = ++revision;
+        let media;
+        const mime = root.StudioLocalMedia.fileType(file);
         try {
-          if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 15 * 1024 * 1024) throw new Error('Unsupported image');
+          if (!root.StudioLocalMedia.types.test(mime)) throw new Error('Unsupported media');
+          const limit = (mime.startsWith('video/') ? 48 : 15) * 1024 * 1024;
+          if (file.size > limit) throw new Error('Media exceeds its size limit');
           const bytes = new Uint8Array(await file.arrayBuffer());
-          const bitmap = await composition.decode(bytes, file.type);
           const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-          if (current !== revision || app.project !== project || !project.shots.some(shot => composition.dataFor(shot) === data)) {
-            bitmap.close();
+          media = await composition.load(bytes, mime);
+          if (current !== revision || app.project !== project || !project.shots.some(shot => composition.dataFor(shot) === data)) return;
+          const id = 'sha256:' + Array.from(digest, n => n.toString(16).padStart(2, '0')).join('');
+          const existingBytes = Array.from(blobs.values()).reduce((total, entry) => total + entry.byteLength, 0);
+          if ((!blobs.has(id) && existingBytes + bytes.length > 192 * 1024 * 1024) ||
+            !composition.canAttach(project, node, media)) {
+            status.textContent = this.tr('budgetError');
             return;
           }
-          const id = 'sha256:' + Array.from(digest, n => n.toString(16).padStart(2, '0')).join('');
           blobs.set(id, bytes);
           project.assets ||= [];
-          if (!project.assets.some(asset => asset.id === id)) project.assets.push({ id, mimeType: file.type, originalFileName: file.name, source: 'import', sizeBytes: bytes.length });
+          if (!project.assets.some(asset => asset.id === id)) project.assets.push({
+            id, mimeType: mime, originalFileName: file.name, source: 'import', sizeBytes: bytes.length,
+            width: media.bitmap.width, height: media.bitmap.height, extractionMethod: 'local-file',
+            rights: { license: '', attribution: '', sourceUrl: '' }
+          });
           node.assetId = id;
-          composition.setImage(node, bitmap);
-          status.textContent = file.name;
+          composition.setImage(node, media);
+          media = null;
+          refresh();
           app.render();
         } catch {
-          if (current === revision) status.textContent = this.tr('fileError');
+          if (current === revision) status.textContent = this.tr(mime.startsWith('model/') ? 'modelError' : 'fileError');
         } finally {
+          media?.close();
           if (current === revision) input.value = '';
         }
+      };
+      input.addEventListener('change', () => replace(input.files[0]));
+      group.addEventListener('dragover', event => {
+        if (event.dataTransfer.types.includes('Files')) event.preventDefault();
+      });
+      group.addEventListener('drop', event => {
+        if (!event.dataTransfer.files.length) return;
+        event.preventDefault();
+        replace(event.dataTransfer.files[0]);
       });
       restore.addEventListener('click', () => {
         revision++;
         node.assetId = null;
         composition.clearImage(node);
         input.value = '';
-        status.textContent = '';
+        refresh();
         app.render();
       });
-      group.append(this.label(this.name(node.id), input), restore, status);
+      group.append(this.label(this.name(node.id), input), restore, status, rights, this.treatment(node), atlasHost);
       for (const [key, label, min, max, step] of [
         ['x', 'horizontal', -20, 20, 1], ['y', 'vertical', -20, 20, 1],
         ['scale', 'scale', .5, 1.5, .05], ['z', 'depth', 0, 8, 1]
@@ -454,6 +561,128 @@
       }
       this.host.append(group);
     }
+    poseAtlas(node, bitmap) {
+      const details = make('details');
+      const list = make('div');
+      const status = make('p');
+      status.setAttribute('role', 'status');
+      const atlasApi = root.StudioPoseAtlas;
+      details.append(make('summary', '', this.tr('poseAtlas')));
+      const range = (min, max, step, value) => {
+        const control = make('input', 'cs-input');
+        Object.assign(control, { type: 'number', min, max, step, value });
+        return control;
+      };
+      const button = (label, action) => {
+        const control = make('button', 'cs-btn', this.tr(label));
+        control.type = 'button';
+        control.addEventListener('click', action);
+        return control;
+      };
+      const redraw = () => {
+        if (!details.open) return;
+        list.replaceChildren();
+        const atlas = node.atlas;
+        if (!atlas) return;
+        for (const [index, pose] of atlas.poses.entries()) {
+          const group = make('fieldset', 'cs-gallery-media');
+          group.append(make('legend', '', String(index + 1)));
+          const canvas = make('canvas');
+          canvas.width = 56;
+          canvas.height = 56;
+          const alpha = atlasApi.silhouette(canvas, atlas, pose, bitmap);
+          canvas.setAttribute('aria-hidden', 'true');
+          const name = make('input', 'cs-input');
+          name.maxLength = 60;
+          name.value = pose.name;
+          name.addEventListener('input', () => { pose.name = name.value; });
+          const role = make('select', 'cs-select');
+          for (const value of atlasApi.roles) role.add(new Option(this.tr(value), value));
+          role.value = pose.role;
+          role.addEventListener('change', () => {
+            pose.role = role.value;
+            this.app.render();
+          });
+          group.append(canvas, make('span', '', this.tr(alpha ? 'alphaPresent' : 'alphaMissing')),
+            this.label(this.tr('poseName'), name), this.label(this.tr('role'), role));
+          for (const [axis, key] of [['x', 'pivotX'], ['y', 'pivotY']]) {
+            const input = range(0, 1, .01, pose[axis]);
+            input.addEventListener('change', () => {
+              if (input.checkValidity() && input.value !== '') pose[axis] = input.valueAsNumber;
+              input.value = pose[axis];
+              this.app.render();
+            });
+            group.append(this.label(this.tr(key), input));
+          }
+          for (const [delta, label] of [[-1, 'earlier'], [1, 'later']]) {
+            const to = index + delta;
+            const move = button(label, () => {
+              [atlas.poses[index], atlas.poses[to]] = [atlas.poses[to], atlas.poses[index]];
+              redraw();
+              list.children[to].querySelector('input').focus();
+              this.app.render();
+            });
+            move.disabled = to < 0 || to >= atlas.poses.length;
+            group.append(move);
+          }
+          list.append(group);
+        }
+      };
+      const columns = range(1, 8, 1, node.atlas?.columns ?? 1);
+      const rows = range(1, 8, 1, node.atlas?.rows ?? 1);
+      details.addEventListener('toggle', redraw);
+      details.append(this.label(this.tr('columns'), columns), this.label(this.tr('rows'), rows),
+        button('applyGrid', () => {
+          const width = columns.valueAsNumber;
+          const height = rows.valueAsNumber;
+          if (!columns.checkValidity() || !rows.checkValidity() || width * height > 32 ||
+            bitmap.width % width !== 0 || bitmap.height % height !== 0) {
+            status.textContent = this.tr('gridError');
+            return;
+          }
+          status.textContent = '';
+          if (node.atlas?.columns !== width || node.atlas?.rows !== height) node.atlas = atlasApi.grid(width, height);
+          redraw();
+          this.app.render();
+        }), button('clearGrid', () => {
+          delete node.atlas;
+          status.textContent = '';
+          redraw();
+          this.app.render();
+        }), status, list);
+      return details;
+    }
+
+    treatment(node) {
+      const details = make('details');
+      details.append(make('summary', '', this.tr('treatment')));
+      const { ranges, choices } = root.StudioMediaPresenter;
+      const update = (key, value) => {
+        node.treatment = { ...node.treatment, [key]: value };
+        this.app.render();
+      };
+      for (const [key, values] of Object.entries(choices)) {
+        const select = make('select', 'cs-select');
+        for (const value of values) select.add(new Option(this.tr(value), value));
+        select.value = node.treatment?.[key] ?? values[0];
+        select.setAttribute('aria-label', this.tr(key));
+        select.addEventListener('change', () => update(key, select.value));
+        details.append(this.label(this.tr(key), select));
+      }
+      for (const [key, [min, max, fallback]] of Object.entries(ranges)) {
+        const input = make('input');
+        Object.assign(input, { type: 'range', min, max, step: '.01', value: node.treatment?.[key] ?? fallback });
+        input.addEventListener('input', () => update(key, input.valueAsNumber));
+        details.append(this.label(this.tr(key), input));
+      }
+      const color = make('input');
+      color.type = 'color';
+      color.value = node.treatment?.frameColor ?? '#202b34';
+      color.addEventListener('input', () => update('frameColor', color.value));
+      details.append(this.label(this.tr('frameColor'), color));
+      return details;
+    }
+
   }
 
   root.StudioShotGallery = StudioShotGallery;

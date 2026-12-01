@@ -1004,6 +1004,21 @@
 
       // Check if project is a Cinematic sequence
       if (cinematic) {
+        const project = this.project;
+        const frame = this.currentFrame;
+        if (!this.renderAdapter.isRendering && !this.pendingMediaPreview) {
+          const media = window.StudioShotComposition?.frameTasks(project, frame, this.fps);
+          if (media) {
+            this.pendingMediaPreview = media;
+            media.then(() => {
+              this.pendingMediaPreview = null;
+              if (this.project === project) this.render();
+            }, error => {
+              this.pendingMediaPreview = null;
+              this.motionEditor?.showError(error);
+            });
+          }
+        }
         const resolved = window.CreativeDirector.renderFrame(
           this.dom.ctx,
           this.project,
@@ -1302,11 +1317,15 @@
       try {
         if (this.currentMode === 'video' && window.CreativeDirector?.isCreativeProject(this.project)) {
           if (this.project.shots?.some(shot => shot.customData?.typography?.version === 1)) await window.StudioFonts.prepare();
+          if (this.renderAdapter.isRendering) return;
+          const project = this.project;
+          const frame = this.currentFrame;
+          const { width, height } = project.canvas;
+          await window.StudioShotComposition?.frameTasks(project, frame, this.fps);
           const output = document.createElement('canvas');
-          const { width, height } = this.project.canvas;
           output.width = width;
           output.height = height;
-          window.CreativeDirector.renderFrame(output.getContext('2d'), this.project, this.currentFrame,
+          window.CreativeDirector.renderFrame(output.getContext('2d'), project, frame,
             this.totalFrames, width, height, { mode: 'production' });
           this.downloadFile(output.toDataURL('image/png'), `${this.project.title || 'studio-export'}.png`);
           return;
@@ -1549,16 +1568,28 @@
     async openProjectArchive(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
+      const request = Symbol();
+      this.archiveOpenRequest = request;
 
       try {
         const arrayBuf = await file.arrayBuffer();
         const res = this.archive.unpackage(new Uint8Array(arrayBuf));
         if (res && res.project) {
           if (res.project.shots?.some(shot => shot.customData?.typography?.version === 1)) await window.StudioFonts.prepare();
+          const assets = res.assets || new Map();
+          await window.StudioShotComposition?.restore(res.project, assets);
+          await this.pendingMediaPreview?.catch(() => {});
+          if (this.archiveOpenRequest !== request) {
+            window.StudioShotComposition?.release(res.project);
+            return;
+          }
+          const previous = this.project;
+          if (previous.visualDirection === res.project.visualDirection ||
+            this.cachedDirectionProjects[previous.visualDirection] !== previous) {
+            window.StudioShotComposition?.release(previous);
+          }
           this.project = res.project;
-          this.assetBlobs = res.assets || new Map();
-          this.lastOpenedUnpack = res;
-          await window.StudioShotComposition?.restore(this.project, this.assetBlobs);
+          this.assetBlobs = assets;
           this.shotGallery?.host.replaceChildren();
           await this.transitionEditor?.restore({ revealMissing: true });
 
@@ -1599,10 +1630,12 @@
           } else if (res.project.scenes && res.project.scenes[0]) {
             this.graphics.layers = res.project.scenes[0].layers || [];
           }
+          this.lastOpenedUnpack = res;
           this.render();
           return res;
         }
       } catch (err) {
+        if (this.archiveOpenRequest !== request) return;
         console.error('Open .acstudio failed:', err);
         alert('Failed to unpack .acstudio project: ' + err.message);
         return { success: false, error: err.message };

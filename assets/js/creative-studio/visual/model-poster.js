@@ -1,0 +1,128 @@
+(function (root) {
+  'use strict';
+
+  function unpack(bytes, mime) {
+    if (bytes.length > 12 * 1024 * 1024) throw new Error('Use pre-rendered Blender PNG poses for large models');
+    const binary = mime === 'model/gltf-binary';
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    let json = bytes;
+    if (binary) {
+      if (bytes.length < 20 || view.getUint32(0, true) !== 0x46546c67 ||
+        view.getUint32(4, true) !== 2 || view.getUint32(8, true) !== bytes.length ||
+        view.getUint32(16, true) !== 0x4e4f534a) throw new Error('Invalid GLB header');
+      const end = 20 + view.getUint32(12, true);
+      if (end > bytes.length || (end !== bytes.length && (end + 8 > bytes.length ||
+        view.getUint32(end + 4, true) !== 0x004e4942 || end + 8 + view.getUint32(end, true) !== bytes.length))) {
+        throw new Error('Invalid GLB chunks');
+      }
+      json = bytes.subarray(20, end);
+    }
+    const text = new TextDecoder('utf-8', { fatal: true }).decode(json);
+    const model = JSON.parse(text);
+    if (model?.asset?.version !== '2.0' || !Array.isArray(model.scenes) || !Array.isArray(model.meshes) ||
+      model.extensionsUsed?.length || model.extensionsRequired?.length || model.images?.length ||
+      model.skins?.length || model.animations?.length) {
+      throw new Error('Choose a static untextured glTF 2.0 model or pre-rendered PNG poses');
+    }
+    const sections = { accessors: 1800, bufferViews: 1800, buffers: 8, meshes: 200, materials: 100, nodes: 240, scenes: 12 };
+    for (const [key, limit] of Object.entries(sections)) {
+      if (model[key] !== undefined && (!Array.isArray(model[key]) || model[key].length > limit)) throw new Error('Model complexity exceeds limits');
+    }
+    const todo = [model];
+    let properties = 0;
+    while (todo.length) {
+      const value = todo.pop();
+      for (const [key, child] of Object.entries(value)) {
+        if (++properties > 65000 || ['__proto__', 'constructor', 'prototype', 'extensions'].includes(key)) throw new Error('Unsupported model structure');
+        if (key === 'uri' && (binary || typeof child !== 'string' || !/^data:application\/(?:octet-stream|gltf-buffer);base64,[A-Za-z0-9+/]+={0,2}$/.test(child))) {
+          throw new Error('Model must include embedded buffers');
+        }
+        if (child && typeof child === 'object') todo.push(child);
+      }
+    }
+    const nodes = model.nodes || [];
+    const incoming = new Set();
+    const indexes = values => Array.isArray(values) && values.length <= nodes.length &&
+      values.every(index => Number.isInteger(index) && index >= 0 && index < nodes.length);
+    for (const node of nodes) {
+      const children = node.children || [];
+      if (!indexes(children)) throw new Error('Invalid model hierarchy');
+      for (const child of children) {
+        if (incoming.has(child)) throw new Error('Invalid model hierarchy');
+        incoming.add(child);
+      }
+    }
+    const seen = new Set();
+    function traverse(index, depth) {
+      if (depth > 32 || seen.has(index)) throw new Error('Invalid model hierarchy');
+      seen.add(index);
+      for (const child of nodes[index].children || []) traverse(child, depth + 1);
+    }
+    nodes.forEach((node, index) => { if (!incoming.has(index)) traverse(index, 0); });
+    if (seen.size !== nodes.length || model.scenes.some(scene => !indexes(scene.nodes || []) ||
+      new Set(scene.nodes || []).size !== (scene.nodes || []).length || scene.nodes?.some(index => incoming.has(index)))) {
+      throw new Error('Invalid model hierarchy');
+    }
+    let scalars = 0;
+    const accessorWidths = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT2: 4, MAT3: 9, MAT4: 16 };
+    for (const accessor of model.accessors || []) {
+      const width = accessorWidths[accessor.type];
+      if (!width || !Number.isSafeInteger(accessor.count) || accessor.count < 0 || accessor.sparse ||
+        (scalars += accessor.count * width) > 2500000) throw new Error('Model geometry exceeds limits');
+    }
+    if (model.meshes.some(mesh => !Array.isArray(mesh.primitives) || mesh.primitives.length > 24 || mesh.primitives.some(p => p.targets))) {
+      throw new Error('Unsupported mesh structure');
+    }
+    return binary ? bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) : text;
+  }
+
+  async function load(bytes, mime) {
+    const source = unpack(bytes, mime);
+    const three = root.THREE;
+    if (!three?.GLTFLoader) throw new Error('3D renderer unavailable. Import pre-rendered PNG poses.');
+    const adapter = new root.ThreeSceneAdapter({ width: 768, height: 768 });
+    if (!adapter.renderer || adapter.contextState !== 'active') throw new Error('WebGL unavailable. Import pre-rendered PNG poses.');
+    const urls = new Map();
+    const manager = new three.LoadingManager();
+    manager.setURLModifier(url => {
+      if (!urls.has(url)) {
+        const base64 = url.split(',')[1];
+        if (!base64 || !/^data:application\/(?:octet-stream|gltf-buffer);base64,/.test(url)) throw new Error('External model resource');
+        const decoded = atob(base64);
+        const bytes = Uint8Array.from(decoded, char => char.charCodeAt(0));
+        urls.set(url, URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' })));
+      }
+      return urls.get(url);
+    });
+    try {
+      await adapter.loadGltfFromArrayBuffer(source, 'media-poster', manager);
+      const bounds = new three.Box3().setFromObject(adapter.characterGroup);
+      const center = bounds.getCenter(new three.Vector3());
+      const extent = bounds.getSize(new three.Vector3()).length();
+      if (!Number.isFinite(extent) || extent <= 0) throw new Error('Model has no usable geometry');
+      adapter.characterGroup.position.sub(center);
+      adapter.camera.near = extent / 100;
+      adapter.camera.far = extent * 10;
+      adapter.camera.position.set(extent, extent * .58, extent * 1.18);
+      adapter.camera.lookAt(0, 0, 0);
+      adapter.camera.updateProjectionMatrix();
+      adapter.renderFrame(0);
+      const canvas = document.createElement('canvas');
+      canvas.width = 768;
+      canvas.height = 768;
+      canvas.getContext('2d').drawImage(adapter.canvas, 0, 0);
+      return await createImageBitmap(canvas);
+    } finally {
+      for (const url of urls.values()) URL.revokeObjectURL(url);
+      adapter.characterGroup?.traverse(item => {
+        item.geometry?.dispose();
+        if (Array.isArray(item.material)) item.material.forEach(material => material.dispose());
+        else item.material?.dispose();
+      });
+      adapter.renderer.dispose();
+      adapter.renderer.forceContextLoss();
+    }
+  }
+
+  root.StudioModelPoster = { load };
+})(window);

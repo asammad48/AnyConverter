@@ -24,8 +24,8 @@
       const child = data.children[index];
       if (layout.type === 'text') return { ...layout, value: child.value };
       if (layout.type === 'media') {
-        const { assetId, x, y, scale, z } = child;
-        return { ...layout, assetId, x, y, scale, z, image: images.get(child) };
+        const { assetId, x, y, scale, z, treatment, atlas } = child;
+        return { ...layout, assetId, x, y, scale, z, treatment, atlas, image: images.get(child) };
       }
       return { ...layout, fill: child.fill };
     });
@@ -150,11 +150,18 @@
           }
           if (rigDrawn) return;
           if (image && image.id === node.assetId) {
-            const fit = Math.min(mw / image.bitmap.width, mh / image.bitmap.height);
-            const iw = image.bitmap.width * fit;
-            const ih = image.bitmap.height * fit;
-            ctx.drawImage(image.bitmap, mx + (mw - iw) / 2, my + (mh - ih) / 2, iw, ih);
+            if (node.treatment || node.atlas) {
+              const role = reaction && actual >= .22 ? 'react' : speaking ? 'talk' : 'idle';
+              const { source, pivot } = root.StudioPoseAtlas.resolve(ctx, image.seek ? undefined : node.atlas, image.bitmap, role, actual);
+              const scale = root.StudioMediaPresenter.draw(ctx, source, rigBox, node.treatment, actual, options.reducedMotionPreview, pivot, Boolean(image.seek));
+              if (scale > 1.05) resolved.warnings.push({ type: 'upscale', roles: [node.id] });
+            } else {
+              const crop = root.StudioFocalCrop.fit(image.bitmap.width, image.bitmap.height, rigBox, 'contain');
+              ctx.drawImage(image.bitmap, crop.x, crop.y, crop.width, crop.height);
+              if (crop.scale > 1.05) resolved.warnings.push({ type: 'upscale', roles: [node.id] });
+            }
           } else {
+            if (node.assetId) resolved.warnings.push({ type: 'missing', roles: [node.id] });
             const ratio = ['parrot', 'reaction', 'key', 'silhouette', 'portrait'].includes(node.glyph) ? 1 : 1.42;
             const fw = Math.min(mw, mh * ratio);
             const fh = Math.min(mh, mw / ratio);
@@ -177,12 +184,18 @@
   }
 
   async function decode(bytes, mime) {
+    if (mime === 'image/svg+xml') return root.StudioLocalMedia.svgImage(bytes);
     const png = [137, 80, 78, 71, 13, 10, 26, 10].every((byte, index) => bytes[index] === byte);
     const jpeg = bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255;
     const webp = String.fromCharCode(...bytes.subarray(0, 4)) === 'RIFF' &&
       String.fromCharCode(...bytes.subarray(8, 12)) === 'WEBP';
     if (!(mime === 'image/png' && png || mime === 'image/jpeg' && jpeg || mime === 'image/webp' && webp)) {
       throw new TypeError('Raster format and file signature differ');
+    }
+    if (png) {
+      if (bytes.length < 33) throw new Error('Incomplete PNG');
+      const header = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      if (header.getUint32(16) * header.getUint32(20) > 24000000) throw new Error('Image too large');
     }
     // Decode a still bitmap so animated raster containers cannot advance on wall-clock time.
     const bitmap = await createImageBitmap(new Blob([bytes], { type: mime }));
@@ -193,32 +206,77 @@
     return bitmap;
   }
 
+  function mediaNodes(project) {
+    return (project.shots || []).flatMap(shot => (dataFor(shot)?.children || []).filter(node => node.type === 'media'));
+  }
+
+  const decodedPixelBudget = 64000000;
+
+  function canAttach(project, node, media) {
+    const pixels = mediaNodes(project).reduce((sum, candidate) => {
+      const bitmap = images.get(candidate)?.bitmap;
+      return candidate !== node && bitmap ? sum + bitmap.width * bitmap.height : sum;
+    }, media.bitmap.width * media.bitmap.height);
+    return pixels <= decodedPixelBudget;
+  }
+
   async function restore(project, blobs) {
-    await Promise.all((project.shots || []).flatMap(shot => (dataFor(shot)?.children || []).map(async node => {
+    const assets = new Map((project.assets || []).map(asset => [asset.id, asset]));
+    for (const node of mediaNodes(project)) {
       const id = node.assetId;
       const bytes = blobs.get(id);
-      const asset = project.assets?.find(asset => asset.id === id);
-      if (!bytes || !/^image\/(png|jpeg|webp)$/.test(asset?.mimeType)) return;
+      const asset = assets.get(id);
+      if (!bytes || !root.StudioLocalMedia.types.test(asset?.mimeType)) continue;
       try {
-        const bitmap = await decode(bytes, asset.mimeType);
-        if (node.assetId === id) setImage(node, bitmap);
-        else bitmap.close();
+        const media = await load(bytes, asset.mimeType);
+        if (node.assetId === id && canAttach(project, node, media)) setImage(node, media);
+        else media.close();
       } catch {
-        // The original illustration remains available if replacement media cannot be decoded.
+        // The missing-media notice remains actionable when replacement media cannot be decoded.
       }
-    })));
+    }
+  }
+
+  async function load(bytes, mime) {
+    const video = mime.startsWith('video/');
+    if (bytes.length > (video ? 48 : 15) * 1024 * 1024) throw new Error('Media exceeds its size limit');
+    if (video) {
+      const source = await root.StudioLocalMedia.videoSource(bytes, mime);
+      return { bitmap: source.frame, seek: source.seek, close: source.close };
+    }
+    const bitmap = await (mime.startsWith('model/') ? root.StudioModelPoster.load(bytes, mime) : decode(bytes, mime));
+    return { bitmap, close: () => bitmap.close() };
+  }
+
+  function frameTasks(project, frame, fps) {
+    const tasks = [];
+    for (const shot of project.shots || []) {
+      const local = frame - shot.startFrame;
+      if (local < 0 || local >= shot.durationFrames) continue;
+      for (const node of dataFor(shot)?.children || []) {
+        const media = images.get(node);
+        if (media?.seek && media.id === node.assetId) {
+          const task = media.seek(local / fps);
+          if (task) tasks.push(task);
+        }
+      }
+    }
+    return tasks.length ? Promise.all(tasks) : null;
   }
 
   function clearImage(node) {
-    images.get(node)?.bitmap.close();
+    images.get(node)?.close();
     images.delete(node);
   }
 
-  function setImage(node, bitmap) {
+  function setImage(node, media) {
     clearImage(node);
-    images.set(node, { id: node.assetId, bitmap });
+    const source = media.bitmap ? media : { bitmap: media, close: () => media.close() };
+    images.set(node, { ...source, id: node.assetId });
   }
 
-  root.StudioShotComposition = { dataFor, aspectFor, render, restore, decode, clearImage, setImage,
+  root.StudioShotComposition = { dataFor, aspectFor, render, restore, decode, load, frameTasks, clearImage, setImage, canAttach,
+    release: project => mediaNodes(project).forEach(clearImage),
+    bitmapFor: node => images.get(node)?.bitmap,
     hasImage: node => images.get(node)?.id === node.assetId };
 })(window);

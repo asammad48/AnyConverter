@@ -87,6 +87,7 @@ class AcStudioArchive {
         throw new Error(`Asset ID mismatch: provided '${id}', actual sha256 '${expectedId}'`);
       }
       const ext = this._inferExtension(projectDocument, id);
+      const record = projectDocument.assets?.find(asset => asset.id === id);
       const filePath = `assets/${sha}.${ext}`;
       entries.push({
         name: filePath,
@@ -97,7 +98,10 @@ class AcStudioArchive {
         path: filePath,
         mimeType: this._inferMimeType(projectDocument, id),
         sizeBytes: buffer.length,
-        sha256: sha
+        sha256: sha,
+        ...(record?.rights ? { rights: record.rights } : {}),
+        ...(record?.extractionMethod ? { extractionMethod: record.extractionMethod } : {}),
+        ...(record?.width && record.height ? { width: record.width, height: record.height } : {})
       });
     }
 
@@ -250,7 +254,8 @@ class AcStudioArchive {
       'video/webm': 'webm',
       'audio/wav': 'wav',
       'audio/mpeg': 'mp3',
-      'model/gltf-binary': 'glb'
+      'model/gltf-binary': 'glb',
+      'model/gltf-json': 'gltf'
     };
     return mimeMap[asset.mimeType] || 'bin';
   }

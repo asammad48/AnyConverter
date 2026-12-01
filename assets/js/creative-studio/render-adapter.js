@@ -311,6 +311,8 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
           if (typeof options.onRenderFrame === 'function') {
             await options.onRenderFrame(ctx, f, timeSec, totalFrames, canvas);
           } else {
+            const media = globalThis.StudioShotComposition?.frameTasks(project, f, fps);
+            if (media) await media;
             this._renderCanonicalScene(ctx, project, f, totalFrames, timeSec, durationSeconds, width, height);
           }
 
@@ -499,6 +501,8 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
           if (typeof options.onRenderFrame === 'function') {
             await options.onRenderFrame(ctx, f, timeSec, totalFrames, canvas);
           } else {
+            const media = globalThis.StudioShotComposition?.frameTasks(project, f, fps);
+            if (media) await media;
             this._renderCanonicalScene(ctx, project, f, totalFrames, timeSec, durationSeconds, width, height);
           }
 

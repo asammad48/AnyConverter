@@ -1,0 +1,135 @@
+(function (root) {
+  'use strict';
+  const types = /^(?:image\/(?:png|jpeg|webp|svg\+xml)|video\/(?:mp4|webm)|model\/gltf-(?:binary|json))$/;
+  const svgNamespace = 'http://www.w3.org/2000/svg';
+  const tags = new Set('svg g path rect circle ellipse line polyline polygon title desc'.split(' '));
+  const attributes = new Set('viewBox width height x y x1 x2 y1 y2 cx cy r rx ry d points fill fill-opacity fill-rule stroke stroke-width stroke-opacity stroke-linecap stroke-linejoin stroke-dasharray opacity transform preserveAspectRatio'.split(' '));
+
+  function svgBlob(bytes) {
+    if (bytes.length > 1024 * 1024) throw new Error('SVG is too large');
+    const source = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    if (/<!DOCTYPE|<!ENTITY/i.test(source)) throw new Error('Unsupported SVG declaration');
+    const doc = new DOMParser().parseFromString(source, 'image/svg+xml');
+    const element = doc.documentElement;
+    const nodes = [element, ...element.querySelectorAll('*')];
+    if (element.localName !== 'svg' || nodes.length > 2000) throw new Error('Unsupported SVG');
+    for (const node of nodes) {
+      if (node.namespaceURI !== svgNamespace || !tags.has(node.localName)) throw new Error('Unsupported SVG element');
+      for (const attr of node.attributes) {
+        if (node === element && attr.name === 'xmlns' && attr.value === svgNamespace) continue;
+        if (attr.namespaceURI || !attributes.has(attr.name) || !/^[\da-z\s+#.,%()\-]*$/i.test(attr.value) ||
+          /url\s*\(/i.test(attr.value)) throw new Error('Unsupported SVG attribute');
+      }
+    }
+    const dimensions = ['width', 'height'].map(key => {
+      const value = element.getAttribute(key);
+      return /^\d+(?:\.\d+)?(?:px)?$/.test(value || '') ? parseFloat(value) : 0;
+    });
+    const viewBox = element.getAttribute('viewBox')?.trim().split(/[\s,]+/).map(Number);
+    const natural = dimensions.every(Boolean) ? dimensions : viewBox?.slice(2);
+    if (natural?.length !== 2 || natural.some(value => !Number.isFinite(value) || value <= 0 || value > 4096)) throw new Error('SVG dimensions exceed limits');
+    element.setAttribute('width', String(natural[0]));
+    element.setAttribute('height', String(natural[1]));
+    const clean = new XMLSerializer().serializeToString(element);
+    return new Blob([clean], { type: 'image/svg+xml' });
+  }
+
+  async function svgImage(bytes) {
+    const url = URL.createObjectURL(svgBlob(bytes));
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.naturalWidth;
+      canvas.height = image.naturalHeight;
+      canvas.getContext('2d').drawImage(image, 0, 0);
+      return createImageBitmap(canvas);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  function mediaEvent(video, event, start) {
+    return new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => finish(new Error('Media decode timed out')), 8000);
+      const ready = () => finish();
+      const failed = () => finish(new Error('Unsupported video codec'));
+      function finish(error) {
+        clearTimeout(timeout);
+        video.removeEventListener(event, ready);
+        video.removeEventListener('error', failed);
+        if (error) reject(error);
+        else resolve();
+      }
+      video.addEventListener(event, ready, { once: true });
+      video.addEventListener('error', failed, { once: true });
+      try { start(); } catch (error) { finish(error); }
+    });
+  }
+
+  async function videoSource(bytes, mime) {
+    const mp4 = String.fromCharCode(...bytes.subarray(4, 8)) === 'ftyp';
+    const webm = [26, 69, 223, 163].every((byte, index) => bytes[index] === byte);
+    if ((mime === 'video/mp4' && !mp4) || (mime === 'video/webm' && !webm)) throw new Error('Invalid video signature');
+    const video = document.createElement('video');
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = 'auto';
+    const url = URL.createObjectURL(new Blob([bytes], { type: mime }));
+    const close = () => {
+      video.removeAttribute('src');
+      video.load();
+      URL.revokeObjectURL(url);
+    };
+    try {
+      await mediaEvent(video, 'loadeddata', () => { video.src = url; });
+      if (!Number.isFinite(video.duration) || video.duration <= 0 || !video.videoWidth ||
+        video.videoWidth * video.videoHeight > 8294400) throw new Error('Video dimensions or duration exceed limits');
+    } catch (error) {
+      close();
+      throw error;
+    }
+    let queue = Promise.resolve();
+    const pending = new Map();
+    const frame = document.createElement('canvas');
+    frame.width = video.videoWidth;
+    frame.height = video.videoHeight;
+    const ctx = frame.getContext('2d');
+    ctx.drawImage(video, 0, 0);
+    let position = 0;
+    return {
+      frame, close,
+      seek(seconds) {
+        const time = Math.min(Math.max(0, video.duration - .001), seconds);
+        if (pending.has(time)) return pending.get(time);
+        if (!pending.size && time === position) return null;
+        const task = queue.then(async () => {
+          if (time === position) return;
+          if (Math.abs(video.currentTime - time) > 1e-6) {
+            await mediaEvent(video, 'seeked', () => { video.currentTime = time; });
+          }
+          const bitmap = await createImageBitmap(video);
+          try {
+            ctx.drawImage(bitmap, 0, 0);
+            position = time;
+          } finally {
+            bitmap.close();
+          }
+        });
+        const settled = task.finally(() => pending.delete(time));
+        pending.set(time, settled);
+        queue = settled.catch(() => {});
+        return settled;
+      }
+    };
+  }
+
+  function fileType(file) {
+    if (/\.glb$/i.test(file.name)) return 'model/gltf-binary';
+    if (/\.gltf$/i.test(file.name)) return 'model/gltf-json';
+    return file.type;
+  }
+
+  root.StudioLocalMedia = { types, fileType, svgImage, videoSource };
+})(window);

@@ -86,14 +86,14 @@ class ThreeSceneAdapter {
   /**
    * Load and register a glTF/GLB model from an ArrayBuffer
    */
-  async loadGltfFromArrayBuffer(arrayBuffer, modelId = 'character-01') {
+  async loadGltfFromArrayBuffer(arrayBuffer, modelId = 'character-01', manager) {
     if (typeof THREE === 'undefined' || !THREE.GLTFLoader) {
       throw new Error('THREE.GLTFLoader not available');
     }
     if (!this.scene) this.initScene();
 
     return new Promise((resolve, reject) => {
-      const loader = new THREE.GLTFLoader();
+      const loader = new THREE.GLTFLoader(manager);
       loader.parse(
         arrayBuffer,
         '',
