@@ -29,17 +29,24 @@
   const effectCache = new WeakMap();
   const effectCanvases = new WeakMap();
   const noisePatterns = new WeakMap();
+  const vectorEffects = new WeakMap();
 
-  function treatedPixels(ctx, source, settings, live) {
+  function treatedPixels(ctx, source, settings, live, vectorSize) {
     if (!settings.separation && !['duotone', 'toon'].includes(settings.look)) return source;
-    const key = settings.look + ':' + settings.separation;
-    const cached = effectCache.get(source);
-    if (!live && cached?.key === key) return cached.canvas;
-    const canvas = live && effectCanvases.has(source)
+    const vector = Boolean(vectorSize);
+    const cached = vector ? vectorEffects.get(ctx) : effectCache.get(source);
+    const width = vector ? vectorSize.width : source.width;
+    const height = vector ? vectorSize.height : source.height;
+    const scale = Math.min(1, (vector ? 4096 : live ? 1280 : 2560) / Math.max(width,height),
+      vector ? Math.sqrt(4000000 / (width * height)) : 1);
+    const w = Math.max(1,Math.round(width * scale));
+    const h = Math.max(1,Math.round(height * scale));
+    const key = `${settings.look}:${settings.separation}:${w}:${h}`;
+    if (!live && cached?.key === key && (!vector || cached.source === source)) return cached.canvas;
+    const canvas = vector && cached ? cached.canvas : live && effectCanvases.has(source)
       ? effectCanvases.get(source) : ctx.canvas.ownerDocument.createElement('canvas');
-    const scale = Math.min(1, (live ? 1280 : 2560) / Math.max(source.width, source.height));
-    canvas.width = Math.max(1, Math.round(source.width * scale));
-    canvas.height = Math.max(1, Math.round(source.height * scale));
+    canvas.width = w;
+    canvas.height = h;
     const brush = canvas.getContext('2d', { willReadFrequently: true });
     brush.drawImage(source, 0, 0, canvas.width, canvas.height);
     const pixels = brush.getImageData(0, 0, canvas.width, canvas.height);
@@ -65,7 +72,8 @@
       }
     }
     brush.putImageData(pixels, 0, 0);
-    if (live) effectCanvases.set(source, canvas);
+    if (vector) vectorEffects.set(ctx, { key, canvas, source });
+    else if (live) effectCanvases.set(source, canvas);
     else effectCache.set(source, { key, canvas });
     return canvas;
   }
@@ -94,7 +102,7 @@
     ctx.restore();
   }
 
-  function draw(ctx, source, box, authored, progress, reduced, pivot, live = false) {
+  function draw(ctx, source, box, authored, progress, reduced, pivot, live = false, vector = false) {
     const settings = Object.assign(Object.fromEntries(Object.entries(ranges).map(([key, range]) => [key, range[2]])),
       { fit: 'contain', device: 'none', look: 'original', frameColor: '#202b34' }, authored);
     const unit = Math.min(box.width, box.height);
@@ -110,13 +118,15 @@
       ctx.fill();
       ctx.shadowColor = 'transparent';
     }
-    const screen = root.StudioMockups.draw(ctx, box, active ? settings.device : 'none', settings.frameColor);
+    const sourceWidth = source.videoWidth || source.width;
+    const sourceHeight = source.videoHeight || source.height;
+    const screen = root.StudioMockups.draw(ctx, box, active ? settings.device : 'none', settings.frameColor, sourceWidth / sourceHeight);
     const inset = Math.min(screen.width, screen.height) * settings.safe;
     const target = { x: screen.x + inset, y: screen.y + inset, width: screen.width - 2 * inset, height: screen.height - 2 * inset };
     const motion = reduced || settings.fit !== 'cover' ? 0 : settings.parallax;
     const easing = (1 - Math.cos(Math.PI * progress)) / 2;
     const focalX = Math.max(0, Math.min(1, settings.focalX + (easing - .5) * motion));
-    const crop = root.StudioFocalCrop.fit(source.videoWidth || source.width, source.videoHeight || source.height,
+    const crop = root.StudioFocalCrop.fit(sourceWidth, sourceHeight,
       target, settings.fit, pivot?.[0] ?? focalX, pivot?.[1] ?? settings.focalY, 1 + motion);
     if (pivot && settings.fit === 'contain') {
       crop.x = target.x + Math.max(0, Math.min(target.width - crop.width, target.width / 2 - pivot[0] * crop.width));
@@ -126,7 +136,12 @@
     ctx.roundRect(target.x, target.y, target.width, target.height, unit * settings.radius);
     ctx.clip();
     ctx.filter = filters[settings.look] || 'none';
-    ctx.drawImage(treatedPixels(ctx, source, settings, live), crop.x, crop.y, crop.width, crop.height);
+    const transform = vector && ctx.getTransform();
+    const vectorSize = transform && {
+      width: crop.width * Math.hypot(transform.a,transform.b),
+      height: crop.height * Math.hypot(transform.c,transform.d)
+    };
+    ctx.drawImage(treatedPixels(ctx, source, settings, live, vectorSize), crop.x, crop.y, crop.width, crop.height);
     ctx.filter = 'none';
     if (settings.grain) grain(ctx, target, settings.grain);
     if (settings.vignette) {

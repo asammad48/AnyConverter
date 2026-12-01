@@ -166,12 +166,12 @@
             if (node.treatment || node.atlas) {
               const role = reaction && actual >= .22 ? 'react' : speaking ? 'talk' : 'idle';
               const { source, pivot } = root.StudioPoseAtlas.resolve(ctx, image.seek ? undefined : node.atlas, image.bitmap, role, actual);
-              const scale = root.StudioMediaPresenter.draw(ctx, source, rigBox, node.treatment, actual, options.reducedMotionPreview, pivot, Boolean(image.seek));
-              if (scale > 1.05) resolved.warnings.push({ type: 'upscale', roles: [node.id] });
+              const scale = root.StudioMediaPresenter.draw(ctx, source, rigBox, node.treatment, actual, options.reducedMotionPreview, pivot, Boolean(image.seek), image.vector);
+              if (!image.vector && scale > 1.05) resolved.warnings.push({ type: 'upscale', roles: [node.id] });
             } else {
               const crop = root.StudioFocalCrop.fit(image.bitmap.width, image.bitmap.height, rigBox, 'contain');
               ctx.drawImage(image.bitmap, crop.x, crop.y, crop.width, crop.height);
-              if (crop.scale > 1.05) resolved.warnings.push({ type: 'upscale', roles: [node.id] });
+              if (!image.vector && crop.scale > 1.05) resolved.warnings.push({ type: 'upscale', roles: [node.id] });
             }
           } else {
             if (node.assetId || node.requiredMedia) resolved.warnings.push({ type: 'missing', roles: [node.id] });
@@ -288,6 +288,10 @@
     if (video) {
       const source = await root.StudioLocalMedia.videoSource(bytes, mime);
       return { bitmap: source.frame, seek: source.seek, ready: source.ready, duration: source.duration, close: source.close };
+    }
+    if (mime === 'image/svg+xml') {
+      const { image, width, height } = await root.StudioLocalMedia.svgSource(bytes);
+      return { bitmap: image, width, height, vector: true, close: () => image.removeAttribute('src') };
     }
     const bitmap = await (mime.startsWith('model/') ? root.StudioModelPoster.load(bytes, mime) : decode(bytes, mime));
     return { bitmap, close: () => bitmap.close() };

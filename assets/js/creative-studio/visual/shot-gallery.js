@@ -575,7 +575,7 @@
           project.assets ||= [];
           if (!project.assets.some(asset => asset.id === id)) project.assets.push({
             id, mimeType: mime, originalFileName: method === 'local-metadata-stripped' ? file.name.replace(/\.[^.]+$/, '') + '.png' : file.name, source: 'import', sizeBytes: bytes.length,
-            width: media.bitmap.width, height: media.bitmap.height, extractionMethod: method, durationSeconds: media.duration,
+            width: media.width ?? media.bitmap.width, height: media.height ?? media.bitmap.height, extractionMethod: method, durationSeconds: media.duration,
             rights: provenance || { license: '', attribution: '', sourceUrl: '' }
           });
           else if (provenance?.confirmed && root.StudioAssetRegistry.rightsStatus(project.assets.find(asset=>asset.id===id)?.rights) !== 'recorded') {

@@ -8,29 +8,50 @@
     ctx.fill();
   }
 
-  function draw(ctx, box, device, color) {
+  function draw(ctx, box, device, color, sourceAspect = 1.6) {
     if (device === 'none') return box;
     const { x, y, width, height } = box;
     const unit = Math.min(width, height);
-    const narrow = device === 'phone' ? Math.min(width, height * .51) : width;
-    const left = x + (width - narrow) / 2;
-    const bezel = unit * (device === 'browser' ? .018 : .035);
-    const header = device === 'browser' ? unit * .10 : bezel;
-    const footer = device === 'laptop' ? unit * .095 : bezel;
-    rectangle(ctx, { x: left, y, width: narrow, height }, unit * (device === 'phone' ? .065 : .035), color);
-    if (device === 'browser') {
+    if (device === 'laptop') {
+      const base = Math.min(width, height * 1.76);
+      const lid = base * .92;
+      const bezel = base * .018;
+      const screen = { width: lid - bezel * 2, height: (lid - bezel * 2) / 1.6 };
+      const lidHeight = screen.height + bezel * 2;
+      const deck = base * .035;
+      const left = x + (width - lid) / 2;
+      const top = y + (height - lidHeight - deck) / 2;
+      rectangle(ctx, { x: left, y: top, width: lid, height: lidHeight }, bezel * .65, color);
+      rectangle(ctx, { x: x + (width - base) / 2, y: top + lidHeight,
+        width: base, height: deck }, deck * .38, '#78868d');
+      rectangle(ctx, { x: x + width / 2 - base * .07, y: top + lidHeight,
+        width: base * .14, height: deck * .31 }, deck * .13, '#4c5962');
+      return { x: left + bezel, y: top + bezel, ...screen };
+    }
+    const browser = device === 'browser';
+    const bezel = unit * (browser ? .014 : .035);
+    const header = browser ? unit * .072 : bezel;
+    const aspect = Math.max(.7,Math.min(2.8,sourceAspect));
+    const available = height - header - bezel;
+    const innerWidth = browser ? Math.min(width - 2 * bezel, available * aspect) : Math.min(width, height * .51) - 2 * bezel;
+    const innerHeight = browser ? innerWidth / aspect : available;
+    const frameWidth = innerWidth + 2 * bezel;
+    const frameHeight = innerHeight + header + bezel;
+    const left = x + (width - frameWidth) / 2;
+    const top = y + (height - frameHeight) / 2;
+    rectangle(ctx, { x: left, y: top, width: frameWidth, height: frameHeight },
+      unit * (browser ? .025 : .065), color);
+    if (browser) {
       for (let index = 0; index < 3; index++) {
         ctx.fillStyle = ['#f1958a', '#f2bf73', '#83c7a3'][index];
         ctx.beginPath();
-        ctx.arc(left + unit * (.045 + index * .032), y + header / 2, unit * .009, 0, 2 * Math.PI);
+        ctx.arc(left + unit * (.027 + index * .025), top + header / 2, unit * .007, 0, 2 * Math.PI);
         ctx.fill();
       }
-      rectangle(ctx, { x: left + narrow * .25, y: y + header * .27, width: narrow * .53, height: header * .46 }, header * .2, '#ffffff30');
+      rectangle(ctx, { x: left + frameWidth * .25, y: top + header * .27,
+        width: frameWidth * .53, height: header * .46 }, header * .2, '#ffffff30');
     }
-    if (device === 'laptop') {
-      rectangle(ctx, { x, y: y + height - footer * .57, width, height: footer * .57 }, footer * .25, '#78868d');
-    }
-    return { x: left + bezel, y: y + header, width: narrow - 2 * bezel, height: height - header - footer };
+    return { x: left + bezel, y: top + header, width: innerWidth, height: innerHeight };
   }
 
   root.StudioMockups = { draw };

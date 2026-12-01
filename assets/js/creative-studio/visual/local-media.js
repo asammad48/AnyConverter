@@ -28,26 +28,38 @@
     const viewBox = element.getAttribute('viewBox')?.trim().split(/[\s,]+/).map(Number);
     const natural = dimensions.every(Boolean) ? dimensions : viewBox?.slice(2);
     if (natural?.length !== 2 || natural.some(value => !Number.isFinite(value) || value <= 0 || value > 4096)) throw new Error('SVG dimensions exceed limits');
+    if (doc.createTreeWalker(element, NodeFilter.SHOW_PROCESSING_INSTRUCTION).nextNode()) {
+      throw new Error('Unsupported SVG processing instruction');
+    }
+    if (!element.hasAttribute('viewBox')) {
+      element.setAttribute('viewBox', `0 0 ${natural[0]} ${natural[1]}`);
+    }
     element.setAttribute('width', String(natural[0]));
     element.setAttribute('height', String(natural[1]));
     const clean = new XMLSerializer().serializeToString(element);
-    return new Blob([clean], { type: 'image/svg+xml' });
+    return { blob: new Blob([clean], { type: 'image/svg+xml' }), width: natural[0], height: natural[1] };
   }
 
-  async function svgImage(bytes) {
-    const url = URL.createObjectURL(svgBlob(bytes));
+  async function svgSource(bytes) {
+    const { blob, width, height } = svgBlob(bytes);
+    const url = URL.createObjectURL(blob);
     try {
       const image = new Image();
       image.src = url;
       await image.decode();
-      const canvas = document.createElement('canvas');
-      canvas.width = image.naturalWidth;
-      canvas.height = image.naturalHeight;
-      canvas.getContext('2d').drawImage(image, 0, 0);
-      return createImageBitmap(canvas);
+      return { image, width, height };
     } finally {
       URL.revokeObjectURL(url);
     }
+  }
+
+  async function svgImage(bytes) {
+    const { image } = await svgSource(bytes);
+    const canvas = document.createElement('canvas');
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    canvas.getContext('2d').drawImage(image, 0, 0);
+    return createImageBitmap(canvas);
   }
 
   function mediaEvent(video, event, start, signal) {
@@ -146,5 +158,5 @@
     return file.type;
   }
 
-  root.StudioLocalMedia = { types, fileType, svgImage, videoSource };
+  root.StudioLocalMedia = { types, fileType, svgImage, svgSource, videoSource };
 })(window);
