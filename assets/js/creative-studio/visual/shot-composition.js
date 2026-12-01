@@ -202,6 +202,12 @@
             return;
           }
           if (image && image.id === node.assetId) {
+            if (lightDirection && image.vector && !node.treatment?.device?.match(/^(browser|laptop|phone)$/)) {
+              ctx.fillStyle = palette.ink;
+              ctx.beginPath();
+              ctx.roundRect(mx, my, mw, mh, Math.min(mw,mh)*.045);
+              ctx.fill();
+            }
             if (node.atlas && !root.StudioPoseAtlas.fits(node.atlas,image.bitmap)) {
               resolved.warnings.push({ type:'atlasGrid', roles:[node.id] });
             }
