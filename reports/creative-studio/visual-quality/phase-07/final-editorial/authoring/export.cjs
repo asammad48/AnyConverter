@@ -78,7 +78,7 @@ async function main() {
   if(name==='phase06'){
    await select(0);
    for(const format of ['9:16','1:1']){
-    await host.getByLabel('Aspect ratio',{exact:true}).selectOption(format);
+    await host.locator('select').first().selectOption(format);
     for(const [i,shot] of plan.timeline.entries()){
      const frame=shot.start+Math.floor(shot.duration*.68);
      const image=await picture(frame);
