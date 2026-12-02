@@ -1,0 +1,71 @@
+RUN tests/creative-studio/test_phase07_media_security.js
+{
+  "denied": [
+    "script.svg",
+    "event.svg",
+    "external.svg",
+    "active.svg",
+    "oversized.png",
+    "invalid.glb",
+    "codec.webm"
+  ],
+  "rights": [
+    "unknown",
+    "NC",
+    "ND",
+    "unconfirmed SA"
+  ],
+  "privacy": "local-metadata-stripped",
+  "atlas": [
+    "grid validation",
+    "edge preview",
+    "replacement clears atlas"
+  ],
+  "scrub": [
+    "first frame",
+    "backward seek",
+    "rapid direction change",
+    "last frame held for shorter clip",
+    "source audio explicitly silent"
+  ]
+}
+RUN tests/creative-studio/test_phase07_import_budget.js
+AssertionError [ERR_ASSERTION]: Pass the orientation JPEG followed by three large raster fixtures
+    at main (/workspace/AnyConverter/tests/creative-studio/test_phase07_import_budget.js:8:3)
+    at Object.<anonymous> (/workspace/AnyConverter/tests/creative-studio/test_phase07_import_budget.js:64:1)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+RUN tests/creative-studio/test_phase07_offline_restart.js
+Offline route restart and portable provider asset recovery and export passed.
+RUN tests/creative-studio/test_phase07_targeted_rights.js
+Legacy missing-media and rights guards, rights cache edits, treatment dependencies and localized semantic matches passed.
+RUN tests/creative-studio/test_phase07_video_overlap.js
+AssertionError [ERR_ASSERTION]: Provide a portrait footage fixture with PHASE07_PORTRAIT
+    at main (/workspace/AnyConverter/tests/creative-studio/test_phase07_video_overlap.js:11:3)
+    at Object.<anonymous> (/workspace/AnyConverter/tests/creative-studio/test_phase07_video_overlap.js:72:1)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}

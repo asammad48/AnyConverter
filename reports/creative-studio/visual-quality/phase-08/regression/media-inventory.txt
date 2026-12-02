@@ -1,0 +1,52 @@
+FILE reports/creative-studio/visual-quality/phase-08/production/solar-9x16.webm
+vp8|video|720|1280|30/1|1500
+opus|audio|48000|2|0/0|2501
+50.000000
+FILE reports/creative-studio/visual-quality/phase-08/production/solar-1x1.webm
+vp8|video|960|960|30/1|1500
+opus|audio|48000|2|0/0|2501
+50.000000
+FILE reports/creative-studio/visual-quality/phase-08/production/solar-16x9.webm
+vp8|video|1280|720|30/1|1500
+opus|audio|48000|2|0/0|2501
+50.000000
+FILE reports/creative-studio/visual-quality/phase-08/browsers/chromium-en.webm
+vp8|video|1280|720|30/1|150
+opus|audio|48000|2|0/0|251
+5.000000
+FILE reports/creative-studio/visual-quality/phase-08/browsers/firefox-es.webm
+vp8|video|1280|720|30/1|150
+opus|audio|48000|2|0/0|251
+5.000000
+FILE reports/creative-studio/visual-quality/phase-08/browsers/chromium-da.webm
+vp8|video|1280|720|30/1|150
+opus|audio|48000|2|0/0|251
+5.000000
+FILE reports/creative-studio/visual-quality/phase-08/generalisation/urban-heat.webm
+vp8|video|960|960|30/1|240
+opus|audio|48000|2|0/0|401
+8.000000
+FILE reports/creative-studio/visual-quality/phase-08/generalisation/revenue-expenses.webm
+vp8|video|960|960|30/1|240
+opus|audio|48000|2|0/0|401
+8.000000
+FILE reports/creative-studio/visual-quality/phase-08/generalisation/water-cycle.webm
+vp8|video|720|1280|30/1|240
+opus|audio|48000|2|0/0|401
+8.000000
+FILE reports/creative-studio/visual-quality/phase-08/generalisation/milestones.webm
+vp8|video|1280|720|30/1|240
+opus|audio|48000|2|0/0|401
+8.000000
+FILE reports/creative-studio/visual-quality/phase-08/generalisation/supply-chain.webm
+vp8|video|720|1280|30/1|240
+opus|audio|48000|2|0/0|401
+8.000000
+FILE reports/creative-studio/visual-quality/phase-08/reopen/solar-scene3-edited.webm
+vp8|video|1280|720|30/1|1500
+opus|audio|48000|2|0/0|2501
+50.000000
+FILE reports/creative-studio/visual-quality/phase-08/suspense/last-light-suspense.webm
+vp8|video|1280|720|30/1|180
+opus|audio|48000|2|0/0|301
+6.000000

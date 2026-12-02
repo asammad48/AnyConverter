@@ -1,0 +1,25 @@
+RUN tests/creative-studio/test_phase03_visual_typography.js
+RUN tests/creative-studio/test_phase04_motion_and_pose.js
+Motion and pose regression passed: 10 presets × 5 patterns, typed curves, seeks, hierarchy, reduced preview, atlas and eight actions.
+RUN tests/creative-studio/test_phase05_transitions.js
+Transition timing, hard-cut boundaries, roll, audio anchors, reorder and shared ownership passed.
+Opus packet durations, multiple descriptors, missing counterparts, delayed entrance and endpoint ownership passed.
+Incomplete and duplicate descriptors and renderer compatibility regression passed.
+RUN tests/creative-studio/test_phase06_shot_registry.js
+22 registered shot patterns validated across three aspects, including stable layer IDs, copy limits, fallback slots and archive version checks.
+Intent-specific validation, edit revalidation and published version 1 archive compatibility passed.
+RUN tests/creative-studio/test_phase07_archive_limits.js
+Credits round trip and four archive rejection cases passed.
+RUN tests/creative-studio/test_phase07_creative_directions.js
+Six directions, all shot patterns and aspects, archive defaults, and visible-format validation passed.
+RUN tests/creative-studio/test_phase07_mockup_bounds.js
+Laptop lid, deck, notch and screen fit all six media boxes.
+RUN tests/creative-studio/test_phase07_precision.js
+Drawn wing endpoints match target contact on every authored frame in all three aspects. Unreachable and collision fixtures detected.
+RUN tests/creative-studio/test_phase07_scene_actions.js
+Per-frame pivots, reach references, visibility, cue bounds, budget math and archive compatibility passed.
+RUN tests/creative-studio/test_phase07_svg_quality.js
+RUN tests/creative-studio/test_phase08_diagrams_charts.js
+Phase 08 diagram/chart contract: 22 assertions passed
+RUN tests/creative-studio/test_phase08_editor_integration.js
+Phase 08 production editor integration: 17 assertions passed
