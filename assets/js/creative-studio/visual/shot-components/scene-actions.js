@@ -4,7 +4,7 @@
   // Coordinates are stage-relative. Time is measured in shot frames.
   const idPattern = /^[a-z][a-z0-9-]{0,35}$/;
   const kinds = ['group', 'card', 'dot', 'text', 'line', 'actor', 'media', 'quantity', 'bar', 'symbol'];
-  const symbols = ['snack','book','sun','molecule','hinge','lever','door'];
+  const symbols = ['snack','book','sun','molecule','hinge','lever','door','sunlight','solar-panel','pv-cell','charge','conductor','dc-output','ac-wave','inverter','home-energy','power-grid','energy-flow','particle-field','branch-flow','merge-flow'];
   const tones = ['ink', 'accent', 'muted', 'surface', 'shade', 'warning', 'blue', 'red', 'gold'];
   const states = ['normal', 'warning', 'complete', 'hidden'];
   const fields = ['x', 'y', 'angle', 'scale', 'opacity', 'state', 'count'];
@@ -410,7 +410,8 @@
       } else if (item.kind==='text') {
         label(ctx,item.label,w,h,palette.ink,unit);
       } else if (item.kind==='symbol') {
-        drawSymbol(ctx,item.symbol,w,h,ink);
+        if(root.StudioProceduralCatalog?.get(item.symbol)) root.StudioProceduralCatalog.draw(ctx,{id:item.symbol,version:1},{x:-w/2,y:-h/2,width:w,height:h},ink);
+        else drawSymbol(ctx,item.symbol,w,h,ink);
         if(item.label) {
           ctx.translate(0,h*.52);
           label(ctx,item.label,w,h*.32,palette.ink,unit);

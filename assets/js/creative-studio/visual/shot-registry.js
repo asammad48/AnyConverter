@@ -91,7 +91,7 @@
   const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
   const keysAre = (value, allowed) => record(value) && Object.keys(value).every(key => allowed.includes(key));
 
-  function create({ intent, content = {}, palette = {}, assets = {}, direction, sceneActions, aspect = '16:9', durationFrames = 150, ...extra }) {
+  function create({ intent, content = {}, palette = {}, assets = {}, direction, sceneActions, diagram, chart, aspect = '16:9', durationFrames = 150, ...extra }) {
     const entry = byId.get(intent);
     if (!entry || (direction !== undefined && !Object.hasOwn(directions, direction)) || !Object.hasOwn(variants, aspect) || !Number.isInteger(durationFrames) || durationFrames < 1 || durationFrames > 18000) {
       throw new TypeError('Invalid shot intent, aspect or duration');
@@ -102,6 +102,8 @@
     }
     if (sceneActions !== undefined && !root.StudioSceneActions?.validate(sceneActions,
       entry.assetSlots.map(slot=>slot.id),durationFrames)) throw new TypeError('Invalid scene actions');
+    if (diagram !== undefined && !root.StudioDiagramLayout?.validate(diagram)) throw new TypeError('Invalid diagram');
+    if (chart !== undefined && !root.StudioChartComponents?.validate(chart)) throw new TypeError('Invalid chart');
     const colors = {};
     for (const [index, key] of paletteKeys.entries()) {
       if (palette[key] !== undefined && !hex.test(palette[key])) throw new TypeError('Invalid palette color');
@@ -121,11 +123,12 @@
       return node;
     });
     return { version, intent, aspect, durationFrames, palette: colors, children, ...(direction === undefined ? {} : {direction}),
-      ...(sceneActions === undefined ? {} : {sceneActions}) };
+      ...(sceneActions === undefined ? {} : {sceneActions}), ...(diagram === undefined ? {} : {diagram}),
+      ...(chart === undefined ? {} : {chart}) };
   }
 
   function read(data) {
-    if (!keysAre(data, ['version', 'intent', 'aspect', 'durationFrames', 'palette', 'children', 'direction', 'observedFormat', 'sceneActions']) || data.version !== version ||
+    if (!keysAre(data, ['version', 'intent', 'aspect', 'durationFrames', 'palette', 'children', 'direction', 'observedFormat', 'sceneActions', 'diagram', 'chart']) || data.version !== version ||
       (data.observedFormat !== undefined && (data.intent !== 'product' || !formats.includes(data.observedFormat))) ||
       (data.direction !== undefined && !Object.hasOwn(directions, data.direction)) || !byId.has(data.intent) || !Object.hasOwn(variants, data.aspect) ||
       !keysAre(data.palette, paletteKeys) || !Array.isArray(data.children) || !Number.isInteger(data.durationFrames) ||
@@ -134,6 +137,8 @@
     if (data.children.length !== expected.length || !paletteKeys.every(key => typeof data.palette[key] === 'string' && hex.test(data.palette[key]))) return null;
     if (data.sceneActions !== undefined && !root.StudioSceneActions?.validate(data.sceneActions,
       expected.filter(node=>node.type==='media').map(node=>node.id), data.durationFrames)) return null;
+    if (data.diagram !== undefined && !root.StudioDiagramLayout?.validate(data.diagram)) return null;
+    if (data.chart !== undefined && !root.StudioChartComponents?.validate(data.chart)) return null;
     return expected.every((node, index) => {
       const child = data.children[index];
       const adjustable = { text: ['value'], shape: ['fill'], media: ['assetId', 'x', 'y', 'scale', 'treatment', 'atlas', 'visual', 'requiredMedia'] }[node.type];

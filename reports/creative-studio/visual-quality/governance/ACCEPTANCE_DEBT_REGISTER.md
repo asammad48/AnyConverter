@@ -2,6 +2,10 @@
 
 This register preserves unresolved Phase 06 and Phase 07 acceptance obligations while the technical foundations remain frozen. A sequencing exception permits planning for Phase 08 only. It does not mark any item as passed.
 
+## Phase 08 sequencing authorization
+
+On 2026-12-02 the owner explicitly authorized conditional progression to Phase 08, creation of `feat/create-studio-phase-08`, implementation, testing, and publication of source and individual evidence files to that feature branch. This is a sequencing exception only. Every debt item below remains open, no score is changed, and no Phase 06 or Phase 07 acceptance is implied.
+
 ## Pinned review state
 
 | Item | Pinned result | Evidence |

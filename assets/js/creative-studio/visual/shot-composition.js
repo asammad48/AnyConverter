@@ -81,7 +81,9 @@
     ctx.fillStyle = palette.background;
     ctx.fillRect(0, 0, width, height);
     if (direction) drawDirection(ctx, direction, palette, width, height);
-    const scene = data.sceneActions;
+    const generatedDiagram = data.diagram ? root.StudioDiagramLayout?.toScene(data.diagram, width / height, shot.durationFrames) : null;
+    if (generatedDiagram && !generatedDiagram.ok) resolved.warnings.push(...generatedDiagram.errors.map(type=>({type,roles:['diagram']})));
+    const scene = generatedDiagram?.scene || data.sceneActions;
     if (scene) {
       const stage = root.StudioSceneActions.stageBox(width,height,scene);
       if (options.mode !== 'production' || options.inspectorShotId) {
@@ -99,11 +101,18 @@
           { ...media.treatment, device:'none' },actual,options.reducedMotionPreview,undefined,Boolean(media.image.seek),media.image.vector);
       },options.reducedMotionPreview);
     }
+    if (data.chart) {
+      const stage = root.StudioSceneActions.stageBox(width,height,data.chart);
+      const progress = Math.max(0,Math.min(1,frame/Math.max(1,shot.durationFrames*.72)));
+      const result = root.StudioChartComponents?.paint(ctx,data.chart,stage,progress,palette,options.reducedMotionPreview);
+      if (result && !result.ok) resolved.warnings.push(...result.errors.map(type=>({type,roles:['chart']})));
+    }
+    const replacesVisual = Boolean(scene?.replaceVisual || data.chart);
     nodes.sort((a, b) => (a.type === 'text' ? 10 : a.z) - (b.type === 'text' ? 10 : b.z));
     for (const node of nodes) {
       const isCaption = node.id === 'caption';
-      if (scene?.replaceVisual && node.id !== 'title' && !isCaption) continue;
-      if (scene?.replaceVisual && node.id === 'title') node.box = [6,5,88,15];
+      if (replacesVisual && node.id !== 'title' && !isCaption) continue;
+      if (replacesVisual && node.id === 'title') node.box = [6,5,88,15];
       if (node.id === 'prop' && !node.assetId && node.visual === undefined && root.StudioChoreography.replacesProp(shot)) continue;
       if (options.hideText && node.type === 'text') continue;
       const index = Number(node.id.at(-1));

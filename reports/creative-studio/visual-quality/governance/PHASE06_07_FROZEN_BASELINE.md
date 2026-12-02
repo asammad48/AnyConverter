@@ -29,6 +29,6 @@ Completed functionality may be reopened only for a reproducible defect, a requir
 
 ## Progression status
 
-Phase 08 implementation is **not started**. Conditional progression requires a separate explicit owner authorization after review of the Phase 08 plan. The sequencing exception does not approve Phase 06 or Phase 07 and does not reduce any quality threshold.
+The owner explicitly authorized conditional Phase 08 implementation and feature-branch evidence publication on 2026-12-02. Phase 08 begins from governance commit `0d8cc81eda28d2bf8b2d19e6109f5bb5a463747f` and must retain this frozen baseline. The sequencing exception does not approve Phase 06 or Phase 07 and does not reduce any quality threshold.
 
-No PR, merge or deployment is authorized by this record. Publication of this record also requires separate owner authorization.
+No PR, merge or deployment is authorized by this record. Phase 08 source and individual evidence publication to `feat/create-studio-phase-08` is authorized; Phase 09 is not.

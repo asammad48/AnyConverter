@@ -26,13 +26,28 @@
     ['compass','utility','Compass|Brújula|Kompas','compass orientation navigation direction map','M91 50A41 41 0 1 1 9 50A41 41 0 1 1 91 50Z M66 30L58 58L34 70L42 42Z'],
     ['timer','utility','Timer|Temporizador|Timer','timer duration clock time countdown','M86 57A36 36 0 1 1 14 57A36 36 0 1 1 86 57Z M50 57V34 M41 9H59 M50 9V21 M75 28L83 20'],
     ['checklist','utility','Checklist|Lista de comprobación|Tjekliste','checklist tasks password audit verification','M17 15H83V87H17Z M26 35L31 40L38 29 M47 36H72 M26 54L31 59L38 48 M47 55H72 M26 73L31 78L38 67 M47 74H72'],
-    ['location','utility','Location pin|Marcador de ubicación|Placeringsmarkør','map location geography places coordinates','M50 93Q19 59 19 39A31 31 0 0 1 81 39Q81 59 50 93Z M61 38A11 11 0 1 1 39 38A11 11 0 1 1 61 38Z']
+    ['location','utility','Location pin|Marcador de ubicación|Placeringsmarkør','map location geography places coordinates','M50 93Q19 59 19 39A31 31 0 0 1 81 39Q81 59 50 93Z M61 38A11 11 0 1 1 39 38A11 11 0 1 1 61 38Z'],
+    ['sunlight','education','Sunlight|Luz solar|Sollys','solar sunlight incoming energy photons education','M12 50H66 M58 42L68 50L58 58 M78 26V12 M68 30L58 20 M88 30L98 20 M78 74V88 M68 70L58 80 M88 70L98 80'],
+    ['solar-panel','education','Solar panel|Panel solar|Solpanel','solar panel photovoltaic cells renewable energy','M12 24H78L91 76H25Z M26 24L35 76 M45 24L50 76 M64 24L67 76 M18 42H83 M22 59H87 M51 76V91 M36 91H67'],
+    ['pv-cell','education','Photovoltaic cell|Célula fotovoltaica|Solcelle','photovoltaic cell semiconductor simplified cross section','M10 20H90V80H10Z M10 42H90 M10 61H90 M28 31H72 M25 51H75 M32 70H68'],
+    ['charge','education','Charge movement|Movimiento de carga|Ladningsbevægelse','electron charge movement electricity conductor','M14 50H82 M70 37L84 50L70 63 M25 33A7 7 0 1 1 11 33A7 7 0 1 1 25 33Z M51 69A7 7 0 1 1 37 69A7 7 0 1 1 51 69Z'],
+    ['conductor','education','Conductor|Conductor|Leder','electrical conductor wire energy flow','M8 50H92 M18 43V57 M33 43V57 M48 43V57 M63 43V57 M78 43V57'],
+    ['dc-output','education','DC output|Salida CC|Jævnstrøm','direct current dc output electricity','M10 50H82 M70 38L84 50L70 62 M19 27H37 M28 18V36 M61 24H81'],
+    ['ac-wave','education','AC waveform|Onda CA|Vekselstrøm','alternating current ac waveform inverter','M8 50Q18 16 28 50T48 50T68 50T88 50 M8 83H92'],
+    ['inverter','education','Inverter|Inversor|Inverter','solar inverter dc to ac conversion','M13 16H87V84H13Z M24 50H43 M34 40L44 50L34 60 M57 50Q64 28 71 50T85 50'],
+    ['home-energy','education','Home|Hogar|Hjem','home electricity solar energy load','M10 48L50 14L90 48V89H61V62H39V89H10Z M68 57H79V68H68Z'],
+    ['power-grid','education','Electrical grid|Red eléctrica|Elnet','power grid electricity transmission network','M19 88L34 12H66L81 88 M27 62H73 M31 39H69 M12 88H88 M42 12L37 88 M58 12L63 88'],
+    ['energy-flow','education','Energy flow|Flujo de energía|Energistrøm','directional arrows energy relationship process flow','M8 50H85 M69 33L88 50L69 67 M18 28H51 M39 18L53 28L39 38 M18 72H51 M39 62L53 72L39 82'],
+    ['particle-field','education','Particles|Partículas|Partikler','molecules particles atmosphere science scatter','M23 27A7 7 0 1 1 9 27A7 7 0 1 1 23 27Z M58 18A6 6 0 1 1 46 18A6 6 0 1 1 58 18Z M88 37A8 8 0 1 1 72 37A8 8 0 1 1 88 37Z M39 59A9 9 0 1 1 21 59A9 9 0 1 1 39 59Z M72 78A7 7 0 1 1 58 78A7 7 0 1 1 72 78Z'],
+    ['branch-flow','business','Branching flow|Flujo ramificado|Forgrenet flow','business process branch merge relationships','M10 50H42 M42 50V25H82 M42 50V75H82 M73 16L84 25L73 34 M73 66L84 75L73 84'],
+    ['merge-flow','business','Merge flow|Flujo convergente|Sammenløb','business process merge relationships','M10 25H42V50H88 M10 75H42V50 M76 39L89 50L76 61']
   ];
   const parameters = {
     workflow: ['steps', 2, 6, 3], organization: ['branches', 2, 5, 2],
-    orbit: ['satellites', 1, 5, 1], firewall: ['rows', 2, 5, 3], table: ['columns', 2, 6, 3]
+    orbit: ['satellites', 1, 5, 1], firewall: ['rows', 2, 5, 3], table: ['columns', 2, 6, 3],
+    'solar-panel': ['cells', 2, 8, 4], 'particle-field': ['particles', 2, 12, 5]
   };
-  const diagrams = new Set(['workflow','organization','roadmap','orbit','molecule','layers','wave','two-factor','columns','scatter','table','filter','network']);
+  const diagrams = new Set(['workflow','organization','roadmap','orbit','molecule','layers','wave','two-factor','columns','scatter','table','filter','network','sunlight','solar-panel','pv-cell','charge','conductor','dc-output','ac-wave','inverter','home-energy','power-grid','energy-flow','particle-field','branch-flow','merge-flow']);
   const entries = Object.freeze(definitions.map(([id, category, label, tags, path]) =>
     Object.freeze({ id, version: 1, category, label: Object.freeze(label.split('|')), tags, path,
       kind:diagrams.has(id)?'diagram':'image', purpose:diagrams.has(id)?'explain':'identify',
@@ -97,6 +112,13 @@
     } else if (entry.id === 'table') {
       path = 'M10 17H90V83H10Z M10 37H90 M10 60H90 ' +
         Array.from({ length:n-1 }, (_, i) => `M${10 + 80 * (i+1)/n} 17V83`).join(' ');
+    } else if (entry.id === 'solar-panel') {
+      const left=12,right=78,top=24,bottom=76;
+      path=`M${left} ${top}H${right}L91 ${bottom}H25Z `+
+        Array.from({length:n-1},(_,i)=>{const t=(i+1)/n;return `M${left+(right-left)*t} ${top}L${25+(91-25)*t} ${bottom}`;}).join(' ')+
+        ' M18 42H83 M22 59H87 M51 76V91 M36 91H67';
+    } else if (entry.id === 'particle-field') {
+      path=Array.from({length:n},(_,i)=>{const x=14+(i*37%73),y=18+(i*29%65),r=4+(i%3);return `M${x+r} ${y}a${r} ${r} 0 1 1 ${-2*r} 0a${r} ${r} 0 1 1 ${2*r} 0Z`;}).join(' ');
     }
     ctx.stroke(new Path2D(path));
     ctx.restore();
@@ -111,6 +133,8 @@
     ['chemistry molecule', 'química molécula átomos', 'kemi molekyle atomer'],
     ['security protect', 'seguridad proteger protección', 'sikkerhed beskytte beskyttelse'],
     ['schedule roadmap', 'calendario planificación hitos', 'kalender planlægning milepæle']
+    ,['solar electricity energy', 'solar electricidad energía', 'sol elektricitet energi']
+    ,['home grid inverter', 'hogar red inversor', 'hjem elnet inverter']
   ];
   function suggest(query, locale = 0) {
     const tokens = new Set(query.toLocaleLowerCase().match(/[\p{L}\p{N}]+/gu) || []);

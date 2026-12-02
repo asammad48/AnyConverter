@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict');const fs=require('node:fs');const crypto=require('node:crypto');
+const source='reports/creative-studio/visual-quality/phase-08/data/owid-solar-electricity-generation.csv';
+const subset='reports/creative-studio/visual-quality/phase-08/data/solar-world-2021-2025.csv';
+const project=require('../../reports/creative-studio/visual-quality/phase-08/production/solar-authoring-model.json');
+const rows=fs.readFileSync(source,'utf8').trim().split(/\r?\n/).slice(1).map(line=>line.split(','));
+const expected=rows.filter(([entity,,year])=>entity==='World'&&Number(year)>=2021&&Number(year)<=2025).map(([,code,year,value])=>['World',code,year,value].join(','));
+assert.deepEqual(fs.readFileSync(subset,'utf8').trim().split(/\r?\n/).slice(1),expected);
+const chart=project.shots.find(shot=>shot.chart).chart;
+assert.deepEqual(chart.categories,expected.map(row=>row.split(',')[2]));
+assert.deepEqual(chart.series[0].values,expected.map(row=>Number(row.split(',')[3])));
+assert.equal(chart.units,'TWh');assert.equal(chart.range.min,0);assert.equal(chart.range.max,3000);
+assert.equal(chart.source.classification,'documented');assert.ok(chart.source.url.startsWith('https://'));
+assert.equal(crypto.createHash('sha256').update(fs.readFileSync(source)).digest('hex'),'7e68148efb82fc512d597b301a428317a22b77a0f8bcd27b24f7e693e9a09c09');
+console.log('Phase 08 dataset: source bytes, five plotted values, units, range and provenance match');

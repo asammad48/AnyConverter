@@ -2,7 +2,7 @@
 
 ## Status and authority
 
-This is a planning document based on the original approved roadmap and the complete mandatory V2 addendum. Phase 08 implementation has **not started**. A separate explicit owner authorization is required before creating a Phase 08 implementation branch or changing production code.
+This planning document is based on the original approved roadmap and the complete mandatory V2 addendum. On 2026-12-02 the owner explicitly authorized Phase 08 implementation, testing, creation of `feat/create-studio-phase-08`, and publication of implementation plus individual evidence files to that branch. The authorization does not permit a pull request, merge, deployment, independent acceptance declaration, or Phase 09 work.
 
 Conditional progression is a sequencing exception while Phase 06/07 acceptance debt remains open. It does not reduce the 90/100 intermediate target, the 80% per-category floor, the 95/100 final target or the zero-major-defect gates.
 
@@ -24,7 +24,7 @@ The original scope requires:
 
 ## Frozen dependencies
 
-Phase 08 starts from evidence revision `765af9bfbcb9cdb3bc933dd47f723a48c1e573d6` only after explicit authorization. It must reuse:
+Phase 08 starts from governance revision `0d8cc81eda28d2bf8b2d19e6109f5bb5a463747f`, which contains evidence revision `765af9bfbcb9cdb3bc933dd47f723a48c1e573d6` in its ancestry. It must reuse:
 
 - `visual/shot-components/scene-actions.js` for validated editable objects, relationships, anchors, reveal timing, collision diagnostics and canonical painting;
 - `visual/shot-composition.js` for shared preview/export composition;
@@ -208,6 +208,6 @@ Phase 08 will not implement unrestricted prompt-to-video planning, formal Visual
 
 ## Stop conditions
 
-Implementation may begin only after an explicit owner instruction authorizes the detailed plan and conditional progression. During implementation, use a new local Phase 08 branch from the pinned baseline. Local commits are permitted. Do not push, open a PR, merge, deploy or start Phase 09 without separate owner authorization.
+The required owner authorization was issued on 2026-12-02. Implementation and evidence publication are permitted only on `feat/create-studio-phase-08`. Do not open a PR, merge, deploy, declare independent acceptance or start Phase 09.
 
 If the diagram model cannot preserve readability or truthful geometry within the shared renderer, record the precise blocker and stop before introducing a parallel architecture.

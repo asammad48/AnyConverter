@@ -151,6 +151,60 @@
     soundtrack: ['Instrumental backing', 'Música instrumental', 'Instrumental baggrundsmusik'],
     aspect: ['Aspect ratio', 'Relación de aspecto', 'Billedformat'],
     unknown: ['This shot uses an unsupported or damaged gallery format.', 'Este plano usa un formato de galería no compatible o dañado.', 'Klippet bruger et ukendt eller beskadiget galleriformat.']
+    ,phase08Diagram: ['Animated diagram', 'Diagrama animado', 'Animeret diagram']
+    ,phase08Chart: ['Animated chart', 'Gráfico animado', 'Animeret diagramgrafik']
+    ,addNode: ['Add step', 'Añadir paso', 'Tilføj trin']
+    ,addRelationship: ['Add relationship', 'Añadir relación', 'Tilføj relation']
+    ,removeNode: ['Remove step', 'Eliminar paso', 'Fjern trin']
+    ,moveUp: ['Move earlier', 'Mover antes', 'Flyt tidligere']
+    ,moveDown: ['Move later', 'Mover después', 'Flyt senere']
+    ,diagramType: ['Diagram type', 'Tipo de diagrama', 'Diagramtype']
+    ,diagramDirection: ['Layout direction', 'Dirección del diseño', 'Layoutretning']
+    ,diagramStyle: ['Diagram style', 'Estilo del diagrama', 'Diagramstil']
+    ,revealOrder: ['Reveal order', 'Orden de aparición', 'Visningsrækkefølge']
+    ,chartTitle: ['Chart title', 'Título del gráfico', 'Diagramtitel']
+    ,categories: ['Categories (comma separated)', 'Categorías (separadas por comas)', 'Kategorier (kommasepareret)']
+    ,values: ['Values (comma separated; blank is missing)', 'Valores (separados; vacío es ausente)', 'Værdier (kommasepareret; tom er manglende)']
+    ,rangeMin: ['Axis minimum', 'Mínimo del eje', 'Akseminimum']
+    ,rangeMax: ['Axis maximum', 'Máximo del eje', 'Aksemaksimum']
+    ,sourceClass: ['Dataset classification', 'Clasificación del conjunto', 'Datasætklassifikation']
+    ,documented: ['Documented data', 'Datos documentados', 'Dokumenterede data']
+    ,illustrative: ['Illustrative data', 'Datos ilustrativos', 'Illustrative data']
+    ,sourceLabel: ['Data source', 'Fuente de datos', 'Datakilde']
+    ,sourceUrlP8: ['Source URL', 'URL de la fuente', 'Kilde-URL']
+    ,retrievalDate: ['Retrieval date', 'Fecha de consulta', 'Hentedato']
+    ,licenseP8: ['License / usage basis', 'Licencia / base de uso', 'Licens / brugsgrundlag']
+    ,chartStyle: ['Chart style', 'Estilo del gráfico', 'Diagramstil']
+    ,addSeries: ['Add series', 'Añadir serie', 'Tilføj serie']
+    ,removeSeries: ['Remove series', 'Eliminar serie', 'Fjern serie']
+    ,validationOk: ['Model is valid', 'El modelo es válido', 'Modellen er gyldig']
+    ,reducedPreview: ['Reduced-motion preview', 'Vista con movimiento reducido', 'Forhåndsvisning med reduceret bevægelse']
+    ,'diagram.unsupportedFields': ['Diagram contains unsupported fields', 'El diagrama contiene campos no compatibles', 'Diagrammet indeholder felter, der ikke understøttes']
+    ,'diagram.unsupportedVersion': ['Unsupported diagram version', 'Versión de diagrama no compatible', 'Diagramversionen understøttes ikke']
+    ,'diagram.unsupportedType': ['Unsupported diagram type', 'Tipo de diagrama no compatible', 'Diagramtypen understøttes ikke']
+    ,'diagram.unsupportedDirection': ['Unsupported layout direction', 'Dirección no compatible', 'Layoutretningen understøttes ikke']
+    ,'diagram.nodeLimit': ['Use 2–32 diagram nodes', 'Usa entre 2 y 32 nodos', 'Brug 2–32 diagramnoder']
+    ,'diagram.edgeLimit': ['Use no more than 48 relationships', 'Usa como máximo 48 relaciones', 'Brug højst 48 relationer']
+    ,'diagram.groupLimit': ['Use no more than 8 groups', 'Usa como máximo 8 grupos', 'Brug højst 8 grupper']
+    ,'diagram.duplicateId': ['Diagram identifiers must be unique', 'Los identificadores deben ser únicos', 'Diagram-id’er skal være unikke']
+    ,'diagram.invalidNode': ['A diagram node is invalid', 'Un nodo del diagrama no es válido', 'En diagramnode er ugyldig']
+    ,'diagram.invalidGroup': ['A diagram group is invalid', 'Un grupo del diagrama no es válido', 'En diagramgruppe er ugyldig']
+    ,'diagram.missingGroup': ['A node references a missing group', 'Un nodo hace referencia a un grupo ausente', 'En node henviser til en manglende gruppe']
+    ,'diagram.missingTarget': ['A relationship target is missing', 'Falta el destino de una relación', 'Et relationsmål mangler']
+    ,'diagram.invalidEdge': ['A diagram relationship is invalid', 'Una relación del diagrama no es válida', 'En diagramrelation er ugyldig']
+    ,'diagram.invalidReveal': ['Reveal order contains an invalid item', 'El orden contiene un elemento no válido', 'Visningsrækkefølgen indeholder et ugyldigt element']
+    ,'chart.unsupportedFields': ['Chart contains unsupported fields', 'El gráfico contiene campos no compatibles', 'Diagramgrafikken indeholder felter, der ikke understøttes']
+    ,'chart.unsupportedVersion': ['Unsupported chart version', 'Versión de gráfico no compatible', 'Diagramversionen understøttes ikke']
+    ,'chart.unsupportedType': ['Unsupported chart type', 'Tipo de gráfico no compatible', 'Diagramtypen understøttes ikke']
+    ,'chart.invalidLabels': ['Chart title and units are required', 'El título y las unidades son obligatorios', 'Titel og enheder er påkrævet']
+    ,'chart.invalidCategories': ['Use 2–60 labeled categories', 'Usa entre 2 y 60 categorías', 'Brug 2–60 navngivne kategorier']
+    ,'chart.seriesLimit': ['Use 1–6 data series', 'Usa entre 1 y 6 series', 'Brug 1–6 dataserier']
+    ,'chart.duplicateId': ['Series identifiers must be unique', 'Los identificadores de serie deben ser únicos', 'Serie-id’er skal være unikke']
+    ,'chart.invalidSeries': ['A data series is invalid or does not match the categories', 'Una serie no es válida o no coincide con las categorías', 'En dataserie er ugyldig eller matcher ikke kategorierne']
+    ,'chart.invalidRange': ['Axis minimum must be below its maximum', 'El mínimo debe ser menor que el máximo', 'Akseminimum skal være mindre end maksimum']
+    ,'chart.valueOutsideRange': ['A value falls outside the declared axis range', 'Un valor queda fuera del rango declarado', 'En værdi ligger uden for det angivne akseinterval']
+    ,'chart.nonzeroBaselineUndisclosed': ['Explain a nonzero bar-chart baseline', 'Explica la línea base distinta de cero', 'Forklar en søjlediagramgrundlinje, der ikke er nul']
+    ,'chart.invalidSource': ['Complete the dataset source and required documentation', 'Completa la fuente y la documentación del conjunto', 'Udfyld datakilden og den krævede dokumentation']
   };
   const formats = { '16:9': [1280, 720], '9:16': [720, 1280], '1:1': [960, 960] };
   const trackId = 'gallery-instrumental';
@@ -341,6 +395,66 @@
       if (this.app.typographyEditor?.track === node.id) this.app.typographyEditor.sync();
     }
 
+    phase08Diagram(shot,data){
+      const app=this.app, details=make('details');
+      details.dataset.phase08Diagram=''; details.append(make('summary','',this.tr('phase08Diagram')));
+      const createModel=()=>({version:1,type:'process',direction:'horizontal',style:'cards',overviewFocus:true,
+        nodes:['Collect','Check','Convert','Review','Deliver'].map((label,index)=>({id:'step-'+(index+1),label,role:index===0?'source':index===4?'result':'step'})),
+        edges:[1,2,3,4].map(index=>({id:'edge-'+index,from:'step-'+index,to:'step-'+(index+1),route:'orthogonal'})),
+        revealOrder:['step-1','edge-1','step-2','edge-2','step-3','edge-3','step-4','edge-4','step-5'],
+        accessibilityDescription:'Five-step process diagram.'});
+      if(!data.diagram){const enable=make('button','cs-btn',this.tr('phase08Diagram'));enable.type='button';enable.addEventListener('click',()=>{data.diagram=createModel();delete data.chart;this.host.replaceChildren();this.sync();app.render();});details.append(enable);return details;}
+      const model=data.diagram;
+      const select=(values,value,onChange)=>{const field=make('select','cs-select');values.forEach(item=>field.add(new Option(item,item)));field.value=value;field.addEventListener('change',()=>onChange(field.value));return field;};
+      details.append(this.label(this.tr('diagramType'),select(root.StudioDiagramLayout.TYPES,model.type,value=>{model.type=value;app.render();})),
+        this.label(this.tr('diagramDirection'),select(root.StudioDiagramLayout.DIRECTIONS,model.direction,value=>{model.direction=value;app.render();})),
+        this.label(this.tr('diagramStyle'),select(['cards','minimal','technical'],model.style,value=>{model.style=value;app.render();})));
+      const rows=make('div','cs-phase08-rows');
+      const refreshReveal=()=>{model.revealOrder=[];model.nodes.forEach((node,index)=>{model.revealOrder.push(node.id);if(model.edges[index])model.revealOrder.push(model.edges[index].id);});};
+      model.nodes.forEach((node,index)=>{
+        const row=make('div','cs-gallery-controls'); const input=make('input','cs-input');input.value=node.label;input.maxLength=96;
+        input.addEventListener('input',()=>{node.label=input.value.slice(0,96);app.render();});
+        const symbol=make('select','cs-select');symbol.setAttribute('aria-label',this.tr('visual'));symbol.add(new Option(this.tr('none'),''));
+        root.StudioProceduralCatalog.entries.filter(entry=>entry.category==='education'||entry.category==='business').forEach(entry=>symbol.add(new Option(entry.label[this.locale],entry.id)));
+        symbol.value=node.symbol||'';symbol.addEventListener('change',()=>{if(symbol.value)node.symbol=symbol.value;else delete node.symbol;app.render();});
+        const up=make('button','cs-btn','↑');up.type='button';up.title=this.tr('moveUp');up.disabled=index===0;up.addEventListener('click',()=>{[model.nodes[index-1],model.nodes[index]]=[model.nodes[index],model.nodes[index-1]];refreshReveal();this.host.replaceChildren();this.sync();app.render();});
+        const down=make('button','cs-btn','↓');down.type='button';down.title=this.tr('moveDown');down.disabled=index===model.nodes.length-1;down.addEventListener('click',()=>{[model.nodes[index+1],model.nodes[index]]=[model.nodes[index],model.nodes[index+1]];refreshReveal();this.host.replaceChildren();this.sync();app.render();});
+        const remove=make('button','cs-btn','×');remove.type='button';remove.title=this.tr('removeNode');remove.disabled=model.nodes.length<=2;remove.addEventListener('click',()=>{model.nodes.splice(index,1);model.edges=model.edges.filter(edge=>edge.from!==node.id&&edge.to!==node.id);refreshReveal();this.host.replaceChildren();this.sync();app.render();});
+        row.append(input,symbol,up,down,remove);rows.append(row);
+      });
+      details.append(rows);
+      const add=make('button','cs-btn',this.tr('addNode'));add.type='button';add.disabled=model.nodes.length>=root.StudioDiagramLayout.LIMITS.nodes;add.addEventListener('click',()=>{let n=1;while(model.nodes.some(node=>node.id==='step-'+n))n++;const previous=model.nodes.at(-1);const node={id:'step-'+n,label:'New step',role:'step'};model.nodes.push(node);if(previous)model.edges.push({id:'edge-'+crypto.randomUUID().slice(0,8),from:previous.id,to:node.id,route:'orthogonal'});refreshReveal();this.host.replaceChildren();this.sync();app.render();});
+      details.append(add);
+      const relationships=make('div','cs-phase08-relationships');
+      model.edges.forEach((edge,index)=>{const row=make('div','cs-gallery-controls');const ids=model.nodes.map(node=>node.id);
+        row.append(select(ids,edge.from,value=>{edge.from=value;app.render();}),select(ids,edge.to,value=>{edge.to=value;app.render();}));
+        const remove=make('button','cs-btn','×');remove.type='button';remove.addEventListener('click',()=>{model.edges.splice(index,1);refreshReveal();this.host.replaceChildren();this.sync();app.render();});row.append(remove);relationships.append(row);});
+      details.append(this.label(this.tr('addRelationship'),relationships));
+      const addEdge=make('button','cs-btn',this.tr('addRelationship'));addEdge.type='button';addEdge.disabled=model.edges.length>=root.StudioDiagramLayout.LIMITS.edges;addEdge.addEventListener('click',()=>{model.edges.push({id:'edge-'+crypto.randomUUID().slice(0,8),from:model.nodes[0].id,to:model.nodes.at(-1).id,route:'orthogonal'});refreshReveal();this.host.replaceChildren();this.sync();app.render();});details.append(addEdge);
+      const reduced=make('input');reduced.type='checkbox';reduced.checked=Boolean(app.reducedMotionPreview);reduced.addEventListener('change',()=>{app.reducedMotionPreview=reduced.checked;app.render();});details.append(this.label(this.tr('reducedPreview'),reduced));
+      const feedback=make('p','cs-gallery-status');feedback.setAttribute('role','status');const errors=root.StudioDiagramLayout.validation(model);feedback.textContent=errors.length?errors.map(code=>this.tr(code)).join(' · '):this.tr('validationOk');details.append(feedback);
+      return details;
+    }
+
+    phase08Chart(shot,data){
+      const app=this.app,details=make('details');details.dataset.phase08Chart='';details.append(make('summary','',this.tr('phase08Chart')));
+      if(!data.chart){const enable=make('button','cs-btn',this.tr('phase08Chart'));enable.type='button';enable.addEventListener('click',()=>{data.chart={version:1,type:'bar',title:'Monthly generation',categories:['Jan','Feb','Mar','Apr'],series:[{id:'generation',label:'Generation',values:[120,168,214,246],pattern:'solid'}],units:'kWh',range:{min:0,max:300},source:{label:'Illustrative dataset',classification:'illustrative'},style:'columns',reveal:'category'};delete data.diagram;this.host.replaceChildren();this.sync();app.render();});details.append(enable);return details;}
+      const model=data.chart;
+      const field=(key,value,handler,type='text')=>{const input=make('input','cs-input');input.type=type;input.value=value;input.addEventListener('input',()=>handler(input.value));details.append(this.label(this.tr(key),input));return input;};
+      const select=(key,values,value,handler)=>{const input=make('select','cs-select');values.forEach(([label,value])=>input.add(new Option(label,value)));input.value=value;input.addEventListener('change',()=>handler(input.value));details.append(this.label(this.tr(key),input));};
+      field('chartTitle',model.title,value=>{model.title=value;app.render();});
+      field('categories',model.categories.join(', '),value=>{const next=value.split(',').map(v=>v.trim()).filter(Boolean);if(next.length>=2&&next.length<=60){model.categories=next;model.series.forEach(series=>{series.values=next.map((_,i)=>series.values[i]??null);});app.render();}});
+      field('unit',model.units,value=>{model.units=value;app.render();});field('rangeMin',model.range.min,value=>{model.range.min=Number(value);app.render();},'number');field('rangeMax',model.range.max,value=>{model.range.max=Number(value);app.render();},'number');
+      select('chartStyle',[['Bar','bar'],['Line','line'],['Area','area']],model.type,value=>{model.type=value;model.style=value==='bar'?'columns':value==='line'?'lines':'soft-area';app.render();});
+      model.series.forEach((series,index)=>{field('values',series.values.map(value=>value===null?'':value).join(', '),value=>{const parts=value.split(',');if(parts.length===model.categories.length){series.values=parts.map(part=>part.trim()===''?null:Number(part));app.render();}});
+        if(model.series.length>1){const remove=make('button','cs-btn',this.tr('removeSeries'));remove.type='button';remove.addEventListener('click',()=>{model.series.splice(index,1);this.host.replaceChildren();this.sync();app.render();});details.append(remove);}});
+      const add=make('button','cs-btn',this.tr('addSeries'));add.type='button';add.disabled=model.series.length>=6;add.addEventListener('click',()=>{const n=model.series.length+1;model.series.push({id:'series-'+n,label:'Series '+n,values:model.categories.map(()=>0),pattern:['solid','stripe','dot'][model.series.length%3]});this.host.replaceChildren();this.sync();app.render();});details.append(add);
+      field('sourceLabel',model.source.label,value=>{model.source.label=value;app.render();});
+      select('sourceClass',[[this.tr('documented'),'documented'],[this.tr('illustrative'),'illustrative']],model.source.classification,value=>{model.source.classification=value;app.render();});
+      field('sourceUrlP8',model.source.url||'',value=>{if(value)model.source.url=value;else delete model.source.url;app.render();},'url');field('retrievalDate',model.source.retrievalDate||'',value=>{if(value)model.source.retrievalDate=value;else delete model.source.retrievalDate;app.render();},'date');field('licenseP8',model.source.license||'',value=>{if(value)model.source.license=value;else delete model.source.license;app.render();});
+      const feedback=make('p','cs-gallery-status');feedback.setAttribute('role','status');const errors=root.StudioChartComponents.validation(model);feedback.textContent=errors.length?errors.map(code=>this.tr(code)).join(' · '):this.tr('validationOk');details.append(feedback);return details;
+    }
+
     sync() {
       const { app } = this;
       const shot = app.project.shots?.[app.activeShotIndex];
@@ -396,6 +510,7 @@
         app.render();
       });
       this.host.append(this.label(['Art direction','Dirección de arte','Visuel stil'][localeIndex], direction));
+      this.host.append(this.phase08Diagram(shot,data),this.phase08Chart(shot,data));
       if (data.intent === 'product') {
         const observed = make('select', 'cs-select');
         observed.dataset.observedFormat = '';
