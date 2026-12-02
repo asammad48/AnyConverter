@@ -1,0 +1,75 @@
+{
+  "speed": 1,
+  "ended": true,
+  "duration": 12.5,
+  "lastPresentedTime": 12.466,
+  "elapsedSeconds": 14.101,
+  "framesObserved": 355,
+  "totalVideoFrames": 375,
+  "droppedVideoFrames": 7,
+  "largestPresentedTimeGap": 0.06700000000000017,
+  "waitingEvents": 0,
+  "audioGraph": "running",
+  "muted": false,
+  "sampledFirstSignalSeconds": 1.272,
+  "maxSignal": 0.24368079006671906,
+  "audiblePolls": 17,
+  "pictures": [
+    {
+      "requested": 0,
+      "frame": 1,
+      "seconds": 0.033,
+      "clockMs": 3,
+      "file": "parrot-1x1-0-f1.jpg"
+    },
+    {
+      "requested": 8,
+      "frame": 8,
+      "seconds": 0.266,
+      "clockMs": 286,
+      "file": "parrot-1x1-8-f8.jpg"
+    },
+    {
+      "requested": 76,
+      "frame": 76,
+      "seconds": 2.533,
+      "clockMs": 2936,
+      "file": "parrot-1x1-76-f76.jpg"
+    },
+    {
+      "requested": 128,
+      "frame": 128,
+      "seconds": 4.266,
+      "clockMs": 4786,
+      "file": "parrot-1x1-128-f128.jpg"
+    },
+    {
+      "requested": 203,
+      "frame": 203,
+      "seconds": 6.766,
+      "clockMs": 7469,
+      "file": "parrot-1x1-203-f203.jpg"
+    },
+    {
+      "requested": 259,
+      "frame": 260,
+      "seconds": 8.666,
+      "clockMs": 9686,
+      "file": "parrot-1x1-259-f260.jpg"
+    },
+    {
+      "requested": 330,
+      "frame": 330,
+      "seconds": 11,
+      "clockMs": 12486,
+      "file": "parrot-1x1-330-f330.jpg"
+    },
+    {
+      "requested": 372,
+      "frame": 372,
+      "seconds": 12.4,
+      "clockMs": 13952,
+      "file": "parrot-1x1-372-f372.jpg"
+    }
+  ]
+}

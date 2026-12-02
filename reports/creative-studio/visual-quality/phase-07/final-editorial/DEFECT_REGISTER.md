@@ -1,0 +1,11 @@
+# Defect and finding register
+
+| Finding | Status | Evidence |
+| --- | --- | --- |
+| Parrot wing contact or separating hardware | Preserved contact and corrected moving assembly. All 136 decoded square contact frames measured within 0.66 px. | [Endpoint results](checks/contact-pixels.json), [door motion](decoded/parrot-1x1-motion.jpg) |
+| Library appears flat and the tap lacks a response | Added visual depth, light changes and a timed camera reaction. The library retains a stylized illustration. Independent viewing remains open. | [Before](decoded/library-16x9-before.jpg), [motion](decoded/library-16x9-motion.jpg), [audio](audio/library-16x9.flac) |
+| Comparison labels drift away from their images in portrait | Moved the labels using responsive positions. The earlier phone-sized controls remain readable at the sample frame. | [Before](decoded/media-feature-9x16-before.jpg), [after](decoded/media-feature-9x16-shots.jpg), [360 px proof](decoded/media-feature-phone-f220.jpg) |
+| Generic closes | Matched the password and media closes to the preceding visual language and made the next actions specific. | [Password before](decoded/selected-icon-16x9-before.jpg), [password after](decoded/selected-icon-16x9-shots.jpg), [media after](decoded/media-feature-16x9-shots.jpg) |
+| Phase 06 repeats its field-mapping beat and underplays verification | Eight revised beats preserve the observed source/result values. Portrait result-table text remains small in the full-width evidence still. The authored count, mapping and JSON views provide separate reading opportunities. | [Before](phase06/decoded/phase06-16x9-before.jpg), [after](phase06/decoded/phase06-16x9-shots.jpg), [portrait](phase06/decoded/9x16-responsive.jpg) |
+| Creative acceptance and listening | Open. The baseline visual assessment is 69/80. No independent audiovisual score for this revision exists. | [Playback and audio checks](AUDIOVISUAL_REVIEW.md), [handoff](PHASE_HANDOFF.md) |
+| Historical Phase 06 acceptance | Open. The later-renderer candidate is separate from the unavailable historical enhanced evidence. | [40-second candidate](phase06/exports/phase06-16x9.webm), [comparison](phase06/decoded/phase06-16x9-before.jpg) |

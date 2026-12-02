@@ -1,0 +1,75 @@
+{
+  "speed": 1,
+  "ended": true,
+  "duration": 13.833333,
+  "lastPresentedTime": 13.8,
+  "elapsedSeconds": 14.584199999999953,
+  "framesObserved": 408,
+  "totalVideoFrames": 415,
+  "droppedVideoFrames": 2,
+  "largestPresentedTimeGap": 0.133,
+  "waitingEvents": 0,
+  "audioGraph": "running",
+  "muted": false,
+  "sampledFirstSignalSeconds": 6.220682,
+  "maxSignal": 0.24443089962005615,
+  "audiblePolls": 15,
+  "pictures": [
+    {
+      "requested": 0,
+      "frame": 1,
+      "seconds": 0.033,
+      "clockMs": 7,
+      "file": "library-16x9-0-f1.jpg"
+    },
+    {
+      "requested": 8,
+      "frame": 8,
+      "seconds": 0.266,
+      "clockMs": 357,
+      "file": "library-16x9-8-f8.jpg"
+    },
+    {
+      "requested": 95,
+      "frame": 95,
+      "seconds": 3.166,
+      "clockMs": 3557,
+      "file": "library-16x9-95-f95.jpg"
+    },
+    {
+      "requested": 157,
+      "frame": 157,
+      "seconds": 5.233,
+      "clockMs": 5757,
+      "file": "library-16x9-157-f157.jpg"
+    },
+    {
+      "requested": 242,
+      "frame": 242,
+      "seconds": 8.066,
+      "clockMs": 8707,
+      "file": "library-16x9-242-f242.jpg"
+    },
+    {
+      "requested": 303,
+      "frame": 303,
+      "seconds": 10.1,
+      "clockMs": 10790,
+      "file": "library-16x9-303-f303.jpg"
+    },
+    {
+      "requested": 371,
+      "frame": 371,
+      "seconds": 12.366,
+      "clockMs": 13073,
+      "file": "library-16x9-371-f371.jpg"
+    },
+    {
+      "requested": 412,
+      "frame": 412,
+      "seconds": 13.733,
+      "clockMs": 14456,
+      "file": "library-16x9-412-f412.jpg"
+    }
+  ]
+}

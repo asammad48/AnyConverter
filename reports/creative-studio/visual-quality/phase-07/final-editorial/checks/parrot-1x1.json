@@ -1,0 +1,42 @@
+{
+  "plan": {
+    "frames": 375,
+    "timeline": [
+      {
+        "id": "shot-8c0d0287-9f99-42f3-8a0d-2baa0d77fc72",
+        "start": 0,
+        "duration": 120,
+        "title": "The latch will not lift",
+        "contract": "Show an unsuccessful lift"
+      },
+      {
+        "id": "shot-f043c2d7-32c1-4787-94f0-17eea952b423",
+        "start": 120,
+        "duration": 131,
+        "title": "Look at the hinge",
+        "contract": "Turn the latch around its hinge"
+      },
+      {
+        "id": "shot-99e5a544-5585-47f5-bf78-63a756cc40f0",
+        "start": 251,
+        "duration": 124,
+        "title": "Turn first. Then lift.",
+        "contract": "Lift the latch and show the reaction"
+      }
+    ],
+    "audio": [
+      {
+        "clipId": "gallery-scene-tap",
+        "theme": "door-hit",
+        "startSample": 60800,
+        "durationSamples": 7680,
+        "offsetFrames": 38
+      }
+    ]
+  },
+  "previewFrame": 331,
+  "restore": {
+    "total": 375,
+    "actions": 3
+  }
+}

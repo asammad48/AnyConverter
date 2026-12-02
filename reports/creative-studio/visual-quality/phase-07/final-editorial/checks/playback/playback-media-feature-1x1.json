@@ -1,0 +1,103 @@
+{
+  "speed": 1,
+  "ended": true,
+  "duration": 25,
+  "lastPresentedTime": 24.966,
+  "elapsedSeconds": 25.018,
+  "framesObserved": 749,
+  "totalVideoFrames": 750,
+  "droppedVideoFrames": 0,
+  "largestPresentedTimeGap": 0.03400000000000247,
+  "waitingEvents": 0,
+  "audioGraph": "running",
+  "muted": false,
+  "sampledFirstSignalSeconds": 0.016341,
+  "maxSignal": 0.2946735620498657,
+  "audiblePolls": 2080,
+  "pictures": [
+    {
+      "requested": 0,
+      "frame": 1,
+      "seconds": 0.033,
+      "clockMs": 10,
+      "file": "media-feature-1x1-0-f1.jpg"
+    },
+    {
+      "requested": 8,
+      "frame": 8,
+      "seconds": 0.266,
+      "clockMs": 244,
+      "file": "media-feature-1x1-8-f8.jpg"
+    },
+    {
+      "requested": 80,
+      "frame": 80,
+      "seconds": 2.666,
+      "clockMs": 2660,
+      "file": "media-feature-1x1-80-f80.jpg"
+    },
+    {
+      "requested": 133,
+      "frame": 133,
+      "seconds": 4.433,
+      "clockMs": 4410,
+      "file": "media-feature-1x1-133-f133.jpg"
+    },
+    {
+      "requested": 217,
+      "frame": 217,
+      "seconds": 7.233,
+      "clockMs": 7210,
+      "file": "media-feature-1x1-217-f217.jpg"
+    },
+    {
+      "requested": 278,
+      "frame": 278,
+      "seconds": 9.266,
+      "clockMs": 9243,
+      "file": "media-feature-1x1-278-f278.jpg"
+    },
+    {
+      "requested": 385,
+      "frame": 385,
+      "seconds": 12.833,
+      "clockMs": 12810,
+      "file": "media-feature-1x1-385-f385.jpg"
+    },
+    {
+      "requested": 458,
+      "frame": 458,
+      "seconds": 15.266,
+      "clockMs": 15243,
+      "file": "media-feature-1x1-458-f458.jpg"
+    },
+    {
+      "requested": 562,
+      "frame": 562,
+      "seconds": 18.733,
+      "clockMs": 18726,
+      "file": "media-feature-1x1-562-f562.jpg"
+    },
+    {
+      "requested": 633,
+      "frame": 633,
+      "seconds": 21.1,
+      "clockMs": 21126,
+      "file": "media-feature-1x1-633-f633.jpg"
+    },
+    {
+      "requested": 705,
+      "frame": 705,
+      "seconds": 23.5,
+      "clockMs": 23509,
+      "file": "media-feature-1x1-705-f705.jpg"
+    },
+    {
+      "requested": 747,
+      "frame": 747,
+      "seconds": 24.9,
+      "clockMs": 24909,
+      "file": "media-feature-1x1-747-f747.jpg"
+    }
+  ]
+}
