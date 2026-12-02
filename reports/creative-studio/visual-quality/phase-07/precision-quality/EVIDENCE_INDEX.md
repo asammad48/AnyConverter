@@ -1,6 +1,6 @@
 # Precision quality evidence
 
-Source revision is recorded in [source-revision.txt](source-revision.txt). The local files are independently addressable within this tree. [SHA256SUMS](SHA256SUMS) verifies the full inventory.
+Source revision is recorded in [source-revision.txt](source-revision.txt). The files are individually retrievable from the published GitHub revision. [SHA256SUMS](SHA256SUMS) verifies the full inventory.
 
 | Item | Files |
 |---|---|
@@ -13,4 +13,6 @@ Source revision is recorded in [source-revision.txt](source-revision.txt). The l
 | Audio | [Cue timing and loudness](AUDIO_REVIEW.md), detailed [measurements](checks/audio.json), and isolated decoded FLAC review files in `audio/` |
 | Defects and handoff | [Implementation summary](IMPLEMENTATION_SUMMARY.md), [architecture and limits](ARCHITECTURE_AND_LIMITS.md), [defect-to-evidence map](DEFECT_REGISTER.md), [asset provenance](ASSET_MANIFEST.md), [verification record](CHECKS.md) and [review handoff](PHASE_HANDOFF.md) |
 
-The visual evidence is local pending separate authorization. The older productivity film remains in the prior published review and was outside this precision edit.
+The visual evidence was published at commit `16a49cee`. The older productivity film remains in the prior published review and was outside this precision edit.
+
+[Published precision evidence](https://github.com/asammad48/AnyConverter/tree/16a49cee44bb28c7a393e845d9cc5c758141e55b/reports/creative-studio/visual-quality/phase-07/precision-quality)
