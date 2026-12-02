@@ -1,0 +1,145 @@
+{
+  "speed": 1,
+  "ended": true,
+  "duration": 40,
+  "lastPresentedTime": 39.966,
+  "elapsedSeconds": 40.02129999999981,
+  "framesObserved": 1198,
+  "totalVideoFrames": 1200,
+  "droppedVideoFrames": 0,
+  "largestPresentedTimeGap": 0.067,
+  "waitingEvents": 0,
+  "audioGraph": "running",
+  "muted": false,
+  "sampledFirstSignalSeconds": 0.021333,
+  "maxSignal": 0.42687684297561646,
+  "audiblePolls": 3328,
+  "pictures": [
+    {
+      "requested": 0,
+      "frame": 1,
+      "seconds": 0.033,
+      "clockMs": 28,
+      "file": "phase06-9x16-0-f1.jpg"
+    },
+    {
+      "requested": 8,
+      "frame": 8,
+      "seconds": 0.266,
+      "clockMs": 244,
+      "file": "phase06-9x16-8-f8.jpg"
+    },
+    {
+      "requested": 80,
+      "frame": 80,
+      "seconds": 2.666,
+      "clockMs": 2644,
+      "file": "phase06-9x16-80-f80.jpg"
+    },
+    {
+      "requested": 133,
+      "frame": 133,
+      "seconds": 4.433,
+      "clockMs": 4411,
+      "file": "phase06-9x16-133-f133.jpg"
+    },
+    {
+      "requested": 214,
+      "frame": 214,
+      "seconds": 7.133,
+      "clockMs": 7111,
+      "file": "phase06-9x16-214-f214.jpg"
+    },
+    {
+      "requested": 273,
+      "frame": 273,
+      "seconds": 9.1,
+      "clockMs": 9094,
+      "file": "phase06-9x16-273-f273.jpg"
+    },
+    {
+      "requested": 380,
+      "frame": 380,
+      "seconds": 12.666,
+      "clockMs": 12644,
+      "file": "phase06-9x16-380-f380.jpg"
+    },
+    {
+      "requested": 453,
+      "frame": 453,
+      "seconds": 15.1,
+      "clockMs": 15094,
+      "file": "phase06-9x16-453-f453.jpg"
+    },
+    {
+      "requested": 550,
+      "frame": 550,
+      "seconds": 18.333,
+      "clockMs": 18310,
+      "file": "phase06-9x16-550-f550.jpg"
+    },
+    {
+      "requested": 618,
+      "frame": 618,
+      "seconds": 20.6,
+      "clockMs": 20577,
+      "file": "phase06-9x16-618-f618.jpg"
+    },
+    {
+      "requested": 706,
+      "frame": 706,
+      "seconds": 23.533,
+      "clockMs": 23510,
+      "file": "phase06-9x16-706-f706.jpg"
+    },
+    {
+      "requested": 768,
+      "frame": 768,
+      "seconds": 25.6,
+      "clockMs": 25577,
+      "file": "phase06-9x16-768-f768.jpg"
+    },
+    {
+      "requested": 856,
+      "frame": 856,
+      "seconds": 28.533,
+      "clockMs": 28527,
+      "file": "phase06-9x16-856-f856.jpg"
+    },
+    {
+      "requested": 918,
+      "frame": 918,
+      "seconds": 30.6,
+      "clockMs": 30577,
+      "file": "phase06-9x16-918-f918.jpg"
+    },
+    {
+      "requested": 1006,
+      "frame": 1006,
+      "seconds": 33.533,
+      "clockMs": 33526,
+      "file": "phase06-9x16-1006-f1006.jpg"
+    },
+    {
+      "requested": 1068,
+      "frame": 1068,
+      "seconds": 35.6,
+      "clockMs": 35576,
+      "file": "phase06-9x16-1068-f1068.jpg"
+    },
+    {
+      "requested": 1149,
+      "frame": 1149,
+      "seconds": 38.3,
+      "clockMs": 38276,
+      "file": "phase06-9x16-1149-f1149.jpg"
+    },
+    {
+      "requested": 1197,
+      "frame": 1197,
+      "seconds": 39.9,
+      "clockMs": 39893,
+      "file": "phase06-9x16-1197-f1197.jpg"
+    }
+  ]
+}

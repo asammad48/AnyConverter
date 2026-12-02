@@ -1,0 +1,90 @@
+{
+  "plan": {
+    "frames": 1200,
+    "timeline": [
+      {
+        "id": "shot-41b18208-85ff-44dd-b0f6-138a95c52a3e",
+        "start": 0,
+        "duration": 125,
+        "title": "Start with this CSV file",
+        "contract": "Introduce the actual two-row file"
+      },
+      {
+        "id": "shot-8f6ab69e-c0fa-48da-a014-1478d25612b7",
+        "start": 125,
+        "duration": 140,
+        "title": "Headers become property names",
+        "contract": "Map each header to its corresponding JSON key"
+      },
+      {
+        "id": "shot-20e03098-d5d5-47ba-bf48-05b894c212e2",
+        "start": 265,
+        "duration": 180,
+        "title": "Verify the rows in the result table",
+        "contract": "Read the complete real result and magnify its exact values"
+      },
+      {
+        "id": "shot-879ba9da-27f5-4d7a-ace0-92ad1ee0a572",
+        "start": 445,
+        "duration": 165,
+        "title": "Read the two exported objects",
+        "contract": "Present the two actual objects as distinct lines of JSON"
+      },
+      {
+        "id": "shot-782b99ab-e60c-4a2b-99b1-4cbd666fb3be",
+        "start": 610,
+        "duration": 150,
+        "title": "Verify that both rows survived",
+        "contract": "Compare the exact source and output counts side by side"
+      },
+      {
+        "id": "shot-c1a74c0b-5a3f-4ab3-b74f-d467da1bc980",
+        "start": 760,
+        "duration": 150,
+        "title": "Kea verifies the coffee row",
+        "contract": "Connect Kea’s point, checkmark and response to row verification"
+      },
+      {
+        "id": "shot-1b1ca333-396e-4704-bf8e-d4fea693e303",
+        "start": 910,
+        "duration": 150,
+        "title": "Quotes tell you the value type",
+        "contract": "Use the exact quoted quantity to explain string type"
+      },
+      {
+        "id": "shot-cb4f8cfc-2a09-45c7-af51-4354f6a5b85f",
+        "start": 1060,
+        "duration": 140,
+        "title": "Export and validate your JSON",
+        "contract": "Close on the verification workflow"
+      }
+    ],
+    "audio": [
+      {
+        "clipId": "gallery-reveal",
+        "theme": "gallery-reveal",
+        "startSample": 1513600,
+        "durationSamples": 32640,
+        "offsetFrames": 36
+      },
+      {
+        "clipId": "gallery-instrumental",
+        "theme": "saas",
+        "startSample": 0,
+        "durationSamples": 1920000
+      },
+      {
+        "clipId": "gallery-scene-tap",
+        "theme": "door-hit",
+        "startSample": 1331200,
+        "durationSamples": 7680,
+        "offsetFrames": 72
+      }
+    ]
+  },
+  "previewFrame": 707,
+  "restore": {
+    "total": 1200,
+    "actions": 8
+  }
+}

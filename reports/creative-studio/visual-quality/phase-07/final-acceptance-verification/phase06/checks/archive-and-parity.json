@@ -1,0 +1,86 @@
+{
+  "variants": {
+    "16x9": {
+      "archiveSha256": "2d619c7b4680e78dbc2a5966b42b8fbd7b73c51f05929fd12314c57c1000faf4",
+      "archiveBytes": 133395,
+      "assets": {
+        "assets/0a76ce51be6775992d70f3b2b76cc728d89c898803c7f124d9ab3a9317dbf798.png": {
+          "sha256": "0a76ce51be6775992d70f3b2b76cc728d89c898803c7f124d9ab3a9317dbf798",
+          "bytes": 19186
+        },
+        "assets/b1a4d8cefa7601088381d68be214c41ef95c08d5c6978e9f45b6edae4c403b5f.png": {
+          "sha256": "b1a4d8cefa7601088381d68be214c41ef95c08d5c6978e9f45b6edae4c403b5f",
+          "bytes": 11024
+        },
+        "assets/f49893690705c0fd82b104e49b78aee788dffc510a419d9b8a5d2bc5e643a94c.png": {
+          "sha256": "f49893690705c0fd82b104e49b78aee788dffc510a419d9b8a5d2bc5e643a94c",
+          "bytes": 9770
+        },
+        "assets/f75919eb13d67b66bd8e35941d4d1671d6916b0d36308d95a2679bfc96ddc5c9.png": {
+          "sha256": "f75919eb13d67b66bd8e35941d4d1671d6916b0d36308d95a2679bfc96ddc5c9",
+          "bytes": 37131
+        }
+      },
+      "previewExport": {
+        "meanRGB": 0.586,
+        "p95": 2,
+        "passesReviewedTolerance": true
+      }
+    },
+    "9x16": {
+      "archiveSha256": "b2f328efbde04356fcc9ea26ec0865e095acea17a604039a68d4d958c70ae371",
+      "archiveBytes": 133396,
+      "assets": {
+        "assets/0a76ce51be6775992d70f3b2b76cc728d89c898803c7f124d9ab3a9317dbf798.png": {
+          "sha256": "0a76ce51be6775992d70f3b2b76cc728d89c898803c7f124d9ab3a9317dbf798",
+          "bytes": 19186
+        },
+        "assets/b1a4d8cefa7601088381d68be214c41ef95c08d5c6978e9f45b6edae4c403b5f.png": {
+          "sha256": "b1a4d8cefa7601088381d68be214c41ef95c08d5c6978e9f45b6edae4c403b5f",
+          "bytes": 11024
+        },
+        "assets/f49893690705c0fd82b104e49b78aee788dffc510a419d9b8a5d2bc5e643a94c.png": {
+          "sha256": "f49893690705c0fd82b104e49b78aee788dffc510a419d9b8a5d2bc5e643a94c",
+          "bytes": 9770
+        },
+        "assets/f75919eb13d67b66bd8e35941d4d1671d6916b0d36308d95a2679bfc96ddc5c9.png": {
+          "sha256": "f75919eb13d67b66bd8e35941d4d1671d6916b0d36308d95a2679bfc96ddc5c9",
+          "bytes": 37131
+        }
+      },
+      "previewExport": {
+        "meanRGB": 0.611,
+        "p95": 2,
+        "passesReviewedTolerance": true
+      }
+    },
+    "1x1": {
+      "archiveSha256": "4522768efa89cb5b4efc42559d503661935ac932b9ec14b4789790895f7c4f5f",
+      "archiveBytes": 133395,
+      "assets": {
+        "assets/0a76ce51be6775992d70f3b2b76cc728d89c898803c7f124d9ab3a9317dbf798.png": {
+          "sha256": "0a76ce51be6775992d70f3b2b76cc728d89c898803c7f124d9ab3a9317dbf798",
+          "bytes": 19186
+        },
+        "assets/b1a4d8cefa7601088381d68be214c41ef95c08d5c6978e9f45b6edae4c403b5f.png": {
+          "sha256": "b1a4d8cefa7601088381d68be214c41ef95c08d5c6978e9f45b6edae4c403b5f",
+          "bytes": 11024
+        },
+        "assets/f49893690705c0fd82b104e49b78aee788dffc510a419d9b8a5d2bc5e643a94c.png": {
+          "sha256": "f49893690705c0fd82b104e49b78aee788dffc510a419d9b8a5d2bc5e643a94c",
+          "bytes": 9770
+        },
+        "assets/f75919eb13d67b66bd8e35941d4d1671d6916b0d36308d95a2679bfc96ddc5c9.png": {
+          "sha256": "f75919eb13d67b66bd8e35941d4d1671d6916b0d36308d95a2679bfc96ddc5c9",
+          "bytes": 37131
+        }
+      },
+      "previewExport": {
+        "meanRGB": 0.615,
+        "p95": 2,
+        "passesReviewedTolerance": true
+      }
+    }
+  },
+  "expectedScreenshotSha256": "f49893690705c0fd82b104e49b78aee788dffc510a419d9b8a5d2bc5e643a94c"
+}

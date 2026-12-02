@@ -1,0 +1,3 @@
+Pinned implementation: a928de016e0b12791e3af6c9fa89cbd88dd723fe
+Pinned published evidence: 707c871f520bad44bc3e323b167f381eb5e5a1ef
+Phase 06 responsive correction: 7eb4b3510fad5a2df78ca77d52082b01a1a28c0c
