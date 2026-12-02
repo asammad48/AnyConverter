@@ -28,6 +28,10 @@ async function main() {
    await page.locator('#cs-shot-select').selectOption(String(index));
    if (!await host.evaluate(el=>el.open)) await host.locator(':scope > summary').click();
   }
+  if(name==='phase06' && aspect!=='16x9'){
+   await select(0);
+   await host.locator('select').first().selectOption(aspect.replace('x',':'));
+  }
   for(const [index,change] of Object.entries(definitions[name])){
    await select(index);
    if(change.duration)await page.locator('#cs-shot-duration').fill(String(change.duration));
@@ -75,17 +79,10 @@ async function main() {
   assert.equal(restore.total,plan.frames);
   assert(restore.actions>=Object.values(definitions[name]).filter(change=>change.scene||change.sceneForAspect).length);
   assert.deepEqual(errors,[]);
-  if(name==='phase06'){
-   await select(0);
-   for(const format of ['9:16','1:1']){
-    await host.locator('select').first().selectOption(format);
-    for(const [i,shot] of plan.timeline.entries()){
-     const frame=shot.start+Math.floor(shot.duration*.68);
-     const image=await picture(frame);
-     await fs.writeFile(path.join(out,'phase06-'+format.replace(':','x')+'-shot'+(i+1)+'-f'+frame+'.png'),Buffer.from(image.split(',')[1],'base64'));
-    }
-    await download('#cs-btn-save-project','-responsive-'+format.replace(':','x')+'.acstudio');
-   }
+  if(name==='phase06') for(const [i,shot] of plan.timeline.entries()){
+   const reviewFrame=shot.start+Math.floor(shot.duration*.68);
+   const reviewImage=await picture(reviewFrame);
+   await fs.writeFile(path.join(out,key+'-shot'+(i+1)+'-f'+reviewFrame+'.png'),Buffer.from(reviewImage.split(',')[1],'base64'));
   }
   await fs.writeFile(path.join(out,key+'.json'),JSON.stringify({plan,previewFrame:frame,restore},null,2));
  } finally {await browser.close();}

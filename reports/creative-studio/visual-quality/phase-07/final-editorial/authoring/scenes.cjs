@@ -79,6 +79,46 @@ function productComparison(aspect) {
 }
 
 const data=baseline.phase06;
+function resultTable(aspect) {
+  const portrait=aspect==='9x16';
+  const square=aspect==='1x1';
+  const screenshotY=portrait?.22:square?.25:.31;
+  const screenshotH=portrait?.22:square?.27:.34;
+  return scene('Read the complete real result and magnify its exact values',[
+    node('result','media',.50,screenshotY,.96,screenshotH,{slot:'visual'}),
+    text('evidence',.50,screenshotY+screenshotH*.62,'ACTUAL SCREENSHOT',{w:.78,h:.055}),
+    text('magnification',.50,portrait?.48:square?.51:.58,'EDITORIAL MAGNIFICATION',{w:.78,h:.065,keys:reveal(32)}),
+    card('name-head',.27,portrait?.59:square?.61:.69,'name',{w:.43,h:.10,tone:'blue',keys:reveal(42)}),
+    card('qty-head',.73,portrait?.59:square?.61:.69,'qty',{w:.43,h:.10,tone:'gold',keys:reveal(42)}),
+    card('tea',.27,portrait?.72:square?.74:.81,'tea',{w:.43,h:.10,keys:reveal(61)}),
+    card('tea-qty',.73,portrait?.72:square?.74:.81,'2',{w:.43,h:.10,keys:reveal(61)}),
+    card('coffee',.27,portrait?.85:square?.87:.93,'coffee',{w:.43,h:.10,keys:reveal(82)}),
+    card('coffee-qty',.73,portrait?.85:square?.87:.93,'1',{w:.43,h:.10,keys:reveal(82)})
+  ]);
+}
+
+function jsonRecords(aspect) {
+  const compact=aspect!=='16x9';
+  return scene('Present the two actual objects as distinct lines of JSON',[
+    text('open',compact?.09:.12,.14,'[',{w:.17,h:.12,keys:scale(1.37)}),
+    card('tea',.50,.34,'{"name":"tea", "qty":"2"},',{w:compact?.94:.78,h:compact?.15:.13,keys:[{frame:0,scale:compact?1.17:1.28},...reveal(15).slice(1)]}),
+    card('coffee',.50,.62,'{"name":"coffee", "qty":"1"}',{w:compact?.94:.78,h:compact?.15:.13,keys:[{frame:0,opacity:0,scale:compact?1.17:1.28},...reveal(52).slice(1)]}),
+    text('end',compact?.91:.88,.82,']',{w:.17,h:.12,keys:reveal(70)})
+  ]);
+}
+
+function countComparison(aspect) {
+  const compact=aspect!=='16x9';
+  return scene('Compare the exact source and output counts side by side',[
+    text('source',.25,.22,'CSV rows',{w:compact?.44:.36,h:.14}),
+    text('result',.75,.22,'JSON objects',{w:compact?.48:.36,h:.14}),
+    text('before',.25,.51,'2',{w:.18,h:.18,keys:scale(compact?3.4:2.8)}),
+    text('equals',.50,.51,'=',{w:.16,h:.18,keys:[{frame:0,opacity:0,scale:compact?2.5:2},...reveal(61).slice(1)]}),
+    text('after',.75,.51,'2',{w:.18,h:.18,keys:[{frame:0,opacity:0,scale:compact?3.4:2.8},...reveal(38).slice(1)]}),
+    card('match',.50,.82,'2 source rows = 2 JSON objects',{w:compact?.90:.68,h:.13,keys:reveal(76)})
+  ]);
+}
+
 const phase06={
   0:{duration:125,title:'Start with this CSV file',caption:'Two real inventory rows. Follow each through the export.',
     scene:clone(data[0].scene)},
@@ -90,27 +130,11 @@ const phase06={
       card('json-qty',.74,.69,'"qty"',{w:.35,keys:[...reveal(51),{frame:120,scale:1.12}]})
     ],[arrow('csv-name','json-name',16,42,{tone:'blue'}),arrow('csv-qty','json-qty',36,64,{tone:'gold'})])},
   2:{duration:180,title:'Verify the rows in the result table',caption:'The actual result lists tea with 2 and coffee with 1.',
-    scene:scene('Read the real tool result before exporting',[
-      node('result','media',.50,.43,.86,.65,{slot:'visual'}),
-      node('focus','group',.50,.42,0,0,{keys:[{frame:62,x:.50},{frame:124,x:.53}]}),
-      text('verify',.50,.88,'Tea · 2     Coffee · 1',{w:.78,h:.09,keys:reveal(76)})
-    ],[],{camera:{target:'focus',start:39,end:122,scale:1.14}})},
+    sceneForAspect:resultTable},
   3:{duration:165,title:'Read the two exported objects',caption:'Read the exact export. Both quantities are quoted strings.',
-    scene:scene('Present the two actual objects as distinct lines of JSON',[
-      text('open',.12,.16,'[',{w:.17,h:.12,keys:scale(1.37)}),
-      card('tea',.50,.34,'{"name":"tea", "qty":"2"},',{w:.68,h:.12,keys:[{frame:0,scale:1.28},...reveal(15).slice(1)]}),
-      card('coffee',.50,.62,'{"name":"coffee", "qty":"1"}',{w:.68,h:.12,keys:[{frame:0,opacity:0,scale:1.28},...reveal(52).slice(1)]}),
-      text('end',.88,.80,']',{w:.17,h:.12,keys:reveal(70)})
-    ])},
+    sceneForAspect:jsonRecords},
   4:{duration:150,title:'Verify that both rows survived',caption:'Two data rows in the CSV. Two objects in the JSON.',
-    scene:scene('Compare the exact source and output counts side by side',[
-      text('source',.25,.24,'CSV rows',{w:.36,h:.14}),
-      text('result',.75,.24,'JSON objects',{w:.36,h:.14}),
-      text('before',.25,.55,'2',{w:.12,h:.14,keys:scale(2.8)}),
-      text('equals',.50,.55,'=',{w:.12,h:.14,keys:[{frame:0,opacity:0,scale:2},...reveal(61).slice(1)]}),
-      text('after',.75,.55,'2',{w:.12,h:.14,keys:[{frame:0,opacity:0,scale:2.8},...reveal(38).slice(1)]}),
-      card('match',.50,.84,'Record counts match',{w:.57,keys:reveal(76)})
-    ])},
+    sceneForAspect:countComparison},
   5:{duration:150,title:'Kea verifies the coffee row',caption:'Kea checks coffee and its quantity against the source.',
     scene:scene('Connect Kea’s point, checkmark and response to row verification',[
       card('tea',.73,.29,'Tea · "2"',{w:.37}),
