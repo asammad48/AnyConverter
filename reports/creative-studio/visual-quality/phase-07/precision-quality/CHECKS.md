@@ -1,0 +1,13 @@
+# Verification record
+
+The Node tests exercise the coordinate solve, the actual canvas Bezier endpoint, parent scale and rotation, camera projection, required-contact rejection, and an unrelated courier-diagram collision case with a media overlay and caption boundary. The candidate's three parrot shots were evaluated at all frames for all three aspect ratios. The mathematical endpoints coincide throughout the required contact frames. The published-size square film was separately decoded and scanned for wing-colored pixels.
+
+The decoded pixel check found a wing-colored pixel within 0.657 pixels of the target on each of the 136 required frames. It uses a color window around the stroke in the decoded VP8 frame and reports sampled integer pixel centers, so it is not a claim of subpixel color precision. Native frames also include approach, recoil and release, where the required constraint is inactive. The two scientific scenes report zero flagged collisions for the 149 sampled frames of each source scene in portrait. See [contact math](checks/contact-math.json), [pixel evidence](checks/contact-pixels.json) and [Node tests](checks/node.log).
+
+Chromium, Firefox and WebKit reopened the scene-action archive, restored the cue and exported short WebMs. In each browser, a deliberately moved lever was rejected for unreachable required contact. EN, ES and DA were exercised across the three browser routes. Raster-budget, SVG native output, motion, transitions, layout, rights and archive suites are recorded in the checks folder.
+
+Cold Chromium cache restart reopened the revised password archive offline, matched the original SVG hash and exported a short WebM. The full Phase 06 gallery run on this source passed media, typography and motion authoring, pixel-identical recovery and WebM export in Chromium, Firefox and WebKit. The legacy differential test matched 34 pinned-source preview samples and five archive recovery frames. See [offline recovery](checks/offline-actions.json), [gallery matrix](checks/browser-compatibility.json), and [legacy checks](checks/legacy-source-regression.json).
+
+The portrait controls comparison is a 360-pixel-wide simulation of each version at frame 220 (7.333 seconds). The revised crop shows PNG, both 1280-pixel dimensions and the conversion control in a larger readable stack. [Phone-scale comparison](decoded/png-controls-phone360-before-after.jpg)
+
+All 12 sampled preview/export comparisons met the calibrated full-range BT.709 tolerance. The Phase 06 candidate decodes to 1,200 frames and 40 seconds. The archive audit compares every retained original payload to its baseline by SHA-256 and found no removed original payloads. [Film and archive measurements](checks/film-measurements.json)

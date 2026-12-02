@@ -1,0 +1,9 @@
+# Phase 07 precision candidate
+
+The interaction solve and the puppet stroke now share one wing geometry function. Named anchors are projected through resolved parent transforms, actor scale and rotation, the fitted stage, and camera transforms. Required intervals are checked frame by frame before publishable export. An unreachable or hidden target produces a warning and blocks required-contact publishing. Other intervals retain the authored anticipation, recoil and release. An optional fitted stage aspect keeps intended relative geometry across output formats.
+
+The existing scene-action preview reports possible clashes among authored label and object extents, media overlays, visible link shafts and arrowheads, relationship labels, and the caption boundary. Authored objects and relationships can opt into an overlap. The sky scene moves the scattering label away from the light paths. No additional renderer or rendering framework is involved.
+
+Reusable symbols add illustrated cookies, books, sunlight, molecules, doors and latch hardware. The product film uses stacked crops of the real controls in portrait. It identifies the prepared image comparison as separate from the live conversion and gives the actual 1280 × 1280 and 192 × 192 dimensions. The narration-free password film specifies the protection against password reuse. The CSV example uses larger code records and distinct links from headers to quoted property names.
+
+The 40-second Phase 06 acceptance candidate builds on the published reconstruction using the later renderer. It starts with the actual two-row inventory, follows the CSV fields into JSON, shows the actual tool result, connects Kea's reaction to row verification, illustrates the string-versus-number distinction, and closes with explicit export and validation steps.

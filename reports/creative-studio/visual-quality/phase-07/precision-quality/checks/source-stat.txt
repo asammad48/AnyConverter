@@ -1,0 +1,11 @@
+ assets/js/creative-studio/studio-app.js            |  19 +-
+ assets/js/creative-studio/visual/puppet.js         |  38 +--
+ .../visual/shot-components/scene-actions.js        | 291 +++++++++++++++++----
+ .../js/creative-studio/visual/shot-composition.js  |   6 +-
+ assets/js/creative-studio/visual/shot-gallery.js   |   4 +-
+ .../creative-studio/visual/shot-params.schema.json |   1 +
+ creative-studio/index.html                         |  10 +-
+ da/creative-studio/index.html                      |  10 +-
+ es/creative-studio/index.html                      |  10 +-
+ tests/creative-studio/test_phase07_precision.js    |  64 +++++
+ 10 files changed, 369 insertions(+), 84 deletions(-)

@@ -1,0 +1,33 @@
+{
+  "plan": {
+    "frames": 387,
+    "timeline": [
+      {
+        "id": "shot-c3f1f2ce-ee9f-4d0a-b5ed-d04fcbe2b952",
+        "start": 0,
+        "duration": 110,
+        "title": "Why does the sky look blue?",
+        "contract": "Separate two representative wavelengths in incoming sunlight"
+      },
+      {
+        "id": "shot-8d216df0-49f8-4ccb-ad8d-d08054b90520",
+        "start": 110,
+        "duration": 149,
+        "title": "Air scatters sunlight",
+        "contract": "Show different scattering strengths and an observer receiving scattered blue light"
+      },
+      {
+        "id": "shot-7ba458a2-0bb5-4c01-b4b2-b31315f94da6",
+        "start": 259,
+        "duration": 128,
+        "title": "Look away from the Sun"
+      }
+    ],
+    "audio": []
+  },
+  "previewFrame": 206,
+  "restore": {
+    "total": 387,
+    "actions": 2
+  }
+}

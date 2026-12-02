@@ -1,0 +1,9 @@
+{
+  "coldRestart": true,
+  "offline": true,
+  "exportSeconds": 2,
+  "contract": "Show propagation between linked accounts",
+  "hash": "b36b8743b0d4d8b0efa4fd8722c2b44ab95c81454d795ccf839b8364d234da3f",
+  "assetId": "sha256:b36b8743b0d4d8b0efa4fd8722c2b44ab95c81454d795ccf839b8364d234da3f",
+  "loadedImage": true
+}
