@@ -1,0 +1,72 @@
+
+solar-16x9.flac
+[Parsed_ebur128_0 @ 0x7fb090001e40] Summary:
+
+  Integrated loudness:
+    I:         -19.2 LUFS
+    Threshold: -29.2 LUFS
+
+  Loudness range:
+    LRA:         1.3 LU
+    Threshold: -39.1 LUFS
+    LRA low:   -19.8 LUFS
+    LRA high:  -18.5 LUFS
+
+  True peak:
+    Peak:      -10.4 dBFS
+[out#0/null @ 0x5613c7268d80] video:0KiB audio:9378KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+size=N/A time=00:00:50.01 bitrate=N/A speed= 134x
+
+solar-9x16.flac
+[Parsed_ebur128_0 @ 0x7f5070001e40] Summary:
+
+  Integrated loudness:
+    I:         -19.2 LUFS
+    Threshold: -29.2 LUFS
+
+  Loudness range:
+    LRA:         1.3 LU
+    Threshold: -39.1 LUFS
+    LRA low:   -19.8 LUFS
+    LRA high:  -18.5 LUFS
+
+  True peak:
+    Peak:      -10.4 dBFS
+[out#0/null @ 0x555d4e462d80] video:0KiB audio:9378KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+size=N/A time=00:00:50.01 bitrate=N/A speed= 111x
+
+solar-1x1.flac
+[Parsed_ebur128_0 @ 0x7fbb58001e40] Summary:
+
+  Integrated loudness:
+    I:         -19.2 LUFS
+    Threshold: -29.2 LUFS
+
+  Loudness range:
+    LRA:         1.3 LU
+    Threshold: -39.1 LUFS
+    LRA low:   -19.8 LUFS
+    LRA high:  -18.5 LUFS
+
+  True peak:
+    Peak:      -10.4 dBFS
+[out#0/null @ 0x5585d1b54d80] video:0KiB audio:9378KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+size=N/A time=00:00:50.01 bitrate=N/A speed= 110x
+
+last-light-suspense.flac
+[Parsed_ebur128_0 @ 0x7f173c001e40] Summary:
+
+  Integrated loudness:
+    I:         -26.2 LUFS
+    Threshold: -36.2 LUFS
+
+  Loudness range:
+    LRA:         0.0 LU
+    Threshold: -54.2 LUFS
+    LRA low:   -34.0 LUFS
+    LRA high:  -34.0 LUFS
+
+  True peak:
+    Peak:      -11.9 dBFS
+[out#0/null @ 0x563412ba20c0] video:0KiB audio:1128KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+size=N/A time=00:00:06.01 bitrate=N/A speed=66.3x

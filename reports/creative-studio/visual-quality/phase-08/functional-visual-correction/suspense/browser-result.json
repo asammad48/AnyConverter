@@ -1,0 +1,164 @@
+{
+  "errors": [],
+  "scene": {
+    "version": 1,
+    "objective": "A figure changes pose and reaches as the corridor light and shadow react",
+    "intent": "suspense pose transition",
+    "replaceVisual": true,
+    "silent": false,
+    "provenance": "Original AnyConverter SVG poses; owner-authored for Phase 08",
+    "objects": [
+      {
+        "id": "light",
+        "kind": "card",
+        "x": 0.72,
+        "y": 0.42,
+        "w": 0.24,
+        "h": 0.48,
+        "tone": "gold",
+        "keys": [
+          {
+            "frame": 0,
+            "opacity": 0.12
+          },
+          {
+            "frame": 68,
+            "opacity": 0.12
+          },
+          {
+            "frame": 82,
+            "opacity": 0.85
+          },
+          {
+            "frame": 130,
+            "opacity": 0.42
+          }
+        ]
+      },
+      {
+        "id": "shadow",
+        "kind": "card",
+        "x": 0.42,
+        "y": 0.68,
+        "w": 0.32,
+        "h": 0.08,
+        "tone": "shade",
+        "keys": [
+          {
+            "frame": 0,
+            "x": 0.42,
+            "scale": 0.75,
+            "opacity": 0.35
+          },
+          {
+            "frame": 82,
+            "x": 0.3,
+            "scale": 1.45,
+            "opacity": 0.78
+          },
+          {
+            "frame": 145,
+            "x": 0.36,
+            "scale": 1.1,
+            "opacity": 0.5
+          }
+        ]
+      },
+      {
+        "id": "pose-a",
+        "kind": "media",
+        "slot": "visual0",
+        "x": 0.43,
+        "y": 0.48,
+        "w": 0.23,
+        "h": 0.58,
+        "keys": [
+          {
+            "frame": 0,
+            "opacity": 1
+          },
+          {
+            "frame": 67,
+            "opacity": 1
+          },
+          {
+            "frame": 76,
+            "opacity": 0
+          }
+        ]
+      },
+      {
+        "id": "pose-b",
+        "kind": "media",
+        "slot": "visual1",
+        "x": 0.46,
+        "y": 0.47,
+        "w": 0.25,
+        "h": 0.6,
+        "keys": [
+          {
+            "frame": 0,
+            "opacity": 0
+          },
+          {
+            "frame": 67,
+            "opacity": 0
+          },
+          {
+            "frame": 76,
+            "opacity": 1
+          },
+          {
+            "frame": 120,
+            "x": 0.54,
+            "scale": 1.08
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "from": "pose-b",
+        "to": "light",
+        "start": 75,
+        "end": 100,
+        "fromAnchor": "right",
+        "toAnchor": "left",
+        "tone": "gold",
+        "overlap": true
+      }
+    ],
+    "cues": [
+      {
+        "frame": 76,
+        "kind": "tap"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "id": "sha256:00dea43eb5f46dd12ae1e0283423aa01a76ae4ba962cfe6eb7c217cd06b0bbd0",
+      "sha256": "sha256:00dea43eb5f46dd12ae1e0283423aa01a76ae4ba962cfe6eb7c217cd06b0bbd0",
+      "originalFileName": "corridor-figure-pose-a.svg",
+      "rights": {
+        "license": "",
+        "attribution": "",
+        "sourceUrl": "",
+        "userOwned": true,
+        "confirmed": true
+      }
+    },
+    {
+      "id": "sha256:00891b1ea936f1e59d2a483d123d184d4c722e691bba188590cdb873d62e08cd",
+      "sha256": "sha256:00891b1ea936f1e59d2a483d123d184d4c722e691bba188590cdb873d62e08cd",
+      "originalFileName": "corridor-figure-pose-b.svg",
+      "rights": {
+        "license": "",
+        "attribution": "",
+        "sourceUrl": "",
+        "userOwned": true,
+        "confirmed": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+[
+  {
+    "path": "regression/phase06-gallery/feature-screen.png",
+    "sha256": "0a76ce51be6775992d70f3b2b76cc728d89c898803c7f124d9ab3a9317dbf798",
+    "bytes": 19186,
+    "origin": "published Phase 06"
+  },
+  {
+    "path": "regression/phase06-gallery/json-key.png",
+    "sha256": "b1a4d8cefa7601088381d68be214c41ef95c08d5c6978e9f45b6edae4c403b5f",
+    "bytes": 11024,
+    "origin": "published Phase 06"
+  },
+  {
+    "path": "regression/phase06-gallery/csv-row.png",
+    "sha256": "5aa852fdb54bb52a638eea87180e9f2da6ac1e461944d285889174fa80087b80",
+    "bytes": 7308,
+    "origin": "deterministic QA substitute"
+  },
+  {
+    "path": "regression/phase06-gallery/json-record.png",
+    "sha256": "3b60293f0466eda1659108dd9b35f32527adb5edf201a673432d4baee5fddfa6",
+    "bytes": 7417,
+    "origin": "deterministic QA substitute"
+  },
+  {
+    "path": "fixtures/portrait-replacement.mp4",
+    "sha256": "d4c4c0338928797c64ff53049b96b8ac176ab66c8506ffa9a9aa5e54d17c56db",
+    "bytes": 276163,
+    "origin": "FFmpeg testsrc2 288x512 @ 30 fps, 4 s, H.264 YUV420p; replacement"
+  },
+  {
+    "path": "phase-07/svg-review/final-verification/fixtures/large-1.png",
+    "sha256": "39f3fd0079b7f2bef0103a2727bb84434ac896216baf7a1ae184309d49d7f92f",
+    "bytes": 78409,
+    "origin": "original published Phase 07 raster fixture"
+  },
+  {
+    "path": "phase-07/svg-review/final-verification/fixtures/large-2.png",
+    "sha256": "c894dddd907b13ab2ad4e5caf039e6c6a0c6ea53ddd9066149854f9fe3e1a074",
+    "bytes": 78410,
+    "origin": "original published Phase 07 raster fixture"
+  },
+  {
+    "path": "phase-07/svg-review/final-verification/fixtures/large-3.png",
+    "sha256": "a995d476029d4994578c854bcb56dd036fd874035e31734f05722dfacac45a62",
+    "bytes": 78404,
+    "origin": "original published Phase 07 raster fixture"
+  },
+  {
+    "path": "phase-07/svg-review/final-verification/fixtures/library-shelf.png",
+    "sha256": "b258902490df8072a7ab8e222f298febc009eaa29d907127cb59372a2a00bd20",
+    "bytes": 4279,
+    "origin": "original published Phase 07 raster fixture"
+  },
+  {
+    "path": "phase-07/svg-review/final-verification/fixtures/library-spine.png",
+    "sha256": "07d10ab71027012a828179339d3589783002bc520f8cc713e63b1565f27feeb3",
+    "bytes": 2940,
+    "origin": "original published Phase 07 raster fixture"
+  },
+  {
+    "path": "phase-07/svg-review/final-verification/fixtures/orientation.jpg",
+    "sha256": "75d3344247d4fb408b14e182e1f28fd4f60b319abf41cb402d1679279b1adbdf",
+    "bytes": 792,
+    "origin": "original published Phase 07 raster fixture"
+  }
+]

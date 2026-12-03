@@ -1,0 +1,4203 @@
+{
+  "checks": 338,
+  "result": {
+    "production/solar-16x9": [
+      {
+        "title": "Sunlight reaches the panel",
+        "stage": {
+          "x": 78.39999999999998,
+          "y": 158.40000000000003,
+          "width": 1123.2,
+          "height": 432
+        },
+        "groups": [],
+        "routes": [
+          {
+            "from": "step-1",
+            "to": "step-2",
+            "start": 37,
+            "end": 45,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.22699999999999998,
+                  0.5
+                ],
+                [
+                  0.242,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.242,
+                  0.5
+                ],
+                [
+                  0.257,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.2345,
+              0.5
+            ]
+          },
+          {
+            "from": "step-2",
+            "to": "step-3",
+            "start": 75,
+            "end": 83,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.399,
+                  0.5
+                ],
+                [
+                  0.41400000000000003,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.41400000000000003,
+                  0.5
+                ],
+                [
+                  0.429,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.40650000000000003,
+              0.5
+            ]
+          },
+          {
+            "from": "step-3",
+            "to": "step-4",
+            "start": 113,
+            "end": 121,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.571,
+                  0.5
+                ],
+                [
+                  0.586,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.586,
+                  0.5
+                ],
+                [
+                  0.601,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5785,
+              0.5
+            ]
+          },
+          {
+            "from": "step-4",
+            "to": "step-5",
+            "start": 151,
+            "end": 159,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.7429999999999999,
+                  0.5
+                ],
+                [
+                  0.758,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.758,
+                  0.5
+                ],
+                [
+                  0.7730000000000001,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.7505,
+              0.5
+            ]
+          }
+        ],
+        "warnings": [
+          {
+            "frame": 0,
+            "collisions": []
+          },
+          {
+            "frame": 105,
+            "collisions": []
+          },
+          {
+            "frame": 155,
+            "collisions": []
+          },
+          {
+            "frame": 178,
+            "collisions": []
+          },
+          {
+            "frame": 209,
+            "collisions": []
+          }
+        ]
+      },
+      {
+        "title": "A cell separates charge",
+        "stage": {
+          "x": 370,
+          "y": 158.40000000000003,
+          "width": 540,
+          "height": 432
+        },
+        "groups": [],
+        "routes": [
+          {
+            "from": "step-1",
+            "to": "step-2",
+            "start": 49,
+            "end": 57,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.5,
+                  0.222
+                ],
+                [
+                  0.5,
+                  0.242
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0.242
+                ],
+                [
+                  0.5,
+                  0.262
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5,
+              0.252
+            ]
+          },
+          {
+            "from": "step-2",
+            "to": "step-3",
+            "start": 98,
+            "end": 106,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.5,
+                  0.394
+                ],
+                [
+                  0.5,
+                  0.41400000000000003
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0.41400000000000003
+                ],
+                [
+                  0.5,
+                  0.434
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5,
+              0.404
+            ]
+          },
+          {
+            "from": "step-3",
+            "to": "step-4",
+            "start": 147,
+            "end": 155,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.5,
+                  0.5660000000000001
+                ],
+                [
+                  0.5,
+                  0.586
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0.586
+                ],
+                [
+                  0.5,
+                  0.6059999999999999
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5,
+              0.5760000000000001
+            ]
+          },
+          {
+            "from": "step-4",
+            "to": "step-5",
+            "start": 197,
+            "end": 205,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.5,
+                  0.738
+                ],
+                [
+                  0.5,
+                  0.758
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0.758
+                ],
+                [
+                  0.5,
+                  0.778
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5,
+              0.748
+            ]
+          }
+        ],
+        "warnings": [
+          {
+            "frame": 0,
+            "collisions": []
+          },
+          {
+            "frame": 135,
+            "collisions": []
+          },
+          {
+            "frame": 199,
+            "collisions": []
+          },
+          {
+            "frame": 229,
+            "collisions": []
+          },
+          {
+            "frame": 269,
+            "collisions": []
+          }
+        ]
+      },
+      {
+        "title": "Cells combine into DC output",
+        "stage": {
+          "x": 78.39999999999998,
+          "y": 158.40000000000003,
+          "width": 1123.2,
+          "height": 432
+        },
+        "groups": [],
+        "routes": [
+          {
+            "from": "step-1",
+            "to": "step-2",
+            "start": 43,
+            "end": 51,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.22699999999999998,
+                  0.5
+                ],
+                [
+                  0.242,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.242,
+                  0.5
+                ],
+                [
+                  0.257,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.2345,
+              0.5
+            ]
+          },
+          {
+            "from": "step-2",
+            "to": "step-3",
+            "start": 87,
+            "end": 95,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.399,
+                  0.5
+                ],
+                [
+                  0.41400000000000003,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.41400000000000003,
+                  0.5
+                ],
+                [
+                  0.429,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.40650000000000003,
+              0.5
+            ]
+          },
+          {
+            "from": "step-3",
+            "to": "step-4",
+            "start": 130,
+            "end": 138,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.571,
+                  0.5
+                ],
+                [
+                  0.586,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.586,
+                  0.5
+                ],
+                [
+                  0.601,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5785,
+              0.5
+            ]
+          },
+          {
+            "from": "step-4",
+            "to": "step-5",
+            "start": 174,
+            "end": 182,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.7429999999999999,
+                  0.5
+                ],
+                [
+                  0.758,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.758,
+                  0.5
+                ],
+                [
+                  0.7730000000000001,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.7505,
+              0.5
+            ]
+          }
+        ],
+        "warnings": [
+          {
+            "frame": 0,
+            "collisions": []
+          },
+          {
+            "frame": 120,
+            "collisions": []
+          },
+          {
+            "frame": 177,
+            "collisions": []
+          },
+          {
+            "frame": 204,
+            "collisions": []
+          },
+          {
+            "frame": 239,
+            "collisions": []
+          }
+        ]
+      },
+      {
+        "title": "The inverter changes DC to AC",
+        "stage": {
+          "x": 78.39999999999998,
+          "y": 158.40000000000003,
+          "width": 1123.2,
+          "height": 432
+        },
+        "groups": [],
+        "routes": [
+          {
+            "from": "step-1",
+            "to": "step-2",
+            "start": 43,
+            "end": 51,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.22699999999999998,
+                  0.5
+                ],
+                [
+                  0.242,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.242,
+                  0.5
+                ],
+                [
+                  0.257,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.2345,
+              0.5
+            ]
+          },
+          {
+            "from": "step-2",
+            "to": "step-3",
+            "start": 87,
+            "end": 95,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.399,
+                  0.5
+                ],
+                [
+                  0.41400000000000003,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.41400000000000003,
+                  0.5
+                ],
+                [
+                  0.429,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.40650000000000003,
+              0.5
+            ]
+          },
+          {
+            "from": "step-3",
+            "to": "step-4",
+            "start": 130,
+            "end": 138,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.571,
+                  0.5
+                ],
+                [
+                  0.586,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.586,
+                  0.5
+                ],
+                [
+                  0.601,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5785,
+              0.5
+            ]
+          },
+          {
+            "from": "step-4",
+            "to": "step-5",
+            "start": 174,
+            "end": 182,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.7429999999999999,
+                  0.5
+                ],
+                [
+                  0.758,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.758,
+                  0.5
+                ],
+                [
+                  0.7730000000000001,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.7505,
+              0.5
+            ]
+          }
+        ],
+        "warnings": [
+          {
+            "frame": 0,
+            "collisions": []
+          },
+          {
+            "frame": 120,
+            "collisions": []
+          },
+          {
+            "frame": 177,
+            "collisions": []
+          },
+          {
+            "frame": 204,
+            "collisions": []
+          },
+          {
+            "frame": 239,
+            "collisions": []
+          }
+        ]
+      },
+      {
+        "title": "Power serves a home or the grid",
+        "stage": {
+          "x": 78.39999999999998,
+          "y": 158.40000000000003,
+          "width": 1123.2,
+          "height": 432
+        },
+        "groups": [],
+        "routes": [
+          {
+            "from": "step-1",
+            "to": "step-2",
+            "start": 43,
+            "end": 51,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.26625,
+                  0.5
+                ],
+                [
+                  0.28500000000000003,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.28500000000000003,
+                  0.5
+                ],
+                [
+                  0.30375,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.275625,
+              0.5
+            ]
+          },
+          {
+            "from": "step-2",
+            "to": "step-3",
+            "start": 87,
+            "end": 95,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.48125,
+                  0.5
+                ],
+                [
+                  0.5,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  0.5187499999999999,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.490625,
+              0.5
+            ]
+          },
+          {
+            "from": "step-3",
+            "to": "step-4",
+            "start": 130,
+            "end": 138,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.6962499999999999,
+                  0.5
+                ],
+                [
+                  0.715,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.715,
+                  0.5
+                ],
+                [
+                  0.715,
+                  0.29
+                ]
+              ],
+              [
+                [
+                  0.715,
+                  0.29
+                ],
+                [
+                  0.73375,
+                  0.29
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.715,
+              0.395
+            ]
+          },
+          {
+            "from": "step-3",
+            "to": "step-5",
+            "start": 174,
+            "end": 182,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.6962499999999999,
+                  0.5
+                ],
+                [
+                  0.715,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.715,
+                  0.5
+                ],
+                [
+                  0.715,
+                  0.71
+                ]
+              ],
+              [
+                [
+                  0.715,
+                  0.71
+                ],
+                [
+                  0.73375,
+                  0.71
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.715,
+              0.605
+            ]
+          }
+        ],
+        "warnings": [
+          {
+            "frame": 0,
+            "collisions": []
+          },
+          {
+            "frame": 120,
+            "collisions": []
+          },
+          {
+            "frame": 177,
+            "collisions": []
+          },
+          {
+            "frame": 204,
+            "collisions": []
+          },
+          {
+            "frame": 239,
+            "collisions": []
+          }
+        ]
+      },
+      {
+        "title": "Global solar electricity generation",
+        "plot": {
+          "x": 168.96,
+          "y": 73.44000000000001,
+          "width": 889.8560000000001,
+          "height": 220.32
+        },
+        "ticks": [
+          0,
+          1000,
+          2000,
+          3000
+        ],
+        "zero": 293.76,
+        "x": [
+          269.0688,
+          441.4784000000001,
+          613.888,
+          786.2976000000002,
+          958.7072000000002
+        ],
+        "accessibilityDescription": "World solar electricity generation. Solar electricity: 2021 1053.99, 2022 1333.12, 2023 1664.14, 2024 2142.65, 2025 2778.64. TWh. Ember via Our World in Data · 2026 vintage.",
+        "series": [
+          {
+            "label": "Solar electricity",
+            "pattern": "solid",
+            "points": [
+              {
+                "x": 269.0688,
+                "y": 216.3549744,
+                "baseY": 293.76,
+                "width": 127.583104,
+                "value": 1053.99,
+                "index": 0
+              },
+              {
+                "x": 441.4784000000001,
+                "y": 195.8556672,
+                "baseY": 293.76,
+                "width": 127.583104,
+                "value": 1333.12,
+                "index": 1
+              },
+              {
+                "x": 613.888,
+                "y": 171.54555839999998,
+                "baseY": 293.76,
+                "width": 127.583104,
+                "value": 1664.14,
+                "index": 2
+              },
+              {
+                "x": 786.2976000000002,
+                "y": 136.40378399999997,
+                "baseY": 293.76,
+                "width": 127.583104,
+                "value": 2142.65,
+                "index": 3
+              },
+              {
+                "x": 958.7072000000002,
+                "y": 89.6966784,
+                "baseY": 293.76,
+                "width": 127.583104,
+                "value": 2778.64,
+                "index": 4
+              }
+            ],
+            "segments": [
+              [
+                0,
+                1,
+                2,
+                3,
+                4
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "production/solar-16x9:sampleMs": 69.09646599999996,
+    "production/solar-9x16": [
+      {
+        "title": "Sunlight reaches the panel",
+        "stage": {
+          "x": 45.120000000000005,
+          "y": 281.6,
+          "width": 629.76,
+          "height": 768
+        },
+        "groups": [],
+        "routes": [
+          {
+            "from": "step-1",
+            "to": "step-2",
+            "start": 37,
+            "end": 45,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.5,
+                  0.222
+                ],
+                [
+                  0.5,
+                  0.242
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0.242
+                ],
+                [
+                  0.5,
+                  0.262
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5,
+              0.252
+            ]
+          },
+          {
+            "from": "step-2",
+            "to": "step-3",
+            "start": 75,
+            "end": 83,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.5,
+                  0.394
+                ],
+                [
+                  0.5,
+                  0.41400000000000003
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0.41400000000000003
+                ],
+                [
+                  0.5,
+                  0.434
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5,
+              0.404
+            ]
+          },
+          {
+            "from": "step-3",
+            "to": "step-4",
+            "start": 113,
+            "end": 121,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.5,
+                  0.5660000000000001
+                ],
+                [
+                  0.5,
+                  0.586
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0.586
+                ],
+                [
+                  0.5,
+                  0.6059999999999999
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5,
+              0.5760000000000001
+            ]
+          },
+          {
+            "from": "step-4",
+            "to": "step-5",
+            "start": 151,
+            "end": 159,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.5,
+                  0.738
+                ],
+                [
+                  0.5,
+                  0.758
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0.758
+                ],
+                [
+                  0.5,
+                  0.778
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5,
+              0.748
+            ]
+          }
+        ],
+        "warnings": [
+          {
+            "frame": 0,
+            "collisions": []
+          },
+          {
+            "frame": 105,
+            "collisions": []
+          },
+          {
+            "frame": 155,
+            "collisions": []
+          },
+          {
+            "frame": 178,
+            "collisions": []
+          },
+          {
+            "frame": 209,
+            "collisions": []
+          }
+        ]
+      },
+      {
+        "title": "A cell separates charge",
+        "stage": {
+          "x": 45.120000000000005,
+          "y": 281.6,
+          "width": 629.76,
+          "height": 768
+        },
+        "groups": [],
+        "routes": [
+          {
+            "from": "step-1",
+            "to": "step-2",
+            "start": 49,
+            "end": 57,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.5,
+                  0.222
+                ],
+                [
+                  0.5,
+                  0.242
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0.242
+                ],
+                [
+                  0.5,
+                  0.262
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5,
+              0.252
+            ]
+          },
+          {
+            "from": "step-2",
+            "to": "step-3",
+            "start": 98,
+            "end": 106,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.5,
+                  0.394
+                ],
+                [
+                  0.5,
+                  0.41400000000000003
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0.41400000000000003
+                ],
+                [
+                  0.5,
+                  0.434
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5,
+              0.404
+            ]
+          },
+          {
+            "from": "step-3",
+            "to": "step-4",
+            "start": 147,
+            "end": 155,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.5,
+                  0.5660000000000001
+                ],
+                [
+                  0.5,
+                  0.586
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0.586
+                ],
+                [
+                  0.5,
+                  0.6059999999999999
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5,
+              0.5760000000000001
+            ]
+          },
+          {
+            "from": "step-4",
+            "to": "step-5",
+            "start": 197,
+            "end": 205,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.5,
+                  0.738
+                ],
+                [
+                  0.5,
+                  0.758
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0.758
+                ],
+                [
+                  0.5,
+                  0.778
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5,
+              0.748
+            ]
+          }
+        ],
+        "warnings": [
+          {
+            "frame": 0,
+            "collisions": []
+          },
+          {
+            "frame": 135,
+            "collisions": []
+          },
+          {
+            "frame": 199,
+            "collisions": []
+          },
+          {
+            "frame": 229,
+            "collisions": []
+          },
+          {
+            "frame": 269,
+            "collisions": []
+          }
+        ]
+      },
+      {
+        "title": "Cells combine into DC output",
+        "stage": {
+          "x": 45.120000000000005,
+          "y": 281.6,
+          "width": 629.76,
+          "height": 768
+        },
+        "groups": [],
+        "routes": [
+          {
+            "from": "step-1",
+            "to": "step-2",
+            "start": 43,
+            "end": 51,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.5,
+                  0.222
+                ],
+                [
+                  0.5,
+                  0.242
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0.242
+                ],
+                [
+                  0.5,
+                  0.262
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5,
+              0.252
+            ]
+          },
+          {
+            "from": "step-2",
+            "to": "step-3",
+            "start": 87,
+            "end": 95,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.5,
+                  0.394
+                ],
+                [
+                  0.5,
+                  0.41400000000000003
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0.41400000000000003
+                ],
+                [
+                  0.5,
+                  0.434
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5,
+              0.404
+            ]
+          },
+          {
+            "from": "step-3",
+            "to": "step-4",
+            "start": 130,
+            "end": 138,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.5,
+                  0.5660000000000001
+                ],
+                [
+                  0.5,
+                  0.586
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0.586
+                ],
+                [
+                  0.5,
+                  0.6059999999999999
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5,
+              0.5760000000000001
+            ]
+          },
+          {
+            "from": "step-4",
+            "to": "step-5",
+            "start": 174,
+            "end": 182,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.5,
+                  0.738
+                ],
+                [
+                  0.5,
+                  0.758
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0.758
+                ],
+                [
+                  0.5,
+                  0.778
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5,
+              0.748
+            ]
+          }
+        ],
+        "warnings": [
+          {
+            "frame": 0,
+            "collisions": []
+          },
+          {
+            "frame": 120,
+            "collisions": []
+          },
+          {
+            "frame": 177,
+            "collisions": []
+          },
+          {
+            "frame": 204,
+            "collisions": []
+          },
+          {
+            "frame": 239,
+            "collisions": []
+          }
+        ]
+      },
+      {
+        "title": "The inverter changes DC to AC",
+        "stage": {
+          "x": 45.120000000000005,
+          "y": 281.6,
+          "width": 629.76,
+          "height": 768
+        },
+        "groups": [],
+        "routes": [
+          {
+            "from": "step-1",
+            "to": "step-2",
+            "start": 43,
+            "end": 51,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.5,
+                  0.222
+                ],
+                [
+                  0.5,
+                  0.242
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0.242
+                ],
+                [
+                  0.5,
+                  0.262
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5,
+              0.252
+            ]
+          },
+          {
+            "from": "step-2",
+            "to": "step-3",
+            "start": 87,
+            "end": 95,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.5,
+                  0.394
+                ],
+                [
+                  0.5,
+                  0.41400000000000003
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0.41400000000000003
+                ],
+                [
+                  0.5,
+                  0.434
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5,
+              0.404
+            ]
+          },
+          {
+            "from": "step-3",
+            "to": "step-4",
+            "start": 130,
+            "end": 138,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.5,
+                  0.5660000000000001
+                ],
+                [
+                  0.5,
+                  0.586
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0.586
+                ],
+                [
+                  0.5,
+                  0.6059999999999999
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5,
+              0.5760000000000001
+            ]
+          },
+          {
+            "from": "step-4",
+            "to": "step-5",
+            "start": 174,
+            "end": 182,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.5,
+                  0.738
+                ],
+                [
+                  0.5,
+                  0.758
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0.758
+                ],
+                [
+                  0.5,
+                  0.778
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5,
+              0.748
+            ]
+          }
+        ],
+        "warnings": [
+          {
+            "frame": 0,
+            "collisions": []
+          },
+          {
+            "frame": 120,
+            "collisions": []
+          },
+          {
+            "frame": 177,
+            "collisions": []
+          },
+          {
+            "frame": 204,
+            "collisions": []
+          },
+          {
+            "frame": 239,
+            "collisions": []
+          }
+        ]
+      },
+      {
+        "title": "Power serves a home or the grid",
+        "stage": {
+          "x": 45.120000000000005,
+          "y": 281.6,
+          "width": 629.76,
+          "height": 768
+        },
+        "groups": [],
+        "routes": [
+          {
+            "from": "step-1",
+            "to": "step-2",
+            "start": 43,
+            "end": 51,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.5,
+                  0.26
+                ],
+                [
+                  0.5,
+                  0.28500000000000003
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0.28500000000000003
+                ],
+                [
+                  0.5,
+                  0.31
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5,
+              0.2725
+            ]
+          },
+          {
+            "from": "step-2",
+            "to": "step-3",
+            "start": 87,
+            "end": 95,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.5,
+                  0.47500000000000003
+                ],
+                [
+                  0.5,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  0.5,
+                  0.5249999999999999
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5,
+              0.48750000000000004
+            ]
+          },
+          {
+            "from": "step-3",
+            "to": "step-4",
+            "start": 130,
+            "end": 138,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.5,
+                  0.69
+                ],
+                [
+                  0.5,
+                  0.715
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0.715
+                ],
+                [
+                  0.29,
+                  0.715
+                ]
+              ],
+              [
+                [
+                  0.29,
+                  0.715
+                ],
+                [
+                  0.29,
+                  0.74
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.395,
+              0.715
+            ]
+          },
+          {
+            "from": "step-3",
+            "to": "step-5",
+            "start": 174,
+            "end": 182,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.5,
+                  0.69
+                ],
+                [
+                  0.5,
+                  0.715
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0.715
+                ],
+                [
+                  0.71,
+                  0.715
+                ]
+              ],
+              [
+                [
+                  0.71,
+                  0.715
+                ],
+                [
+                  0.71,
+                  0.74
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.605,
+              0.715
+            ]
+          }
+        ],
+        "warnings": [
+          {
+            "frame": 0,
+            "collisions": []
+          },
+          {
+            "frame": 120,
+            "collisions": []
+          },
+          {
+            "frame": 177,
+            "collisions": []
+          },
+          {
+            "frame": 204,
+            "collisions": []
+          },
+          {
+            "frame": 239,
+            "collisions": []
+          }
+        ]
+      },
+      {
+        "title": "Global solar electricity generation",
+        "plot": {
+          "x": 95.04,
+          "y": 130.56,
+          "width": 500.54400000000004,
+          "height": 391.68
+        },
+        "ticks": [
+          0,
+          1000,
+          2000,
+          3000
+        ],
+        "zero": 522.24,
+        "x": [
+          151.3512,
+          248.33160000000004,
+          345.312,
+          442.2924000000001,
+          539.2728000000001
+        ],
+        "accessibilityDescription": "World solar electricity generation. Solar electricity: 2021 1053.99, 2022 1333.12, 2023 1664.14, 2024 2142.65, 2025 2778.64. TWh. Ember via Our World in Data · 2026 vintage.",
+        "series": [
+          {
+            "label": "Solar electricity",
+            "pattern": "solid",
+            "points": [
+              {
+                "x": 151.3512,
+                "y": 384.63106560000006,
+                "baseY": 522.24,
+                "width": 71.76549600000001,
+                "value": 1053.99,
+                "index": 0
+              },
+              {
+                "x": 248.33160000000004,
+                "y": 348.18785280000003,
+                "baseY": 522.24,
+                "width": 71.76549600000001,
+                "value": 1333.12,
+                "index": 1
+              },
+              {
+                "x": 345.312,
+                "y": 304.9698816,
+                "baseY": 522.24,
+                "width": 71.76549600000001,
+                "value": 1664.14,
+                "index": 2
+              },
+              {
+                "x": 442.2924000000001,
+                "y": 242.49561599999998,
+                "baseY": 522.24,
+                "width": 71.76549600000001,
+                "value": 2142.65,
+                "index": 3
+              },
+              {
+                "x": 539.2728000000001,
+                "y": 159.4607616,
+                "baseY": 522.24,
+                "width": 71.76549600000001,
+                "value": 2778.64,
+                "index": 4
+              }
+            ],
+            "segments": [
+              [
+                0,
+                1,
+                2,
+                3,
+                4
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "production/solar-9x16:sampleMs": 20.457304999999963,
+    "production/solar-1x1": [
+      {
+        "title": "Sunlight reaches the panel",
+        "stage": {
+          "x": 157.43999999999994,
+          "y": 211.20000000000005,
+          "width": 645.1200000000001,
+          "height": 576
+        },
+        "groups": [],
+        "routes": [
+          {
+            "from": "step-1",
+            "to": "step-2",
+            "start": 37,
+            "end": 45,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.22699999999999998,
+                  0.5
+                ],
+                [
+                  0.242,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.242,
+                  0.5
+                ],
+                [
+                  0.257,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.2345,
+              0.5
+            ]
+          },
+          {
+            "from": "step-2",
+            "to": "step-3",
+            "start": 75,
+            "end": 83,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.399,
+                  0.5
+                ],
+                [
+                  0.41400000000000003,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.41400000000000003,
+                  0.5
+                ],
+                [
+                  0.429,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.40650000000000003,
+              0.5
+            ]
+          },
+          {
+            "from": "step-3",
+            "to": "step-4",
+            "start": 113,
+            "end": 121,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.571,
+                  0.5
+                ],
+                [
+                  0.586,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.586,
+                  0.5
+                ],
+                [
+                  0.601,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5785,
+              0.5
+            ]
+          },
+          {
+            "from": "step-4",
+            "to": "step-5",
+            "start": 151,
+            "end": 159,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.7429999999999999,
+                  0.5
+                ],
+                [
+                  0.758,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.758,
+                  0.5
+                ],
+                [
+                  0.7730000000000001,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.7505,
+              0.5
+            ]
+          }
+        ],
+        "warnings": [
+          {
+            "frame": 0,
+            "collisions": []
+          },
+          {
+            "frame": 105,
+            "collisions": []
+          },
+          {
+            "frame": 155,
+            "collisions": []
+          },
+          {
+            "frame": 178,
+            "collisions": []
+          },
+          {
+            "frame": 209,
+            "collisions": []
+          }
+        ]
+      },
+      {
+        "title": "A cell separates charge",
+        "stage": {
+          "x": 120,
+          "y": 211.20000000000005,
+          "width": 720,
+          "height": 576
+        },
+        "groups": [],
+        "routes": [
+          {
+            "from": "step-1",
+            "to": "step-2",
+            "start": 49,
+            "end": 57,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.5,
+                  0.222
+                ],
+                [
+                  0.5,
+                  0.242
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0.242
+                ],
+                [
+                  0.5,
+                  0.262
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5,
+              0.252
+            ]
+          },
+          {
+            "from": "step-2",
+            "to": "step-3",
+            "start": 98,
+            "end": 106,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.5,
+                  0.394
+                ],
+                [
+                  0.5,
+                  0.41400000000000003
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0.41400000000000003
+                ],
+                [
+                  0.5,
+                  0.434
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5,
+              0.404
+            ]
+          },
+          {
+            "from": "step-3",
+            "to": "step-4",
+            "start": 147,
+            "end": 155,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.5,
+                  0.5660000000000001
+                ],
+                [
+                  0.5,
+                  0.586
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0.586
+                ],
+                [
+                  0.5,
+                  0.6059999999999999
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5,
+              0.5760000000000001
+            ]
+          },
+          {
+            "from": "step-4",
+            "to": "step-5",
+            "start": 197,
+            "end": 205,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.5,
+                  0.738
+                ],
+                [
+                  0.5,
+                  0.758
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0.758
+                ],
+                [
+                  0.5,
+                  0.778
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5,
+              0.748
+            ]
+          }
+        ],
+        "warnings": [
+          {
+            "frame": 0,
+            "collisions": []
+          },
+          {
+            "frame": 135,
+            "collisions": []
+          },
+          {
+            "frame": 199,
+            "collisions": []
+          },
+          {
+            "frame": 229,
+            "collisions": []
+          },
+          {
+            "frame": 269,
+            "collisions": []
+          }
+        ]
+      },
+      {
+        "title": "Cells combine into DC output",
+        "stage": {
+          "x": 157.43999999999994,
+          "y": 211.20000000000005,
+          "width": 645.1200000000001,
+          "height": 576
+        },
+        "groups": [],
+        "routes": [
+          {
+            "from": "step-1",
+            "to": "step-2",
+            "start": 43,
+            "end": 51,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.22699999999999998,
+                  0.5
+                ],
+                [
+                  0.242,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.242,
+                  0.5
+                ],
+                [
+                  0.257,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.2345,
+              0.5
+            ]
+          },
+          {
+            "from": "step-2",
+            "to": "step-3",
+            "start": 87,
+            "end": 95,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.399,
+                  0.5
+                ],
+                [
+                  0.41400000000000003,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.41400000000000003,
+                  0.5
+                ],
+                [
+                  0.429,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.40650000000000003,
+              0.5
+            ]
+          },
+          {
+            "from": "step-3",
+            "to": "step-4",
+            "start": 130,
+            "end": 138,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.571,
+                  0.5
+                ],
+                [
+                  0.586,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.586,
+                  0.5
+                ],
+                [
+                  0.601,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5785,
+              0.5
+            ]
+          },
+          {
+            "from": "step-4",
+            "to": "step-5",
+            "start": 174,
+            "end": 182,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.7429999999999999,
+                  0.5
+                ],
+                [
+                  0.758,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.758,
+                  0.5
+                ],
+                [
+                  0.7730000000000001,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.7505,
+              0.5
+            ]
+          }
+        ],
+        "warnings": [
+          {
+            "frame": 0,
+            "collisions": []
+          },
+          {
+            "frame": 120,
+            "collisions": []
+          },
+          {
+            "frame": 177,
+            "collisions": []
+          },
+          {
+            "frame": 204,
+            "collisions": []
+          },
+          {
+            "frame": 239,
+            "collisions": []
+          }
+        ]
+      },
+      {
+        "title": "The inverter changes DC to AC",
+        "stage": {
+          "x": 157.43999999999994,
+          "y": 211.20000000000005,
+          "width": 645.1200000000001,
+          "height": 576
+        },
+        "groups": [],
+        "routes": [
+          {
+            "from": "step-1",
+            "to": "step-2",
+            "start": 43,
+            "end": 51,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.22699999999999998,
+                  0.5
+                ],
+                [
+                  0.242,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.242,
+                  0.5
+                ],
+                [
+                  0.257,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.2345,
+              0.5
+            ]
+          },
+          {
+            "from": "step-2",
+            "to": "step-3",
+            "start": 87,
+            "end": 95,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.399,
+                  0.5
+                ],
+                [
+                  0.41400000000000003,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.41400000000000003,
+                  0.5
+                ],
+                [
+                  0.429,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.40650000000000003,
+              0.5
+            ]
+          },
+          {
+            "from": "step-3",
+            "to": "step-4",
+            "start": 130,
+            "end": 138,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.571,
+                  0.5
+                ],
+                [
+                  0.586,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.586,
+                  0.5
+                ],
+                [
+                  0.601,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5785,
+              0.5
+            ]
+          },
+          {
+            "from": "step-4",
+            "to": "step-5",
+            "start": 174,
+            "end": 182,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.7429999999999999,
+                  0.5
+                ],
+                [
+                  0.758,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.758,
+                  0.5
+                ],
+                [
+                  0.7730000000000001,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.7505,
+              0.5
+            ]
+          }
+        ],
+        "warnings": [
+          {
+            "frame": 0,
+            "collisions": []
+          },
+          {
+            "frame": 120,
+            "collisions": []
+          },
+          {
+            "frame": 177,
+            "collisions": []
+          },
+          {
+            "frame": 204,
+            "collisions": []
+          },
+          {
+            "frame": 239,
+            "collisions": []
+          }
+        ]
+      },
+      {
+        "title": "Power serves a home or the grid",
+        "stage": {
+          "x": 157.43999999999994,
+          "y": 211.20000000000005,
+          "width": 645.1200000000001,
+          "height": 576
+        },
+        "groups": [],
+        "routes": [
+          {
+            "from": "step-1",
+            "to": "step-2",
+            "start": 43,
+            "end": 51,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.26625,
+                  0.5
+                ],
+                [
+                  0.28500000000000003,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.28500000000000003,
+                  0.5
+                ],
+                [
+                  0.30375,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.275625,
+              0.5
+            ]
+          },
+          {
+            "from": "step-2",
+            "to": "step-3",
+            "start": 87,
+            "end": 95,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.48125,
+                  0.5
+                ],
+                [
+                  0.5,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  0.5187499999999999,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.490625,
+              0.5
+            ]
+          },
+          {
+            "from": "step-3",
+            "to": "step-4",
+            "start": 130,
+            "end": 138,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.6962499999999999,
+                  0.5
+                ],
+                [
+                  0.715,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.715,
+                  0.5
+                ],
+                [
+                  0.715,
+                  0.29
+                ]
+              ],
+              [
+                [
+                  0.715,
+                  0.29
+                ],
+                [
+                  0.73375,
+                  0.29
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.715,
+              0.395
+            ]
+          },
+          {
+            "from": "step-3",
+            "to": "step-5",
+            "start": 174,
+            "end": 182,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.6962499999999999,
+                  0.5
+                ],
+                [
+                  0.715,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.715,
+                  0.5
+                ],
+                [
+                  0.715,
+                  0.71
+                ]
+              ],
+              [
+                [
+                  0.715,
+                  0.71
+                ],
+                [
+                  0.73375,
+                  0.71
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.715,
+              0.605
+            ]
+          }
+        ],
+        "warnings": [
+          {
+            "frame": 0,
+            "collisions": []
+          },
+          {
+            "frame": 120,
+            "collisions": []
+          },
+          {
+            "frame": 177,
+            "collisions": []
+          },
+          {
+            "frame": 204,
+            "collisions": []
+          },
+          {
+            "frame": 239,
+            "collisions": []
+          }
+        ]
+      },
+      {
+        "title": "Global solar electricity generation",
+        "plot": {
+          "x": 126.71999999999998,
+          "y": 97.92,
+          "width": 667.3919999999999,
+          "height": 293.76
+        },
+        "ticks": [
+          0,
+          1000,
+          2000,
+          3000
+        ],
+        "zero": 391.68,
+        "x": [
+          201.80159999999998,
+          331.1088,
+          460.41599999999994,
+          589.7232,
+          719.0304
+        ],
+        "accessibilityDescription": "World solar electricity generation. Solar electricity: 2021 1053.99, 2022 1333.12, 2023 1664.14, 2024 2142.65, 2025 2778.64. TWh. Ember via Our World in Data · 2026 vintage.",
+        "series": [
+          {
+            "label": "Solar electricity",
+            "pattern": "solid",
+            "points": [
+              {
+                "x": 201.80159999999998,
+                "y": 288.47329920000004,
+                "baseY": 391.68,
+                "width": 95.687328,
+                "value": 1053.99,
+                "index": 0
+              },
+              {
+                "x": 331.1088,
+                "y": 261.14088960000004,
+                "baseY": 391.68,
+                "width": 95.687328,
+                "value": 1333.12,
+                "index": 1
+              },
+              {
+                "x": 460.41599999999994,
+                "y": 228.7274112,
+                "baseY": 391.68,
+                "width": 95.687328,
+                "value": 1664.14,
+                "index": 2
+              },
+              {
+                "x": 589.7232,
+                "y": 181.871712,
+                "baseY": 391.68,
+                "width": 95.687328,
+                "value": 2142.65,
+                "index": 3
+              },
+              {
+                "x": 719.0304,
+                "y": 119.5955712,
+                "baseY": 391.68,
+                "width": 95.687328,
+                "value": 2778.64,
+                "index": 4
+              }
+            ],
+            "segments": [
+              [
+                0,
+                1,
+                2,
+                3,
+                4
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "production/solar-1x1:sampleMs": 11.69931600000001,
+    "generalisation/supply-chain": [
+      {
+        "title": "From order to fulfilment",
+        "stage": {
+          "x": 45.120000000000005,
+          "y": 281.6,
+          "width": 629.76,
+          "height": 768
+        },
+        "groups": [
+          {
+            "id": "group-1",
+            "label": "Stock",
+            "x": 0.29,
+            "y": 0.5644285714285713,
+            "w": 0.39,
+            "h": 0.5048571428571428,
+            "kind": "group",
+            "appearance": "cards",
+            "overlap": true
+          },
+          {
+            "id": "group-2",
+            "label": "Carrier",
+            "x": 0.71,
+            "y": 0.5644285714285713,
+            "w": 0.3900000000000001,
+            "h": 0.5048571428571428,
+            "kind": "group",
+            "appearance": "cards",
+            "overlap": true
+          }
+        ],
+        "routes": [
+          {
+            "from": "step-1",
+            "to": "step-2",
+            "start": 15,
+            "end": 23,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.5,
+                  0.1785714285714286
+                ],
+                [
+                  0.5,
+                  0.1928571428571429
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0.1928571428571429
+                ],
+                [
+                  0.5,
+                  0.20714285714285718
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5,
+              0.18571428571428575
+            ]
+          },
+          {
+            "from": "step-2",
+            "to": "step-3",
+            "start": 31,
+            "end": 39,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.5,
+                  0.3014285714285715
+                ],
+                [
+                  0.5,
+                  0.3157142857142857
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0.3157142857142857
+                ],
+                [
+                  0.29,
+                  0.3157142857142857
+                ]
+              ],
+              [
+                [
+                  0.29,
+                  0.3157142857142857
+                ],
+                [
+                  0.29,
+                  0.32999999999999996
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.395,
+              0.3157142857142857
+            ]
+          },
+          {
+            "from": "step-3",
+            "to": "step-4",
+            "start": 47,
+            "end": 55,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.29,
+                  0.42428571428571427
+                ],
+                [
+                  0.29,
+                  0.43857142857142856
+                ]
+              ],
+              [
+                [
+                  0.29,
+                  0.43857142857142856
+                ],
+                [
+                  0.29,
+                  0.45285714285714285
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.29,
+              0.4314285714285714
+            ]
+          },
+          {
+            "from": "step-4",
+            "to": "step-5",
+            "start": 63,
+            "end": 71,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.29,
+                  0.5471428571428572
+                ],
+                [
+                  0.29,
+                  0.5614285714285714
+                ]
+              ],
+              [
+                [
+                  0.29,
+                  0.5614285714285714
+                ],
+                [
+                  0.29,
+                  0.5757142857142856
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.29,
+              0.5542857142857143
+            ]
+          },
+          {
+            "from": "step-5",
+            "to": "step-6",
+            "start": 79,
+            "end": 87,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.29,
+                  0.6699999999999999
+                ],
+                [
+                  0.29,
+                  0.6842857142857142
+                ]
+              ],
+              [
+                [
+                  0.29,
+                  0.6842857142857142
+                ],
+                [
+                  0.29,
+                  0.6985714285714284
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.29,
+              0.677142857142857
+            ]
+          },
+          {
+            "from": "step-6",
+            "to": "step-7",
+            "start": 94,
+            "end": 102,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.29,
+                  0.7928571428571427
+                ],
+                [
+                  0.29,
+                  0.8042857142857143
+                ]
+              ],
+              [
+                [
+                  0.29,
+                  0.8042857142857143
+                ],
+                [
+                  0.29,
+                  0.8157142857142857
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.29,
+              0.7985714285714285
+            ]
+          },
+          {
+            "from": "step-2",
+            "to": "step-8",
+            "start": 110,
+            "end": 118,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.5,
+                  0.3014285714285715
+                ],
+                [
+                  0.5,
+                  0.3157142857142857
+                ]
+              ],
+              [
+                [
+                  0.5,
+                  0.3157142857142857
+                ],
+                [
+                  0.71,
+                  0.3157142857142857
+                ]
+              ],
+              [
+                [
+                  0.71,
+                  0.3157142857142857
+                ],
+                [
+                  0.71,
+                  0.32999999999999996
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.605,
+              0.3157142857142857
+            ]
+          },
+          {
+            "from": "step-8",
+            "to": "step-9",
+            "start": 126,
+            "end": 134,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.71,
+                  0.42428571428571427
+                ],
+                [
+                  0.71,
+                  0.43857142857142856
+                ]
+              ],
+              [
+                [
+                  0.71,
+                  0.43857142857142856
+                ],
+                [
+                  0.71,
+                  0.45285714285714285
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.71,
+              0.4314285714285714
+            ]
+          },
+          {
+            "from": "step-9",
+            "to": "step-10",
+            "start": 142,
+            "end": 150,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.71,
+                  0.5471428571428572
+                ],
+                [
+                  0.71,
+                  0.5614285714285714
+                ]
+              ],
+              [
+                [
+                  0.71,
+                  0.5614285714285714
+                ],
+                [
+                  0.71,
+                  0.5757142857142856
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.71,
+              0.5542857142857143
+            ]
+          },
+          {
+            "from": "step-10",
+            "to": "step-11",
+            "start": 158,
+            "end": 166,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.71,
+                  0.6699999999999999
+                ],
+                [
+                  0.71,
+                  0.6842857142857142
+                ]
+              ],
+              [
+                [
+                  0.71,
+                  0.6842857142857142
+                ],
+                [
+                  0.71,
+                  0.6985714285714284
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.71,
+              0.677142857142857
+            ]
+          },
+          {
+            "from": "step-11",
+            "to": "step-12",
+            "start": 174,
+            "end": 182,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.71,
+                  0.7928571428571427
+                ],
+                [
+                  0.71,
+                  0.8042857142857143
+                ]
+              ],
+              [
+                [
+                  0.71,
+                  0.8042857142857143
+                ],
+                [
+                  0.71,
+                  0.8157142857142857
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.71,
+              0.7985714285714285
+            ]
+          }
+        ],
+        "warnings": [
+          {
+            "frame": 0,
+            "collisions": []
+          },
+          {
+            "frame": 120,
+            "collisions": []
+          },
+          {
+            "frame": 177,
+            "collisions": []
+          },
+          {
+            "frame": 204,
+            "collisions": [
+              {
+                "type": "collision",
+                "roles": [
+                  "step-6",
+                  "caption"
+                ]
+              },
+              {
+                "type": "collision",
+                "roles": [
+                  "step-11",
+                  "caption"
+                ]
+              },
+              {
+                "type": "collision",
+                "roles": [
+                  "step-6 → step-7",
+                  "caption"
+                ]
+              },
+              {
+                "type": "collision",
+                "roles": [
+                  "step-11 → step-12",
+                  "caption"
+                ]
+              }
+            ]
+          },
+          {
+            "frame": 239,
+            "collisions": []
+          }
+        ],
+        "zoom": [
+          {
+            "target": "step-1",
+            "frame": 189.125,
+            "zoom": 1.55
+          },
+          {
+            "target": "step-8",
+            "frame": 203.375,
+            "zoom": 1.55
+          },
+          {
+            "target": "step-5",
+            "frame": 217.625,
+            "zoom": 1.55
+          },
+          {
+            "target": "step-11",
+            "frame": 231.875,
+            "zoom": 1.55
+          }
+        ]
+      }
+    ],
+    "generalisation/supply-chain:sampleMs": 4.879965000000027,
+    "generalisation/milestones": [
+      {
+        "title": "A project reaches launch",
+        "stage": {
+          "x": 78.39999999999998,
+          "y": 158.40000000000003,
+          "width": 1123.2,
+          "height": 432
+        },
+        "groups": [],
+        "routes": [
+          {
+            "from": "step-1",
+            "to": "step-2",
+            "start": 43,
+            "end": 51,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.22699999999999998,
+                  0.5
+                ],
+                [
+                  0.242,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.242,
+                  0.5
+                ],
+                [
+                  0.257,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.2345,
+              0.5
+            ]
+          },
+          {
+            "from": "step-2",
+            "to": "step-3",
+            "start": 87,
+            "end": 95,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.399,
+                  0.5
+                ],
+                [
+                  0.41400000000000003,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.41400000000000003,
+                  0.5
+                ],
+                [
+                  0.429,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.40650000000000003,
+              0.5
+            ]
+          },
+          {
+            "from": "step-3",
+            "to": "step-4",
+            "start": 130,
+            "end": 138,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.571,
+                  0.5
+                ],
+                [
+                  0.586,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.586,
+                  0.5
+                ],
+                [
+                  0.601,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5785,
+              0.5
+            ]
+          },
+          {
+            "from": "step-4",
+            "to": "step-5",
+            "start": 174,
+            "end": 182,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.7429999999999999,
+                  0.5
+                ],
+                [
+                  0.758,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.758,
+                  0.5
+                ],
+                [
+                  0.7730000000000001,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.7505,
+              0.5
+            ]
+          }
+        ],
+        "warnings": [
+          {
+            "frame": 0,
+            "collisions": []
+          },
+          {
+            "frame": 120,
+            "collisions": []
+          },
+          {
+            "frame": 177,
+            "collisions": []
+          },
+          {
+            "frame": 204,
+            "collisions": []
+          },
+          {
+            "frame": 239,
+            "collisions": []
+          }
+        ]
+      }
+    ],
+    "generalisation/milestones:sampleMs": 0.6585650000000101,
+    "generalisation/water-cycle": [
+      {
+        "title": "Water moves through a cycle",
+        "stage": {
+          "x": 45.120000000000005,
+          "y": 281.6,
+          "width": 629.76,
+          "height": 768
+        },
+        "groups": [],
+        "routes": [
+          {
+            "from": "step-1",
+            "to": "step-2",
+            "start": 38,
+            "end": 46,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "top",
+            "legs": [
+              [
+                [
+                  0.585,
+                  0.18
+                ],
+                [
+                  0.8043380852144492,
+                  0.18
+                ]
+              ],
+              [
+                [
+                  0.8043380852144492,
+                  0.18
+                ],
+                [
+                  0.8043380852144492,
+                  0.3242047317437663
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.6946690426072246,
+              0.18
+            ]
+          },
+          {
+            "from": "step-2",
+            "to": "step-3",
+            "start": 77,
+            "end": 85,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "bottom",
+            "toAnchor": "right",
+            "legs": [
+              [
+                [
+                  0.8043380852144492,
+                  0.4642047317437663
+                ],
+                [
+                  0.8043380852144492,
+                  0.7407952682562338
+                ]
+              ],
+              [
+                [
+                  0.8043380852144492,
+                  0.7407952682562338
+                ],
+                [
+                  0.7730912807335913,
+                  0.7407952682562338
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.8043380852144492,
+              0.6025
+            ]
+          },
+          {
+            "from": "step-3",
+            "to": "step-4",
+            "start": 116,
+            "end": 124,
+            "overlap": false,
+            "route": "direct",
+            "fromAnchor": "left",
+            "toAnchor": "right",
+            "legs": [
+              [
+                [
+                  0.6030912807335914,
+                  0.7407952682562338
+                ],
+                [
+                  0.39690871926640864,
+                  0.7407952682562338
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5,
+              0.7407952682562338
+            ]
+          },
+          {
+            "from": "step-4",
+            "to": "step-5",
+            "start": 154,
+            "end": 162,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "top",
+            "toAnchor": "bottom",
+            "legs": [
+              [
+                [
+                  0.3119087192664086,
+                  0.6707952682562337
+                ],
+                [
+                  0.3119087192664086,
+                  0.5675
+                ]
+              ],
+              [
+                [
+                  0.3119087192664086,
+                  0.5675
+                ],
+                [
+                  0.19566191478555084,
+                  0.5675
+                ]
+              ],
+              [
+                [
+                  0.19566191478555084,
+                  0.5675
+                ],
+                [
+                  0.19566191478555084,
+                  0.4642047317437664
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.3119087192664086,
+              0.6191476341281168
+            ]
+          },
+          {
+            "from": "step-5",
+            "to": "step-2",
+            "start": 174,
+            "end": 182,
+            "overlap": false,
+            "route": "direct",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.28066191478555086,
+                  0.39420473174376636
+                ],
+                [
+                  0.7193380852144492,
+                  0.3942047317437663
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5,
+              0.39420473174376636
+            ]
+          }
+        ],
+        "warnings": [
+          {
+            "frame": 0,
+            "collisions": []
+          },
+          {
+            "frame": 120,
+            "collisions": []
+          },
+          {
+            "frame": 177,
+            "collisions": []
+          },
+          {
+            "frame": 204,
+            "collisions": []
+          },
+          {
+            "frame": 239,
+            "collisions": []
+          }
+        ]
+      }
+    ],
+    "generalisation/water-cycle:sampleMs": 1.108333000000016,
+    "generalisation/urban-heat": [
+      {
+        "title": "Cooling an urban heat island",
+        "stage": {
+          "x": 157.43999999999994,
+          "y": 211.20000000000005,
+          "width": 645.1200000000001,
+          "height": 576
+        },
+        "groups": [],
+        "routes": [
+          {
+            "from": "step-1",
+            "to": "step-2",
+            "start": 43,
+            "end": 51,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.22699999999999998,
+                  0.5
+                ],
+                [
+                  0.242,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.242,
+                  0.5
+                ],
+                [
+                  0.257,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.2345,
+              0.5
+            ]
+          },
+          {
+            "from": "step-2",
+            "to": "step-3",
+            "start": 87,
+            "end": 95,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.399,
+                  0.5
+                ],
+                [
+                  0.41400000000000003,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.41400000000000003,
+                  0.5
+                ],
+                [
+                  0.429,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.40650000000000003,
+              0.5
+            ]
+          },
+          {
+            "from": "step-3",
+            "to": "step-4",
+            "start": 130,
+            "end": 138,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.571,
+                  0.5
+                ],
+                [
+                  0.586,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.586,
+                  0.5
+                ],
+                [
+                  0.601,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.5785,
+              0.5
+            ]
+          },
+          {
+            "from": "step-4",
+            "to": "step-5",
+            "start": 174,
+            "end": 182,
+            "overlap": false,
+            "route": "orthogonal",
+            "fromAnchor": "right",
+            "toAnchor": "left",
+            "legs": [
+              [
+                [
+                  0.7429999999999999,
+                  0.5
+                ],
+                [
+                  0.758,
+                  0.5
+                ]
+              ],
+              [
+                [
+                  0.758,
+                  0.5
+                ],
+                [
+                  0.7730000000000001,
+                  0.5
+                ]
+              ]
+            ],
+            "labelPoint": [
+              0.7505,
+              0.5
+            ]
+          }
+        ],
+        "warnings": [
+          {
+            "frame": 0,
+            "collisions": []
+          },
+          {
+            "frame": 120,
+            "collisions": []
+          },
+          {
+            "frame": 177,
+            "collisions": []
+          },
+          {
+            "frame": 204,
+            "collisions": []
+          },
+          {
+            "frame": 239,
+            "collisions": []
+          }
+        ]
+      }
+    ],
+    "generalisation/urban-heat:sampleMs": 1.482362999999964,
+    "generalisation/revenue-expenses": [
+      {
+        "title": "Revenue and expenses",
+        "plot": {
+          "x": 126.71999999999998,
+          "y": 97.92,
+          "width": 667.3919999999999,
+          "height": 293.76
+        },
+        "ticks": [
+          -20,
+          0,
+          20,
+          40
+        ],
+        "zero": 293.76,
+        "x": [
+          210.14399999999998,
+          376.99199999999996,
+          543.8399999999999,
+          710.688
+        ],
+        "accessibilityDescription": "Quarterly revenue and cash flow. Net cash flow: Q1 24, Q2 -8, Q3 missing, Q4 31. Revenue: Q1 31, Q2 18, Q3 26, Q4 38. USD thousands. Illustrative accounting example.",
+        "series": [
+          {
+            "label": "Net cash flow",
+            "pattern": "solid",
+            "points": [
+              {
+                "x": 179.27712,
+                "y": 176.25600000000003,
+                "baseY": 293.76,
+                "width": 61.73376,
+                "value": 24,
+                "index": 0
+              },
+              {
+                "x": 346.1251199999999,
+                "y": 332.928,
+                "baseY": 293.76,
+                "width": 61.73376,
+                "value": -8,
+                "index": 1
+              },
+              {
+                "x": 543.8399999999999,
+                "y": null,
+                "value": null,
+                "missing": true,
+                "index": 2
+              },
+              {
+                "x": 679.8211200000001,
+                "y": 141.984,
+                "baseY": 293.76,
+                "width": 61.73376,
+                "value": 31,
+                "index": 3
+              }
+            ],
+            "segments": [
+              [
+                0,
+                1
+              ],
+              [
+                3
+              ]
+            ]
+          },
+          {
+            "label": "Revenue",
+            "pattern": "stripe",
+            "points": [
+              {
+                "x": 241.01088,
+                "y": 141.984,
+                "baseY": 293.76,
+                "width": 61.73376,
+                "value": 31,
+                "index": 0
+              },
+              {
+                "x": 407.85887999999994,
+                "y": 205.63200000000003,
+                "baseY": 293.76,
+                "width": 61.73376,
+                "value": 18,
+                "index": 1
+              },
+              {
+                "x": 574.70688,
+                "y": 166.464,
+                "baseY": 293.76,
+                "width": 61.73376,
+                "value": 26,
+                "index": 2
+              },
+              {
+                "x": 741.55488,
+                "y": 107.71199999999999,
+                "baseY": 293.76,
+                "width": 61.73376,
+                "value": 38,
+                "index": 3
+              }
+            ],
+            "segments": [
+              [
+                0,
+                1,
+                2,
+                3
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "generalisation/revenue-expenses:sampleMs": 0.2588010000000054
+  }
+}

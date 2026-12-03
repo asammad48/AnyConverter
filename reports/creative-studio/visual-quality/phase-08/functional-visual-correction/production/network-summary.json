@@ -1,0 +1,32 @@
+[
+  {
+    "host": "127.0.0.1",
+    "method": "GET",
+    "status": 200,
+    "count": 66
+  },
+  {
+    "host": "fonts.googleapis.com",
+    "method": "GET",
+    "status": 200,
+    "count": 1
+  },
+  {
+    "host": "fonts.gstatic.com",
+    "method": "GET",
+    "status": 200,
+    "count": 2
+  },
+  {
+    "host": "www.googletagmanager.com",
+    "method": "GET",
+    "status": 200,
+    "count": 1
+  },
+  {
+    "host": "www.google-analytics.com",
+    "method": "POST",
+    "status": 204,
+    "count": 2
+  }
+]
