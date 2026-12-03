@@ -1,0 +1,8 @@
+{
+  "engine": "webkit",
+  "locale": "da",
+  "route": "/da/creative-studio/",
+  "errors": [],
+  "dialogs": [],
+  "failure": "browserType.launch: \n╔══════════════════════════════════════════════════════╗\n║ Host system is missing dependencies to run browsers. ║\n║ Missing libraries:                                   ║\n║     liblzo2.so.2                                     ║\n║     libGLESv2.so.2                                   ║\n╚══════════════════════════════════════════════════════╝"
+}

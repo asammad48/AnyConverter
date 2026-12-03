@@ -1,0 +1,23 @@
+Archive ZIP CRC verification
+Passed  browsers-final/chromium-da.acstudio
+Passed  browsers-final/chromium-en.acstudio
+Passed  browsers-final/firefox-es.acstudio
+Passed  browsers-final/webkit-da.acstudio
+Passed  browsers/chromium-da.acstudio
+Passed  browsers/chromium-en.acstudio
+Passed  browsers/firefox-es.acstudio
+Passed  generalisation/assembly.acstudio
+Passed  generalisation/circulation.acstudio
+Passed  generalisation/financial.acstudio
+Passed  generalisation/induction.acstudio
+Passed  generalisation/network.acstudio
+Passed  generalisation/warehouse.acstudio
+Passed  production/solar-16x9.acstudio
+Passed  production/solar-1x1.acstudio
+Passed  production/solar-9x16.acstudio
+Passed  reopen/solar-scene3-edited.acstudio
+Passed  suspense/last-light.acstudio
+Passed  verification/phase06-gallery/optional-media-missing.acstudio
+Passed  verification/phase06-gallery/product-explainer-reopened.acstudio
+Passed  verification/phase06-gallery/product-explainer.acstudio
+Passed  verification/phase06-gallery/shot-library.acstudio

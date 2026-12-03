@@ -1,0 +1,722 @@
+[
+  {
+    "production": "solar-16x9.acstudio",
+    "width": 1280,
+    "height": 720,
+    "shots": [
+      {
+        "title": "Light strikes the panel",
+        "stage": {
+          "x": 57.599999999999994,
+          "y": 154.8,
+          "width": 1164.8,
+          "height": 442.8
+        },
+        "samples": [
+          {
+            "frame": 0,
+            "warnings": []
+          },
+          {
+            "frame": 52,
+            "warnings": []
+          },
+          {
+            "frame": 104,
+            "warnings": []
+          },
+          {
+            "frame": 156,
+            "warnings": []
+          },
+          {
+            "frame": 209,
+            "warnings": []
+          }
+        ]
+      },
+      {
+        "title": "Inside a photovoltaic cell",
+        "stage": {
+          "x": 57.599999999999994,
+          "y": 154.8,
+          "width": 1164.8,
+          "height": 442.8
+        },
+        "samples": [
+          {
+            "frame": 0,
+            "warnings": []
+          },
+          {
+            "frame": 67,
+            "warnings": []
+          },
+          {
+            "frame": 134,
+            "warnings": []
+          },
+          {
+            "frame": 201,
+            "warnings": []
+          },
+          {
+            "frame": 269,
+            "warnings": []
+          }
+        ]
+      },
+      {
+        "title": "Cells make a circuit",
+        "stage": {
+          "x": 57.599999999999994,
+          "y": 154.8,
+          "width": 1164.8,
+          "height": 442.8
+        },
+        "samples": [
+          {
+            "frame": 0,
+            "warnings": []
+          },
+          {
+            "frame": 59,
+            "warnings": []
+          },
+          {
+            "frame": 119,
+            "warnings": []
+          },
+          {
+            "frame": 179,
+            "warnings": []
+          },
+          {
+            "frame": 239,
+            "warnings": []
+          }
+        ]
+      },
+      {
+        "title": "The inverter changes the waveform",
+        "stage": {
+          "x": 57.599999999999994,
+          "y": 154.8,
+          "width": 1164.8,
+          "height": 442.8
+        },
+        "samples": [
+          {
+            "frame": 0,
+            "warnings": []
+          },
+          {
+            "frame": 59,
+            "warnings": []
+          },
+          {
+            "frame": 119,
+            "warnings": []
+          },
+          {
+            "frame": 179,
+            "warnings": []
+          },
+          {
+            "frame": 239,
+            "warnings": []
+          }
+        ]
+      },
+      {
+        "title": "One supply, separate destinations",
+        "stage": {
+          "x": 57.599999999999994,
+          "y": 154.8,
+          "width": 1164.8,
+          "height": 442.8
+        },
+        "samples": [
+          {
+            "frame": 0,
+            "warnings": []
+          },
+          {
+            "frame": 59,
+            "warnings": []
+          },
+          {
+            "frame": 119,
+            "warnings": []
+          },
+          {
+            "frame": 179,
+            "warnings": []
+          },
+          {
+            "frame": 239,
+            "warnings": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "production": "solar-1x1.acstudio",
+    "width": 960,
+    "height": 960,
+    "shots": [
+      {
+        "title": "Light strikes the panel",
+        "stage": {
+          "x": 43.199999999999996,
+          "y": 206.4,
+          "width": 873.6,
+          "height": 590.4
+        },
+        "samples": [
+          {
+            "frame": 0,
+            "warnings": []
+          },
+          {
+            "frame": 52,
+            "warnings": []
+          },
+          {
+            "frame": 104,
+            "warnings": []
+          },
+          {
+            "frame": 156,
+            "warnings": []
+          },
+          {
+            "frame": 209,
+            "warnings": []
+          }
+        ]
+      },
+      {
+        "title": "Inside a photovoltaic cell",
+        "stage": {
+          "x": 43.199999999999996,
+          "y": 206.4,
+          "width": 873.6,
+          "height": 590.4
+        },
+        "samples": [
+          {
+            "frame": 0,
+            "warnings": []
+          },
+          {
+            "frame": 67,
+            "warnings": []
+          },
+          {
+            "frame": 134,
+            "warnings": []
+          },
+          {
+            "frame": 201,
+            "warnings": []
+          },
+          {
+            "frame": 269,
+            "warnings": []
+          }
+        ]
+      },
+      {
+        "title": "Cells make a circuit",
+        "stage": {
+          "x": 43.199999999999996,
+          "y": 206.4,
+          "width": 873.6,
+          "height": 590.4
+        },
+        "samples": [
+          {
+            "frame": 0,
+            "warnings": []
+          },
+          {
+            "frame": 59,
+            "warnings": []
+          },
+          {
+            "frame": 119,
+            "warnings": []
+          },
+          {
+            "frame": 179,
+            "warnings": []
+          },
+          {
+            "frame": 239,
+            "warnings": []
+          }
+        ]
+      },
+      {
+        "title": "The inverter changes the waveform",
+        "stage": {
+          "x": 43.199999999999996,
+          "y": 206.4,
+          "width": 873.6,
+          "height": 590.4
+        },
+        "samples": [
+          {
+            "frame": 0,
+            "warnings": []
+          },
+          {
+            "frame": 59,
+            "warnings": []
+          },
+          {
+            "frame": 119,
+            "warnings": []
+          },
+          {
+            "frame": 179,
+            "warnings": []
+          },
+          {
+            "frame": 239,
+            "warnings": []
+          }
+        ]
+      },
+      {
+        "title": "One supply, separate destinations",
+        "stage": {
+          "x": 43.199999999999996,
+          "y": 206.4,
+          "width": 873.6,
+          "height": 590.4
+        },
+        "samples": [
+          {
+            "frame": 0,
+            "warnings": []
+          },
+          {
+            "frame": 59,
+            "warnings": []
+          },
+          {
+            "frame": 119,
+            "warnings": []
+          },
+          {
+            "frame": 179,
+            "warnings": []
+          },
+          {
+            "frame": 239,
+            "warnings": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "production": "solar-9x16.acstudio",
+    "width": 720,
+    "height": 1280,
+    "shots": [
+      {
+        "title": "Light strikes the panel",
+        "stage": {
+          "x": 32.4,
+          "y": 275.2,
+          "width": 655.2,
+          "height": 787.2
+        },
+        "samples": [
+          {
+            "frame": 0,
+            "warnings": []
+          },
+          {
+            "frame": 52,
+            "warnings": []
+          },
+          {
+            "frame": 104,
+            "warnings": []
+          },
+          {
+            "frame": 156,
+            "warnings": []
+          },
+          {
+            "frame": 209,
+            "warnings": []
+          }
+        ]
+      },
+      {
+        "title": "Inside a photovoltaic cell",
+        "stage": {
+          "x": 32.4,
+          "y": 275.2,
+          "width": 655.2,
+          "height": 787.2
+        },
+        "samples": [
+          {
+            "frame": 0,
+            "warnings": []
+          },
+          {
+            "frame": 67,
+            "warnings": []
+          },
+          {
+            "frame": 134,
+            "warnings": []
+          },
+          {
+            "frame": 201,
+            "warnings": []
+          },
+          {
+            "frame": 269,
+            "warnings": []
+          }
+        ]
+      },
+      {
+        "title": "Cells make a circuit",
+        "stage": {
+          "x": 32.4,
+          "y": 275.2,
+          "width": 655.2,
+          "height": 787.2
+        },
+        "samples": [
+          {
+            "frame": 0,
+            "warnings": []
+          },
+          {
+            "frame": 59,
+            "warnings": []
+          },
+          {
+            "frame": 119,
+            "warnings": []
+          },
+          {
+            "frame": 179,
+            "warnings": []
+          },
+          {
+            "frame": 239,
+            "warnings": []
+          }
+        ]
+      },
+      {
+        "title": "The inverter changes the waveform",
+        "stage": {
+          "x": 32.4,
+          "y": 275.2,
+          "width": 655.2,
+          "height": 787.2
+        },
+        "samples": [
+          {
+            "frame": 0,
+            "warnings": []
+          },
+          {
+            "frame": 59,
+            "warnings": []
+          },
+          {
+            "frame": 119,
+            "warnings": []
+          },
+          {
+            "frame": 179,
+            "warnings": []
+          },
+          {
+            "frame": 239,
+            "warnings": []
+          }
+        ]
+      },
+      {
+        "title": "One supply, separate destinations",
+        "stage": {
+          "x": 32.4,
+          "y": 275.2,
+          "width": 655.2,
+          "height": 787.2
+        },
+        "samples": [
+          {
+            "frame": 0,
+            "warnings": []
+          },
+          {
+            "frame": 59,
+            "warnings": []
+          },
+          {
+            "frame": 119,
+            "warnings": []
+          },
+          {
+            "frame": 179,
+            "warnings": []
+          },
+          {
+            "frame": 239,
+            "warnings": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "production": "assembly.acstudio",
+    "width": 1280,
+    "height": 720,
+    "shots": [
+      {
+        "title": "Exploded pump assembly",
+        "stage": {
+          "x": 57.599999999999994,
+          "y": 154.8,
+          "width": 1164.8,
+          "height": 442.8
+        },
+        "samples": [
+          {
+            "frame": 0,
+            "warnings": []
+          },
+          {
+            "frame": 44,
+            "warnings": []
+          },
+          {
+            "frame": 89,
+            "warnings": []
+          },
+          {
+            "frame": 134,
+            "warnings": []
+          },
+          {
+            "frame": 179,
+            "warnings": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "production": "circulation.acstudio",
+    "width": 1280,
+    "height": 720,
+    "shots": [
+      {
+        "title": "Two circulation loops",
+        "stage": {
+          "x": 57.599999999999994,
+          "y": 154.8,
+          "width": 1164.8,
+          "height": 442.8
+        },
+        "samples": [
+          {
+            "frame": 0,
+            "warnings": []
+          },
+          {
+            "frame": 44,
+            "warnings": []
+          },
+          {
+            "frame": 89,
+            "warnings": []
+          },
+          {
+            "frame": 134,
+            "warnings": []
+          },
+          {
+            "frame": 179,
+            "warnings": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "production": "financial.acstudio",
+    "width": 1280,
+    "height": 720,
+    "shots": []
+  },
+  {
+    "production": "induction.acstudio",
+    "width": 1280,
+    "height": 720,
+    "shots": [
+      {
+        "title": "Changing flux induces voltage",
+        "stage": {
+          "x": 57.599999999999994,
+          "y": 154.8,
+          "width": 1164.8,
+          "height": 442.8
+        },
+        "samples": [
+          {
+            "frame": 0,
+            "warnings": []
+          },
+          {
+            "frame": 44,
+            "warnings": []
+          },
+          {
+            "frame": 89,
+            "warnings": []
+          },
+          {
+            "frame": 134,
+            "warnings": []
+          },
+          {
+            "frame": 179,
+            "warnings": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "production": "network.acstudio",
+    "width": 1280,
+    "height": 720,
+    "shots": [
+      {
+        "title": "Services behind a gateway",
+        "stage": {
+          "x": 57.599999999999994,
+          "y": 154.8,
+          "width": 1164.8,
+          "height": 442.8
+        },
+        "samples": [
+          {
+            "frame": 0,
+            "warnings": []
+          },
+          {
+            "frame": 44,
+            "warnings": []
+          },
+          {
+            "frame": 89,
+            "warnings": []
+          },
+          {
+            "frame": 134,
+            "warnings": []
+          },
+          {
+            "frame": 179,
+            "warnings": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "production": "warehouse.acstudio",
+    "width": 1280,
+    "height": 720,
+    "shots": [
+      {
+        "title": "Two flows converge at dispatch",
+        "stage": {
+          "x": 78.39999999999998,
+          "y": 158.40000000000003,
+          "width": 1123.2,
+          "height": 432
+        },
+        "samples": [
+          {
+            "frame": 0,
+            "warnings": []
+          },
+          {
+            "frame": 44,
+            "warnings": []
+          },
+          {
+            "frame": 89,
+            "warnings": []
+          },
+          {
+            "frame": 134,
+            "warnings": []
+          },
+          {
+            "frame": 179,
+            "warnings": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "production": "last-light.acstudio",
+    "width": 1280,
+    "height": 720,
+    "shots": [
+      {
+        "title": "The Last Light",
+        "stage": {
+          "x": 57.599999999999994,
+          "y": 154.8,
+          "width": 1164.8,
+          "height": 442.8
+        },
+        "samples": [
+          {
+            "frame": 0,
+            "warnings": []
+          },
+          {
+            "frame": 44,
+            "warnings": []
+          },
+          {
+            "frame": 89,
+            "warnings": []
+          },
+          {
+            "frame": 134,
+            "warnings": []
+          },
+          {
+            "frame": 179,
+            "warnings": []
+          }
+        ]
+      }
+    ]
+  }
+]

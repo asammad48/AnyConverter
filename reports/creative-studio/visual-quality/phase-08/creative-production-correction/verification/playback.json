@@ -1,0 +1,56 @@
+[
+  {
+    "id": "solar-16x9",
+    "playbackRate": 1,
+    "width": 1280,
+    "height": 720,
+    "duration": 50,
+    "finalTime": 50,
+    "elapsedSeconds": 50.1835,
+    "ended": true,
+    "before": {
+      "total": 4,
+      "dropped": 0
+    },
+    "after": {
+      "total": 1500,
+      "dropped": 4
+    }
+  },
+  {
+    "id": "solar-9x16",
+    "playbackRate": 1,
+    "width": 720,
+    "height": 1280,
+    "duration": 50,
+    "finalTime": 50,
+    "elapsedSeconds": 50.201199999999254,
+    "ended": true,
+    "before": {
+      "total": 4,
+      "dropped": 0
+    },
+    "after": {
+      "total": 1500,
+      "dropped": 4
+    }
+  },
+  {
+    "id": "solar-1x1",
+    "playbackRate": 1,
+    "width": 960,
+    "height": 960,
+    "duration": 50,
+    "finalTime": 50,
+    "elapsedSeconds": 50.20140000000224,
+    "ended": true,
+    "before": {
+      "total": 4,
+      "dropped": 0
+    },
+    "after": {
+      "total": 1500,
+      "dropped": 4
+    }
+  }
+]

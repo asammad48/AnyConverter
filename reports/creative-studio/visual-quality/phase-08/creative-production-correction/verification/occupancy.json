@@ -1,0 +1,119 @@
+{
+  "method": "Percent of illustration-region pixels differing from the canvas edge reference by >28 in at least one RGB channel. Captions and headings are outside the intended region. Descriptive only.",
+  "samples": {
+    "16x9": [
+      {
+        "frame": 180,
+        "topic": "Radiation",
+        "reviewed": 2.17,
+        "corrected": 25.56
+      },
+      {
+        "frame": 440,
+        "topic": "Semiconductor",
+        "reviewed": 0.86,
+        "corrected": 38.45
+      },
+      {
+        "frame": 680,
+        "topic": "Series circuit",
+        "reviewed": 1.92,
+        "corrected": 22.14
+      },
+      {
+        "frame": 920,
+        "topic": "Inverter",
+        "reviewed": 1.89,
+        "corrected": 2.55
+      },
+      {
+        "frame": 1160,
+        "topic": "Distribution",
+        "reviewed": 2.31,
+        "corrected": 15.14
+      },
+      {
+        "frame": 1450,
+        "topic": "Generation data",
+        "reviewed": 18.27,
+        "corrected": 18.27
+      }
+    ],
+    "9x16": [
+      {
+        "frame": 180,
+        "topic": "Radiation",
+        "reviewed": 2.35,
+        "corrected": 26.39
+      },
+      {
+        "frame": 440,
+        "topic": "Semiconductor",
+        "reviewed": 2.37,
+        "corrected": 39.53
+      },
+      {
+        "frame": 680,
+        "topic": "Series circuit",
+        "reviewed": 1.94,
+        "corrected": 13.43
+      },
+      {
+        "frame": 920,
+        "topic": "Inverter",
+        "reviewed": 2.15,
+        "corrected": 3.85
+      },
+      {
+        "frame": 1160,
+        "topic": "Distribution",
+        "reviewed": 3.44,
+        "corrected": 16.01
+      },
+      {
+        "frame": 1450,
+        "topic": "Generation data",
+        "reviewed": 19.39,
+        "corrected": 19.39
+      }
+    ],
+    "1x1": [
+      {
+        "frame": 180,
+        "topic": "Radiation",
+        "reviewed": 2.14,
+        "corrected": 25.99
+      },
+      {
+        "frame": 440,
+        "topic": "Semiconductor",
+        "reviewed": 1.48,
+        "corrected": 39.26
+      },
+      {
+        "frame": 680,
+        "topic": "Series circuit",
+        "reviewed": 2.04,
+        "corrected": 22.57
+      },
+      {
+        "frame": 920,
+        "topic": "Inverter",
+        "reviewed": 1.75,
+        "corrected": 2.95
+      },
+      {
+        "frame": 1160,
+        "topic": "Distribution",
+        "reviewed": 3.33,
+        "corrected": 16.47
+      },
+      {
+        "frame": 1450,
+        "topic": "Generation data",
+        "reviewed": 19.19,
+        "corrected": 19.19
+      }
+    ]
+  }
+}

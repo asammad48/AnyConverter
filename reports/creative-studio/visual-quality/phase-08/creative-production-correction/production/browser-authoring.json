@@ -1,0 +1,20 @@
+{
+  "errors": [],
+  "frames": 1500,
+  "shots": 6,
+  "audioClips": 1,
+  "exports": [
+    {
+      "ratio": "16:9",
+      "milliseconds": 34438.248332999996
+    },
+    {
+      "ratio": "9:16",
+      "milliseconds": 11877.075935999994
+    },
+    {
+      "ratio": "1:1",
+      "milliseconds": 12428.492582000006
+    }
+  ]
+}

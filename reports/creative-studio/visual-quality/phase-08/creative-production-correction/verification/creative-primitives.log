@@ -1,0 +1,18 @@
+✔ scientific compositions validate and survive archive packaging (26.030334ms)
+✔ responsive overrides resolve from the frame aspect and remain deterministic (38.600084ms)
+✔ bounded geometry rejects out-of-range points, non-finite values and excessive particles (0.845556ms)
+✔ obstacle-aware auto routes clear an intervening card (9.139666ms)
+✔ area charts require disclosure when zero is outside the domain (5.584734ms)
+✔ series remain distinguishable when authors choose the same pattern (3.429609ms)
+✔ inverse kinematics maintains segment lengths and reaches the authored switch (407.898208ms)
+✔ narrow chart annotations fit through textual shortening rather than squeezing glyphs (1.23107ms)
+✔ maximum-density graph with long localized labels fits its normalized stage (67.244474ms)
+✔ diagnostics report crossing routes with separate endpoints (8.517997ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 596.792403

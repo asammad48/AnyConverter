@@ -1,0 +1,22 @@
+{
+  "engine": "chromium",
+  "locale": "en",
+  "route": "/creative-studio/",
+  "errors": [],
+  "dialogs": [],
+  "version": "156.0.8078.79",
+  "validation": "Model is valid",
+  "model": {
+    "valid": true,
+    "description": "Five-step process diagram.",
+    "videoEncoder": "function",
+    "locale": "en"
+  },
+  "offlineRecovery": true,
+  "export": true,
+  "exportResult": {
+    "success": true,
+    "mimeType": "video/webm;codecs=vp8",
+    "frameAccurate": true
+  }
+}
