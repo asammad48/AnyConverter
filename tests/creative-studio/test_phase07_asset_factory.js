@@ -4,8 +4,9 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const catalog = require('../../assets/js/creative-studio/visual/assets/procedural-catalog');
 
-assert.equal(new Set(catalog.entries.map(item => item.id)).size, 25);
-assert.equal(catalog.entries.filter(item => item.parameter).length, 5);
+assert.equal(new Set(catalog.entries.map(item => item.id)).size, catalog.entries.length);
+assert.ok(catalog.entries.length >= 25);
+for (const id of ['workflow','organization','orbit','firewall','table']) assert.ok(catalog.get(id)?.parameter);
 assert.equal(catalog.valid({ id: 'workflow', version: 1, count: 500 }), false);
 
 async function main() {

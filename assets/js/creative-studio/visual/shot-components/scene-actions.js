@@ -20,7 +20,7 @@
   const defaults = { angle:0, scale:1, opacity:1, state:'normal', count:0 };
 
   function validate(scene, slots = [], shotFrames = duration) {
-    if (!keys(scene,['version','objective','intent','replaceVisual','objects','links','camera','silent','provenance','cues','budget','stageAspect']) ||
+    if (!keys(scene,['version','objective','intent','replaceVisual','objects','links','camera','focusSequence','silent','provenance','cues','budget','stageAspect']) ||
       scene.version !== 1 || !text(scene.objective,180) || !scene.objective.trim() || !text(scene.intent,100) ||
       (scene.replaceVisual !== undefined && typeof scene.replaceVisual !== 'boolean') ||
       (scene.stageAspect !== undefined && !bounded(scene.stageAspect,.4,3)) ||
@@ -30,15 +30,16 @@
       !Array.isArray(scene.links) || scene.links.length > 60) return false;
     const known = new Map();
     for (const item of scene.objects) {
-      if (!keys(item,['id','kind','parent','x','y','w','h','label','tone','slot','value','max','pose','keys','contact','symbol','overlap']) ||
+      if (!keys(item,['id','kind','parent','x','y','w','h','label','tone','slot','value','max','pose','keys','contact','symbol','overlap','appearance']) ||
         !text(item.id,36) || !idPattern.test(item.id) || known.has(item.id) || !kinds.includes(item.kind) ||
         (item.parent !== undefined && (!known.has(item.parent) || known.get(item.parent)>=4)) ||
         !bounded(item.x,-1.5,1.5) || !bounded(item.y,-1.5,1.5) ||
         !bounded(item.w,0,1) || !bounded(item.h,0,1) ||
         (item.label !== undefined && !text(item.label,140)) ||
         (item.tone !== undefined && !tones.includes(item.tone)) ||
-        (item.symbol !== undefined && !symbols.includes(item.symbol)) ||
+        (item.symbol !== undefined && !symbols.includes(item.symbol) && !(item.appearance && root.StudioProceduralCatalog?.get(item.symbol))) ||
         (item.kind === 'symbol' && !item.symbol) ||
+        (item.appearance !== undefined && !['cards','minimal','technical'].includes(item.appearance)) ||
         (item.overlap !== undefined && typeof item.overlap !== 'boolean') ||
         (item.kind === 'media' && !slots.includes(item.slot)) ||
         (item.kind === 'bar' && (!bounded(item.max,1,1000000) || !bounded(item.value,0,item.max))) ||
@@ -64,17 +65,24 @@
         !bounded(contact.end,contact.start+1,duration))) return false;
     }
     for (const link of scene.links) {
-      if (!keys(link,['from','to','start','end','tone','fromAnchor','toAnchor','label','overlap']) ||
+      if (!keys(link,['from','to','start','end','tone','fromAnchor','toAnchor','label','overlap','route']) ||
         !known.has(link.from) || !known.has(link.to) || link.from === link.to ||
         !Number.isInteger(link.start) || !Number.isInteger(link.end) || !bounded(link.start,0,duration) || !bounded(link.end,link.start+1,duration) ||
         (link.tone !== undefined && !tones.includes(link.tone)) ||
         [link.fromAnchor,link.toAnchor].some(a=>a !== undefined && !Object.hasOwn(anchors,a)) ||
+        (link.route !== undefined && !['auto','direct','orthogonal'].includes(link.route)) ||
         (link.overlap !== undefined && typeof link.overlap !== 'boolean') ||
         (link.label !== undefined && !text(link.label,70))) return false;
     }
     if (scene.camera !== undefined && (!keys(scene.camera,['target','start','end','scale']) ||
       !known.has(scene.camera.target) || !bounded(scene.camera.start,0,duration) ||
       !bounded(scene.camera.end,scene.camera.start+1,duration) || !bounded(scene.camera.scale,1,2))) return false;
+    if (scene.focusSequence !== undefined) {
+      const focus=scene.focusSequence;
+      if (!keys(focus,['start','end','targets']) || !bounded(focus.start,0,duration) ||
+        !bounded(focus.end,focus.start+1,duration) || !Array.isArray(focus.targets) ||
+        !focus.targets.length || focus.targets.length>4 || !focus.targets.every(id=>known.has(id))) return false;
+    }
     if (scene.budget !== undefined) {
       const budget = scene.budget;
       if (!keys(budget,['total','rows']) || !bounded(budget.total,1,1000000) ||
@@ -146,9 +154,18 @@
   const poseFor = item => item.state==='warning'?'shock':item.state==='complete'?'excited':item.pose||'calm';
 
   function projection(scene,box,items,time) {
-    const camera=scene.camera;
+    const sequence=scene.focusSequence;
+    let camera=scene.camera;
+    let focusAmount;
+    if (sequence && time>=sequence.start && time<sequence.end) {
+      const position=progress(time,sequence.start,sequence.end)*sequence.targets.length;
+      const index=Math.floor(position);
+      const beat=position-index;
+      focusAmount=Math.min(1,beat*5,(1-beat)*5);
+      camera={target:sequence.targets[index],scale:1.55};
+    }
     const focus=camera && items.get(camera.target);
-    const t=focus?progress(time,camera.start,camera.end):0;
+    const t=focus?(focusAmount??progress(time,camera.start,camera.end)):0;
     const zoom=1+(focus?(camera.scale-1)*t:0);
     const cx=.5+(focus?(focus.x-.5)*t:0);
     const cy=.5+(focus?(focus.y-.5)*t:0);
@@ -199,11 +216,39 @@
     const aspect=box.width/box.height;
     const a=anchor(from,link.fromAnchor,aspect), b=anchor(to,link.toAnchor,aspect);
     const t=progress(frame,link.start,link.end);
-    const end=a.map((v,i)=>v+(b[i]-v)*t);
-    const angle=Math.atan2((b[1]-a[1])*box.height,(b[0]-a[0])*box.width);
-    const tip=Math.min(box.width,box.height)*.018;
+    const distance=([a,b])=>Math.hypot((b[0]-a[0])*box.width,(b[1]-a[1])*box.height);
+    const axis=name=>['left','right'].includes(name)?0:['top','bottom'].includes(name)?1:null;
+    const axisA=axis(link.fromAnchor),axisB=axis(link.toAnchor);
+    const bent=link.route==='orthogonal'||link.route==='auto'&&axisA!==null;
+    const primary=axisA??0;
+    const mid=(a[primary]+b[primary])/2;
+    const first=[...a],last=[...b];
+    if (axisB!==null&&axisB!==primary) {
+      first[primary]=b[primary];
+    } else {
+      first[primary]=mid;
+      last[primary]=mid;
+    }
+    const points=bent?(axisB!==null&&axisB!==primary?[a,first,b]:[a,first,last,b]):[a,b];
+    const legs=points.slice(1).map((point,index)=>[points[index],point]).filter(leg=>distance(leg)>.001);
+    if (!legs.length) return null;
+    let remaining=legs.reduce((sum,leg)=>sum+distance(leg),0)*t;
+    const segments=[];
+    for (const [start,stop] of legs) {
+      const length=distance([start,stop]);
+      const fraction=Math.min(1,remaining/length);
+      const end=start.map((value,index)=>value+(stop[index]-value)*fraction);
+      segments.push([start,end]);
+      remaining-=length;
+      if (remaining<=0) break;
+    }
+    const [start,end]=segments.at(-1);
+    const angle=Math.atan2((end[1]-start[1])*box.height,(end[0]-start[0])*box.width);
+    const tip=Math.min(box.width,box.height)*.018*Math.min(1,t*8);
     const head=[-.52,.52].map(side=>[end[0]-tip*Math.cos(angle+side)/box.width,end[1]-tip*Math.sin(angle+side)/box.height]);
-    return {segments:[[a,end],[end,head[0]],[end,head[1]]],t,a,b};
+    const labelLeg=legs.reduce((best,leg)=>distance(leg)>distance(best)?leg:best);
+    const labelPoint=labelLeg[0].map((value,index)=>(value+labelLeg[1][index])/2);
+    return {segments:[...segments,[end,head[0]],[end,head[1]]],t,labelPoint};
   }
 
   function intersects([a,b],r) {
@@ -235,7 +280,7 @@
       const theta=item.angle*Math.PI/180,c=Math.cos(theta),s=Math.sin(theta);
       const corners=[[-1,-1],[-1,1],[1,-1],[1,1]].map(([u,v])=>{
         const x=u*item.w*item.scale/2;
-        const y=(v>0 && item.kind==='symbol' && item.label ? .68 : v/2)*item.h*item.scale;
+        const y=(v>0 && item.kind==='symbol' && item.label && !item.appearance ? .68 : v/2)*item.h*item.scale;
         return project.point([item.x+x*c-y*s/aspect,item.y+x*s*aspect+y*c]);
       });
       const r=[Math.min(...corners.map(p=>p[0])),Math.min(...corners.map(p=>p[1])),
@@ -258,7 +303,7 @@
       if(lines.some(segment=>segment.some(point=>point[1]>captionTop))) add('collision',[link.from+' → '+link.to,'caption']);
       if(link.label && path.t===1){
         const unit=Math.min(box.width,box.height);
-        const center=project.point([(path.a[0]+path.b[0])/2,(path.a[1]+path.b[1])/2-unit*.03/box.height]);
+        const center=project.point([path.labelPoint[0],path.labelPoint[1]-unit*.03/box.height]);
         const [x,y]=center, w=unit*.2*project.zoom,h=unit*.03*project.zoom;
         for(const {item,r} of occupied){
           if(x-w<r[2]&&r[0]<x+w&&y-h<r[3]&&r[1]<y+h) add('collision',[link.label,item.id]);
@@ -370,6 +415,24 @@
       ctx.scale(project.zoom,project.zoom);
       ctx.translate(-xx(project.cx),-yy(project.cy));
     }
+    for (const item of items.values()) {
+      if (item.kind!=='group'||!item.appearance||!item.opacity) continue;
+      const w=box.width*item.w,h=box.height*item.h;
+      ctx.save();
+      ctx.strokeStyle=palette.muted;
+      ctx.setLineDash([5,4]);
+      ctx.strokeRect(xx(item.x)-w/2,yy(item.y)-h/2,w,h);
+      ctx.translate(xx(item.x),yy(item.y)-h/2-unit*.012);
+      ctx.font=`650 ${Math.max(10,unit*.027)}px "DejaVu Sans",sans-serif`;
+      ctx.textBaseline='middle';
+      ctx.textAlign='center';
+      const labelWidth=Math.min(w,ctx.measureText(item.label).width+unit*.03);
+      ctx.fillStyle=palette.background;
+      ctx.fillRect(-labelWidth/2,-unit*.016,labelWidth,unit*.032);
+      ctx.fillStyle=palette.ink;
+      ctx.fillText(item.label,0,0,Math.max(1,labelWidth-unit*.018));
+      ctx.restore();
+    }
     for (const link of scene.links) {
       const path=pathFor(link,items,box,time);
       if(!path) continue;
@@ -382,9 +445,8 @@
       }
       ctx.stroke();
       if(link.label && path.t===1) {
-        const {a,b}=path;
         ctx.save();
-        ctx.translate(xx((a[0]+b[0])/2),yy((a[1]+b[1])/2)-unit*.03);
+        ctx.translate(xx(path.labelPoint[0]),yy(path.labelPoint[1])-unit*.03);
         label(ctx,link.label,unit*.4,unit*.06,palette.ink,unit);
         ctx.restore();
       }
@@ -410,11 +472,15 @@
       } else if (item.kind==='text') {
         label(ctx,item.label,w,h,palette.ink,unit);
       } else if (item.kind==='symbol') {
-        if(root.StudioProceduralCatalog?.get(item.symbol)) root.StudioProceduralCatalog.draw(ctx,{id:item.symbol,version:1},{x:-w/2,y:-h/2,width:w,height:h},ink);
-        else drawSymbol(ctx,item.symbol,w,h,ink);
+        const entry=root.StudioProceduralCatalog?.get(item.symbol);
+        const reference=entry&&{id:entry.id,version:entry.version,...(entry.parameter?{count:entry.parameter[3]}:{})};
+        const symbolInk=item.appearance?palette.ink:ink;
+        const symbolHeight=item.appearance&&item.label?h*.68:h;
+        if (entry) root.StudioProceduralCatalog.draw(ctx,reference,{x:-w/2,y:-h/2,width:w,height:symbolHeight},symbolInk);
+        else drawSymbol(ctx,item.symbol,w,symbolHeight,symbolInk);
         if(item.label) {
-          ctx.translate(0,h*.52);
-          label(ctx,item.label,w,h*.32,palette.ink,unit);
+          ctx.translate(0,h*(item.appearance?.30:.52));
+          label(ctx,item.label,w,h*.34,palette.ink,unit);
         }
       } else if (item.kind==='dot' || item.kind==='quantity') {
         const count = item.kind==='dot' ? 1 : item.count;
@@ -440,14 +506,18 @@
         const width = item.kind==='bar' ? w*item.value/item.max : w;
         ctx.beginPath();
         ctx.roundRect(-w/2,-h/2,width,h,Math.min(width,h)*.15);
-        ctx.fill();
-        label(ctx,item.label,w,h,item.tone==='surface'||item.tone==='shade'?palette.ink:palette.background,unit);
+        if (item.appearance==='technical') {
+          ctx.strokeStyle=palette.ink;
+          ctx.setLineDash([4,3]);
+          ctx.stroke();
+        } else if (item.appearance!=='minimal') ctx.fill();
+        label(ctx,item.label,w,h,item.appearance&&item.appearance!=='cards'?palette.ink:item.tone==='surface'||item.tone==='shade'?palette.ink:palette.background,unit);
       }
       ctx.restore();
     }
     ctx.restore();
   }
 
-  root.StudioSceneActions = { validate, resolve, anchor, stageBox, projection, contactAt, firstUnreachable, diagnostics, paint };
+  root.StudioSceneActions = { validate, resolve, anchor, stageBox, projection, contactAt, firstUnreachable, diagnostics, pathFor, paint };
   if (typeof module!=='undefined') module.exports = root.StudioSceneActions;
 })(typeof window==='undefined'?globalThis:window);

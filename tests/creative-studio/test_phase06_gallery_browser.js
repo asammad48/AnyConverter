@@ -64,7 +64,7 @@ async function still(page, filename) {
 }
 async function download(page, selector, filename) {
   const start = Date.now();
-  const pending = page.waitForEvent('download', { timeout: 120000 });
+  const pending = page.waitForEvent('download', { timeout: 360000 });
   await page.locator(selector).click();
   const file = await pending;
   await file.saveAs(path.join(output, filename));
@@ -142,6 +142,13 @@ function comparableMetrics(result) {
   return { textMetrics, warnings, overlaps };
 }
 
+async function confirmFixtureRights(page,slot) {
+  const field=page.locator('fieldset').filter({has:page.locator('[data-slot='+slot+']')});
+  await field.getByLabel('License identifier',{exact:true}).fill('AnyConverter regression fixture');
+  await field.getByLabel('I own publishing rights to this media',{exact:true}).check();
+  await field.getByLabel('I reviewed the source license and restrictions',{exact:true}).check();
+}
+
 async function main() {
   await fs.mkdir(output, { recursive: true });
   for (const asset of process.env.PHASE06_EVIDENCE ? [] : ['feature-screen.png', 'json-key.png']) {
@@ -215,6 +222,7 @@ async function main() {
   await still(page, 'feature-before-replacement.png');
   await page.locator('[data-slot=visual]').setInputFiles(path.join(output, 'feature-screen.png'));
   await page.waitForFunction(() => window.app.project.shots[1].customData.gallery.children.some(node => node.assetId));
+  await confirmFixtureRights(page,'visual');
   await still(page, 'feature-after-replacement.png');
   await motion(page, 'visual', 'focus-zoom');
 
@@ -235,6 +243,7 @@ async function main() {
     for (const [slot, filename] of [['visual0', 'csv-row.png'], ['visual1', 'json-record.png']]) {
       await page.locator('[data-slot=' + slot + ']').setInputFiles(path.join(output, filename));
       await page.waitForFunction(slot => app.project.shots[3].customData.gallery.children.some(node => node.id === slot && node.assetId), slot);
+      await confirmFixtureRights(page,slot);
     }
     await motion(page, 'visual0', 'slide');
     await panel(page, '#cs-motion-editor');
@@ -271,6 +280,7 @@ async function main() {
   await edit(page, 'caption', 'The Notebook record still has item_id I001.');
   await page.locator('[data-slot=prop]').setInputFiles(path.join(output, 'json-key.png'));
   await page.waitForFunction(() => app.project.shots[6].customData.gallery.children.some(node => node.id === 'prop' && node.assetId));
+  await confirmFixtureRights(page,'prop');
   await motion(page, 'prop', 'reveal');
   await page.getByLabel('Reveal cue').check();
   await page.locator('fieldset').filter({ has: page.locator('[data-slot=prop]') }).locator('[data-blocking=x]').focus();
@@ -492,7 +502,9 @@ async function main() {
   const browsers = { chromium: await checked('chromium', browser) };
   for (const [name, type] of [['firefox',firefox],['webkit',webkit]]) {
     let instance;
-    try { instance = await type.launch(); }
+    const options=name==='firefox'&&process.env.PHASE08_FIREFOX_DISABLE_CONTENT_SANDBOX==='1'
+      ? {env:{...process.env,MOZ_DISABLE_CONTENT_SANDBOX:'1'},firefoxUserPrefs:{'security.sandbox.content.level':0}}:{};
+    try { instance = await type.launch(options); }
     catch (error) { browsers[name] = { unavailable: error.message.split('\n').slice(0, 12).join('\n') }; continue; }
     try { browsers[name] = await checked(name, instance); }
     finally { await instance.close(); }

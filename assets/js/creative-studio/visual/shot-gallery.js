@@ -151,6 +151,21 @@
     soundtrack: ['Instrumental backing', 'Música instrumental', 'Instrumental baggrundsmusik'],
     aspect: ['Aspect ratio', 'Relación de aspecto', 'Billedformat'],
     unknown: ['This shot uses an unsupported or damaged gallery format.', 'Este plano usa un formato de galería no compatible o dañado.', 'Klippet bruger et ukendt eller beskadiget galleriformat.']
+    ,"overviewFocus": ["Overview and focus", "Vista general y detalle", "Oversigt og fokus"]
+    ,"diagramGroup": ["Node group", "Grupo del nodo", "Nodegruppe"]
+    ,"diagramGroups": ["Group names (comma separated)", "Grupos (separados por comas)", "Gruppenavne (kommasepareret)"]
+    ,'edgeFrom': ['Source node', 'Nodo de origen', 'Kildenode']
+    ,'edgeTo': ['Destination node', 'Nodo de destino', 'Målnode']
+    ,"edgeRoute": ["Relationship route", "Trazado de la relación", "Forbindelsens rute"]
+    ,"startAnchor": ["Start anchor", "Anclaje inicial", "Startanker"]
+    ,"endAnchor": ["End anchor", "Anclaje final", "Slutanker"]
+    ,"axisType": ["X-axis type", "Tipo de eje X", "X-aksetype"]
+    ,"seriesLabel": ["Series name", "Nombre de serie", "Serienavn"]
+    ,"seriesPattern": ["Series pattern", "Patrón de serie", "Seriemønster"]
+    ,"chartReveal": ["Chart reveal order", "Orden de aparición", "Visningsrækkefølge"]
+    ,"baselineReason": ["Baseline disclosure", "Justificación de la línea base", "Begrundelse for afkortet akse"]
+    ,"chart.invalidReveal": ["Invalid chart reveal order", "Orden de aparición incorrecto", "Ugyldig visningsrækkefølge"]
+    ,"diagram.invalidOverview": ["Invalid overview setting", "Configuración de vista general no válida", "Ugyldig oversigtsindstilling"]
     ,phase08Diagram: ['Animated diagram', 'Diagrama animado', 'Animeret diagram']
     ,phase08Chart: ['Animated chart', 'Gráfico animado', 'Animeret diagramgrafik']
     ,addNode: ['Add step', 'Añadir paso', 'Tilføj trin']
@@ -409,8 +424,33 @@
       details.append(this.label(this.tr('diagramType'),select(root.StudioDiagramLayout.TYPES,model.type,value=>{model.type=value;app.render();})),
         this.label(this.tr('diagramDirection'),select(root.StudioDiagramLayout.DIRECTIONS,model.direction,value=>{model.direction=value;app.render();})),
         this.label(this.tr('diagramStyle'),select(['cards','minimal','technical'],model.style,value=>{model.style=value;app.render();})));
+      const refresh=()=>{
+        this.host.replaceChildren();
+        this.sync();
+        const rebuilt=this.host.querySelector('[data-phase08-diagram]');
+        if (rebuilt) rebuilt.open=true;
+        app.render();
+      };
+      const focus=make('input');focus.type='checkbox';focus.checked=model.overviewFocus!==false;
+      focus.addEventListener('change',()=>{model.overviewFocus=focus.checked;app.render();});
+      details.append(this.label(this.tr('overviewFocus'),focus));
+      const groups=make('input','cs-input');
+      groups.value=(model.groups||[]).map(group=>group.label).join(', ');
+      groups.addEventListener('change',()=>{
+        const names=groups.value.split(',').map(name=>name.trim().slice(0,96)).filter(Boolean).slice(0,8);
+        const used=new Set([...model.nodes,...model.edges,...(model.groups||[])].map(item=>item.id));
+        model.groups=names.map(name=>{
+          const existing=model.groups?.find(group=>group.label===name);
+          if (existing&&names.indexOf(name)===names.lastIndexOf(name)) return existing;
+          let index=1;while(used.has('group-'+index)) index++;
+          const id='group-'+index;used.add(id);return {id,label:name};
+        });
+        model.nodes.forEach(node=>{if(!model.groups.some(group=>group.id===node.group)) delete node.group;});
+        refresh();
+      });
+      details.append(this.label(this.tr('diagramGroups'),groups));
       const rows=make('div','cs-phase08-rows');
-      const refreshReveal=()=>{model.revealOrder=[];model.nodes.forEach((node,index)=>{model.revealOrder.push(node.id);if(model.edges[index])model.revealOrder.push(model.edges[index].id);});};
+      const refreshReveal=()=>{model.revealOrder=model.nodes.flatMap(node=>[node.id,...model.edges.filter(edge=>edge.to===node.id).map(edge=>edge.id)]);};
       model.nodes.forEach((node,index)=>{
         const row=make('div','cs-gallery-controls'); const input=make('input','cs-input');input.value=node.label;input.maxLength=96;
         input.addEventListener('input',()=>{node.label=input.value.slice(0,96);app.render();});
@@ -420,19 +460,46 @@
         const up=make('button','cs-btn','↑');up.type='button';up.title=this.tr('moveUp');up.disabled=index===0;up.addEventListener('click',()=>{[model.nodes[index-1],model.nodes[index]]=[model.nodes[index],model.nodes[index-1]];refreshReveal();this.host.replaceChildren();this.sync();app.render();});
         const down=make('button','cs-btn','↓');down.type='button';down.title=this.tr('moveDown');down.disabled=index===model.nodes.length-1;down.addEventListener('click',()=>{[model.nodes[index+1],model.nodes[index]]=[model.nodes[index],model.nodes[index+1]];refreshReveal();this.host.replaceChildren();this.sync();app.render();});
         const remove=make('button','cs-btn','×');remove.type='button';remove.title=this.tr('removeNode');remove.disabled=model.nodes.length<=2;remove.addEventListener('click',()=>{model.nodes.splice(index,1);model.edges=model.edges.filter(edge=>edge.from!==node.id&&edge.to!==node.id);refreshReveal();this.host.replaceChildren();this.sync();app.render();});
-        row.append(input,symbol,up,down,remove);rows.append(row);
+        row.append(input,symbol,up,down,remove);
+        if (model.groups?.length) {
+          const group=select(['',...model.groups.map(item=>item.id)],node.group||'',value=>{
+            if(value) node.group=value; else delete node.group;
+            app.render();
+          });
+          group.options[0].text=this.tr('none');
+          model.groups.forEach((item,i)=>{group.options[i+1].text=item.label;});
+          row.append(this.label(this.tr('diagramGroup'),group));
+        }
+        rows.append(row);
       });
       details.append(rows);
-      const add=make('button','cs-btn',this.tr('addNode'));add.type='button';add.disabled=model.nodes.length>=root.StudioDiagramLayout.LIMITS.nodes;add.addEventListener('click',()=>{let n=1;while(model.nodes.some(node=>node.id==='step-'+n))n++;const previous=model.nodes.at(-1);const node={id:'step-'+n,label:'New step',role:'step'};model.nodes.push(node);if(previous)model.edges.push({id:'edge-'+crypto.randomUUID().slice(0,8),from:previous.id,to:node.id,route:'orthogonal'});refreshReveal();this.host.replaceChildren();this.sync();app.render();});
+      const add=make('button','cs-btn',this.tr('addNode'));add.type='button';add.disabled=model.nodes.length>=root.StudioDiagramLayout.LIMITS.nodes;add.addEventListener('click',()=>{let n=1;while([...model.nodes,...model.edges,...(model.groups||[])].some(node=>node.id==='step-'+n))n++;const previous=model.nodes.at(-1);const node={id:'step-'+n,label:'New step',role:'step'};model.nodes.push(node);if(previous&&model.edges.length<root.StudioDiagramLayout.LIMITS.edges)model.edges.push({id:'edge-'+crypto.randomUUID().slice(0,8),from:previous.id,to:node.id,route:'orthogonal'});refreshReveal();this.host.replaceChildren();this.sync();app.render();});
       details.append(add);
       const relationships=make('div','cs-phase08-relationships');
       model.edges.forEach((edge,index)=>{const row=make('div','cs-gallery-controls');const ids=model.nodes.map(node=>node.id);
-        row.append(select(ids,edge.from,value=>{edge.from=value;app.render();}),select(ids,edge.to,value=>{edge.to=value;app.render();}));
+        row.append(this.label(this.tr('edgeFrom'),select(ids,edge.from,value=>{edge.from=value;app.render();})),
+          this.label(this.tr('edgeTo'),select(ids,edge.to,value=>{edge.to=value;app.render();})));
+        const diagram=root.StudioDiagramLayout;
+        row.append(this.label(this.tr('edgeRoute'),select(diagram.ROUTES,edge.route||'auto',value=>{edge.route=value;app.render();})));
+        for (const [key,title] of [['fromAnchor','startAnchor'],['toAnchor','endAnchor']]) {
+          row.append(this.label(this.tr(title),select(['auto',...diagram.ANCHORS],edge[key]||'auto',value=>{
+            if(value==='auto') delete edge[key]; else edge[key]=value;
+            app.render();
+          })));
+        }
         const remove=make('button','cs-btn','×');remove.type='button';remove.addEventListener('click',()=>{model.edges.splice(index,1);refreshReveal();this.host.replaceChildren();this.sync();app.render();});row.append(remove);relationships.append(row);});
-      details.append(this.label(this.tr('addRelationship'),relationships));
+      details.append(relationships);
       const addEdge=make('button','cs-btn',this.tr('addRelationship'));addEdge.type='button';addEdge.disabled=model.edges.length>=root.StudioDiagramLayout.LIMITS.edges;addEdge.addEventListener('click',()=>{model.edges.push({id:'edge-'+crypto.randomUUID().slice(0,8),from:model.nodes[0].id,to:model.nodes.at(-1).id,route:'orthogonal'});refreshReveal();this.host.replaceChildren();this.sync();app.render();});details.append(addEdge);
       const reduced=make('input');reduced.type='checkbox';reduced.checked=Boolean(app.reducedMotionPreview);reduced.addEventListener('change',()=>{app.reducedMotionPreview=reduced.checked;app.render();});details.append(this.label(this.tr('reducedPreview'),reduced));
-      const feedback=make('p','cs-gallery-status');feedback.setAttribute('role','status');const errors=root.StudioDiagramLayout.validation(model);feedback.textContent=errors.length?errors.map(code=>this.tr(code)).join(' · '):this.tr('validationOk');details.append(feedback);
+      const feedback=make('p','cs-gallery-status');feedback.setAttribute('role','status');
+      const validate=()=>{
+        const errors=root.StudioDiagramLayout.validation(model);
+        feedback.textContent=errors.length?errors.map(code=>this.tr(code)).join(' · '):this.tr('validationOk');
+      };
+      details.addEventListener('input',validate);
+      details.addEventListener('change',validate);
+      validate();
+      details.append(feedback);
       return details;
     }
 
@@ -443,16 +510,39 @@
       const field=(key,value,handler,type='text')=>{const input=make('input','cs-input');input.type=type;input.value=value;input.addEventListener('input',()=>handler(input.value));details.append(this.label(this.tr(key),input));return input;};
       const select=(key,values,value,handler)=>{const input=make('select','cs-select');values.forEach(([label,value])=>input.add(new Option(label,value)));input.value=value;input.addEventListener('change',()=>handler(input.value));details.append(this.label(this.tr(key),input));};
       field('chartTitle',model.title,value=>{model.title=value;app.render();});
-      field('categories',model.categories.join(', '),value=>{const next=value.split(',').map(v=>v.trim()).filter(Boolean);if(next.length>=2&&next.length<=60){model.categories=next;model.series.forEach(series=>{series.values=next.map((_,i)=>series.values[i]??null);});app.render();}});
+      select('axisType',[['Category','category'],['Numeric','numeric']],model.axisType||'category',value=>{
+        model.axisType=value;
+        model.categories=model.categories.map((item,index)=>value==='numeric'?(Number.isFinite(Number(item))?Number(item):index+1):String(item));
+        this.host.replaceChildren();this.sync();
+        this.host.querySelector('[data-phase08-chart]').open=true;
+        app.render();
+      });
+      field('categories',model.categories.join(', '),value=>{const next=value.split(',').map(v=>v.trim()).filter(Boolean).map(v=>model.axisType==='numeric'?Number(v):v);if(next.length>=2&&next.length<=60){model.categories=next;model.series.forEach(series=>{series.values=next.map((_,i)=>series.values[i]??null);});app.render();}});
       field('unit',model.units,value=>{model.units=value;app.render();});field('rangeMin',model.range.min,value=>{model.range.min=Number(value);app.render();},'number');field('rangeMax',model.range.max,value=>{model.range.max=Number(value);app.render();},'number');
       select('chartStyle',[['Bar','bar'],['Line','line'],['Area','area']],model.type,value=>{model.type=value;model.style=value==='bar'?'columns':value==='line'?'lines':'soft-area';app.render();});
-      model.series.forEach((series,index)=>{field('values',series.values.map(value=>value===null?'':value).join(', '),value=>{const parts=value.split(',');if(parts.length===model.categories.length){series.values=parts.map(part=>part.trim()===''?null:Number(part));app.render();}});
+      field('baselineReason',model.range.justification||'',value=>{if(value.trim())model.range.justification=value;else delete model.range.justification;app.render();});
+      select('chartReveal',[['Category','category'],['Series','series'],['All','all']],model.reveal||'all',value=>{model.reveal=value;app.render();});
+      model.series.forEach((series,index)=>{
+        field('seriesLabel',series.label,value=>{series.label=value;app.render();});
+        select('seriesPattern',[['Solid','solid'],['Stripe','stripe'],['Dot','dot']],series.pattern||['solid','stripe','dot'][index%3],value=>{series.pattern=value;app.render();});
+        field('values',series.values.map(value=>value===null?'':value).join(', '),value=>{const parts=value.split(',');if(parts.length===model.categories.length){series.values=parts.map(part=>part.trim()===''?null:Number(part));app.render();}});
         if(model.series.length>1){const remove=make('button','cs-btn',this.tr('removeSeries'));remove.type='button';remove.addEventListener('click',()=>{model.series.splice(index,1);this.host.replaceChildren();this.sync();app.render();});details.append(remove);}});
-      const add=make('button','cs-btn',this.tr('addSeries'));add.type='button';add.disabled=model.series.length>=6;add.addEventListener('click',()=>{const n=model.series.length+1;model.series.push({id:'series-'+n,label:'Series '+n,values:model.categories.map(()=>0),pattern:['solid','stripe','dot'][model.series.length%3]});this.host.replaceChildren();this.sync();app.render();});details.append(add);
+      const add=make('button','cs-btn',this.tr('addSeries'));add.type='button';add.disabled=model.series.length>=6;add.addEventListener('click',()=>{let n=1;while(model.series.some(series=>series.id==='series-'+n))n++;model.series.push({id:'series-'+n,label:'Series '+n,values:model.categories.map(()=>0),pattern:['solid','stripe','dot'][model.series.length%3]});this.host.replaceChildren();this.sync();app.render();});details.append(add);
       field('sourceLabel',model.source.label,value=>{model.source.label=value;app.render();});
       select('sourceClass',[[this.tr('documented'),'documented'],[this.tr('illustrative'),'illustrative']],model.source.classification,value=>{model.source.classification=value;app.render();});
       field('sourceUrlP8',model.source.url||'',value=>{if(value)model.source.url=value;else delete model.source.url;app.render();},'url');field('retrievalDate',model.source.retrievalDate||'',value=>{if(value)model.source.retrievalDate=value;else delete model.source.retrievalDate;app.render();},'date');field('licenseP8',model.source.license||'',value=>{if(value)model.source.license=value;else delete model.source.license;app.render();});
-      const feedback=make('p','cs-gallery-status');feedback.setAttribute('role','status');const errors=root.StudioChartComponents.validation(model);feedback.textContent=errors.length?errors.map(code=>this.tr(code)).join(' · '):this.tr('validationOk');details.append(feedback);return details;
+      const feedback=make('p','cs-gallery-status');feedback.setAttribute('role','status');
+      const dataDescription=make('p','sr-only');
+      const validate=()=>{
+        const geometry=root.StudioChartComponents.geometry(model);
+        feedback.textContent=geometry.ok?this.tr('validationOk'):geometry.errors.map(code=>this.tr(code)).join(' · ');
+        dataDescription.textContent=geometry.ok?geometry.accessibilityDescription:'';
+      };
+      details.addEventListener('input',validate);
+      details.addEventListener('change',validate);
+      validate();
+      details.append(feedback,dataDescription);
+      return details;
     }
 
     sync() {

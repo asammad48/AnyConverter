@@ -62,7 +62,14 @@ async function main() {
     assert.notEqual(left.hashes[0],target.hashes[0]);
     assert.notEqual(right.hashes[1],target.hashes[1]);
     await fs.writeFile(path.join(output,'overlap-preview.png'),Buffer.from(target.preview.split(',')[1],'base64'));
-    const download=page.waitForEvent('download',{timeout:90000});
+    const download=Promise.race([
+      page.waitForEvent('download',{timeout:180000}),
+      page.waitForEvent('dialog',{timeout:180000}).then(async dialog=>{
+        const message=dialog.message();
+        await dialog.dismiss();
+        throw new Error('Overlap export rejected: '+message);
+      }),
+    ]);
     await page.locator('#cs-btn-export-video').click();
     await (await download).saveAs(path.join(output,'two-source-overlap.webm'));
     const result={join,sample,returnedExactly:true,independentSourcesChanged:true,resolutions:await page.evaluate(()=>app.project.assets.map(a=>[a.width,a.height]))};

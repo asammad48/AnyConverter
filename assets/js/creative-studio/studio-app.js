@@ -728,6 +728,7 @@
         this.dom.timelineScrubber.max = Math.max(0, this.totalFrames - 1);
         this.dom.timelineScrubber.value = this.currentFrame;
       }
+      this.updateFrameDisplay();
     }
 
     moveShot(fromIndex, toIndex) {
@@ -1740,13 +1741,17 @@
       setTimeout(() => this.playbackLoop(), 1000 / this.fps);
     }
 
+    updateFrameDisplay() {
+      if (this.dom.frameDisplay) {
+        const sec = (this.currentFrame / this.fps).toFixed(2);
+        this.dom.frameDisplay.textContent = `Frame ${this.currentFrame} / ${this.totalFrames} (${sec}s)`;
+      }
+    }
+
     seekFrame(frame, { preserveShot = false } = {}) {
       this.currentFrame = frame;
       if (this.dom.timelineScrubber) this.dom.timelineScrubber.value = frame;
-      if (this.dom.frameDisplay) {
-        const sec = (frame / this.fps).toFixed(2);
-        this.dom.frameDisplay.textContent = `Frame ${frame} / ${this.totalFrames} (${sec}s)`;
-      }
+      this.updateFrameDisplay();
 
       // Track active shot index in cinematic project
       if (!preserveShot && this.project.shots && this.project.shots.length > 0) {
