@@ -55,7 +55,7 @@ results = {}
 for folder in ("production", "generalisation", "suspense", "reopen"):
     for source in sorted((root / folder).glob("*.webm")):
         is_solar = source.stem.startswith("solar-")
-        frames = solar_frames if is_solar else [24, 60, 92, 125, 155] if folder == "suspense" else [24, 96, 177, 197, 224, 239]
+        frames = solar_frames if is_solar else [24, 60, 92, 125, 155] if folder == "suspense" else [24, 60, 92, 125, 155] if source.stem in {'circulation', 'induction', 'network', 'warehouse', 'financial', 'assembly'} else [24, 96, 177, 197, 224, 239]
         interval, tile = (60, "5x5") if is_solar else (12, "5x4")
         results[str(source.relative_to(root))] = collect(source, frames, interval, tile, 1)
         print(source.name, results[str(source.relative_to(root))]["decodedFrames"], flush=True)

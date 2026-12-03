@@ -1,6 +1,7 @@
 (function(root){
   'use strict';
   const TYPES=Object.freeze(['bar','line','area']);
+  const PATTERNS=Object.freeze(['solid','stripe','dot','horizontal','vertical','cross']);
   const CLASSIFICATIONS=Object.freeze(['documented','illustrative']);
   const LIMITS=Object.freeze({series:6,samples:60,label:80});
   const ID=/^[a-z][a-z0-9-]{0,35}$/;
@@ -29,13 +30,13 @@
       if (!object(series)) { errors.push('chart.invalidSeries'); continue; }
       if(!only(series,['id','label','values','pattern'])||(typeof series.id!=='string'||!ID.test(series.id))||ids.has(series.id)||!label(series.label)||
         !Array.isArray(series.values)||series.values.length!==model.categories?.length||Array.from(series.values).some(value=>value!==null&&!finite(value))||
-        (series.pattern!==undefined&&!['solid','stripe','dot'].includes(series.pattern))) errors.push(ids.has(series.id)?'chart.duplicateId':'chart.invalidSeries');
+        (series.pattern!==undefined&&!PATTERNS.includes(series.pattern))) errors.push(ids.has(series.id)?'chart.duplicateId':'chart.invalidSeries');
       ids.add(series.id);
     }
     if(!only(model.range,['min','max','justification'])||!finite(model.range?.min)||!finite(model.range?.max)||model.range.min>=model.range.max||!finite(model.range.max-model.range.min)) errors.push('chart.invalidRange');
     const values=model.series.flatMap(series=>series?.values).filter(finite);
     if(values.some(value=>value<model.range?.min||value>model.range?.max)) errors.push('chart.valueOutsideRange');
-    if(model.type==='bar'&&(model.range?.min>0||model.range?.max<0)&&!label(model.range.justification||'',160)) errors.push('chart.nonzeroBaselineUndisclosed');
+    if(['bar','area'].includes(model.type)&&(model.range?.min>0||model.range?.max<0)&&!label(model.range.justification||'',160)) errors.push('chart.nonzeroBaselineUndisclosed');
     if(!only(model.source,['label','url','classification','retrievalDate','license'])||!label(model.source?.label,160)||
       !CLASSIFICATIONS.includes(model.source?.classification)||
       (model.source.url!==undefined&&(typeof model.source.url!=='string'||!/^https:\/\//.test(model.source.url)))||
@@ -71,6 +72,7 @@
     const inset=numeric&&bar?gap*.45:0;
     const categoryX=domain.map(fraction=>plot.x+plot.width*(inset+(1-2*inset)*fraction));
     const cell=plot.width*gap*(1-2*inset);
+    const usedPatterns=new Set();
     const series=model.series.map((item,si)=>{
       const points=item.values.map((value,index)=>{
         const x=categoryX[index];
@@ -85,7 +87,10 @@
         if (!segment) { segment=[]; segments.push(segment); }
         segment.push(point);
       }
-      return {id:item.id,label:item.label,pattern:item.pattern||['solid','stripe','dot'][si%3],points,segments};
+      const preferred=item.pattern??PATTERNS[si];
+      const pattern=usedPatterns.has(preferred)?PATTERNS.find(value=>!usedPatterns.has(value)):preferred;
+      usedPatterns.add(pattern);
+      return {id:item.id,label:item.label,pattern,points,segments};
     });
     return {ok:true,plot,zero,scale,ticks:ticks(model.range.min,model.range.max),series,categories:model.categories,categoryX,
       accessibilityDescription:model.accessibilityDescription||`${model.title}. ${model.series.map(s=>s.label+': '+s.values.map((v,i)=>model.categories[i]+' '+(v===null?'missing':v)).join(', ')).join('. ')}. ${model.units}. ${model.source.label}.`};
@@ -95,11 +100,21 @@
     ctx.beginPath();
     if (shape===0) ctx.arc(x,y,size,0,Math.PI*2);
     else if (shape===1) ctx.rect(x-size,y-size,2*size,2*size);
-    else {
+    else if (shape===2) {
       ctx.moveTo(x,y-size);
       ctx.lineTo(x+size,y);
       ctx.lineTo(x,y+size);
       ctx.lineTo(x-size,y);
+      ctx.closePath();
+    }
+    else {
+      const vertices=shape===3?3:shape===4?5:6;
+      for (let i=0;i<vertices;i++) {
+        const angle=i*Math.PI*2/vertices-Math.PI/2;
+        const point=[x+Math.cos(angle)*size*1.25,y+Math.sin(angle)*size*1.25];
+        if (i) ctx.lineTo(...point);
+        else ctx.moveTo(...point);
+      }
       ctx.closePath();
     }
     ctx.fill();
@@ -114,7 +129,7 @@
     ctx.clip();
     ctx.strokeStyle=ink;
     ctx.fillStyle=ink;
-    ctx.globalAlpha=.65;
+    ctx.globalAlpha*=.65;
     ctx.lineWidth=2;
     const step=Math.max(4,Math.min(12,w/3));
     ctx.beginPath();
@@ -124,26 +139,52 @@
         ctx.lineTo(start+h,y);
       }
       ctx.stroke();
-    } else {
+    } else if (pattern==='dot') {
       for (let row=y+step/2;row<y+h;row+=step) for (let col=x+step/2;col<x+w;col+=step) {
         ctx.moveTo(col+1,row);
         ctx.arc(col,row,1,0,Math.PI*2);
       }
       ctx.fill();
+    } else {
+      if (pattern!=='vertical') for (let row=y+step/2;row<y+h;row+=step) {
+        ctx.moveTo(x,row);
+        ctx.lineTo(x+w,row);
+      }
+      if (pattern!=='horizontal') for (let col=x+step/2;col<x+w;col+=step) {
+        ctx.moveTo(col,y);
+        ctx.lineTo(col,y+h);
+      }
+      ctx.stroke();
     }
     ctx.restore();
   }
 
-  function paint(ctx,model,box,progress,palette,reduced=false){
+  function fitText(ctx,value,width) {
+    const chars=Array.from(String(value));
+    if (ctx.measureText(value).width<=width) return String(value);
+    const ellipsis='…';
+    if (ctx.measureText(ellipsis).width>width) return '';
+    while (chars.length&&ctx.measureText(chars.join('')+ellipsis).width>width) chars.pop();
+    return chars.join('').trimEnd()+ellipsis;
+  }
+
+  const annotations={
+    en:['× Missing observation','Illustrative','Truncated baseline'],
+    es:['× Observación ausente','Ilustrativo','Línea base truncada'],
+    da:['× Manglende observation','Illustrativt','Afkortet grundlinje']
+  };
+
+  function paint(ctx,model,box,progress,palette,reduced=false,locale='en'){
     const result=geometry(model,box.width,box.height); if(!result.ok) return result;
     const {plot}=result;
+    const [missingText,illustrativeText,truncatedText]=annotations[locale]??annotations.en;
     const p=reduced?1:Math.max(0,Math.min(1,progress));
     const unit=Math.min(box.width,box.height);
     const font=Math.max(11,unit*.029);
     const colors=[palette.accent,'#77aaf2','#efc96c','#e47f70','#a9d49b','#c7a1ef'];
     const bar=model.type==='bar';
-    const patternIndex=pattern=>['solid','stripe','dot'].indexOf(pattern);
-    const dashes=[[],[8,5],[2,5]];
+    const patternIndex=pattern=>PATTERNS.indexOf(pattern);
+    const dashes=[[],[8,5],[2,5],[12,4,2,4],[4,4],[14,6]];
     const show=(index,si)=>{
       if (model.reveal==='category') return Math.max(0,Math.min(1,p*model.categories.length-index));
       if (model.reveal==='series') return Math.max(0,Math.min(1,p*result.series.length-si));
@@ -164,40 +205,54 @@
       ctx.lineTo(plot.x+plot.width,y);
       ctx.stroke();
       ctx.globalAlpha=1;
-      ctx.fillText(String(tick),plot.x-6,y,plot.x-8);
+      ctx.fillText(fitText(ctx,String(tick),plot.x-8),plot.x-6,y);
     }
     result.series.forEach((series,si)=>{
       const shape=patternIndex(series.pattern);
       ctx.strokeStyle=ctx.fillStyle=colors[si];
       ctx.lineWidth=Math.max(2,unit*.005);
+      for (const point of series.points) {
+        if (!point.missing||show(point.index,si)<=0) continue;
+        ctx.save();
+        ctx.globalAlpha=show(point.index,si);
+        ctx.textAlign='center';
+        ctx.fillStyle=palette.ink;
+        const lane=series.points.find(value=>value.width)?.width??font*1.2;
+        const x=point.x+(si-(result.series.length-1)/2)*lane;
+        ctx.fillText('×',x,result.zero-font*.75);
+        ctx.restore();
+      }
       if (bar) {
         series.points.forEach(point=>{
-          if (point.missing) return;
-          const y=point.baseY+(point.y-point.baseY)*show(point.index,si);
-          barPattern(ctx,point.x-point.width/2,Math.min(y,point.baseY),point.width,Math.abs(point.baseY-y),series.pattern,palette.background);
+          const alpha=show(point.index,si);
+          if (point.missing||alpha<=0) return;
+          ctx.globalAlpha=alpha;
+          barPattern(ctx,point.x-point.width/2,Math.min(point.y,point.baseY),point.width,Math.abs(point.baseY-point.y),series.pattern,palette.background);
         });
       } else {
         ctx.setLineDash(dashes[shape]);
         for (const segment of series.segments) {
-          const points=segment.filter(point=>show(point.index,si)>0);
-          if (!points.length) continue;
-          const alpha=Math.min(...points.map(point=>show(point.index,si)));
-          const trace=()=>{
+          for (let index=1;index<segment.length;index++) {
+            const a=segment[index-1],b=segment[index];
+            const alpha=Math.min(show(a.index,si),show(b.index,si));
+            if (alpha<=0) continue;
+            if (model.type==='area') {
+              ctx.beginPath();
+              ctx.moveTo(a.x,result.zero);
+              ctx.lineTo(a.x,a.y);
+              ctx.lineTo(b.x,b.y);
+              ctx.lineTo(b.x,result.zero);
+              ctx.closePath();
+              ctx.globalAlpha=.18*alpha;
+              ctx.fill();
+            }
             ctx.beginPath();
-            points.forEach((point,i)=>i?ctx.lineTo(point.x,point.y):ctx.moveTo(point.x,point.y));
-          };
-          if (model.type==='area'&&points.length>1) {
-            trace();
-            ctx.lineTo(points.at(-1).x,result.zero);
-            ctx.lineTo(points[0].x,result.zero);
-            ctx.closePath();
-            ctx.globalAlpha=.18*alpha;
-            ctx.fill();
+            ctx.moveTo(a.x,a.y);
+            ctx.lineTo(b.x,b.y);
+            ctx.globalAlpha=alpha;
+            ctx.stroke();
           }
-          trace();
-          ctx.globalAlpha=alpha;
-          ctx.stroke();
-          for (const point of points) {
+          for (const point of segment) {
             ctx.globalAlpha=show(point.index,si);
             marker(ctx,point.x,point.y,Math.max(3,unit*.009),shape);
           }
@@ -228,12 +283,14 @@
     }
     ctx.textAlign='left';
     ctx.font=`700 ${font*1.38}px "DejaVu Sans",sans-serif`;
-    ctx.fillText(model.title,plot.x,box.height*.07,plot.width);
+    ctx.fillText(fitText(ctx,model.title,plot.width),plot.x,box.height*.07);
     ctx.font=`500 ${font*.9}px "DejaVu Sans",sans-serif`;
-    const source=model.source.classification==='illustrative'?`Illustrative · ${model.source.label}`:model.source.label;
-    ctx.fillText(`${model.units} · ${source}`,plot.x,box.height*.79,plot.width);
-    const truncated=bar&&(model.range.min>0||model.range.max<0);
-    if (truncated) ctx.fillText(`Truncated baseline · ${model.range.justification}`,plot.x,box.height*.84,plot.width);
+    const hasMissing=result.series.some(series=>series.points.some(point=>point.missing));
+    if (hasMissing) ctx.fillText(fitText(ctx,missingText,plot.width),plot.x,box.height*.74);
+    const source=model.source.classification==='illustrative'?`${illustrativeText} · ${model.source.label}`:model.source.label;
+    ctx.fillText(fitText(ctx,`${model.units} · ${source}`,plot.width),plot.x,box.height*.79);
+    const truncated=(bar||model.type==='area')&&(model.range.min>0||model.range.max<0);
+    if (truncated) ctx.fillText(fitText(ctx,`${truncatedText} · ${model.range.justification}`,plot.width),plot.x,box.height*.84);
     if (result.series.length>1) {
       const columns=Math.min(3,result.series.length);
       result.series.forEach((series,si)=>{
@@ -253,11 +310,11 @@
           marker(ctx,x+font*.75,y,3,shape);
         }
         ctx.fillStyle=palette.ink;
-        ctx.fillText(series.label,x+font*1.9,y,Math.max(1,width-font*2.2));
+        ctx.fillText(fitText(ctx,series.label,Math.max(1,width-font*2.2)),x+font*1.9,y);
       });
     }
     ctx.restore();return result;
   }
-  root.StudioChartComponents={TYPES,CLASSIFICATIONS,LIMITS,validation,validate,ticks,geometry,paint};
+  root.StudioChartComponents={TYPES,PATTERNS,CLASSIFICATIONS,LIMITS,validation,validate,ticks,geometry,fitText,paint};
   if(typeof module!=='undefined') module.exports=root.StudioChartComponents;
 })(typeof window!=='undefined'?window:globalThis);

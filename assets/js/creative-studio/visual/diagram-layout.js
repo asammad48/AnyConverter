@@ -161,7 +161,7 @@
     }).filter(()=>durationFrames>1);
     const focus=result.overviewFocus&&settle>18?result.nodes.filter((_,index)=>index%Math.ceil(result.nodes.length/4)===0).map(node=>node.id):undefined;
     return {ok:true,scene:{version:1,objective:result.accessibilityDescription.slice(0,180),intent:model.type,
-      replaceVisual:true,objects,links,stageAspect:result.stageAspect,
+      replaceVisual:true,stepIndicator:true,objects,links,stageAspect:result.stageAspect,
       ...(focus?{focusSequence:{targets:focus,start:settle,end:durationFrames-1}}:{})}};
   }
 

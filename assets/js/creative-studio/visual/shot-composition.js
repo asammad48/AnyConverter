@@ -104,7 +104,7 @@
     if (data.chart) {
       const stage = root.StudioSceneActions.stageBox(width,height,data.chart);
       const progress = Math.max(0,Math.min(1,frame/Math.max(1,shot.durationFrames*.72)));
-      const result = root.StudioChartComponents?.paint(ctx,data.chart,stage,progress,palette,options.reducedMotionPreview);
+      const result = root.StudioChartComponents?.paint(ctx,data.chart,stage,progress,palette,options.reducedMotionPreview,options.locale);
       if (result && !result.ok) resolved.warnings.push(...result.errors.map(type=>({type,roles:['chart']})));
     }
     const replacesVisual = Boolean(scene?.replaceVisual || data.chart);
@@ -153,6 +153,7 @@
           const typeScale = unit * 720 / 1080 * (direction && aspect === '9:16' ? 1.14 : 1);
           const cue = { ...root.StudioKineticType.cue(type, track, shot.durationFrames, 310), content: node.value, singleLine: node.id === 'value' };
           if (!type) Object.assign(cue, { size: Math.max(22, node.size) * 1.5, weight: node.size >= 45 ? 700 : 400, lineHeight: 1.12 });
+          if (scene?.stageMode==='illustration'&&node.id==='title'&&!type) cue.size=Math.min(cue.size,52);
           if (!type && direction && !isCaption) cue.family = direction.family;
           if (options.reducedMotionPreview) cue.effect = 'none';
           const box = { x: x + 6 * unit, y, width: w - 12 * unit, height: h };

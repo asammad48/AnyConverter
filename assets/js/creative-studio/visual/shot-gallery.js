@@ -166,6 +166,40 @@
     ,"baselineReason": ["Baseline disclosure", "Justificación de la línea base", "Begrundelse for afkortet akse"]
     ,"chart.invalidReveal": ["Invalid chart reveal order", "Orden de aparición incorrecto", "Ugyldig visningsrækkefølge"]
     ,"diagram.invalidOverview": ["Invalid overview setting", "Configuración de vista general no válida", "Ugyldig oversigtsindstilling"]
+    ,'option.flowchart': ["Flowchart", "Diagrama de flujo", "Rutediagram"]
+    ,'option.process': ["Process", "Proceso", "Proces"]
+    ,'option.comparison': ["Comparison", "Comparación", "Sammenligning"]
+    ,'option.concept-map': ["Concept map", "Mapa conceptual", "Begrebskort"]
+    ,'option.timeline': ["Timeline", "Cronología", "Tidslinje"]
+    ,'option.branch': ["Branch", "Bifurcación", "Forgrening"]
+    ,'option.merge': ["Merge", "Convergencia", "Sammenløb"]
+    ,'option.grouped': ["Grouped", "Agrupado", "Grupperet"]
+    ,'option.horizontal': ["Horizontal", "Horizontal", "Vandret"]
+    ,'option.vertical': ["Vertical", "Vertical", "Lodret"]
+    ,'option.cards': ["Cards", "Tarjetas", "Kort"]
+    ,'option.minimal': ["Minimal", "Minimalista", "Minimalistisk"]
+    ,'option.technical': ["Technical", "Técnico", "Teknisk"]
+    ,'option.auto': ["Automatic", "Automático", "Automatisk"]
+    ,'option.direct': ["Direct", "Directo", "Direkte"]
+    ,'option.orthogonal': ["Orthogonal", "Ortogonal", "Retvinklet"]
+    ,'option.center': ["Centre", "Centro", "Midte"]
+    ,'option.top': ["Top", "Arriba", "Top"]
+    ,'option.bottom': ["Bottom", "Abajo", "Bund"]
+    ,'option.left': ["Left", "Izquierda", "Venstre"]
+    ,'option.right': ["Right", "Derecha", "Højre"]
+    ,'option.reach': ["Reach", "Alcance", "Rækkevidde"]
+    ,'option.grip': ["Grip", "Agarre", "Greb"]
+    ,'option.category': ["Category", "Categoría", "Kategori"]
+    ,'option.numeric': ["Numeric", "Numérico", "Numerisk"]
+    ,'option.bar': ["Bar", "Barras", "Søjler"]
+    ,'option.line': ["Line", "Línea", "Linje"]
+    ,'option.area': ["Area", "Área", "Areal"]
+    ,'option.series': ["Series", "Serie", "Serie"]
+    ,'option.all': ["All", "Todo", "Alle"]
+    ,'option.solid': ["Solid", "Sólido", "Ensfarvet"]
+    ,'option.stripe': ["Diagonal stripe", "Rayas diagonales", "Skrå striber"]
+    ,'option.dot': ["Dots", "Puntos", "Prikker"]
+    ,'option.cross': ["Grid", "Cuadrícula", "Gitter"]
     ,phase08Diagram: ['Animated diagram', 'Diagrama animado', 'Animeret diagram']
     ,phase08Chart: ['Animated chart', 'Gráfico animado', 'Animeret diagramgrafik']
     ,addNode: ['Add step', 'Añadir paso', 'Tilføj trin']
@@ -218,7 +252,7 @@
     ,'chart.invalidSeries': ['A data series is invalid or does not match the categories', 'Una serie no es válida o no coincide con las categorías', 'En dataserie er ugyldig eller matcher ikke kategorierne']
     ,'chart.invalidRange': ['Axis minimum must be below its maximum', 'El mínimo debe ser menor que el máximo', 'Akseminimum skal være mindre end maksimum']
     ,'chart.valueOutsideRange': ['A value falls outside the declared axis range', 'Un valor queda fuera del rango declarado', 'En værdi ligger uden for det angivne akseinterval']
-    ,'chart.nonzeroBaselineUndisclosed': ['Explain a nonzero bar-chart baseline', 'Explica la línea base distinta de cero', 'Forklar en søjlediagramgrundlinje, der ikke er nul']
+    ,'chart.nonzeroBaselineUndisclosed': ['Explain the truncated baseline', 'Explica la línea base truncada', 'Forklar den afkortede grundlinje']
     ,'chart.invalidSource': ['Complete the dataset source and required documentation', 'Completa la fuente y la documentación del conjunto', 'Udfyld datakilden og den krævede dokumentation']
   };
   const formats = { '16:9': [1280, 720], '9:16': [720, 1280], '1:1': [960, 960] };
@@ -420,7 +454,7 @@
         accessibilityDescription:'Five-step process diagram.'});
       if(!data.diagram){const enable=make('button','cs-btn',this.tr('phase08Diagram'));enable.type='button';enable.addEventListener('click',()=>{data.diagram=createModel();delete data.chart;this.host.replaceChildren();this.sync();app.render();});details.append(enable);return details;}
       const model=data.diagram;
-      const select=(values,value,onChange)=>{const field=make('select','cs-select');values.forEach(item=>field.add(new Option(item,item)));field.value=value;field.addEventListener('change',()=>onChange(field.value));return field;};
+      const select=(values,value,onChange)=>{const field=make('select','cs-select');values.forEach(item=>field.add(new Option(copy['option.'+item]?.[this.locale]??item,item)));field.value=value;field.addEventListener('change',()=>onChange(field.value));return field;};
       details.append(this.label(this.tr('diagramType'),select(root.StudioDiagramLayout.TYPES,model.type,value=>{model.type=value;app.render();})),
         this.label(this.tr('diagramDirection'),select(root.StudioDiagramLayout.DIRECTIONS,model.direction,value=>{model.direction=value;app.render();})),
         this.label(this.tr('diagramStyle'),select(['cards','minimal','technical'],model.style,value=>{model.style=value;app.render();})));
@@ -508,7 +542,7 @@
       if(!data.chart){const enable=make('button','cs-btn',this.tr('phase08Chart'));enable.type='button';enable.addEventListener('click',()=>{data.chart={version:1,type:'bar',title:'Monthly generation',categories:['Jan','Feb','Mar','Apr'],series:[{id:'generation',label:'Generation',values:[120,168,214,246],pattern:'solid'}],units:'kWh',range:{min:0,max:300},source:{label:'Illustrative dataset',classification:'illustrative'},style:'columns',reveal:'category'};delete data.diagram;this.host.replaceChildren();this.sync();app.render();});details.append(enable);return details;}
       const model=data.chart;
       const field=(key,value,handler,type='text')=>{const input=make('input','cs-input');input.type=type;input.value=value;input.addEventListener('input',()=>handler(input.value));details.append(this.label(this.tr(key),input));return input;};
-      const select=(key,values,value,handler)=>{const input=make('select','cs-select');values.forEach(([label,value])=>input.add(new Option(label,value)));input.value=value;input.addEventListener('change',()=>handler(input.value));details.append(this.label(this.tr(key),input));};
+      const select=(key,values,value,handler)=>{const input=make('select','cs-select');values.forEach(([label,value])=>input.add(new Option(['documented','illustrative'].includes(value)?label:this.tr('option.'+value),value)));input.value=value;input.addEventListener('change',()=>handler(input.value));details.append(this.label(this.tr(key),input));};
       field('chartTitle',model.title,value=>{model.title=value;app.render();});
       select('axisType',[['Category','category'],['Numeric','numeric']],model.axisType||'category',value=>{
         model.axisType=value;
@@ -524,10 +558,10 @@
       select('chartReveal',[['Category','category'],['Series','series'],['All','all']],model.reveal||'all',value=>{model.reveal=value;app.render();});
       model.series.forEach((series,index)=>{
         field('seriesLabel',series.label,value=>{series.label=value;app.render();});
-        select('seriesPattern',[['Solid','solid'],['Stripe','stripe'],['Dot','dot']],series.pattern||['solid','stripe','dot'][index%3],value=>{series.pattern=value;app.render();});
+        select('seriesPattern',root.StudioChartComponents.PATTERNS.map(pattern=>[pattern,pattern]),series.pattern||root.StudioChartComponents.PATTERNS[index],value=>{series.pattern=value;app.render();});
         field('values',series.values.map(value=>value===null?'':value).join(', '),value=>{const parts=value.split(',');if(parts.length===model.categories.length){series.values=parts.map(part=>part.trim()===''?null:Number(part));app.render();}});
         if(model.series.length>1){const remove=make('button','cs-btn',this.tr('removeSeries'));remove.type='button';remove.addEventListener('click',()=>{model.series.splice(index,1);this.host.replaceChildren();this.sync();app.render();});details.append(remove);}});
-      const add=make('button','cs-btn',this.tr('addSeries'));add.type='button';add.disabled=model.series.length>=6;add.addEventListener('click',()=>{let n=1;while(model.series.some(series=>series.id==='series-'+n))n++;model.series.push({id:'series-'+n,label:'Series '+n,values:model.categories.map(()=>0),pattern:['solid','stripe','dot'][model.series.length%3]});this.host.replaceChildren();this.sync();app.render();});details.append(add);
+      const add=make('button','cs-btn',this.tr('addSeries'));add.type='button';add.disabled=model.series.length>=6;add.addEventListener('click',()=>{let n=1;while(model.series.some(series=>series.id==='series-'+n))n++;model.series.push({id:'series-'+n,label:'Series '+n,values:model.categories.map(()=>0),pattern:root.StudioChartComponents.PATTERNS[model.series.length]});this.host.replaceChildren();this.sync();app.render();});details.append(add);
       field('sourceLabel',model.source.label,value=>{model.source.label=value;app.render();});
       select('sourceClass',[[this.tr('documented'),'documented'],[this.tr('illustrative'),'illustrative']],model.source.classification,value=>{model.source.classification=value;app.render();});
       field('sourceUrlP8',model.source.url||'',value=>{if(value)model.source.url=value;else delete model.source.url;app.render();},'url');field('retrievalDate',model.source.retrievalDate||'',value=>{if(value)model.source.retrievalDate=value;else delete model.source.retrievalDate;app.render();},'date');field('licenseP8',model.source.license||'',value=>{if(value)model.source.license=value;else delete model.source.license;app.render();});
