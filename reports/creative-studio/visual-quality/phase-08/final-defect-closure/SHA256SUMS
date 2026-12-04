@@ -156,7 +156,6 @@ ef8f6889ced6ca10c40c5b699b716b6233b129ed64e3f2fedb7ca74561b7ceb5  ./parity/9x16-
 3770ddc0cf31a67c303d452d09260005ca6b9612cb8471a856c9a57415ef9b45  ./parity/9x16-f810-preview.png
 09b55b01acbe9ab5e545bcb0baec3c1dfe479e721c56cc00f0ebbb9d4646522e  ./parity/results.json
 fbbcdc3e51861553496bfaad8cfe81ca0dbf05bce02d519936ac642c834e5c73  ./production/browser-authoring.json
-76e654d71a02d7ec690ff6cd5ff629a6c7ada79cef7db0f4d0be2295d436ba91  ./production/localhost-trace.zip
 a711a32840f41ef667210a93f9a9fd03bb5fce6aa6cd9cd8655713152a1b8740  ./production/solar-16x9-editor.png
 6f47b56441b233213c5851ba1e70d8d397847b7267c50fabca31975a7931bd20  ./production/solar-16x9.acstudio
 5a63f6de6ef7b07ecde0eec82c8f1e5118e3ce96d897467617c9efa16b6ef3dc  ./production/solar-16x9.webm
@@ -185,7 +184,6 @@ c695a024ebbe8264d5b03972bd0a70a1c355faf59c100c1410a97fdab4b1224b  ./verification
 af301ae7eea837664961efab938f976e9fc9c113a679b4902b88b79f216af4c1  ./verification/examples.log
 d685e23295a8762f4a263431c4ab08f09ece24f4bd04691c94e2177bd94b3308  ./verification/historical-phase08-diagnostics.log
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./verification/isolated-asset-factory.log
-dfdb9f9d52886cb5ab682c20291fb107342e52957309d1b2df51aaa70b650c47  ./verification/isolated-asset-factory/asset-factory-trace.zip
 f473ff482c68d623821b5e8c2e69adb9755a41ef1aabfe94089ab1fd212274e1  ./verification/isolated-asset-factory/journey.json
 b49e41515d2a1843aac23ce2c352cd1f66f5f7ecdab680e2860f0e359f391277  ./verification/isolated-asset-factory/offline-editor.png
 2e217688d7eca66ee670f6b188c66d07ef323c1d3cc36ab16a9051ed82bc71aa  ./verification/isolated-asset-factory/password-safety.acstudio
