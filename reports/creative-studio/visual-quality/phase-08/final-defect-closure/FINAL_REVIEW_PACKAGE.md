@@ -2,7 +2,7 @@
 
 Status: **NOT PASSED**. Engineering is frozen. No implementation-agent score is assigned.
 
-Published source revisions currently under review are implementation `64b564cf`, evidence `e7f81268`, manifest correction `bc707f49`, with remote tip `bc707f4909f4e02e3729aaae28c007fda7c309b3`. This verification update is local until its controlled evidence commit is published.
+Published source revisions currently under review are implementation `64b564cf`, prior evidence `e7f81268`, manifest correction `bc707f49`, and stability verification evidence `c97cf26a`. The expected pre-publication tip was `bc707f4909f4e02e3729aaae28c007fda7c309b3`.
 
 ## Films and editable projects
 
