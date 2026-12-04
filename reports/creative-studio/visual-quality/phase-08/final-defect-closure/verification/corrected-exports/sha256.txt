@@ -1,0 +1,4 @@
+b7bcb71c60d313271a7e5af8957c12cd4c783a1f902a83f9bee333d5d550bdb9  reports/creative-studio/visual-quality/phase-08/final-defect-closure/verification/corrected-exports/60s/solar-repeat-1.webm
+b7bcb71c60d313271a7e5af8957c12cd4c783a1f902a83f9bee333d5d550bdb9  reports/creative-studio/visual-quality/phase-08/final-defect-closure/verification/corrected-exports/60s/solar-repeat-2.webm
+60afd3bd01c611b0075565cf214355c89dd0cb2dc40768e8a6eaf0e348d2afbc  reports/creative-studio/visual-quality/phase-08/final-defect-closure/verification/corrected-exports/180s/solar-repeat-1.webm
+60afd3bd01c611b0075565cf214355c89dd0cb2dc40768e8a6eaf0e348d2afbc  reports/creative-studio/visual-quality/phase-08/final-defect-closure/verification/corrected-exports/180s/solar-repeat-2.webm

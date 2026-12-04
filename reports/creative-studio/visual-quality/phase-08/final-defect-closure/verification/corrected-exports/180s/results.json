@@ -1,0 +1,27 @@
+{
+  "repeats": 2,
+  "results": [
+    {
+      "repeat": 1,
+      "elapsedMs": 38849,
+      "bytes": 19004762,
+      "frames": 5400,
+      "export": {
+        "success": true,
+        "frameAccurate": true,
+        "mimeType": "video/webm;codecs=vp8"
+      }
+    },
+    {
+      "repeat": 2,
+      "elapsedMs": 42000,
+      "bytes": 19004762,
+      "frames": 5400,
+      "export": {
+        "success": true,
+        "frameAccurate": true,
+        "mimeType": "video/webm;codecs=vp8"
+      }
+    }
+  ]
+}
