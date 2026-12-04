@@ -1,0 +1,48 @@
+{
+  "results": [
+    {
+      "seconds": 60,
+      "elapsedMs": 13812,
+      "bytes": 6555493,
+      "frames": 1800,
+      "export": {
+        "success": true,
+        "frameAccurate": true,
+        "mimeType": "video/webm;codecs=vp8"
+      }
+    },
+    {
+      "seconds": 180,
+      "elapsedMs": 43614,
+      "bytes": 19014530,
+      "frames": 5400,
+      "export": {
+        "success": true,
+        "frameAccurate": true,
+        "mimeType": "video/webm;codecs=vp8"
+      }
+    },
+    {
+      "seconds": 300,
+      "elapsedMs": 70870,
+      "bytes": 31108766,
+      "frames": 9000,
+      "export": {
+        "success": true,
+        "frameAccurate": true,
+        "mimeType": "video/webm;codecs=vp8"
+      }
+    },
+    {
+      "seconds": 600,
+      "elapsedMs": 141466,
+      "bytes": 62067607,
+      "frames": 18000,
+      "export": {
+        "success": true,
+        "frameAccurate": true,
+        "mimeType": "video/webm;codecs=vp8"
+      }
+    }
+  ]
+}

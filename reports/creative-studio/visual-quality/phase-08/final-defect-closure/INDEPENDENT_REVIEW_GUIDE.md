@@ -2,7 +2,7 @@
 
 Status is **NOT PASSED**. Do not assign a score until a qualified reviewer watches the exact media at normal speed with audible audio.
 
-Implementation revision under review is the working-tree correction based on `92d0ab052952e5b633fec2560fe0169cef5f9a75`. The implementation commit and evidence commit will be recorded here after publication. Evidence is indexed in [EVIDENCE_INDEX.md](EVIDENCE_INDEX.md).
+Exact published revisions are implementation `64b564cf`, evidence `e7f81268`, and manifest correction `bc707f49`. The verified remote tip is `bc707f4909f4e02e3729aaae28c007fda7c309b3`. Evidence is indexed in [EVIDENCE_INDEX.md](EVIDENCE_INDEX.md).
 
 Review the three solar masters, the edited scene-3 export, induction, assembly, circulation, network, warehouse, financial and Last Light. Use the timestamped native-frame locations in the evidence index and continuous playback for narrative, motion and audio.
 
