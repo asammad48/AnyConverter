@@ -21,36 +21,58 @@ async function openDetails(page,selector){
   for (const [engine,launcher,options,route,summary,missing] of cases) {
     const browser=await launcher.launch(options);
     try {
-      const page=await browser.newPage({viewport:{width:1400,height:950}});
-      await page.goto(origin+route);
-      await page.waitForFunction(()=>app?.initialized);
-      await page.locator('#cs-file-input').setInputFiles(fixture);
-      await page.waitForFunction(()=>app.lastOpenedUnpack&&app.project.shots[0].customData.gallery.chart);
-      await openDetails(page,'#cs-shot-gallery-editor');
-      await openDetails(page,'[data-phase08-chart]');
-      const control=page.locator('[data-phase08-chart] details summary',{hasText:summary});
-      assert.equal(await control.count(),1);
-      await control.focus();
-      await page.keyboard.press('Enter');
-      const table=page.locator('[data-phase08-chart]').getByRole('table');
-      assert.ok(await table.isVisible());
-      assert.equal(await table.getByRole('columnheader').count(),7);
-      assert.equal(await table.getByRole('rowheader').count(),4);
-      assert.equal(await table.getByRole('cell',{name:missing,exact:true}).count(),1);
-      const text=await control.locator('..').textContent();
-      assert.match(text,/USD thousands/);
-      assert.match(text,/Synthetic example/);
-      const title=page.locator('[data-phase08-chart] input').first();
-      await title.focus();
-      await page.keyboard.press('End');
-      await page.keyboard.type(' 2026');
-      assert.match(await page.evaluate(()=>app.project.shots[0].customData.gallery.chart.title),/2026$/);
-      await page.keyboard.press('Tab');
-      const nextType=await page.evaluate(()=>document.activeElement.tagName);
-      assert.equal(nextType,'SELECT');
-      results.push({engine,version:browser.version(),route,keyboardTitleEdit:true,nextType,tableHeaders:7,observationRows:4,missing});
+      const widths=process.env.PHASE08_ACCESS_ALL_VIEWPORTS==='1'?[1400,768,375]:[1400];
+      for(const width of widths) {
+        const viewport={width,height:width===375?812:950};
+        const page=await browser.newPage({viewport});
+        const pageErrors=[],consoleErrors=[];
+        page.on('pageerror',error=>pageErrors.push(error.message));
+        page.on('console',message=>{if(message.type()==='error')consoleErrors.push(message.text());});
+        await page.goto(origin+route,{waitUntil:'domcontentloaded'});
+        await page.waitForFunction(()=>app?.initialized);
+        await page.locator('#cs-file-input').setInputFiles(fixture);
+        await page.waitForFunction(()=>app.lastOpenedUnpack&&app.project.shots[0].customData.gallery.chart);
+        const mobileInspector=page.locator('#cs-btn-mobile-inspector');
+        if (await mobileInspector.isVisible()) {
+          await mobileInspector.focus();
+          await page.keyboard.press('Enter');
+        }
+        await openDetails(page,'#cs-shot-gallery-editor');
+        await openDetails(page,'[data-phase08-chart]');
+        const control=page.locator('[data-phase08-chart] details summary',{hasText:summary});
+        assert.equal(await control.count(),1);
+        await control.focus();
+        await page.keyboard.press('Enter');
+        const observationRegion=page.locator('[data-phase08-chart]').getByRole('region');
+        await page.keyboard.press('Tab');
+        assert.ok(await observationRegion.evaluate(element=>document.activeElement===element));
+        const table=observationRegion.getByRole('table');
+        assert.ok(await table.isVisible());
+        assert.equal(await table.getByRole('columnheader').count(),7);
+        assert.equal(await table.getByRole('rowheader').count(),4);
+        assert.equal(await table.getByRole('cell',{name:missing,exact:true}).count(),1);
+        const model=await page.evaluate(()=>app.project.shots[0].customData.gallery.chart);
+        assert.equal(await table.locator('caption').textContent(),model.title);
+        const text=await control.locator('..').textContent();
+        assert.match(text,/USD thousands/);
+        assert.match(text,/Synthetic example/);
+        assert.ok(text.includes(model.range.min+' → '+model.range.max));
+        if (model.accessibilityDescription) assert.ok(text.includes(model.accessibilityDescription));
+        const title=page.locator('[data-phase08-chart] input').first();
+        await title.focus();
+        await page.keyboard.press('End');
+        await page.keyboard.type(' 2026');
+        assert.match(await page.evaluate(()=>app.project.shots[0].customData.gallery.chart.title),/2026$/);
+        assert.equal(await table.locator('caption').textContent(),model.title+' 2026');
+        await page.keyboard.press('Tab');
+        const nextType=await page.evaluate(()=>document.activeElement.tagName);
+        assert.equal(nextType,'SELECT');
+        results.push({engine,version:browser.version(),route,viewport,keyboardTitleEdit:true,nextType,tableCaption:true,tableHeaders:7,observationRows:4,missing,pageErrors,consoleErrors});
+        await page.close();
+        assert.deepEqual(pageErrors,[]);
+        await fs.writeFile(process.argv[2],JSON.stringify(results,null,2)+'\n');
+      }
     }finally{await browser.close();}
   }
-  await fs.writeFile(process.argv[2],JSON.stringify(results,null,2)+'\n');
   console.log(results.length+' keyboard and semantic table workflows passed');
 })().catch(error=>{console.error(error);process.exitCode=1;});

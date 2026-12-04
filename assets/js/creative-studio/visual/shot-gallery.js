@@ -144,7 +144,7 @@
     depth: ['Layer depth', 'Profundidad', 'Lagdybde'],
     fallback: ['Use illustration', 'Usar ilustración', 'Brug illustration'],
     modelError: ['Use a self-contained, static untextured glTF or GLB under 12 MiB, or import pre-rendered PNG poses.', 'Usa glTF o GLB autónomo, estático y sin textura de menos de 12 MiB, o importa poses PNG prerenderizadas.', 'Brug en selvstændig, statisk glTF eller GLB uden tekstur under 12 MiB, eller importer forhåndsgengivne PNG-poser.'],
-    fileError: ['Choose a PNG, JPEG, WebP or safe SVG (up to 15 MiB), or re-encode footage as H.264 MP4 or VP8 WebM (up to 48 MiB).', 'Elige PNG, JPEG, WebP o SVG seguro (hasta 15 MiB), o convierte el vídeo a MP4 H.264 o WebM VP8 (hasta 48 MiB).', 'Vælg PNG, JPEG, WebP eller sikker SVG (op til 15 MiB), eller konvertér videoen til H.264 MP4 eller VP8 WebM (op til 48 MiB).'],
+    fileError: ['Choose a PNG, JPEG or WebP (up to 15 MiB), a safe SVG (up to 1 MiB), or footage encoded as H.264 MP4 or VP8 WebM (up to 48 MiB).', 'Elige PNG, JPEG o WebP (hasta 15 MiB), SVG seguro (hasta 1 MiB) o vídeo codificado como MP4 H.264 o WebM VP8 (hasta 48 MiB).', 'Vælg PNG, JPEG eller WebP (op til 15 MiB), sikker SVG (op til 1 MiB) eller video kodet som H.264 MP4 eller VP8 WebM (op til 48 MiB).'],
     remove: ['Remove this shot', 'Eliminar este plano', 'Fjern dette klip'],
     chirp: ['Reaction chirp', 'Gorjeo de reacción', 'Reaktionskvidder'],
     revealSound: ['Reveal cue', 'Sonido de revelación', 'Afsløringslyd'],
@@ -164,6 +164,7 @@
     ,"seriesPattern": ["Series pattern", "Patrón de serie", "Seriemønster"]
     ,"chartReveal": ["Chart reveal order", "Orden de aparición", "Visningsrækkefølge"]
     ,"baselineReason": ["Baseline disclosure", "Justificación de la línea base", "Begrundelse for afkortet akse"]
+    ,"chartDescription": ["Chart description", "Descripción del gráfico", "Diagrambeskrivelse"]
     ,"chart.invalidReveal": ["Invalid chart reveal order", "Orden de aparición incorrecto", "Ugyldig visningsrækkefølge"]
     ,"diagram.invalidOverview": ["Invalid overview setting", "Configuración de vista general no válida", "Ugyldig oversigtsindstilling"]
     ,'option.flowchart': ["Flowchart", "Diagrama de flujo", "Rutediagram"]
@@ -203,7 +204,10 @@
     ,phase08Diagram: ['Animated diagram', 'Diagrama animado', 'Animeret diagram']
     ,phase08Chart: ['Animated chart', 'Gráfico animado', 'Animeret diagramgrafik']
     ,addNode: ['Add step', 'Añadir paso', 'Tilføj trin']
+    ,stepLabel: ['Step label', 'Etiqueta del paso', 'Trinlabel']
+    ,newStep: ['New step', 'Nuevo paso', 'Nyt trin']
     ,addRelationship: ['Add relationship', 'Añadir relación', 'Tilføj relation']
+    ,removeRelationship: ['Remove relationship', 'Eliminar relación', 'Fjern relation']
     ,removeNode: ['Remove step', 'Eliminar paso', 'Fjern trin']
     ,moveUp: ['Move earlier', 'Mover antes', 'Flyt tidligere']
     ,moveDown: ['Move later', 'Mover después', 'Flyt senere']
@@ -292,6 +296,11 @@
       const label = make('label', 'cs-gallery-field', text);
       label.append(input);
       return label;
+    }
+
+    syncReducedMotion() {
+      const reduced = this.host?.querySelector('[data-diagram-reduced-motion]');
+      if (reduced) reduced.checked = this.app.motionEditor.reduced;
     }
 
     open(launcher) {
@@ -433,7 +442,7 @@
       this.committed = true;
       this.dialog.close();
       this.host.open = true;
-      if (matchMedia('(max-width: 1024px)').matches) app.dom.sidebarRight?.classList.add('mobile-open');
+      if (matchMedia('(max-width: 1024px)').matches) app.setMobileInspector(true);
       this.host.querySelector('summary')?.focus();
     }
 
@@ -447,11 +456,16 @@
     phase08Diagram(shot,data){
       const app=this.app, details=make('details');
       details.dataset.phase08Diagram=''; details.append(make('summary','',this.tr('phase08Diagram')));
+      const initialLabels=[
+        ['Collect','Check','Convert','Review','Deliver'],
+        ['Recopilar','Comprobar','Convertir','Revisar','Entregar'],
+        ['Indsaml','Kontrollér','Konvertér','Gennemgå','Levér']
+      ][this.locale];
       const createModel=()=>({version:1,type:'process',direction:'horizontal',style:'cards',overviewFocus:true,
-        nodes:['Collect','Check','Convert','Review','Deliver'].map((label,index)=>({id:'step-'+(index+1),label,role:index===0?'source':index===4?'result':'step'})),
+        nodes:initialLabels.map((label,index)=>({id:'step-'+(index+1),label,role:index===0?'source':index===4?'result':'step'})),
         edges:[1,2,3,4].map(index=>({id:'edge-'+index,from:'step-'+index,to:'step-'+(index+1),route:'orthogonal'})),
         revealOrder:['step-1','edge-1','step-2','edge-2','step-3','edge-3','step-4','edge-4','step-5'],
-        accessibilityDescription:'Five-step process diagram.'});
+        accessibilityDescription:['Five-step process diagram.','Diagrama de proceso de cinco pasos.','Procesdiagram med fem trin.'][this.locale]});
       if(!data.diagram){const enable=make('button','cs-btn',this.tr('phase08Diagram'));enable.type='button';enable.addEventListener('click',()=>{data.diagram=createModel();delete data.chart;this.host.replaceChildren();this.sync();app.render();});details.append(enable);return details;}
       const model=data.diagram;
       const select=(values,value,onChange)=>{const field=make('select','cs-select');values.forEach(item=>field.add(new Option(copy['option.'+item]?.[this.locale]??item,item)));field.value=value;field.addEventListener('change',()=>onChange(field.value));return field;};
@@ -484,17 +498,26 @@
       });
       details.append(this.label(this.tr('diagramGroups'),groups));
       const rows=make('div','cs-phase08-rows');
+      const endpointOptions=new Map(model.nodes.map(node=>[node.id,[]]));
+      const nodeOptionLabel=(node,index)=>`${index+1}. ${node.label || node.id}`;
       const refreshReveal=()=>{model.revealOrder=model.nodes.flatMap(node=>[node.id,...model.edges.filter(edge=>edge.to===node.id).map(edge=>edge.id)]);};
       model.nodes.forEach((node,index)=>{
         const row=make('div','cs-gallery-controls'); const input=make('input','cs-input');input.value=node.label;input.maxLength=96;
-        input.addEventListener('input',()=>{node.label=input.value.slice(0,96);app.render();});
-        const symbol=make('select','cs-select');symbol.setAttribute('aria-label',this.tr('visual'));symbol.add(new Option(this.tr('none'),''));
+        input.addEventListener('input',()=>{
+          node.label=input.value.slice(0,96);
+          endpointOptions.get(node.id).forEach(option=>{option.textContent=nodeOptionLabel(node,index);});
+          app.render();
+        });
+        const symbol=make('select','cs-select');symbol.add(new Option(this.tr('none'),''));
         root.StudioProceduralCatalog.entries.filter(entry=>entry.category==='education'||entry.category==='business').forEach(entry=>symbol.add(new Option(entry.label[this.locale],entry.id)));
         symbol.value=node.symbol||'';symbol.addEventListener('change',()=>{if(symbol.value)node.symbol=symbol.value;else delete node.symbol;app.render();});
         const up=make('button','cs-btn','↑');up.type='button';up.title=this.tr('moveUp');up.disabled=index===0;up.addEventListener('click',()=>{[model.nodes[index-1],model.nodes[index]]=[model.nodes[index],model.nodes[index-1]];refreshReveal();this.host.replaceChildren();this.sync();app.render();});
         const down=make('button','cs-btn','↓');down.type='button';down.title=this.tr('moveDown');down.disabled=index===model.nodes.length-1;down.addEventListener('click',()=>{[model.nodes[index+1],model.nodes[index]]=[model.nodes[index],model.nodes[index+1]];refreshReveal();this.host.replaceChildren();this.sync();app.render();});
         const remove=make('button','cs-btn','×');remove.type='button';remove.title=this.tr('removeNode');remove.disabled=model.nodes.length<=2;remove.addEventListener('click',()=>{model.nodes.splice(index,1);model.edges=model.edges.filter(edge=>edge.from!==node.id&&edge.to!==node.id);refreshReveal();this.host.replaceChildren();this.sync();app.render();});
-        row.append(input,symbol,up,down,remove);
+        const position=index+1;
+        for (const button of [up,down,remove]) button.setAttribute('aria-label',button.title+' '+position);
+        symbol.setAttribute('aria-label',this.tr('visual')+' '+position);
+        row.append(this.label(this.tr('stepLabel')+' '+position,input),symbol,up,down,remove);
         if (model.groups?.length) {
           const group=select(['',...model.groups.map(item=>item.id)],node.group||'',value=>{
             if(value) node.group=value; else delete node.group;
@@ -507,12 +530,21 @@
         rows.append(row);
       });
       details.append(rows);
-      const add=make('button','cs-btn',this.tr('addNode'));add.type='button';add.disabled=model.nodes.length>=root.StudioDiagramLayout.LIMITS.nodes;add.addEventListener('click',()=>{let n=1;while([...model.nodes,...model.edges,...(model.groups||[])].some(node=>node.id==='step-'+n))n++;const previous=model.nodes.at(-1);const node={id:'step-'+n,label:'New step',role:'step'};model.nodes.push(node);if(previous&&model.edges.length<root.StudioDiagramLayout.LIMITS.edges)model.edges.push({id:'edge-'+crypto.randomUUID().slice(0,8),from:previous.id,to:node.id,route:'orthogonal'});refreshReveal();this.host.replaceChildren();this.sync();app.render();});
+      const add=make('button','cs-btn',this.tr('addNode'));add.type='button';add.disabled=model.nodes.length>=root.StudioDiagramLayout.LIMITS.nodes;add.addEventListener('click',()=>{let n=1;while([...model.nodes,...model.edges,...(model.groups||[])].some(node=>node.id==='step-'+n))n++;const previous=model.nodes.at(-1);const node={id:'step-'+n,label:this.tr('newStep'),role:'step'};model.nodes.push(node);if(previous&&model.edges.length<root.StudioDiagramLayout.LIMITS.edges)model.edges.push({id:'edge-'+crypto.randomUUID().slice(0,8),from:previous.id,to:node.id,route:'orthogonal'});refreshReveal();this.host.replaceChildren();this.sync();app.render();});
       details.append(add);
       const relationships=make('div','cs-phase08-relationships');
+      const endpoint=(ids,value,onChange)=>{
+        const field=select(ids,value,onChange);
+        model.nodes.forEach((node,index)=>{
+          const option=field.options[index];
+          option.textContent=nodeOptionLabel(node,index);
+          endpointOptions.get(node.id).push(option);
+        });
+        return field;
+      };
       model.edges.forEach((edge,index)=>{const row=make('div','cs-gallery-controls');const ids=model.nodes.map(node=>node.id);
-        row.append(this.label(this.tr('edgeFrom'),select(ids,edge.from,value=>{edge.from=value;app.render();})),
-          this.label(this.tr('edgeTo'),select(ids,edge.to,value=>{edge.to=value;app.render();})));
+        row.append(this.label(this.tr('edgeFrom'),endpoint(ids,edge.from,value=>{edge.from=value;app.render();})),
+          this.label(this.tr('edgeTo'),endpoint(ids,edge.to,value=>{edge.to=value;app.render();})));
         const diagram=root.StudioDiagramLayout;
         row.append(this.label(this.tr('edgeRoute'),select(diagram.ROUTES,edge.route||'auto',value=>{edge.route=value;app.render();})));
         for (const [key,title] of [['fromAnchor','startAnchor'],['toAnchor','endAnchor']]) {
@@ -521,10 +553,17 @@
             app.render();
           })));
         }
-        const remove=make('button','cs-btn','×');remove.type='button';remove.addEventListener('click',()=>{model.edges.splice(index,1);refreshReveal();this.host.replaceChildren();this.sync();app.render();});row.append(remove);relationships.append(row);});
+        const remove=make('button','cs-btn','×');remove.type='button';remove.title=this.tr('removeRelationship')+' '+(index+1);remove.setAttribute('aria-label',remove.title);remove.addEventListener('click',()=>{model.edges.splice(index,1);refreshReveal();this.host.replaceChildren();this.sync();app.render();});row.append(remove);relationships.append(row);});
       details.append(relationships);
       const addEdge=make('button','cs-btn',this.tr('addRelationship'));addEdge.type='button';addEdge.disabled=model.edges.length>=root.StudioDiagramLayout.LIMITS.edges;addEdge.addEventListener('click',()=>{model.edges.push({id:'edge-'+crypto.randomUUID().slice(0,8),from:model.nodes[0].id,to:model.nodes.at(-1).id,route:'orthogonal'});refreshReveal();this.host.replaceChildren();this.sync();app.render();});details.append(addEdge);
-      const reduced=make('input');reduced.type='checkbox';reduced.checked=Boolean(app.reducedMotionPreview);reduced.addEventListener('change',()=>{app.reducedMotionPreview=reduced.checked;app.render();});details.append(this.label(this.tr('reducedPreview'),reduced));
+      if (app.motionEditor) {
+        const reduced = make('input');
+        reduced.type = 'checkbox';
+        reduced.dataset.diagramReducedMotion = '';
+        reduced.checked = app.motionEditor.reduced;
+        reduced.addEventListener('change',()=>app.motionEditor.setReduced(reduced.checked));
+        details.append(this.label(this.tr('reducedPreview'),reduced));
+      }
       const feedback=make('p','cs-gallery-status');feedback.setAttribute('role','status');
       const validate=()=>{
         const errors=root.StudioDiagramLayout.validation(model);
@@ -534,30 +573,84 @@
       details.addEventListener('change',validate);
       validate();
       const checkLayout=make('button','cs-btn',['Check diagram layout','Comprobar el diseño','Kontrollér diagramlayout'][this.locale]);
+      const findings=make('ul');
+      findings.hidden=true;
+      const resetFindings=()=>{findings.replaceChildren();findings.hidden=true;};
+      let scan=0;
+      const cancelScan=()=>{scan++;checkLayout.removeAttribute('aria-disabled');resetFindings();};
+      details.addEventListener('input',cancelScan);
+      details.addEventListener('change',cancelScan);
       checkLayout.type='button';
-      checkLayout.addEventListener('click',()=>{
+      checkLayout.addEventListener('click',async()=>{
+        if (checkLayout.hasAttribute('aria-disabled')) return;
         const {width,height}=app.project.canvas;
-        const result=root.StudioDiagramLayout.toScene(model,width/height,shot.durationFrames);
+        const frames=shot.durationFrames;
+        const result=root.StudioDiagramLayout.toScene(model,width/height,frames);
         if (!result.ok) {validate();return;}
+        const revision=++scan;
+        resetFindings();
+        checkLayout.setAttribute('aria-disabled','true');
+        feedback.textContent=[
+          'Checking diagram throughout the shot…',
+          'Comprobando el diagrama durante toda la toma…',
+          'Kontrollerer diagrammet gennem hele scenen…'
+        ][this.locale];
+        const stillCurrent=()=>revision===scan&&details.isConnected&&app.project.canvas.width===width&&
+          app.project.canvas.height===height&&shot.durationFrames===frames;
+        const pause=()=>new Promise(resolve=>setTimeout(resolve,0));
+        await pause();
+        if (!stillCurrent()) {if(revision===scan) {cancelScan();validate();}return;}
         const renderer=root.StudioSceneActions;
         const box=renderer.stageBox(width,height,result.scene);
-        const warnings=renderer.diagnostics(result.scene,box,shot.durationFrames-1,height*.85);
-        const ids=new Map(model.nodes.map(node=>[node.id,node.label]));
-        const pairs=warnings.slice(0,6).map(warning=>warning.roles.map(role=>ids.get(role)??role).join(' / '));
+        const ids=new Map([...model.nodes,...(model.groups??[])].map(node=>[node.id,node.label]));
+        const pairs=new Map();
+        let sliceStart=performance.now();
+        for (const {frame,warnings} of renderer.timelineDiagnostics(result.scene,box,frames,height*.85)) {
+          for (const warning of warnings) {
+            const signature=JSON.stringify(warning);
+            if (!pairs.has(signature)) pairs.set(signature,{warning,frame});
+          }
+          if (performance.now()-sliceStart>=12) {
+            await pause();
+            if (!stillCurrent()) {if(revision===scan) {cancelScan();validate();}return;}
+            sliceStart=performance.now();
+          }
+        }
         const help=[
-          'Overlaps detected. Try another route or anchor, shorten labels, or split the diagram.',
-          'Hay solapamientos. Cambia las rutas o los anclajes, acorta las etiquetas o divide el diagrama.',
-          'Der er overlap. Prøv en anden rute eller et andet anker, forkort etiketterne, eller opdel diagrammet.'
+          'Diagram issues detected. Try another route or anchor, shorten labels, or split the diagram.',
+          'Se detectaron problemas en el diagrama. Cambia las rutas o los anclajes, acorta las etiquetas o divide el diagrama.',
+          'Der er problemer med diagrammet. Prøv en anden rute eller et andet anker, forkort etiketterne, eller opdel diagrammet.'
         ][this.locale];
         const labels=renderer.labelReadability(result.scene,box,document.createElement('canvas').getContext('2d'));
-        if (labels.length) pairs.push(...labels.slice(0,4));
-        feedback.textContent=pairs.length?help+' '+pairs.join(' · '):[
-          'No overlaps detected in the final frame at this aspect.',
-          'No se detectaron solapamientos en el fotograma final para este formato.',
-          'Ingen overlap fundet i sidste billede ved dette format.'
+        const frameLabel=['Frame','Fotograma','Billede'][this.locale];
+        const readability=['Label readability','Legibilidad de etiquetas','Etiketlæsbarhed'][this.locale];
+        const warningTypes={
+          collision:['Overlap','Solapamiento','Overlap'],
+          unroutable:['No visible route','Sin ruta visible','Ingen synlig rute'],
+          calloutOverflow:['No clear callout position','Sin espacio para la anotación','Ingen ledig plads til markeringen'],
+          contact:['Unreachable contact','Contacto fuera de alcance','Kontakt uden for rækkevidde']
+        };
+        const describeRole=role=>{
+          if (ids.has(role)) return ids.get(role);
+          const relation=role.match(/^([a-z0-9-]+) → ([a-z0-9-]+)( \(#\d+\))?$/);
+          if (!relation) return role;
+          const [,from,to,number='']=relation;
+          return (ids.get(from)??from)+' → '+(ids.get(to)??to)+number;
+        };
+        for (const {warning,frame} of pairs.values()) {
+          const roles=warning.roles.map(describeRole).join(' / ');
+          findings.append(make('li','',frameLabel+' '+(frame+1)+' · '+warningTypes[warning.type][this.locale]+' · '+roles));
+        }
+        for (const label of labels) findings.append(make('li','',readability+' · '+label));
+        findings.hidden=!findings.childElementCount;
+        checkLayout.removeAttribute('aria-disabled');
+        feedback.textContent=findings.childElementCount?help:[
+          'No layout issues detected throughout the shot at this aspect.',
+          'No se detectaron problemas de diseño durante la toma para este formato.',
+          'Ingen layoutproblemer fundet gennem scenen ved dette format.'
         ][this.locale];
       });
-      details.append(checkLayout,feedback);
+      details.append(checkLayout,feedback,findings);
       return details;
     }
 
@@ -589,19 +682,36 @@
       field('sourceLabel',model.source.label,value=>{model.source.label=value;app.render();});
       select('sourceClass',[[this.tr('documented'),'documented'],[this.tr('illustrative'),'illustrative']],model.source.classification,value=>{model.source.classification=value;app.render();});
       field('sourceUrlP8',model.source.url||'',value=>{if(value)model.source.url=value;else delete model.source.url;app.render();},'url');field('retrievalDate',model.source.retrievalDate||'',value=>{if(value)model.source.retrievalDate=value;else delete model.source.retrievalDate;app.render();},'date');field('licenseP8',model.source.license||'',value=>{if(value)model.source.license=value;else delete model.source.license;app.render();});
+      field('chartDescription',model.accessibilityDescription||'',value=>{
+        if (value.trim()) model.accessibilityDescription=value;
+        else delete model.accessibilityDescription;
+        app.render();
+      }).maxLength=400;
       const feedback=make('p','cs-gallery-status');feedback.setAttribute('role','status');
       const dataDescription=make('details');
       dataDescription.append(make('summary','',['Chart data and source','Datos y fuente','Diagramdata og kilde'][this.locale]));
       const chartMeta=make('p');
+      const chartDescription=make('p');
       const observations=make('table');
-      dataDescription.append(chartMeta,observations);
+      const observationRegion=make('div','cs-chart-observations');
+      observationRegion.tabIndex=0;
+      observationRegion.setAttribute('role','region');
+      observationRegion.setAttribute('aria-label',['Chart observations','Observaciones del gráfico','Diagramobservationer'][this.locale]);
+      observationRegion.append(observations);
+      dataDescription.append(chartMeta,chartDescription,observationRegion);
       const validate=()=>{
         const geometry=root.StudioChartComponents.geometry(model);
         feedback.textContent=geometry.ok?this.tr('validationOk'):geometry.errors.map(code=>this.tr(code)).join(' · ');
         observations.replaceChildren();
         chartMeta.textContent='';
+        chartDescription.textContent='';
+        observationRegion.hidden=!geometry.ok;
         if (!geometry.ok) return;
-        chartMeta.textContent=[model.title,model.units,model.source.label,model.source.url,
+        observations.createCaption().textContent=model.title;
+        chartDescription.textContent=model.accessibilityDescription||'';
+        const rangeLabel=['Axis range','Rango del eje','Akseinterval'][this.locale];
+        chartMeta.textContent=[model.units,rangeLabel+': '+model.range.min+' → '+model.range.max,
+          this.tr(model.source.classification),model.source.label,model.source.url,
           model.source.retrievalDate,model.source.license,
           model.range.justification&&this.tr('baselineReason')+': '+model.range.justification].filter(Boolean).join(' · ');
         const header=observations.createTHead().insertRow();
@@ -805,7 +915,7 @@
     afterRender(resolved) {
       if (!this.warnings || !resolved?.gallery) return;
       const notes = resolved.warnings.map(warning => {
-        const kind = { text: 'overflow', timing: 'timeWarning', outside: 'geometryWarning', upscale: 'upscale', missing: 'missing', preparingMedia: 'preparingMedia', atlasGrid: 'gridError', formatMismatch: 'formatMismatch', contact:'contact', collision:'collision' }[warning.type];
+        const kind = { text: 'overflow', timing: 'timeWarning', outside: 'geometryWarning', upscale: 'upscale', missing: 'missing', preparingMedia: 'preparingMedia', atlasGrid: 'gridError', formatMismatch: 'formatMismatch', contact:'contact', collision:'collision', calloutOverflow:'collision' }[warning.type];
         return kind ? this.tr(kind) + ' · ' + this.name(warning.roles[0]) : '';
       }).filter(Boolean);
       const message = [...new Set(notes)].join('. ');

@@ -2,8 +2,66 @@
   'use strict';
   const types = /^(?:image\/(?:png|jpeg|webp|svg\+xml)|video\/(?:mp4|webm)|model\/gltf-(?:binary|json))$/;
   const svgNamespace = 'http://www.w3.org/2000/svg';
-  const tags = new Set('svg g path rect circle ellipse line polyline polygon title desc'.split(' '));
-  const attributes = new Set('viewBox width height x y x1 x2 y1 y2 cx cy r rx ry d points fill fill-opacity fill-rule stroke stroke-width stroke-opacity stroke-linecap stroke-linejoin stroke-dasharray opacity transform preserveAspectRatio'.split(' '));
+  const tags = new Set(('svg g path rect circle ellipse line polyline polygon title desc ' +
+    'defs linearGradient radialGradient stop clipPath mask').split(' '));
+  const attributes = new Set(('viewBox width height x y x1 x2 y1 y2 cx cy r rx ry d points fill fill-opacity fill-rule ' +
+    'stroke stroke-width stroke-opacity stroke-linecap stroke-linejoin stroke-dasharray opacity transform preserveAspectRatio ' +
+    'fx fy fr offset stop-color stop-opacity gradientUnits gradientTransform spreadMethod clip-rule clipPathUnits ' +
+    'maskUnits maskContentUnits mask-type').split(' '));
+  const gradients = new Set(['linearGradient', 'radialGradient']);
+  const definitionTags = new Set([...gradients, 'clipPath', 'mask']);
+  const resourceAttributes = new Map([
+    ['fill', gradients], ['stroke', gradients], ['clip-path', new Set(['clipPath'])], ['mask', new Set(['mask'])]
+  ]);
+  const resourceId = /^[a-z_][\w.-]{0,127}$/i;
+  const fragmentReference = /^url\(\s*#([a-z_][\w.-]{0,127})\s*\)$/i;
+
+  function validateSVGTree(nodes, element) {
+    const definitions = new Map();
+    const definitionContents = new Set();
+    const references = [];
+    for (const node of nodes) {
+      const tag = node.localName;
+      const parent = node.parentElement;
+      if (node.namespaceURI !== svgNamespace || !tags.has(tag)) throw new Error('Unsupported SVG element');
+      const insideDefinitions = definitionContents.has(parent);
+      if (tag === 'defs' && (insideDefinitions || parent?.localName !== 'svg') ||
+        definitionTags.has(tag) && parent?.localName !== 'defs' ||
+        tag === 'stop' && !gradients.has(parent?.localName)) {
+        throw new Error('Unsupported SVG definition structure');
+      }
+      if (tag === 'defs' || insideDefinitions) definitionContents.add(node);
+      if (definitionTags.has(tag) && !node.hasAttribute('id')) throw new Error('SVG definition requires an ID');
+      for (const attr of node.attributes) {
+        if (tag === 'svg' && attr.name === 'xmlns' && attr.value === svgNamespace) continue;
+        if (attr.namespaceURI) throw new Error('Unsupported SVG attribute');
+        if (attr.name === 'id') {
+          if (!definitionTags.has(tag) || !resourceId.test(attr.value) || definitions.has(attr.value)) {
+            throw new Error('Invalid or duplicate SVG definition ID');
+          }
+          definitions.set(attr.value, tag);
+          continue;
+        }
+        if (attr.name === 'clip-path' || attr.name === 'mask' || /url\s*\(/i.test(attr.value)) {
+          const allowed = resourceAttributes.get(attr.name);
+          if (allowed && attr.value === 'none') continue;
+          const [, id] = fragmentReference.exec(attr.value) || [];
+          if (insideDefinitions || !allowed || !id) throw new Error('Unsupported SVG reference');
+          references.push({ id, allowed });
+          continue;
+        }
+        if (!attributes.has(attr.name) || !/^[\da-z\s+#.,%()\-]*$/i.test(attr.value)) {
+          throw new Error('Unsupported SVG attribute');
+        }
+      }
+    }
+    if (references.some(({ id, allowed }) => !allowed.has(definitions.get(id)))) {
+      throw new Error('Unresolved or incompatible SVG reference');
+    }
+    if (element.ownerDocument.createTreeWalker(element.ownerDocument, NodeFilter.SHOW_PROCESSING_INSTRUCTION).nextNode()) {
+      throw new Error('Unsupported SVG processing instruction');
+    }
+  }
 
   function svgBlob(bytes) {
     if (bytes.length > 1024 * 1024) throw new Error('SVG is too large');
@@ -13,24 +71,17 @@
     const element = doc.documentElement;
     const nodes = [element, ...element.querySelectorAll('*')];
     if (element.localName !== 'svg' || nodes.length > 2000) throw new Error('Unsupported SVG');
-    for (const node of nodes) {
-      if (node.namespaceURI !== svgNamespace || !tags.has(node.localName)) throw new Error('Unsupported SVG element');
-      for (const attr of node.attributes) {
-        if (node === element && attr.name === 'xmlns' && attr.value === svgNamespace) continue;
-        if (attr.namespaceURI || !attributes.has(attr.name) || !/^[\da-z\s+#.,%()\-]*$/i.test(attr.value) ||
-          /url\s*\(/i.test(attr.value)) throw new Error('Unsupported SVG attribute');
-      }
-    }
+    validateSVGTree(nodes, element);
     const dimensions = ['width', 'height'].map(key => {
       const value = element.getAttribute(key);
       return /^\d+(?:\.\d+)?(?:px)?$/.test(value || '') ? parseFloat(value) : 0;
     });
     const viewBox = element.getAttribute('viewBox')?.trim().split(/[\s,]+/).map(Number);
+    if (viewBox && (viewBox.length !== 4 || !viewBox.every(Number.isFinite) || viewBox[2] <= 0 || viewBox[3] <= 0)) {
+      throw new Error('Invalid SVG viewBox');
+    }
     const natural = dimensions.every(Boolean) ? dimensions : viewBox?.slice(2);
     if (natural?.length !== 2 || natural.some(value => !Number.isFinite(value) || value <= 0 || value > 4096)) throw new Error('SVG dimensions exceed limits');
-    if (doc.createTreeWalker(element, NodeFilter.SHOW_PROCESSING_INSTRUCTION).nextNode()) {
-      throw new Error('Unsupported SVG processing instruction');
-    }
     if (!element.hasAttribute('viewBox')) {
       element.setAttribute('viewBox', `0 0 ${natural[0]} ${natural[1]}`);
     }

@@ -4,7 +4,7 @@ const path = require('node:path');
 const { chromium, firefox, webkit } = require('playwright');
 const { PNG } = require('pngjs');
 const {
-  output, enter, insert, edit, seek, still, download, reopen, select, panel, typography, motion, measure
+  output, fixture, enter, insert, edit, seek, still, download, reopen, select, panel, typography, motion, measure
 } = require('./test_phase06_gallery_browser');
 
 const viewport = { width: 1440, height: 960 };
@@ -46,7 +46,7 @@ async function characterComposition(browser) {
     if (id === 'reaction') await page.getByLabel('Reaction chirp').check();
     if (id === 'dialogue') await motion(page, 'reply', null, 'blink');
     if (id === 'shoulder') {
-      await page.locator('[data-slot=prop]').setInputFiles(path.join(output, 'library-spine.png'));
+      await page.locator('[data-slot=prop]').setInputFiles(fixture('library-spine.png'));
       await page.waitForFunction(() => app.project.shots[app.activeShotIndex].customData.gallery.children.some(node => node.id === 'prop' && node.assetId));
       await confirmFixtureRights(page, 'prop');
     }
@@ -60,7 +60,7 @@ async function characterComposition(browser) {
     await edit(page, 'item1', 'QK 40–49');
     await edit(page, 'caption', 'QK 47 belongs in this Botany section.');
     for (const [slot, file] of [['visual0', 'library-spine.png'], ['visual1', 'library-shelf.png']]) {
-      await page.locator('[data-slot=' + slot + ']').setInputFiles(path.join(output, file));
+      await page.locator('[data-slot=' + slot + ']').setInputFiles(fixture(file));
       await page.waitForFunction(slot => app.project.shots[app.activeShotIndex].customData.gallery.children.some(node => node.id === slot && node.assetId), slot);
       await confirmFixtureRights(page, slot);
     }
@@ -193,7 +193,7 @@ async function browserCoverage(name, type, options) {
     await enter(page);
     await insert(page, 'feature');
     await edit(page, 'title', 'Ærø y Málaga');
-    await page.locator('[data-slot=visual]').setInputFiles(path.join(output, 'feature-screen.png'));
+    await page.locator('[data-slot=visual]').setInputFiles(fixture('feature-screen.png'));
     await page.waitForFunction(() => app.project.shots[0].customData.gallery.children.some(node => node.assetId));
     await confirmFixtureRights(page, 'visual');
     await typography(page, 'title', { family:'serif', effect:'word' });
@@ -237,13 +237,13 @@ async function browserCoverage(name, type, options) {
 async function main() {
   await fs.mkdir(output, { recursive: true });
   const browser = await chromium.launch(browserOptions);
-  await characterComposition(browser);
-  if (process.env.PHASE06_CHARACTER_ONLY) {
+  try {
+    await characterComposition(browser);
+    if (process.env.PHASE06_CHARACTER_ONLY) return;
+    await mixedTransitions(browser);
+  } finally {
     await browser.close();
-    return;
   }
-  await mixedTransitions(browser);
-  await browser.close();
   const matrix = {};
   for (const [name, type] of [['chromium', chromium], ['firefox', firefox], ['webkit', webkit]]) {
     const options = name === 'chromium' ? browserOptions : {};

@@ -3,8 +3,10 @@
   const budget = 64 * 1024 * 1024;
   const memory = new Map();
   const rightsEdits = new Map();
+  const cacheDirectory = 'anyconverter-studio-selected';
+  const payloadName = /^[0-9a-f-]{36}\.media$/;
   let database;
-  let persistent = false;
+  let fileDirectory;
 
   async function open() {
     if (!database) database = new Promise(resolve => {
@@ -16,21 +18,75 @@
       request.onupgradeneeded = () => request.result.createObjectStore('selected', {keyPath:'id'});
       request.onsuccess = () => {
         if (blocked) request.result.close();
-        else { persistent = true; resolve(request.result); }
+        else resolve(request.result);
       };
       request.onerror = request.onblocked = () => { blocked = true; resolve(null); };
     });
     return database;
   }
 
-  async function records() {
-    const db = await open();
-    if (!db) return [...memory.values()];
+  function readRecords(db) {
     return new Promise((resolve,reject) => {
       const req = db.transaction('selected').objectStore('selected').getAll();
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
     });
+  }
+
+  async function openFileDirectory() {
+    const locks = root.navigator?.locks;
+    const storage = root.navigator?.storage;
+    if (!locks?.request || !storage?.getDirectory || !root.crypto?.randomUUID ||
+        !root.FileSystemFileHandle?.prototype?.createWritable) return null;
+    fileDirectory ||= (async () => {
+      const directory = await storage.getDirectory();
+      return directory.getDirectoryHandle(cacheDirectory, {create:true});
+    })().catch(() => null);
+    return fileDirectory;
+  }
+
+  async function prunePayloads(directory, entries) {
+    const retained = new Set(entries.map(entry => entry.payload));
+    for await (const name of directory.keys()) {
+      if (payloadName.test(name) && !retained.has(name)) await directory.removeEntry(name);
+    }
+  }
+
+  async function writePayload(directory, bytes) {
+    const name = root.crypto.randomUUID() + '.media';
+    let stream;
+    try {
+      const handle = await directory.getFileHandle(name, {create:true});
+      stream = await handle.createWritable();
+      await stream.write(bytes);
+      await stream.close();
+      return name;
+    } catch {
+      await stream?.abort().catch(() => {});
+      await directory.removeEntry(name).catch(() => {});
+      return undefined;
+    }
+  }
+
+  async function records() {
+    const db = await open();
+    if (!db) return [...memory.values()];
+    const directory = await openFileDirectory();
+    const read = async () => {
+      const entries = await readRecords(db);
+      return Promise.all(entries.map(async ({payload, ...entry}) => {
+        if (!directory || !payloadName.test(payload)) return entry;
+        try {
+          const handle = await directory.getFileHandle(payload);
+          const file = await handle.getFile();
+          if (file.size === entry.sizeBytes) entry.bytes = new Uint8Array(await file.arrayBuffer());
+        } catch {
+          // Embedded project media remains independent of a browser cache eviction.
+        }
+        return entry;
+      }));
+    };
+    return directory ? root.navigator.locks.request(cacheDirectory, {mode:'shared'}, read) : read();
   }
 
   async function remember(record, bytes, bitmap) {
@@ -52,19 +108,41 @@
       memory.set(record.id, { ...record, rights: rightsEdits.get(record.id) ?? record.rights, bytes, thumbnail, cacheBytes:size, lastUsed: Date.now() });
       return;
     }
+    const entry = { ...record, thumbnail, cacheBytes:size, lastUsed: Date.now() };
+    const directory = await openFileDirectory();
+    if (!directory) return rememberEntry(db, {...entry,bytes});
+    return root.navigator.locks.request(cacheDirectory, async () => {
+      const previous = await readRecords(db);
+      const used = previous.reduce((total,item) =>
+        total + (item.id === record.id ? 0 : item.cacheBytes || item.sizeBytes), size);
+      if (used > budget) throw new Error('Local storage budget exceeded');
+      await prunePayloads(directory, previous).catch(() => {});
+      const payload = await writePayload(directory, bytes);
+      try {
+        await rememberEntry(db, payload ? {...entry,payload} : {...entry,bytes});
+      } catch (error) {
+        if (payload) await directory.removeEntry(payload).catch(() => {});
+        throw error;
+      }
+      const replaced = previous.find(item => item.id === record.id)?.payload;
+      if (payloadName.test(replaced)) await directory.removeEntry(replaced).catch(() => {});
+    });
+  }
+
+  function rememberEntry(db, entry) {
     return new Promise((resolve,reject) => {
       const tx = db.transaction('selected','readwrite');
       const store = tx.objectStore('selected');
-      let used = size;
+      let used = entry.cacheBytes;
       let full = false;
       const req = store.openCursor();
       req.onsuccess = () => {
         const cursor = req.result;
         if (cursor) {
-          if (cursor.key !== record.id) used += cursor.value.cacheBytes || cursor.value.sizeBytes;
+          if (cursor.key !== entry.id) used += cursor.value.cacheBytes || cursor.value.sizeBytes;
           cursor.continue();
         } else if (used <= budget) {
-          store.put({ ...record, rights: rightsEdits.get(record.id) ?? record.rights, bytes, thumbnail, cacheBytes:size, lastUsed: Date.now() });
+          store.put({ ...entry, rights: rightsEdits.get(entry.id) ?? entry.rights });
         } else {
           full = true;
           tx.abort();
@@ -81,6 +159,15 @@
       for (const id of memory.keys()) if (!protectedIds.has(id)) memory.delete(id);
       return;
     }
+    const directory = await openFileDirectory();
+    const remove = async () => {
+      await clearEntries(db, protectedIds);
+      if (directory) await prunePayloads(directory, await readRecords(db));
+    };
+    return directory ? root.navigator.locks.request(cacheDirectory, remove) : remove();
+  }
+
+  function clearEntries(db, protectedIds) {
     return new Promise((resolve,reject) => {
       const tx = db.transaction('selected','readwrite');
       const request = tx.objectStore('selected').openCursor();
@@ -197,9 +284,16 @@
 
   root.StudioAssetRegistry = { records, remember, clear, rightsStatus, updateRights, credits, search, selected,
     async usage() {
-      const cached = (await records()).reduce((sum, record) => sum + (record.cacheBytes || record.sizeBytes),0);
-      const estimate = await navigator.storage?.estimate?.().catch(() => null);
-      return { cached, budget, persistent, quota:estimate?.quota };
+      const db = await open();
+      const entries = db ? await readRecords(db) : [...memory.values()];
+      const cached = entries.reduce((sum, record) => sum + (record.cacheBytes || record.sizeBytes),0);
+      const storage = root.navigator?.storage;
+      const [estimate, persistent] = await Promise.all([
+        storage?.estimate?.().catch(() => null),
+        storage?.persisted?.().catch(() => false)
+      ]);
+      const backend = db ? (await openFileDirectory() ? 'OPFS / IndexedDB' : 'IndexedDB') : null;
+      return { cached, budget, backend, persistent: Boolean(db && persistent), quota:estimate?.quota };
     }
   };
 })(window);

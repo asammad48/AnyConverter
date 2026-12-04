@@ -381,12 +381,16 @@
       // Mobile Inspector Toggle
       if (this.dom.btnMobileInspector && this.dom.sidebarRight) {
         this.dom.btnMobileInspector.addEventListener('click', () => {
-          this.dom.sidebarRight.classList.toggle('mobile-open');
+          this.setMobileInspector(!this.dom.sidebarRight.classList.contains('mobile-open'));
         });
       }
       if (this.dom.btnCloseInspector && this.dom.sidebarRight) {
-        this.dom.btnCloseInspector.addEventListener('click', () => {
-          this.dom.sidebarRight.classList.remove('mobile-open');
+        this.dom.btnCloseInspector.addEventListener('click', () => this.setMobileInspector(false));
+        this.dom.sidebarRight.addEventListener('keydown', event => {
+          if (event.key !== 'Escape' || !this.dom.btnCloseInspector.getClientRects().length) return;
+          if (!this.dom.sidebarRight.classList.contains('mobile-open')) return;
+          event.preventDefault();
+          this.setMobileInspector(false);
         });
       }
 
@@ -404,6 +408,13 @@
           if (target) target.classList.add('active');
         });
       });
+    }
+
+    setMobileInspector(open) {
+      this.dom.sidebarRight?.classList.toggle('mobile-open', open);
+      this.dom.btnMobileInspector?.setAttribute('aria-expanded', String(open));
+      const focusTarget = open ? this.dom.btnCloseInspector : this.dom.btnMobileInspector;
+      focusTarget?.focus();
     }
 
     bindInspectorEvents() {

@@ -308,8 +308,8 @@
           const granted=await navigator.storage?.persist?.().catch(()=>false);
           status.textContent=t(granted?'granted':'denied');
         }));
-        registry.usage().then(({cached,budget,persistent,quota})=>{
-          if (active==='licenses') extras.append(make('p',`${cached} / ${budget} ${t('bytes')} · ${persistent?'IndexedDB':t('session')}${quota?` · ${t('quota')} ${quota} ${t('bytes')}`:''}`));
+        registry.usage().then(({cached,budget,backend,quota})=>{
+          if (active==='licenses') extras.append(make('p',`${cached} / ${budget} ${t('bytes')} · ${backend || t('session')}${quota?` · ${t('quota')} ${quota} ${t('bytes')}`:''}`));
         }).catch(()=>{});
       }
       if (!grid.children.length && !status.textContent && active!=='online') status.textContent=t('empty');

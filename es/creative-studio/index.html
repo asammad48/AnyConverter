@@ -55,7 +55,7 @@
   </script>
 
   <link rel="stylesheet" href="/assets/css/style.css?v=20261109">
-  <link rel="stylesheet" href="/assets/css/creative-studio.css?v=20261130d">
+  <link rel="stylesheet" href="/assets/css/creative-studio.css?v=20261204recovery">
 </head>
 <body>
   <header id="site-header" class="site-header"></header>
@@ -99,7 +99,7 @@
         <button id="cs-btn-undo" class="cs-btn cs-btn-icon" title="Deshacer (Ctrl+Z)" aria-label="Deshacer">↩️</button>
         <button id="cs-btn-redo" class="cs-btn cs-btn-icon" title="Rehacer (Ctrl+Y)" aria-label="Rehacer">↪️</button>
         <span style="width: 1px; height: 20px; background: var(--cs-border); margin: 0 4px;"></span>
-        <button id="cs-btn-mobile-inspector" class="cs-btn cs-mobile-only" title="Editar Toma">🎬 Editar Toma</button>
+        <button id="cs-btn-mobile-inspector" aria-controls="cs-sidebar-right" aria-expanded="false" class="cs-btn cs-mobile-only" title="Editar Toma">🎬 Editar Toma</button>
         <button id="cs-btn-save-project" class="cs-btn" title="Guardar Proyecto (.acstudio)">💾 Guardar .acstudio</button>
         <button type="button" class="cs-btn" data-studio-offline>Preparar editor sin conexión</button>
         <button id="cs-btn-open-project" class="cs-btn" title="Abrir Proyecto (.acstudio)">📂 Abrir Proyecto</button>
@@ -133,7 +133,7 @@
             <span class="cs-section-title" style="margin: 0;">Tomas Cinemáticas</span>
             <span id="cs-shots-count-badge" style="font-size: 11px; font-weight: 600; background: rgba(56, 189, 248, 0.18); color: #38bdf8; padding: 2px 7px; border-radius: 4px;">5 Tomas</span>
           </div>
-          <button type="button" class="cs-btn" id="cs-shot-gallery-open"></button>
+          <button type="button" class="cs-btn" id="cs-shot-gallery-open">Galería de planos</button>
           <div id="cs-shots-list" class="cs-layers-list"></div>
         </div>
 
@@ -180,7 +180,7 @@
       <section class="cs-stage">
         <!-- Viewport Toolbar -->
         <div class="cs-stage-toolbar">
-          <button type="button" class="cs-btn cs-gallery-mobile" id="cs-shot-gallery-mobile" hidden></button>
+          <button type="button" class="cs-btn cs-gallery-mobile" id="cs-shot-gallery-mobile" hidden>Galería de planos</button>
           <div style="display: flex; gap: 8px; align-items: center;">
             <span id="cs-status-badge" style="font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(16, 185, 129, 0.2); color: #10b981; font-weight: 600;">Motor 100% en Cliente</span>
             <div id="cs-card-side-toggle" style="display: none; border: 1px solid var(--cs-border); border-radius: 6px; overflow: hidden; margin-left: 8px;">
@@ -388,7 +388,7 @@
   <script src="/assets/js/creative-studio/visual/easings.js" defer></script>
   <script src="/assets/js/creative-studio/visual/motion-graph.js?v=20261130d" defer></script>
   <script src="/assets/js/creative-studio/visual/puppet.js?v=20261201precision" defer></script>
-  <script src="/assets/js/creative-studio/visual/motion-editor.js?v=20261130d" defer></script>
+  <script src="/assets/js/creative-studio/visual/motion-editor.js?v=20261204recovery" defer></script>
   <script src="/assets/js/creative-studio/visual/motion-showreel.js" defer></script>
   <script src="/assets/js/creative-studio/visual/layout-composition.js?v=20261130c" defer></script>
   <script src="/assets/js/creative-studio/visual/layout-editor.js?v=20261130c" defer></script>
@@ -404,19 +404,19 @@
   <script src="/assets/js/creative-studio/visual/media-presenter.js?v=20261201creative" defer></script>
   <script src="/assets/js/creative-studio/visual/pose-atlas.js?v=20261201v3" defer></script>
   <script src="/assets/js/creative-studio/visual/assets/procedural-catalog.js?v=20261201r1" defer></script>
-  <script src="/assets/js/creative-studio/visual/assets/asset-registry.js?v=20261201r1" defer></script>
-  <script src="/assets/js/creative-studio/visual/assets/asset-tray.js?v=20261201r1" defer></script>
+  <script src="/assets/js/creative-studio/visual/assets/asset-registry.js?v=20261204recovery" defer></script>
+  <script src="/assets/js/creative-studio/visual/assets/asset-tray.js?v=20261204recovery" defer></script>
   <script src="/assets/js/creative-studio/visual/diagram-layout.js?v=20261203composition" defer></script>
-  <script src="/assets/js/creative-studio/visual/chart-components.js?v=20261203composition" defer></script>
-  <script src="/assets/js/creative-studio/visual/shot-components/scene-actions.js?v=20261203composition" defer></script>
+  <script src="/assets/js/creative-studio/visual/chart-components.js?v=20261204recovery" defer></script>
+  <script src="/assets/js/creative-studio/visual/shot-components/scene-actions.js?v=20261204recovery" defer></script>
   <script src="/assets/js/creative-studio/visual/shot-registry.js?v=20261201contract" defer></script>
-  <script src="/assets/js/creative-studio/visual/local-media.js?v=20261201svg" defer></script>
+  <script src="/assets/js/creative-studio/visual/local-media.js?v=20261204recovery" defer></script>
   <script src="/assets/js/creative-studio/visual/model-poster.js?v=20261201" defer></script>
   <script src="/assets/js/creative-studio/visual/shot-composition.js?v=20261203composition" defer></script>
-  <script src="/assets/js/creative-studio/visual/shot-gallery.js?v=20261203composition" defer></script>
+  <script src="/assets/js/creative-studio/visual/shot-gallery.js?v=20261204recovery" defer></script>
   <script src="/assets/js/creative-studio/visual/creative-director.js?v=20261130c" defer></script>
-  <script src="/assets/js/creative-studio/render-adapter.js?v=20261201" defer></script>
-  <script src="/assets/js/creative-studio/studio-app.js?v=20261201precision" defer></script>
+  <script src="/assets/js/creative-studio/render-adapter.js?v=20261204recovery" defer></script>
+  <script src="/assets/js/creative-studio/studio-app.js?v=20261204recovery" defer></script>
   <script src="/assets/js/creative-studio/offline-shell.js?v=20261201r1" defer></script>
 </body>
 </html>

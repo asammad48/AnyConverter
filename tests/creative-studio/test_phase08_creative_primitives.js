@@ -147,3 +147,54 @@ test('induction display is zero at rest and reverses polarity with motion',()=>{
   assert.ok(sample(50)<.79);
   assert.ok(sample(125)>.79);
 });
+
+test('auto routing finds a narrow channel between fixed routing lanes',()=>{
+  const objects=[
+    {id:'a',kind:'card',x:.15,y:.5,w:.06,h:.06},
+    {id:'b',kind:'card',x:.85,y:.5,w:.06,h:.06},
+    {id:'upper',kind:'card',x:.5,y:.13,w:.12,h:.27},
+    {id:'lower',kind:'card',x:.5,y:.675,w:.12,h:.7}
+  ];
+  const links=[{from:'a',to:'b',fromAnchor:'right',toAnchor:'left',start:0,end:1,route:'auto'}];
+  const scene={objects,links};
+  for (const width of [540,960,1280]) {
+    const box={x:0,y:0,width,height:960};
+    const path=actions.pathFor(links[0],actions.resolve(scene,2,width/960),box,2);
+    assert.ok(path.legs.some(([a,b])=>a[0]<.44&&b[0]>.56&&a[1]>.277&&a[1]<.313&&a[1]===b[1]));
+    assert.deepEqual(actions.diagnostics(scene,box,2),[]);
+  }
+});
+
+test('timeline layout catches temporary connector collisions with a clear final frame',()=>{
+  const objects=[
+    {id:'a',kind:'card',x:.15,y:.5,w:.06,h:.06},
+    {id:'b',kind:'card',x:.85,y:.5,w:.06,h:.06},
+    {id:'moving',kind:'card',x:.5,y:.2,w:.12,h:.12,keys:[{frame:3,y:.5},{frame:6,y:.2}]}
+  ];
+  const links=[{from:'a',to:'b',fromAnchor:'right',toAnchor:'left',start:0,end:1,route:'direct'}];
+  const scene={objects,links};
+  const box={x:0,y:0,width:960,height:960};
+  assert.deepEqual(actions.diagnostics(scene,box,6),[]);
+  const frames=[...actions.timelineDiagnostics(scene,box,100)];
+  assert.deepEqual(frames.map(({frame})=>frame),[0,1,2,3,4,5,6,99]);
+  assert.deepEqual(frames.filter(({warnings})=>warnings.length).map(({frame})=>frame),[3]);
+});
+
+test('coincident visible link anchors produce an explicit diagnostic',()=>{
+  const objects=['a','b'].map(id=>({id,kind:'dot',x:.5,y:.5,w:0,h:0}));
+  const links=[{from:'a',to:'b',start:0,end:1,route:'direct'}];
+  assert.deepEqual(actions.diagnostics({objects,links},{x:0,y:0,width:960,height:960},2),[
+    {type:'unroutable',roles:['a → b']}
+  ]);
+});
+
+test('readability includes cramped relationship and group labels',()=>{
+  const scene={
+    objects:[{kind:'group',appearance:'cards',label:'Group with a long name',w:.07,h:.07}],
+    links:[{label:'Energiforsyningsnetværksdriftsinstruktion'}]
+  };
+  const ctx={measureText(text){return {width:text.length*Number(this.font.match(/([\d.]+)px/)[1])/2};}};
+  assert.deepEqual(actions.labelReadability(scene,{width:320,height:180},ctx),[
+    'Group with a long name','Energiforsyningsnetværksdriftsinstruktion'
+  ]);
+});

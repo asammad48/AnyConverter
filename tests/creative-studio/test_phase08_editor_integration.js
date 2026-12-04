@@ -31,6 +31,17 @@ const output=process.env.PHASE08_OUTPUT||'/tmp/phase08-editor';
   await editor.getByLabel('Node group').first().selectOption({label:'Fulfilment'});
   await editor.getByLabel('Overview and focus').uncheck();
   assert.equal(await editor.getByText('Model is valid',{exact:true}).count(),1);
+  const layoutCheck=editor.getByRole('button',{name:'Check diagram layout'});
+  await layoutCheck.focus();
+  await layoutCheck.press('Enter');
+  const checked=editor.locator('[data-phase08-diagram] [role=status]');
+  await checked.filter({hasText:/Diagram issues detected|No layout issues detected/}).waitFor();
+  assert.ok(await layoutCheck.evaluate(button=>document.activeElement===button),'layout scan retains keyboard focus');
+  await fs.writeFile(path.join(output,'diagram-layout-check.json'),JSON.stringify({
+    status:await checked.textContent(),
+    findings:await editor.locator('[data-phase08-diagram] ul li').allTextContents(),
+    errors
+  },null,2));
   await page.locator('#cs-shot-gallery-open').click();await page.locator('[data-intent=statistic]').click();
   await editor.getByText('Animated chart',{exact:true}).first().click();await editor.getByRole('button',{name:'Animated chart',exact:true}).click();
   await editor.getByText('Animated chart',{exact:true}).first().click();
@@ -59,6 +70,6 @@ const output=process.env.PHASE08_OUTPUT||'/tmp/phase08-editor';
   const diagram=await fresh.evaluate(()=>StudioDiagramLayout.layout(app.project.shots[0].customData.gallery.diagram,9/16));assert.equal(diagram.direction,'vertical');
   const chart=await fresh.evaluate(()=>StudioChartComponents.geometry(app.project.shots[1].customData.gallery.chart,720,1280));assert.equal(chart.ok,true);assert.ok(chart.series[0].points[1].y>chart.zero);
   assert.deepEqual(errors,[]);await browser.close();
-  await fs.writeFile(path.join(output,'results.json'),JSON.stringify({assertions:18,errors,archive},null,2));
-  console.log('Phase 08 production editor integration: 18 assertions passed');
+  await fs.writeFile(path.join(output,'results.json'),JSON.stringify({assertions:20,errors,archive},null,2));
+  console.log('Phase 08 production editor integration: 20 assertions passed');
 })().catch(error=>{console.error(error);process.exitCode=1;});

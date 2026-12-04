@@ -53,9 +53,16 @@
     const rough=span/Math.max(2,count); const power=10**Math.floor(Math.log10(rough));
     const factor=[1,2,5,10].find(value=>value*power>=rough)||10; const step=factor*power;
     if (!finite(step)||step<=0) return [min,max];
-    const start=Math.ceil(min/step)*step, result=[];
-    for(let value=start;value<=max+step*1e-9&&result.length<12;value+=step) result.push(Number(value.toPrecision(12)));
-    if(min===0&&!result.includes(0)) result.unshift(0);
+    const first=Math.floor(min/step);
+    if (!Number.isSafeInteger(first)||!Number.isSafeInteger(first+12)) return [min,max];
+    const precision=Math.max(1,Math.min(17,Math.ceil(Math.log10(Math.max(Math.abs(min),Math.abs(max))))-Math.floor(Math.log10(step))+1));
+    const result=[];
+    for(let offset=0;offset<12;offset++) {
+      const value=Number(((first+offset)*step).toPrecision(precision));
+      if (value>max) break;
+      if (value>=min&&value!==result.at(-1)) result.push(value===0?0:value);
+    }
+    if (result.length<2) return [min,max];
     return result;
   }
   function geometry(model,width=1,height=1){
@@ -76,9 +83,10 @@
     const series=model.series.map((item,si)=>{
       const points=item.values.map((value,index)=>{
         const x=categoryX[index];
-        if(value===null) return {x,y:null,value:null,missing:true,index};
         const width=cell*.74/seriesCount;
-        return bar?{x:x-cell*.37+width*(si+.5),y:scale(value),baseY:zero,width,value,index}:{x,y:scale(value),value,index};
+        const barX=x-cell*.37+width*(si+.5);
+        if(value===null) return {x:bar?barX:x,y:null,value:null,missing:true,index};
+        return bar?{x:barX,y:scale(value),baseY:zero,width,value,index}:{x,y:scale(value),value,index};
       });
       const segments=[];
       let segment;
@@ -169,15 +177,15 @@
   }
 
   const annotations={
-    en:['× Missing observation','Illustrative','Truncated baseline'],
-    es:['× Observación ausente','Ilustrativo','Línea base truncada'],
-    da:['× Manglende observation','Illustrativt','Afkortet grundlinje']
+    en:['× Missing observation','Illustrative','Truncated baseline','Axis offset'],
+    es:['× Observación ausente','Ilustrativo','Línea base truncada','Desfase del eje'],
+    da:['× Manglende observation','Illustrativt','Afkortet grundlinje','Akseforskydning']
   };
 
   function paint(ctx,model,box,progress,palette,reduced=false,locale='en'){
     const result=geometry(model,box.width,box.height); if(!result.ok) return result;
     const {plot}=result;
-    const [missingText,illustrativeText,truncatedText]=annotations[locale]??annotations.en;
+    const [missingText,illustrativeText,truncatedText,offsetText]=annotations[locale]??annotations.en;
     const p=reduced?1:Math.max(0,Math.min(1,progress));
     const unit=Math.min(box.width,box.height);
     const font=Math.max(11,unit*.029);
@@ -197,6 +205,11 @@
     ctx.strokeStyle=palette.muted;
     ctx.fillStyle=palette.muted;
     ctx.textAlign='right';
+    // Show a disclosed offset when the axis is narrow relative to its values.
+    const rangeSpan=model.range.max-model.range.min;
+    const axisOffset=Math.abs(model.range.min)/rangeSpan>=100?result.ticks[0]:0;
+    const offsetDigits=axisOffset?Math.max(1,Math.floor(Math.log10(rangeSpan/Math.abs(axisOffset)))+17):0;
+    const usedTickLabels=new Set();
     for (const tick of result.ticks) {
       const y=result.scale(tick);
       ctx.globalAlpha=tick===0?.78:.34;
@@ -205,7 +218,13 @@
       ctx.lineTo(plot.x+plot.width,y);
       ctx.stroke();
       ctx.globalAlpha=1;
-      ctx.fillText(fitText(ctx,String(tick),plot.x-8),plot.x-6,y);
+      const value=axisOffset?Number((tick-axisOffset).toPrecision(offsetDigits)):tick;
+      const candidates=[String(value),value.toExponential(2),value.toExponential(1),value.toExponential(0)];
+      const label=candidates.find(text=>ctx.measureText(text).width<=plot.x-8);
+      if (label&&!usedTickLabels.has(label)) {
+        ctx.fillText(label,plot.x-6,y);
+        usedTickLabels.add(label);
+      }
     }
     result.series.forEach((series,si)=>{
       const shape=patternIndex(series.pattern);
@@ -217,8 +236,7 @@
         ctx.globalAlpha=show(point.index,si);
         ctx.textAlign='center';
         ctx.fillStyle=palette.ink;
-        const lane=series.points.find(value=>value.width)?.width??font*1.2;
-        const x=point.x+(si-(result.series.length-1)/2)*lane;
+        const x=bar?point.x:point.x+(si-(result.series.length-1)/2)*font*1.2;
         ctx.fillText('×',x,result.zero-font*.75);
         ctx.restore();
       }
@@ -227,7 +245,12 @@
           const alpha=show(point.index,si);
           if (point.missing||alpha<=0) return;
           ctx.globalAlpha=alpha;
-          barPattern(ctx,point.x-point.width/2,Math.min(point.y,point.baseY),point.width,Math.abs(point.baseY-point.y),series.pattern,palette.background);
+          if (point.y===point.baseY) {
+            // A baseline observation is present even though its bar has zero area.
+            marker(ctx,point.x,point.y,Math.min(point.width*.4,Math.max(2,unit*.005)),shape);
+          } else {
+            barPattern(ctx,point.x-point.width/2,Math.min(point.y,point.baseY),point.width,Math.abs(point.baseY-point.y),series.pattern,palette.background);
+          }
         });
       } else {
         ctx.setLineDash(dashes[shape]);
@@ -263,11 +286,16 @@
     });
     ctx.fillStyle=palette.ink;
     ctx.textAlign='center';
-    let right=-Infinity;
+    let right=0;
     result.categories.forEach((value,index)=>{
-      const x=result.categoryX[index],half=ctx.measureText(String(value)).width/2;
-      if (x-half<right+7) return;
-      ctx.fillText(String(value),x,plot.y+plot.height+font*1.15);
+      const x=result.categoryX[index],raw=String(value);
+      const available=2*Math.min(x-right-4,box.width-x-4);
+      if (available<=0) return;
+      const endpoint=index===0||index===result.categories.length-1;
+      const shown=endpoint?fitText(ctx,raw,available):raw;
+      const half=ctx.measureText(shown).width/2;
+      if (!shown||2*half>available) return;
+      ctx.fillText(shown,x,plot.y+plot.height+font*1.15);
       right=x+half;
     });
     if (reduced||p===1) {
@@ -285,6 +313,7 @@
     ctx.font=`700 ${font*1.38}px "DejaVu Sans",sans-serif`;
     ctx.fillText(fitText(ctx,model.title,plot.width),plot.x,box.height*.07);
     ctx.font=`500 ${font*.9}px "DejaVu Sans",sans-serif`;
+    if (axisOffset) ctx.fillText(offsetText+' '+axisOffset,plot.x,box.height*.12,plot.width);
     const hasMissing=result.series.some(series=>series.points.some(point=>point.missing));
     if (hasMissing) ctx.fillText(fitText(ctx,missingText,plot.width),plot.x,box.height*.74);
     const source=model.source.classification==='illustrative'?`${illustrativeText} · ${model.source.label}`:model.source.label;

@@ -78,7 +78,7 @@ const assembly=example('assembly','Exploded pump assembly','The gasket fits betw
 ],[]);
 const joint=(id,x,y,targetX,targetY)=>mark(id,x,y,[{frame:48,x,y},{frame:112,x:targetX,y:targetY}]);
 const limb=(from,to)=>({from,to,start:0,end:1,route:'direct',tone:'ink',weight:3,arrow:false,foreground:true,overlap:true});
-const suspense=example('last-light','The Last Light','A hesitant reach closes the contact. The lamp restores a small pool of light.',[
+const suspense=example('last-light','The Last Light','A hesitant reach, a click, then a small pool of light.',[
   polygon('wall',.5,.42,.94,.80,'surface',rect),
   polygon('door-inset',.69,.46,.31,.67,'shade',rect),
   polygon('floor',.5,.86,.96,.22,'shade',rect),
@@ -89,9 +89,12 @@ const suspense=example('last-light','The Last Light','A hesitant reach closes th
   node('switch','dot',.645,.42,.023,.042,{tone:'ink',overlap:true}),
   polygon('jacket',.47,.48,.09,.22,'blue',[[-.43,-.46],[.38,-.46],[.49,.48],[-.40,.48]],
     [{frame:48,x:.47},{frame:112,x:.50}]),
-  node('head','dot',.46,.27,.09,.13,{tone:'ink',keys:[{frame:48,x:.46},{frame:112,x:.51}],overlap:true}),
+  node('head','dot',.46,.27,.09,.13,{tone:'ink',keys:[{frame:48,x:.46},{frame:112,x:.51},{frame:124,x:.51},{frame:150,x:.49,y:.24}],overlap:true}),
   joint('neck',.46,.34,.51,.34),joint('hip',.45,.58,.47,.58),joint('elbow',.52,.49,.60,.46),
-  joint('hand',.47,.59,.645,.42),joint('rear-elbow',.39,.50,.41,.49),joint('rear-hand',.40,.62,.43,.63),
+  mark('hand',.47,.59,[
+    {frame:48,x:.47,y:.59},{frame:83,x:.57,y:.45},{frame:99,x:.57,y:.45},
+    {frame:112,x:.645,y:.42},{frame:119,x:.645,y:.42},{frame:152,x:.53,y:.58}
+  ]),joint('rear-elbow',.39,.50,.41,.49),joint('rear-hand',.40,.62,.43,.63),
   joint('left-knee',.39,.68,.41,.69),mark('left-foot',.37,.79),
   joint('right-knee',.53,.68,.54,.69),mark('right-foot',.56,.79)
 ],[

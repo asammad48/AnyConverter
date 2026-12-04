@@ -296,7 +296,10 @@
         }
       }
       if (id === 'clip-intent') this.layer(true).clipIntent = input.checked;
-      if (id === 'reduced') this.reduced = input.checked;
+      if (id === 'reduced') {
+        this.setReduced(input.checked);
+        return;
+      }
       if (id === 'layer') {
         this.target = input.value;
         this.trackIndex = 0;
@@ -347,6 +350,13 @@
         }
       }
       this.refresh();
+    }
+
+    setReduced(reduced) {
+      this.reduced = reduced;
+      if (this.fields.reduced) this.fields.reduced.checked = reduced;
+      this.app.shotGallery?.syncReducedMotion();
+      this.app.render();
     }
 
     refresh() {

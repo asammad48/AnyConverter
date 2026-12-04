@@ -6,8 +6,6 @@
 
 const assert = require('assert');
 const crypto = require('crypto');
-const fs = require('fs');
-const path = require('path');
 
 const { SchemaValidator } = require('../../../assets/js/creative-studio/schema-validator');
 const { AcStudioArchive } = require('../../../assets/js/creative-studio/archive');
@@ -173,10 +171,6 @@ runTest('T1: 3-Scene Project with PNG, MP4, SVG, Audio & 3D Roundtrip', () => {
   assert.strictEqual(restored.assets.get(`sha256:${pngHash}`).toString('utf8'), pngData.toString('utf8'));
   assert.strictEqual(restored.assets.get(`sha256:${glbHash}`).toString('utf8'), glbData.toString('utf8'));
 
-  // Save fixture file for deliverable
-  const fixtureDir = path.join(__dirname, '..', 'fixtures');
-  if (!fs.existsSync(fixtureDir)) fs.mkdirSync(fixtureDir, { recursive: true });
-  fs.writeFileSync(path.join(fixtureDir, 'sample_project.acstudio'), zipBuffer);
 });
 
 // -----------------------------------------------------------------------------

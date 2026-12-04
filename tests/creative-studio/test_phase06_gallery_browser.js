@@ -1,9 +1,25 @@
 const assert = require('node:assert/strict');
+const os = require('node:os');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const { chromium, firefox, webkit } = require('playwright');
 const { PNG } = require('pngjs');
-const output = path.resolve(process.env.PHASE06_EVIDENCE || 'reports/creative-studio/visual-quality/phase-06/revised/evidence');
+const output = path.resolve(process.env.PHASE06_EVIDENCE || path.join(os.tmpdir(), 'phase06-gallery-' + process.pid));
+const historical = path.resolve(__dirname, '../../reports/creative-studio/visual-quality');
+const productFixtures = path.join(historical, 'phase-06/evidence');
+const comparisonFixtures = path.join(historical, 'phase-08/creative-production-correction/verification/phase06-gallery');
+const characterFixtures = path.join(historical, 'phase-07/svg-review/final-verification/fixtures');
+const fixtureDirectories = new Map([
+  ['feature-screen.png', productFixtures], ['json-key.png', productFixtures],
+  ['csv-row.png', comparisonFixtures], ['json-record.png', comparisonFixtures],
+  ['library-spine.png', characterFixtures], ['library-shelf.png', characterFixtures]
+]);
+
+function fixture(filename) {
+  const directory = process.env.PHASE06_FIXTURES || fixtureDirectories.get(filename);
+  assert(directory, 'Unknown historical fixture: ' + filename);
+  return path.resolve(directory, filename);
+}
 const base = process.env.STUDIO_TEST_ORIGIN || 'http://localhost:3000';
 const open = '#cs-shot-gallery-open';
 const fields = '#cs-shot-gallery-editor';
@@ -151,9 +167,6 @@ async function confirmFixtureRights(page,slot) {
 
 async function main() {
   await fs.mkdir(output, { recursive: true });
-  for (const asset of process.env.PHASE06_EVIDENCE ? [] : ['feature-screen.png', 'json-key.png']) {
-    await fs.copyFile(path.join(output, '..', '..', 'evidence', asset), path.join(output, asset));
-  }
   const browser = await chromium.launch(browserOptions);
   const context = await browser.newContext({ viewport: { width: 1440, height: 960 }, acceptDownloads: true });
   await context.tracing.start({ screenshots: false, snapshots: true, sources: false });
@@ -220,7 +233,7 @@ async function main() {
   await edit(page, 'caption', 'Find the source row for Notebook and keep its ID in view.');
   await seek(page, 230);
   await still(page, 'feature-before-replacement.png');
-  await page.locator('[data-slot=visual]').setInputFiles(path.join(output, 'feature-screen.png'));
+  await page.locator('[data-slot=visual]').setInputFiles(fixture('feature-screen.png'));
   await page.waitForFunction(() => window.app.project.shots[1].customData.gallery.children.some(node => node.assetId));
   await confirmFixtureRights(page,'visual');
   await still(page, 'feature-after-replacement.png');
@@ -241,7 +254,7 @@ async function main() {
   await edit(page, 'caption', 'Notebook keeps the same ID in both formats.');
   if (process.env.PHASE06_EVIDENCE) {
     for (const [slot, filename] of [['visual0', 'csv-row.png'], ['visual1', 'json-record.png']]) {
-      await page.locator('[data-slot=' + slot + ']').setInputFiles(path.join(output, filename));
+      await page.locator('[data-slot=' + slot + ']').setInputFiles(fixture(filename));
       await page.waitForFunction(slot => app.project.shots[3].customData.gallery.children.some(node => node.id === slot && node.assetId), slot);
       await confirmFixtureRights(page,slot);
     }
@@ -278,7 +291,7 @@ async function main() {
   await insert(page, 'shadow', 'suspense');
   await edit(page, 'title', 'The ID still matches');
   await edit(page, 'caption', 'The Notebook record still has item_id I001.');
-  await page.locator('[data-slot=prop]').setInputFiles(path.join(output, 'json-key.png'));
+  await page.locator('[data-slot=prop]').setInputFiles(fixture('json-key.png'));
   await page.waitForFunction(() => app.project.shots[6].customData.gallery.children.some(node => node.id === 'prop' && node.assetId));
   await confirmFixtureRights(page,'prop');
   await motion(page, 'prop', 'reveal');
@@ -517,4 +530,4 @@ async function main() {
   assert.ok(browsers.chromium.locales, JSON.stringify(browsers.chromium));
 }
 if (require.main === module) main().catch(error => { console.error(error); process.exit(1); });
-module.exports = { output, enter, insert, edit, seek, still, download, reopen, select, panel, typography, motion, measure };
+module.exports = { output, fixture, enter, insert, edit, seek, still, download, reopen, select, panel, typography, motion, measure };

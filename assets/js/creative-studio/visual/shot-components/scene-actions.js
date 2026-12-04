@@ -205,8 +205,12 @@
         [target.x,target.y+target.h/2+item.h/2+.045],
         [target.x-target.w/2-item.w/2-.045,target.y],
       ].map(([x,y])=>[clamp(x,item.w),clamp(y,item.h)]);
-      const clear=([x,y])=>!occupied.some(other=>Math.abs(other.x-x)<(item.w+other.w)/2+.01&&Math.abs(other.y-y)<(item.h+other.h)/2+.01);
-      [item.x,item.y]=lanes.find(clear)??lanes[0];
+      const clear=([x,y])=>!occupied.some(other=>other.opacity>0&&
+        Math.abs(other.x-x)<(item.w+other.w)/2+.01&&Math.abs(other.y-y)<(item.h+other.h)/2+.01);
+      const authored=[clamp(item.x,item.w),clamp(item.y,item.h)];
+      const selected=[...lanes,authored].find(clear);
+      [item.x,item.y]=selected??lanes[0];
+      item.calloutOverflow=!selected;
       item.opacity*=target.opacity;
       occupied.push(item);
     }
@@ -308,25 +312,57 @@
     }
     let points=bent?(axisB!==null&&axisB!==primary?[a,first,b]:[a,first,last,b]):[a,b];
     if (bent&&link.route==='auto') {
+      const clearance=Math.max(.012,Math.max(2,Math.min(box.width,box.height)*.006*(link.weight??1))/2/Math.min(box.width,box.height));
       const obstacles=[...items.values()].filter(item=>item.id!==link.from&&item.id!==link.to&&item.kind!=='group'&&!item.overlap)
-        .map(item=>[item.x-item.w/2-.012,item.y-item.h/2-.012,item.x+item.w/2+.012,item.y+item.h/2+.012]);
-      const penalty=route=>route.slice(1).reduce((cost,point,index)=>{
-        const leg=[route[index],point];
-        const collisions=obstacles.filter(rectangle=>intersects(leg,rectangle)).length;
-        const conflicts=reserved.filter(prior=>crosses(leg,prior)).length;
-        return cost+distance(leg)+box.width*(3*collisions+conflicts);
-      },0);
+        .map(item=>{
+          const theta=item.angle*Math.PI/180;
+          const c=Math.abs(Math.cos(theta)),s=Math.abs(Math.sin(theta));
+          const x=(item.w*c+item.h*s/aspect)*item.scale/2+clearance;
+          const y=(item.w*s*aspect+item.h*c)*item.scale/2+clearance;
+          return [item.x-x,item.y-y,item.x+x,item.y+y];
+        });
+      const penalty=(route,best={collisions:Infinity,cost:Infinity})=>{
+        let collisions=0,cost=0;
+        const legs=[];
+        for (let i=1;i<route.length;i++) {
+          const leg=[route[i-1],route[i]];
+          const length=distance(leg);
+          if (length<=.001) continue;
+          for (const rectangle of obstacles) if (intersects(leg,rectangle)) collisions++;
+          if (collisions>best.collisions) return {collisions,cost:Infinity};
+          cost+=length;
+          legs.push(leg);
+        }
+        for (const leg of legs) for (const prior of reserved) {
+          if (collisions===best.collisions&&cost>=best.cost) return {collisions,cost};
+          if (crosses(leg,prior)) cost+=box.width;
+        }
+        return {collisions,cost};
+      };
       let score=penalty(points);
       const outward={left:[-.024,0],right:[.024,0],top:[0,-.024],bottom:[0,.024]};
       const stub=(point,name)=>point.map((value,i)=>value+(outward[name]?.[i]??0));
       const entry=stub(a,link.fromAnchor),exit=stub(b,link.toAnchor);
       const lanes=[.025,.115,.235,.365,.5,.635,.765,.885,.975];
-      for (const axis of [0,1]) for (const lane of lanes) {
+      const tryLane=(axis,lane)=>{
         const elbow=[...entry],arrival=[...exit];
         elbow[axis]=arrival[axis]=lane;
         const candidate=[a,entry,elbow,arrival,exit,b];
-        const cost=penalty(candidate);
-        if (cost<score) {score=cost;points=candidate;}
+        const next=penalty(candidate,score);
+        if (next.collisions<score.collisions || next.collisions===score.collisions&&next.cost<score.cost) {
+          score=next;
+          points=candidate;
+        }
+      };
+      for (const axis of [0,1]) for (const lane of lanes) tryLane(axis,lane);
+      if (score.collisions) {
+        // Test the gaps between actual obstacle edges when the fixed lanes are blocked.
+        // Partitioning at the edges bounds this fallback to twice the obstacle count per axis.
+        for (const axis of [0,1]) {
+          const cuts=[...new Set([.01,.99,...obstacles.flatMap(r=>[r[axis],r[axis+2]])
+            .filter(value=>value>.01&&value<.99)])].sort((a,b)=>a-b);
+          for (let i=1;i<cuts.length;i++) tryLane(axis,(cuts[i-1]+cuts[i])/2);
+        }
       }
     }
     const legs=points.slice(1).map((point,index)=>[points[index],point]).filter(leg=>distance(leg)>.001);
@@ -366,10 +402,14 @@
   }
 
   function crosses([a,b],[c,d]) {
-    const side=(start,end,point)=>(end[0]-start[0])*(point[1]-start[1])-(end[1]-start[1])*(point[0]-start[0]);
-    const ab=[side(a,b,c),side(a,b,d)],cd=[side(c,d,a),side(c,d,b)];
     const epsilon=1e-6;
-    if ([...ab,...cd].every(value=>Math.abs(value)<epsilon)) {
+    for (let axis=0;axis<2;axis++) {
+      if (Math.max(a[axis],b[axis])<Math.min(c[axis],d[axis])-epsilon||
+          Math.max(c[axis],d[axis])<Math.min(a[axis],b[axis])-epsilon) return false;
+    }
+    const side=(start,end,point)=>(end[0]-start[0])*(point[1]-start[1])-(end[1]-start[1])*(point[0]-start[0]);
+    const abc=side(a,b,c),abd=side(a,b,d),cda=side(c,d,a),cdb=side(c,d,b);
+    if (Math.abs(abc)<epsilon&&Math.abs(abd)<epsilon&&Math.abs(cda)<epsilon&&Math.abs(cdb)<epsilon) {
       const axis=Math.abs(a[0]-b[0])>=Math.abs(a[1]-b[1])?0:1;
       return Math.min(Math.max(a[axis],b[axis]),Math.max(c[axis],d[axis]))-
         Math.max(Math.min(a[axis],b[axis]),Math.min(c[axis],d[axis]))>epsilon;
@@ -377,9 +417,9 @@
     const inside=(point,start,end)=>[0,1].every(axis=>
       point[axis]>=Math.min(start[axis],end[axis])-epsilon&&point[axis]<=Math.max(start[axis],end[axis])+epsilon)
       &&[start,end].every(other=>Math.hypot(point[0]-other[0],point[1]-other[1])>epsilon);
-    return ab[0]*ab[1]<0&&cd[0]*cd[1]<0||
-      [c,d].some((point,i)=>Math.abs(ab[i])<epsilon&&inside(point,a,b))||
-      [a,b].some((point,i)=>Math.abs(cd[i])<epsilon&&inside(point,c,d));
+    return abc*abd<0&&cda*cdb<0||
+      Math.abs(abc)<epsilon&&inside(c,a,b)||Math.abs(abd)<epsilon&&inside(d,a,b)||
+      Math.abs(cda)<epsilon&&inside(a,c,d)||Math.abs(cdb)<epsilon&&inside(b,c,d);
   }
 
   function scenePaths(scene,items,box,frame) {
@@ -404,12 +444,19 @@
     const unit=Math.min(box.width,box.height);
     const paths=[],linkLabels=[];
     const routed=scenePaths(scene,items,box,frame);
-    const names=link=>link.from+' → '+link.to;
+    const linkNames=scene.links.map(link=>link.from+' → '+link.to);
+    const aliases=new Map(scene.links.map((link,index)=>{
+      const name=linkNames[index];
+      const parallel=linkNames.indexOf(name)!==linkNames.lastIndexOf(name);
+      return [link,parallel?name+' (#'+(index+1)+')':name];
+    }));
+    const names=link=>aliases.get(link);
     const visible=([left,top,right,bottom])=>left<box.x+box.width&&right>box.x&&top<box.y+box.height&&bottom>box.y;
     for(const item of items.values()){
       const contact=contactAt(item,items,box,frame,project);
       if(contact && !contact.reachable) add('contact',[item.id,item.contact.target]);
       if (!item.opacity) continue;
+      if (item.calloutOverflow) add('calloutOverflow',[item.id,item.geometry.target]);
       if (item.kind==='group'&&item.appearance&&item.label) {
         const [x,y]=project.point([item.x,item.y-item.h/2-unit*.012/box.height]);
         const width=Math.min(box.width*item.w,unit*(.03+item.label.length*.015))*project.zoom;
@@ -441,12 +488,17 @@
     for(const link of scene.links){
       if(link.overlap) continue;
       const path=routed.get(link);
-      if(!path) continue;
-      const lines=path.segments.map(segment=>segment.map(project.point));
+      if(!path) {
+        if (frame>link.start&&items.get(link.from)?.opacity&&items.get(link.to)?.opacity) {
+          add('unroutable',[names(link)]);
+        }
+        continue;
+      }
+      const travel=path.segments.slice(0,-2).map(segment=>segment.map(project.point));
+      const lines=link.arrow===false?travel:[...travel,...path.segments.slice(-2).map(segment=>segment.map(project.point))];
       if (captionTop<box.y+box.height&&lines.some(segment=>intersects(segment,[box.x,captionTop,box.x+box.width,box.y+box.height]))) {
         add('collision',[names(link),'caption']);
       }
-      const travel=lines.slice(0,-2);
       for (const previous of paths) {
         if (travel.some(a=>previous.lines.some(b=>crosses(a,b)))) add('collision',[names(previous.link),names(link)]);
       }
@@ -458,20 +510,41 @@
         for(const {item,r} of occupied){
           if(x-w<r[2]&&r[0]<x+w&&y-h<r[3]&&r[1]<y+h) add('collision',[link.label,item.id]);
         }
-        linkLabels.push({link,r:[x-w,y-h,x+w,y+h]});
+        const region=[x-w,y-h,x+w,y+h];
+        for (const previous of linkLabels) {
+          const r=previous.r;
+          if (region[0]<r[2]&&r[0]<region[2]&&region[1]<r[3]&&r[1]<region[3]) {
+            add('collision',[previous.link.label,link.label]);
+          }
+        }
+        linkLabels.push({link,r:region});
         if(y+h>captionTop) add('collision',[link.label,'caption']);
       }
       for(const {item,r} of occupied){
         if(item.id===link.from||item.id===link.to) continue;
-        const pad=project.zoom*Math.max(2,Math.min(box.width,box.height)*.006)/2;
+        const pad=project.zoom*Math.max(2,unit*.006*(link.weight??1))/2;
         const expanded=[r[0]-pad,r[1]-pad,r[2]+pad,r[3]+pad];
-        if(lines.some(segment=>intersects(segment,expanded))) add('collision',[item.id,link.from+' → '+link.to]);
+        if(lines.some(segment=>intersects(segment,expanded))) add('collision',[item.id,names(link)]);
       }
     }
     for (const {link,r} of linkLabels) for (const path of paths) {
       if (path.link!==link&&path.withArrow.some(line=>intersects(line,r))) add('collision',[link.label,names(path.link)]);
     }
     return warnings;
+  }
+
+  function* timelineDiagnostics(scene,box,frames,captionTop=Infinity) {
+    // Routing, projected geometry and contact checks do not change after these events.
+    // Include the final frame in every scan, even when earlier frames are equivalent.
+    const lastFrame=frames-1;
+    const lastChange=Math.min(lastFrame,Math.max(0,scene.camera?.end??0,scene.focusSequence?.end??0,
+      ...scene.links.map(link=>link.end),...scene.objects.flatMap(item=>[
+        ...(item.keys??[]).map(key=>key.frame),item.contact?item.contact.end+1:0
+      ])));
+    for (let frame=0;frame<=lastChange;frame++) {
+      yield {frame,warnings:diagnostics(scene,box,frame,captionTop)};
+    }
+    if (lastChange<lastFrame) yield {frame:lastFrame,warnings:diagnostics(scene,box,lastFrame,captionTop)};
   }
 
   function labelMetrics(ctx,value,width,height,unit) {
@@ -494,10 +567,22 @@
 
   function labelReadability(scene,box,ctx) {
     const unit=Math.min(box.width,box.height);
-    return scene.objects.filter(item=>item.kind!=='group'&&item.label).flatMap(item=>{
+    const warnings=scene.objects.filter(item=>item.label).flatMap(item=>{
+      if (item.kind==='group') {
+        if (!item.appearance) return [];
+        const size=Math.max(10,unit*.027);
+        ctx.font=`650 ${size}px "DejaVu Sans",sans-serif`;
+        return size<12||ctx.measureText(item.label).width+unit*.03>item.w*box.width?[item.label]:[];
+      }
       const metrics=labelMetrics(ctx,item.label,item.w*box.width,item.h*box.height*(item.kind==='symbol'?.34:1),unit);
       return metrics.size<12||metrics.spacing<metrics.size||metrics.overlong?[item.label]:[];
     });
+    for (const link of scene.links) {
+      if (!link.label) continue;
+      const metrics=labelMetrics(ctx,link.label,unit*.4,unit*.06,unit);
+      if (metrics.size<12||metrics.spacing<metrics.size||metrics.overlong) warnings.push(link.label);
+    }
+    return warnings;
   }
 
   function label(ctx,value,width,height,color,unit) {
@@ -772,6 +857,6 @@
     ctx.restore();
   }
 
-  root.StudioSceneActions = { validate, resolve, anchor, stageBox, projection, contactAt, firstUnreachable, diagnostics, labelReadability, pathFor, paint };
+  root.StudioSceneActions = { validate, resolve, anchor, stageBox, projection, contactAt, firstUnreachable, diagnostics, timelineDiagnostics, labelReadability, pathFor, paint };
   if (typeof module!=='undefined') module.exports = root.StudioSceneActions;
 })(typeof window==='undefined'?globalThis:window);

@@ -211,6 +211,8 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
     // PATH 1: Deterministic WebCodecs Frame-Accurate Offline Rendering (Primary)
     // =========================================================================
     if (offline) {
+      let videoEncoder;
+      let audioEncoder;
       try {
         const canvas = document.createElement('canvas');
         canvas.width = width;
@@ -237,8 +239,14 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
 
         let encoderFatalError = null;
 
-        const videoEncoder = new VideoEncoder({
-          output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+        videoEncoder = new VideoEncoder({
+          output: (chunk, meta) => {
+            try {
+              muxer.addVideoChunk(chunk, meta);
+            } catch (error) {
+              encoderFatalError = error;
+            }
+          },
           error: (e) => {
             console.error('VideoEncoder error:', e);
             encoderFatalError = e;
@@ -259,7 +267,6 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
           }
         });
 
-        let audioEncoder = null;
         if (canEncodeAudio) {
           let nextAudioTimestamp = 0;
           audioEncoder = new AudioEncoder({
@@ -290,19 +297,16 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
 
         // Deterministic integer frame loop
         for (let f = 0; f < totalFrames; f++) {
-          if (this.aborted || encoderFatalError) {
-            try { videoEncoder.close(); } catch (e) {}
-            if (audioEncoder) { try { audioEncoder.close(); } catch (e) {} }
-            this.isRendering = false;
-            if (encoderFatalError) {
-              throw new Error(`VideoEncoder fatal error: ${encoderFatalError.message || encoderFatalError}`);
-            }
-            return { success: false, aborted: true, message: 'Render cancelled by user.' };
+          // Do not allocate another raw frame while either encoder is saturated.
+          while (!this.aborted && !encoderFatalError &&
+                 (videoEncoder.encodeQueueSize >= 8 || audioEncoder?.encodeQueueSize >= 16)) {
+            await new Promise(resolve => setTimeout(resolve, 4));
           }
-
-          // Backpressure throttling
-          if (videoEncoder.encodeQueueSize > 8) {
-            await new Promise((r) => setTimeout(r, 4));
+          if (encoderFatalError) {
+            throw new Error(`Encoder failed: ${encoderFatalError.message || encoderFatalError}`);
+          }
+          if (this.aborted) {
+            return { success: false, aborted: true, message: 'Render cancelled by user.' };
           }
 
           const timeSec = f / fps;
@@ -321,8 +325,11 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
           const vDurationUs = Math.round(1e6 / fps);
           const vFrame = new VideoFrame(canvas, { timestamp: vTimestampUs, duration: vDurationUs });
           const isKeyFrame = (f % (fps * 2) === 0);
-          videoEncoder.encode(vFrame, { keyFrame: isKeyFrame });
-          vFrame.close();
+          try {
+            videoEncoder.encode(vFrame, { keyFrame: isKeyFrame });
+          } finally {
+            vFrame.close();
+          }
 
           // Encode AudioData if audio is enabled
           if (audioEncoder) {
@@ -364,8 +371,11 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
               timestamp: aTimestampUs,
               data: planarData
             });
-            audioEncoder.encode(aData);
-            aData.close();
+            try {
+              audioEncoder.encode(aData);
+            } finally {
+              aData.close();
+            }
           }
 
           if (onProgress && (f % 15 === 0 || f === totalFrames - 1)) {
@@ -383,16 +393,14 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
         if (audioEncoder) {
           await audioEncoder.flush();
         }
-        videoEncoder.close();
-        if (audioEncoder) {
-          audioEncoder.close();
+        if (encoderFatalError) {
+          throw new Error(`Encoder failed: ${encoderFatalError.message || encoderFatalError}`);
+        }
+        if (this.aborted) {
+          return { success: false, aborted: true, message: 'Render cancelled by user.' };
         }
 
         muxer.finalize();
-
-        if (encoderFatalError) {
-          throw new Error(`VideoEncoder failed: ${encoderFatalError.message || encoderFatalError}`);
-        }
 
         const buffer = muxer.target.buffer;
         const blob = new Blob([buffer], { type: mimeType });
@@ -400,8 +408,6 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
         if (typeof URL !== 'undefined' && URL.createObjectURL) {
           videoUrl = URL.createObjectURL(blob);
         }
-
-        this.isRendering = false;
 
         return {
           success: true,
@@ -422,9 +428,12 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
         };
       } catch (err) {
         console.error('Deterministic WebCodecs render error:', err);
-        this.isRendering = false;
-        // Do NOT generate fake bytes on error!
         throw err;
+      } finally {
+        this.isRendering = false;
+        for (const encoder of [videoEncoder, audioEncoder]) {
+          if (encoder && encoder.state !== 'closed') encoder.close();
+        }
       }
     }
 
