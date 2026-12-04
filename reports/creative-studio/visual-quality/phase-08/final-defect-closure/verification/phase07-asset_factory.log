@@ -1,0 +1,9 @@
+page.waitForEvent: Timeout 90000ms exceeded while waiting for event "download"
+=========================== logs ===========================
+waiting for event "download"
+============================================================
+    at save (/workspace/AnyConverter-phase08/tests/creative-studio/test_phase07_asset_factory.js:67:27)
+    at main (/workspace/AnyConverter-phase08/tests/creative-studio/test_phase07_asset_factory.js:72:11) {
+  log: [],
+  name: 'TimeoutError'
+}

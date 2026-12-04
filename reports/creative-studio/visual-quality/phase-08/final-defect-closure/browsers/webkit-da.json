@@ -1,0 +1,22 @@
+{
+  "engine": "webkit",
+  "locale": "da",
+  "route": "/da/creative-studio/",
+  "errors": [],
+  "dialogs": [],
+  "version": "27.2",
+  "validation": "Modellen er gyldig",
+  "model": {
+    "valid": true,
+    "description": "Five-step process diagram.",
+    "videoEncoder": "function",
+    "locale": "da"
+  },
+  "offlineRecovery": true,
+  "export": true,
+  "exportResult": {
+    "success": true,
+    "mimeType": "video/webm;codecs=vp8",
+    "frameAccurate": true
+  }
+}

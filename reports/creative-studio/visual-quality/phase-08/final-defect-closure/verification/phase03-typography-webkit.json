@@ -1,0 +1,654 @@
+{
+  "webkit": {
+    "version": "27.2",
+    "cases": [
+      "single-frame cue settles on its only frame",
+      "explicit paragraphs",
+      "punctuation stays attached during long-word wrapping",
+      "2× layout shrinks to 40 px normalized floor then ellipsizes",
+      "fixed-size ellipsis",
+      "repeated styled phrase",
+      "glyph raster Café, acción, ¿qué?",
+      "glyph raster Ærø, blåbær, åbent",
+      "glyph raster 品質",
+      "glyph raster 👩🏽‍💻",
+      "joined emoji is one reveal unit",
+      "tracking metric or graceful fallback"
+    ],
+    "motion": {
+      "line": [
+        {
+          "hash": -494464731,
+          "pixels": 0
+        },
+        {
+          "hash": -494464731,
+          "pixels": 0
+        },
+        {
+          "hash": 321389950,
+          "pixels": 33749
+        },
+        {
+          "hash": -767043835,
+          "pixels": 33794
+        },
+        {
+          "hash": -278535483,
+          "pixels": 33794
+        },
+        {
+          "hash": -278535483,
+          "pixels": 33794
+        },
+        {
+          "hash": -494464731,
+          "pixels": 0
+        }
+      ],
+      "word": [
+        {
+          "hash": -494464731,
+          "pixels": 0
+        },
+        {
+          "hash": -494464731,
+          "pixels": 0
+        },
+        {
+          "hash": -1797549645,
+          "pixels": 25830
+        },
+        {
+          "hash": 1082861545,
+          "pixels": 33794
+        },
+        {
+          "hash": -278535483,
+          "pixels": 33794
+        },
+        {
+          "hash": -278535483,
+          "pixels": 33794
+        },
+        {
+          "hash": -494464731,
+          "pixels": 0
+        }
+      ],
+      "character": [
+        {
+          "hash": -494464731,
+          "pixels": 0
+        },
+        {
+          "hash": -494464731,
+          "pixels": 0
+        },
+        {
+          "hash": 172689296,
+          "pixels": 15137
+        },
+        {
+          "hash": 1886306235,
+          "pixels": 33788
+        },
+        {
+          "hash": -278535483,
+          "pixels": 33794
+        },
+        {
+          "hash": -278535483,
+          "pixels": 33794
+        },
+        {
+          "hash": -494464731,
+          "pixels": 0
+        }
+      ],
+      "rise": [
+        {
+          "hash": -494464731,
+          "pixels": 0
+        },
+        {
+          "hash": -494464731,
+          "pixels": 0
+        },
+        {
+          "hash": 119322351,
+          "pixels": 22260
+        },
+        {
+          "hash": -812023486,
+          "pixels": 32821
+        },
+        {
+          "hash": -278535483,
+          "pixels": 33794
+        },
+        {
+          "hash": -278535483,
+          "pixels": 33794
+        },
+        {
+          "hash": -494464731,
+          "pixels": 0
+        }
+      ],
+      "type": [
+        {
+          "hash": -494464731,
+          "pixels": 0
+        },
+        {
+          "hash": -494464731,
+          "pixels": 0
+        },
+        {
+          "hash": -561386816,
+          "pixels": 8035
+        },
+        {
+          "hash": 571272680,
+          "pixels": 19561
+        },
+        {
+          "hash": -278535483,
+          "pixels": 33794
+        },
+        {
+          "hash": -278535483,
+          "pixels": 33794
+        },
+        {
+          "hash": -494464731,
+          "pixels": 0
+        }
+      ],
+      "tracking": [
+        {
+          "hash": -494464731,
+          "pixels": 0
+        },
+        {
+          "hash": 1239163010,
+          "pixels": 33771
+        },
+        {
+          "hash": -1171125179,
+          "pixels": 33802
+        },
+        {
+          "hash": -1091569528,
+          "pixels": 33795
+        },
+        {
+          "hash": -278535483,
+          "pixels": 33794
+        },
+        {
+          "hash": -278535483,
+          "pixels": 33794
+        },
+        {
+          "hash": -494464731,
+          "pixels": 0
+        }
+      ],
+      "underline": [
+        {
+          "hash": -494464731,
+          "pixels": 0
+        },
+        {
+          "hash": -278535483,
+          "pixels": 33794
+        },
+        {
+          "hash": 1364089609,
+          "pixels": 37034
+        },
+        {
+          "hash": 971081992,
+          "pixels": 39564
+        },
+        {
+          "hash": -1364002138,
+          "pixels": 40099
+        },
+        {
+          "hash": -1364002138,
+          "pixels": 40099
+        },
+        {
+          "hash": -494464731,
+          "pixels": 0
+        }
+      ],
+      "highlight": [
+        {
+          "hash": -494464731,
+          "pixels": 0
+        },
+        {
+          "hash": -278535483,
+          "pixels": 33794
+        },
+        {
+          "hash": 452152594,
+          "pixels": 41043
+        },
+        {
+          "hash": 1737373942,
+          "pixels": 46728
+        },
+        {
+          "hash": 325358440,
+          "pixels": 47853
+        },
+        {
+          "hash": 325358440,
+          "pixels": 47853
+        },
+        {
+          "hash": -494464731,
+          "pixels": 0
+        }
+      ],
+      "echo": [
+        {
+          "hash": -494464731,
+          "pixels": 0
+        },
+        {
+          "hash": -494464731,
+          "pixels": 0
+        },
+        {
+          "hash": -1922867947,
+          "pixels": 89731
+        },
+        {
+          "hash": 118089133,
+          "pixels": 83994
+        },
+        {
+          "hash": 451695259,
+          "pixels": 83529
+        },
+        {
+          "hash": 451695259,
+          "pixels": 83529
+        },
+        {
+          "hash": -494464731,
+          "pixels": 0
+        }
+      ],
+      "suspense": [
+        {
+          "hash": -494464731,
+          "pixels": 0
+        },
+        {
+          "hash": -494464731,
+          "pixels": 0
+        },
+        {
+          "hash": -659503504,
+          "pixels": 32729
+        },
+        {
+          "hash": -1575785877,
+          "pixels": 33724
+        },
+        {
+          "hash": -278535483,
+          "pixels": 33794
+        },
+        {
+          "hash": -278535483,
+          "pixels": 33794
+        },
+        {
+          "hash": -494464731,
+          "pixels": 0
+        }
+      ],
+      "counter": [
+        {
+          "hash": -494464731,
+          "pixels": 0
+        },
+        {
+          "hash": 1798661840,
+          "pixels": 1937
+        },
+        {
+          "hash": 1341373607,
+          "pixels": 3340
+        },
+        {
+          "hash": 363265178,
+          "pixels": 3287
+        },
+        {
+          "hash": -707287971,
+          "pixels": 3684
+        },
+        {
+          "hash": -707287971,
+          "pixels": 3684
+        },
+        {
+          "hash": -494464731,
+          "pixels": 0
+        }
+      ],
+      "emphasis": [
+        {
+          "hash": -494464731,
+          "pixels": 0
+        },
+        {
+          "hash": -278535483,
+          "pixels": 33794
+        },
+        {
+          "hash": -2133722131,
+          "pixels": 33794
+        },
+        {
+          "hash": 1649234528,
+          "pixels": 33794
+        },
+        {
+          "hash": 1483290363,
+          "pixels": 33794
+        },
+        {
+          "hash": 1483290363,
+          "pixels": 33794
+        },
+        {
+          "hash": -494464731,
+          "pixels": 0
+        }
+      ]
+    },
+    "tracking": true,
+    "measuredWidths": {
+      "tight": 288.232421875,
+      "wide": 328.232421875
+    },
+    "safe": {
+      "1920x1080": {
+        "outline": {
+          "contrast": 8.271257175662093,
+          "safe": {
+            "x": 115,
+            "y": 76,
+            "width": 1690,
+            "height": 918
+          },
+          "caption": {
+            "x": 115,
+            "y": 838,
+            "width": 1268,
+            "height": 156,
+            "align": "left",
+            "depth": 2
+          }
+        },
+        "shadow": {
+          "contrast": 8.271257175662093,
+          "safe": {
+            "x": 115,
+            "y": 76,
+            "width": 1690,
+            "height": 918
+          },
+          "caption": {
+            "x": 115,
+            "y": 838,
+            "width": 1268,
+            "height": 156,
+            "align": "left",
+            "depth": 2
+          }
+        },
+        "panel": {
+          "contrast": 13.944243787637385,
+          "safe": {
+            "x": 115,
+            "y": 76,
+            "width": 1690,
+            "height": 918
+          },
+          "caption": {
+            "x": 115,
+            "y": 838,
+            "width": 1268,
+            "height": 156,
+            "align": "left",
+            "depth": 2
+          }
+        }
+      },
+      "1080x1920": {
+        "outline": {
+          "contrast": 8.271257175662093,
+          "safe": {
+            "x": 86,
+            "y": 230,
+            "width": 832,
+            "height": 1325
+          },
+          "caption": {
+            "x": 115,
+            "y": 1177,
+            "width": 774,
+            "height": 351,
+            "align": "left",
+            "depth": 2
+          }
+        },
+        "shadow": {
+          "contrast": 8.271257175662093,
+          "safe": {
+            "x": 86,
+            "y": 230,
+            "width": 832,
+            "height": 1325
+          },
+          "caption": {
+            "x": 115,
+            "y": 1177,
+            "width": 774,
+            "height": 351,
+            "align": "left",
+            "depth": 2
+          }
+        },
+        "panel": {
+          "contrast": 13.944243787637385,
+          "safe": {
+            "x": 86,
+            "y": 230,
+            "width": 832,
+            "height": 1325
+          },
+          "caption": {
+            "x": 115,
+            "y": 1177,
+            "width": 774,
+            "height": 351,
+            "align": "left",
+            "depth": 2
+          }
+        }
+      },
+      "1080x1080": {
+        "outline": {
+          "contrast": 8.271257175662093,
+          "safe": {
+            "x": 86,
+            "y": 86,
+            "width": 907,
+            "height": 896
+          },
+          "caption": {
+            "x": 104,
+            "y": 767,
+            "width": 871,
+            "height": 215,
+            "align": "left",
+            "depth": 2
+          }
+        },
+        "shadow": {
+          "contrast": 8.271257175662093,
+          "safe": {
+            "x": 86,
+            "y": 86,
+            "width": 907,
+            "height": 896
+          },
+          "caption": {
+            "x": 104,
+            "y": 767,
+            "width": 871,
+            "height": 215,
+            "align": "left",
+            "depth": 2
+          }
+        },
+        "panel": {
+          "contrast": 13.944243787637385,
+          "safe": {
+            "x": 86,
+            "y": 86,
+            "width": 907,
+            "height": 896
+          },
+          "caption": {
+            "x": 104,
+            "y": 767,
+            "width": 871,
+            "height": 215,
+            "align": "left",
+            "depth": 2
+          }
+        }
+      },
+      "3840x2160": {
+        "outline": {
+          "contrast": 8.271257175662093,
+          "safe": {
+            "x": 230,
+            "y": 151,
+            "width": 3379,
+            "height": 1836
+          },
+          "caption": {
+            "x": 230,
+            "y": 1675,
+            "width": 2534,
+            "height": 312,
+            "align": "left",
+            "depth": 2
+          }
+        },
+        "shadow": {
+          "contrast": 8.271257175662093,
+          "safe": {
+            "x": 230,
+            "y": 151,
+            "width": 3379,
+            "height": 1836
+          },
+          "caption": {
+            "x": 230,
+            "y": 1675,
+            "width": 2534,
+            "height": 312,
+            "align": "left",
+            "depth": 2
+          }
+        },
+        "panel": {
+          "contrast": 13.944243787637385,
+          "safe": {
+            "x": 230,
+            "y": 151,
+            "width": 3379,
+            "height": 1836
+          },
+          "caption": {
+            "x": 230,
+            "y": 1675,
+            "width": 2534,
+            "height": 312,
+            "align": "left",
+            "depth": 2
+          }
+        }
+      }
+    },
+    "fonts": [
+      [
+        "sans",
+        true
+      ],
+      [
+        "serif",
+        true
+      ],
+      [
+        "display",
+        true
+      ]
+    ],
+    "archive": "word-pop, pattern, outline persisted",
+    "capabilities": {
+      "engine": "NativeCanvas",
+      "hardwareAccelerated": true,
+      "webCodecsSupported": true,
+      "audioEncoderSupported": true,
+      "offscreenCanvasSupported": true,
+      "mediaRecorderFallback": false,
+      "muxerAvailable": true,
+      "supportedVideoCodecs": [
+        "vp8",
+        "vp09.00.10.08",
+        "avc1.4d002a",
+        "av01.0.04M.08"
+      ],
+      "supportedAudioCodecs": [
+        "opus",
+        "mp4a.40.2"
+      ],
+      "recommendedCodec": "vp8",
+      "recommendedFormat": "video/webm"
+    },
+    "stillExport": "From_raw_data_to_clear_answers.png",
+    "videoExport": {
+      "engine": "WebCodecs-Deterministic",
+      "bytes": 196781,
+      "mimeType": "video/webm;codecs=vp8",
+      "filename": "compatibility-webkit.webm",
+      "streams": [
+        {
+          "codec_name": "vp8",
+          "nb_read_frames": "60"
+        },
+        {
+          "codec_name": "opus",
+          "nb_read_frames": "100"
+        }
+      ]
+    },
+    "fontFallback": "The local font is unavailable. Using the session fallback."
+  }
+}

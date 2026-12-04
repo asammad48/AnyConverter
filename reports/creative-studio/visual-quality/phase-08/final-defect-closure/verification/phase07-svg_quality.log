@@ -1,0 +1,9 @@
+page.waitForEvent: Timeout 120000ms exceeded while waiting for event "download"
+=========================== logs ===========================
+waiting for event "download"
+============================================================
+    at render (/workspace/AnyConverter-phase08/tests/creative-studio/test_phase07_svg_quality.js:42:22)
+    at main (/workspace/AnyConverter-phase08/tests/creative-studio/test_phase07_svg_quality.js:64:15) {
+  log: [],
+  name: 'TimeoutError'
+}

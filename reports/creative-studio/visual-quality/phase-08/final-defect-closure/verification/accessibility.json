@@ -1,0 +1,32 @@
+[
+  {
+    "engine": "chromium",
+    "version": "156.0.8078.79",
+    "route": "/creative-studio/",
+    "keyboardTitleEdit": true,
+    "nextType": "SELECT",
+    "tableHeaders": 7,
+    "observationRows": 4,
+    "missing": "Missing"
+  },
+  {
+    "engine": "firefox",
+    "version": "157.0",
+    "route": "/es/creative-studio/",
+    "keyboardTitleEdit": true,
+    "nextType": "SELECT",
+    "tableHeaders": 7,
+    "observationRows": 4,
+    "missing": "Ausente"
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "route": "/da/creative-studio/",
+    "keyboardTitleEdit": true,
+    "nextType": "SELECT",
+    "tableHeaders": 7,
+    "observationRows": 4,
+    "missing": "Mangler"
+  }
+]

@@ -1,0 +1,24 @@
+{
+  "offline": true,
+  "errors": [],
+  "sourceArchive": {
+    "path": "/workspace/AnyConverter-phase08/reports/creative-studio/visual-quality/phase-08/final-defect-closure/production/solar-16x9.acstudio",
+    "sha256": "6f47b56441b233213c5851ba1e70d8d397847b7267c50fabca31975a7931bd20"
+  },
+  "editedArchive": {
+    "path": "/workspace/AnyConverter-phase08/reports/creative-studio/visual-quality/phase-08/final-defect-closure/reopen/solar-scene3-edited.acstudio",
+    "sha256": "6da40c424fdd38ae1915d3a3f952ff22daab949a949277d949ad3fff10faf748"
+  },
+  "editedFilm": {
+    "path": "/workspace/AnyConverter-phase08/reports/creative-studio/visual-quality/phase-08/final-defect-closure/reopen/solar-scene3-edited.webm",
+    "sha256": "6038cc896476d6a7888537d91be063c2031e5a1ecd9821799af4faf88b2b3dab"
+  },
+  "changedScene": 3,
+  "unchangedScenes": [
+    1,
+    2,
+    4,
+    5,
+    6
+  ]
+}
