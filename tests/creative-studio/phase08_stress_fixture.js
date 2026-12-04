@@ -11,12 +11,13 @@ if (!source || !output) throw new Error('usage: node phase08_stress_fixture.js S
   const archive = new AcStudioArchive();
   const unpacked = archive.unpackage(await fs.readFile(source));
   for (const seconds of [60, 180, 300, 600]) {
-    const repeats = seconds / 50;
+    const completeRepeats = Math.floor(seconds / 50);
+    const remainderFrames = seconds * 30 - completeRepeats * unpacked.project.totalFrames;
     const project = JSON.parse(JSON.stringify(unpacked.project));
     const baseShots = project.shots;
     const baseDuration = project.totalFrames;
     const shots = [];
-    for (let copy = 0; copy < repeats; copy++) {
+    for (let copy = 0; copy < completeRepeats; copy++) {
       const offset = copy * baseDuration;
       for (const original of baseShots) {
         const shot = JSON.parse(JSON.stringify(original));
@@ -25,8 +26,23 @@ if (!source || !output) throw new Error('usage: node phase08_stress_fixture.js S
         shots.push(shot);
       }
     }
+    if (remainderFrames > 0) {
+      let consumed = 0;
+      for (const original of baseShots) {
+        if (consumed >= remainderFrames) break;
+        const remaining = remainderFrames - consumed;
+        const durationFrames = Math.min(original.durationFrames, remaining);
+        const shot = JSON.parse(JSON.stringify(original));
+        shot.id = `${original.id}-stress-partial`;
+        shot.startFrame = completeRepeats * baseDuration + consumed;
+        shot.durationFrames = durationFrames;
+        shot.customData.gallery.durationFrames = durationFrames;
+        shots.push(shot);
+        consumed += durationFrames;
+      }
+    }
     project.shots = shots;
-    project.totalFrames = baseDuration * repeats;
+    project.totalFrames = seconds * 30;
     project.durationSeconds = seconds;
     project.transitions = [];
     for (let i = 1; i < shots.length; i++) {
@@ -35,6 +51,6 @@ if (!source || !output) throw new Error('usage: node phase08_stress_fixture.js S
     project.audioClips = (project.audioClips || []).map(clip => ({ ...clip, durationSamples: seconds * 48000 }));
     const buffer = archive.package(project, unpacked.assets);
     await fs.writeFile(path.join(output, `solar-stress-${seconds}s.acstudio`), buffer);
-    await fs.writeFile(path.join(output, `solar-stress-${seconds}s.json`), JSON.stringify({ seconds, repeats, totalFrames: project.totalFrames, shots: shots.length, transitions: project.transitions.length, audioClips: project.audioClips.length }, null, 2) + '\n');
+    await fs.writeFile(path.join(output, `solar-stress-${seconds}s.json`), JSON.stringify({ seconds, completeRepeats, remainderFrames, totalFrames: project.totalFrames, shots: shots.length, lastShotEnd: Math.max(...shots.map(shot => shot.startFrame + shot.durationFrames)), transitions: project.transitions.length, audioClips: project.audioClips.length }, null, 2) + '\n');
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });
