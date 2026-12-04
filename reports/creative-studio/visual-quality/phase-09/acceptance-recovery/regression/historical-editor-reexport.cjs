@@ -81,7 +81,8 @@ function browserRssKiB(rootPid) {
 
 async function download(page, selector, target) {
   const started = performance.now();
-  const pending = page.waitForEvent('download', { timeout: 180000 });
+  const timeout = selector === '#cs-btn-export-video' ? Number(process.env.RECOVERY_EXPORT_TIMEOUT_MS || 180000) : 180000;
+  const pending = page.waitForEvent('download', { timeout });
   await page.locator(selector).click();
   const download = await pending;
   assert.equal(await download.failure(), null);

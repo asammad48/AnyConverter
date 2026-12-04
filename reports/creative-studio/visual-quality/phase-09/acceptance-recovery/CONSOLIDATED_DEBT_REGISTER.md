@@ -69,3 +69,5 @@ The opening counts above preserve the discovery snapshot. The reference below re
 | P08-D018 | Newly confirmed unbounded encoder ingress and cleanup on rejection. Bounded WebCodecs queues and verified buffer/encoder closure in a slow-encoder regression. | [Targeted test](regression/recovery-targeted.log) |
 
 Other recovery corrections and qualifying evidence appear in the linked reports. Review-dependent items remain open. [Root cause register](ROOT_CAUSE_AND_IMPLEMENTATION_REGISTER.md) · [Remaining blockers](REMAINING_BLOCKER_REGISTER.md)
+
+P07-D004 is verified for the three localized Chromium cold-restart paths. The browser matrix supplies separate cross-engine checks for offline archive reopening and export. [Cold restart retest](regression/phase07-offline-restart/es-da-verified.log) · [Cross-engine exports](browser-testing/export-matrix-retest.json)

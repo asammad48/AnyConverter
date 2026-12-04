@@ -1,0 +1,105 @@
+{
+  "browser": "156.0.8078.79",
+  "offlineAfterInitialization": true,
+  "source": "reports/creative-studio/visual-quality/phase-07/final-editorial/exports/media-feature-1x1.acstudio",
+  "media": "final-editorial/exports/media-feature-1x1.webm",
+  "frame": 81,
+  "editKey": "galleryTitle",
+  "edited": "One original. A web-ready copy. ✓",
+  "plan": {
+    "frames": 750,
+    "size": [
+      960,
+      960
+    ],
+    "rate": [
+      30,
+      1
+    ],
+    "shots": [
+      {
+        "id": "shot-449b191d-5063-49a0-ae3d-9138c6d4ddc6",
+        "start": 0,
+        "duration": 125,
+        "title": "One original. A web-ready copy. ✓",
+        "galleryTitle": "One original. A web-ready copy. ✓"
+      },
+      {
+        "id": "shot-88ecbcf8-1b1b-4112-a8ea-5edf430a5668",
+        "start": 125,
+        "duration": 145,
+        "title": "Select PNG and check the size",
+        "galleryTitle": "Select PNG and check the size"
+      },
+      {
+        "id": "shot-34c2dc40-e0a4-4d80-ac60-c2c472cb225b",
+        "start": 270,
+        "duration": 180,
+        "title": "Switch to JPG for this comparison",
+        "galleryTitle": "Switch to JPG for this comparison"
+      },
+      {
+        "id": "shot-2f025725-e4c7-4b59-898a-2e28a5f9c7de",
+        "start": 450,
+        "duration": 175,
+        "title": "Separate example: resolution and detail",
+        "galleryTitle": "Separate example: resolution and detail"
+      },
+      {
+        "id": "shot-c82bba86-e188-4952-b350-8b17b8d42d59",
+        "start": 625,
+        "duration": 125,
+        "title": "Check the copy before sharing",
+        "galleryTitle": "Check the copy before sharing"
+      }
+    ],
+    "audioClips": 1,
+    "assets": [
+      "sha256:364bce6988c9d462b68676c30bef50a85d7ab4c210ed6d30ec3b1f0b9f8557da",
+      "sha256:45bece9e4ed1e90b67c52c354ef8e33e3a0ffd90badd58d68003064ebb64c251",
+      "sha256:512568cdfa50d81138b7e66952b8154d09f5c57586e9140b2d2ae4de194db74f",
+      "sha256:6211c3675096684b4958c19993effeaaadb35e90f5787a061d4d26aae5fa5016",
+      "sha256:9d9d10107c8c6c2e8dbb414a3713e8a696bf400289dadd6627efc69932b97543",
+      "sha256:a68408d781f529434e210cf261c43fb529754659e300bbc9385a71441ecc0a83",
+      "sha256:f75919eb13d67b66bd8e35941d4d1671d6916b0d36308d95a2679bfc96ddc5c9"
+    ]
+  },
+  "errors": [
+    {
+      "kind": "console",
+      "message": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "kind": "console",
+      "message": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "kind": "console",
+      "message": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "kind": "console",
+      "message": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    }
+  ],
+  "timings": {
+    "readyMs": 2948,
+    "reopenMs": 1146,
+    "saveMs": 388,
+    "firstExport": {
+      "durationMs": 154884,
+      "startingRssKiB": 767620,
+      "peakRssKiB": 1106924,
+      "finishingRssKiB": 1042996
+    },
+    "editedSaveMs": 669,
+    "reexport": {
+      "durationMs": 100245,
+      "startingRssKiB": 760384,
+      "peakRssKiB": 1134460,
+      "finishingRssKiB": 1069732
+    },
+    "freshReadyMs": 3016,
+    "freshReopenMs": 1326
+  }
+}

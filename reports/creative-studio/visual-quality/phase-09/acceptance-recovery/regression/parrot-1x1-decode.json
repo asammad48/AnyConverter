@@ -1,0 +1,106 @@
+{
+  "fresh": {
+    "name": "parrot-1x1.webm",
+    "sha256": "9439dac8e5ff336486570eb27c6f7255f8c366a4f0bca4424b4824cf2cca023e",
+    "bytes": 2327334,
+    "dimensions": [
+      960,
+      960
+    ],
+    "frameCount": 375,
+    "frameRate": "30/1",
+    "durationSeconds": 12.5,
+    "codec": "vp8",
+    "color": {
+      "pix_fmt": "yuv420p",
+      "color_range": "pc",
+      "color_space": "bt709",
+      "color_transfer": "iec61966-2-1",
+      "color_primaries": "bt709"
+    },
+    "audio": {
+      "codec": "opus",
+      "channels": 2,
+      "sampleRate": "48000",
+      "volumeDb": {
+        "mean_volume": -41.5,
+        "max_volume": -12.3
+      }
+    },
+    "videoDimensionsMatch": true,
+    "frameCountMatch": true,
+    "frameRateMatch": true,
+    "durationWithinOneFrame": true
+  },
+  "edited": {
+    "name": "parrot-1x1-edited.webm",
+    "sha256": "6a606dd21706e66326d65f7c9e8d581e168b028112e6d9f934bb4e070c3b3161",
+    "bytes": 2326141,
+    "dimensions": [
+      960,
+      960
+    ],
+    "frameCount": 375,
+    "frameRate": "30/1",
+    "durationSeconds": 12.5,
+    "codec": "vp8",
+    "color": {
+      "pix_fmt": "yuv420p",
+      "color_range": "pc",
+      "color_space": "bt709",
+      "color_transfer": "iec61966-2-1",
+      "color_primaries": "bt709"
+    },
+    "audio": {
+      "codec": "opus",
+      "channels": 2,
+      "sampleRate": "48000",
+      "volumeDb": {
+        "mean_volume": -41.5,
+        "max_volume": -12.3
+      }
+    },
+    "videoDimensionsMatch": true,
+    "frameCountMatch": true,
+    "frameRateMatch": true,
+    "durationWithinOneFrame": true
+  },
+  "historical": {
+    "name": "parrot-1x1.webm",
+    "sha256": "9439dac8e5ff336486570eb27c6f7255f8c366a4f0bca4424b4824cf2cca023e",
+    "bytes": 2327334,
+    "dimensions": [
+      960,
+      960
+    ],
+    "frameCount": 375,
+    "frameRate": "30/1",
+    "durationSeconds": 12.5,
+    "codec": "vp8",
+    "color": {
+      "pix_fmt": "yuv420p",
+      "color_range": "pc",
+      "color_space": "bt709",
+      "color_transfer": "iec61966-2-1",
+      "color_primaries": "bt709"
+    },
+    "audio": {
+      "codec": "opus",
+      "channels": 2,
+      "sampleRate": "48000",
+      "volumeDb": {
+        "mean_volume": -41.5,
+        "max_volume": -12.3
+      }
+    },
+    "videoDimensionsMatch": true,
+    "frameCountMatch": true,
+    "frameRateMatch": true,
+    "durationWithinOneFrame": true
+  },
+  "previewFrame": 78,
+  "previewExportSsim": 0.981254,
+  "editedPreviewExportSsim": 0.981222,
+  "originalToRecoveredSsim": 1.0,
+  "editChangedDecodedFrame": true
+}

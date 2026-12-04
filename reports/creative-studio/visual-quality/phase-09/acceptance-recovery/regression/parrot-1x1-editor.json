@@ -1,0 +1,86 @@
+{
+  "browser": "156.0.8078.79",
+  "offlineAfterInitialization": true,
+  "source": "reports/creative-studio/visual-quality/phase-07/final-editorial/exports/parrot-1x1.acstudio",
+  "media": "final-editorial/exports/parrot-1x1.webm",
+  "frame": 78,
+  "editKey": "galleryTitle",
+  "edited": "The latch will not lift ✓",
+  "plan": {
+    "frames": 375,
+    "size": [
+      960,
+      960
+    ],
+    "rate": [
+      30,
+      1
+    ],
+    "shots": [
+      {
+        "id": "shot-8c0d0287-9f99-42f3-8a0d-2baa0d77fc72",
+        "start": 0,
+        "duration": 120,
+        "title": "The latch will not lift ✓",
+        "galleryTitle": "The latch will not lift ✓"
+      },
+      {
+        "id": "shot-f043c2d7-32c1-4787-94f0-17eea952b423",
+        "start": 120,
+        "duration": 131,
+        "title": "Look at the hinge",
+        "galleryTitle": "Look at the hinge"
+      },
+      {
+        "id": "shot-99e5a544-5585-47f5-bf78-63a756cc40f0",
+        "start": 251,
+        "duration": 124,
+        "title": "Turn first. Then lift.",
+        "galleryTitle": "Turn first. Then lift."
+      }
+    ],
+    "audioClips": 1,
+    "assets": [
+      "sha256:b4c2289d73dd43038e3a1672dee2821d00b67f9b2595b011f5b870026e09cf4a",
+      "sha256:f75919eb13d67b66bd8e35941d4d1671d6916b0d36308d95a2679bfc96ddc5c9"
+    ]
+  },
+  "errors": [
+    {
+      "kind": "console",
+      "message": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "kind": "console",
+      "message": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "kind": "console",
+      "message": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "kind": "console",
+      "message": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    }
+  ],
+  "timings": {
+    "readyMs": 3129,
+    "reopenMs": 349,
+    "saveMs": 123,
+    "firstExport": {
+      "durationMs": 49790,
+      "startingRssKiB": 757176,
+      "peakRssKiB": 845068,
+      "finishingRssKiB": 727676
+    },
+    "editedSaveMs": 202,
+    "reexport": {
+      "durationMs": 115091,
+      "startingRssKiB": 750840,
+      "peakRssKiB": 841184,
+      "finishingRssKiB": 731092
+    },
+    "freshReadyMs": 2475,
+    "freshReopenMs": 377
+  }
+}

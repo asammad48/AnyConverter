@@ -1,0 +1,43 @@
+Starting media-feature-1x1
+Encoder progress media-feature-1x1.webm 76 750 peak process-tree RSS KiB 849456
+Encoder progress media-feature-1x1.webm 121 750 peak process-tree RSS KiB 849456
+Encoder progress media-feature-1x1.webm 181 750 peak process-tree RSS KiB 849456
+Encoder progress media-feature-1x1.webm 241 750 peak process-tree RSS KiB 849456
+Encoder progress media-feature-1x1.webm 301 750 peak process-tree RSS KiB 869476
+Encoder progress media-feature-1x1.webm 391 750 peak process-tree RSS KiB 1074128
+Encoder progress media-feature-1x1.webm 436 750 peak process-tree RSS KiB 1106924
+Encoder progress media-feature-1x1.webm 496 750 peak process-tree RSS KiB 1106924
+Encoder progress media-feature-1x1.webm 556 750 peak process-tree RSS KiB 1106924
+Encoder progress media-feature-1x1.webm 676 750 peak process-tree RSS KiB 1106924
+Fresh export media-feature-1x1 {
+  durationMs: 154884,
+  startingRssKiB: 767620,
+  peakRssKiB: 1106924,
+  finishingRssKiB: 1042996
+}
+Encoder progress media-feature-1x1-edited.webm 271 750 peak process-tree RSS KiB 863900
+Encoder progress media-feature-1x1-edited.webm 331 750 peak process-tree RSS KiB 990408
+Encoder progress media-feature-1x1-edited.webm 391 750 peak process-tree RSS KiB 1108972
+Encoder progress media-feature-1x1-edited.webm 436 750 peak process-tree RSS KiB 1133820
+Encoder progress media-feature-1x1-edited.webm 481 750 peak process-tree RSS KiB 1133820
+Encoder progress media-feature-1x1-edited.webm 571 750 peak process-tree RSS KiB 1134460
+Passed media-feature-1x1 {
+  readyMs: 2948,
+  reopenMs: 1146,
+  saveMs: 388,
+  firstExport: {
+    durationMs: 154884,
+    startingRssKiB: 767620,
+    peakRssKiB: 1106924,
+    finishingRssKiB: 1042996
+  },
+  editedSaveMs: 669,
+  reexport: {
+    durationMs: 100245,
+    startingRssKiB: 760384,
+    peakRssKiB: 1134460,
+    finishingRssKiB: 1069732
+  },
+  freshReadyMs: 3016,
+  freshReopenMs: 1326
+}

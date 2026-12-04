@@ -103,7 +103,7 @@
         }
     ],
     "format": {
-        "filename": "/tmp/ac-recovery-production/fresh/media-feature-9x16.webm",
+        "filename": "reports/creative-studio/visual-quality/phase-09/acceptance-recovery/production/phase-07/media-feature-9x16.webm",
         "nb_streams": 2,
         "nb_programs": 0,
         "nb_stream_groups": 0,
@@ -111,8 +111,8 @@
         "format_long_name": "Matroska / WebM",
         "start_time": "0.000000",
         "duration": "25.000000",
-        "size": "6791319",
-        "bit_rate": "2173222",
+        "size": "6791569",
+        "bit_rate": "2173302",
         "probe_score": 100,
         "tags": {
             "encoder": "https://github.com/Vanilagy/webm-muxer"

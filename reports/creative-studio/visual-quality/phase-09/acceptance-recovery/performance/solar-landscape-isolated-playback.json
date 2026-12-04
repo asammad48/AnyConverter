@@ -1,0 +1,23 @@
+{
+  "hardware": "Managed Linux Cloud VM, isolated playback",
+  "sequential": {
+    "mode": "sequential",
+    "results": [
+      {
+        "id": "solar-16x9",
+        "width": 1280,
+        "height": 720,
+        "duration": 50,
+        "elapsedSeconds": 50.06520000000298,
+        "before": {
+          "total": 4,
+          "dropped": 0
+        },
+        "after": {
+          "total": 1500,
+          "dropped": 1
+        }
+      }
+    ]
+  }
+}

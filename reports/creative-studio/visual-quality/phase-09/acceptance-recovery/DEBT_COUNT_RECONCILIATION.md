@@ -31,3 +31,24 @@ The unscored motion and audio criteria retain their separate numeric floors unde
 The frozen Phase 08 manifest contains 297 entries. A local SHA-256 verification against the checkout returned zero mismatches or missing files. The historical remote count and any new recovery publication are separate verification claims. [Frozen manifest](../../phase-08/final-defect-closure/SHA256SUMS)
 
 This is the opening accounting. New reproduced defects, in-round closures, and outstanding acceptance decisions should be reported against the stable IDs and opening totals, with each new row counted once.
+
+## Post-opening changes
+
+The recovery registered three additional independently scoped findings after the opening count. P07-D008 records safe SVG definitions rejection. P08-D017 records numerical chart geometry defects. P08-D018 records encoder backpressure and cleanup. Each has a source correction and a focused passing check. The former tracked fixture mutation and site runtime naming issues belong to the existing regression and accessibility debt IDs. This yields 23 nonclosed findings encountered across opening and execution, alongside eight prior closures that stay historical. [Recovery states](CONSOLIDATED_DEBT_REGISTER.md#recovery-observations-and-current-verification)
+
+## Scoped closure accounting
+
+| Category | Phase 06 | Phase 07 | Phase 08 and shared | Consolidated |
+| --- | ---: | ---: | ---: | ---: |
+| Opening nonclosed | 3 | 4 | 13 | 20 |
+| Prior verified closures | 2 | 3 | 3 | 8 |
+| Additional findings during recovery | 0 | 1 | 2 | 3 |
+| Technical closures with scoped proof | 0 | 4 | 4 | 8 |
+| Remaining registered obligations | 3 | 1 | 11 | 15 |
+| Independent review | 2 | 1 | 6 | 9 |
+| Physical device | 0 | 0 | 1 | 1 |
+| External historical or rights input | 1 | 0 | 1 | 2 |
+| Owner acceptance | 0 | 0 | 1 | 1 |
+| Remaining regression or localization coverage | 0 | 0 | 2 | 2 |
+
+The eight scoped closures are P07-D002, P07-D003, P07-D004, P07-D008, P08-D001, P08-D011, P08-D017 and P08-D018. The P08-D001 closure covers the implemented routing and diagnostic contract. Dense-graph readability remains P08-D002. P07-D002 covers selected asset storage. P07-D004 covers cold-restart verification for the three localized Chromium routes. These bounded technical closures leave all three formal acceptance gates open. [Remaining blocker register](REMAINING_BLOCKER_REGISTER.md)

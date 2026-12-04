@@ -1,0 +1,30 @@
+{
+  "browser": "156.0.8078.79",
+  "readyMs": 2260.100284,
+  "openedMs": 4459.932603,
+  "errors": [],
+  "runs": [
+    {
+      "pass": 1,
+      "milliseconds": 150595.716155,
+      "bytes": 6532595,
+      "metadata": {
+        "frameAccurate": true,
+        "totalFrames": 1800,
+        "success": true,
+        "stillRendering": false
+      }
+    },
+    {
+      "pass": 2,
+      "milliseconds": 35384.736994000006,
+      "bytes": 6532595,
+      "metadata": {
+        "frameAccurate": true,
+        "totalFrames": 1800,
+        "success": true,
+        "stillRendering": false
+      }
+    }
+  ]
+}

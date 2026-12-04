@@ -11,3 +11,19 @@
 | Export queue and cleanup | A single sleep did not cap WebCodecs backlog. A thrown encode operation could bypass resource closure. | Bound video/audio queues; close frame and encoder resources through error, cancel and completion. Deterministic slow-encoder regression exercises all three paths. |
 | Historical fixture mutation | The Phase 03 regression overwrote a tracked sample archive during a read-only suite. | Retain in-memory archive assertions and remove the fixture overwrite. Seven tests passed and the sample archive byte diff was empty. |
 | P08-D009 | Secondary 2025 value was attributed to a first-party dataset without an exact first-party match. | Use the first-party report dataset for the recovery production and verify the exact plotted values, retaining the historical snapshot separately. |
+
+## Published implementation paths
+
+- `assets/css/creative-studio.css`
+- `assets/js/creative-studio/render-adapter.js`
+- `assets/js/creative-studio/studio-app.js`
+- `assets/js/creative-studio/visual/assets/asset-registry.js`
+- `assets/js/creative-studio/visual/assets/asset-tray.js`
+- `assets/js/creative-studio/visual/chart-components.js`
+- `assets/js/creative-studio/visual/local-media.js`
+- `assets/js/creative-studio/visual/motion-editor.js`
+- `assets/js/creative-studio/visual/shot-components/scene-actions.js`
+- `assets/js/creative-studio/visual/shot-gallery.js`
+- `creative-studio/index.html`
+- `da/creative-studio/index.html`
+- `es/creative-studio/index.html`

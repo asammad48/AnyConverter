@@ -22,3 +22,5 @@ python reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regre
 ```
 
 The last two commands create fresh local files under `/tmp/ac-recovery-production`. They open the pinned editable archive through the editor UI, save, export, edit a shot title, save again, restore offline in a fresh Chromium context and re-export. The decode tool checks timeline accuracy and associated media metadata and records frame comparisons. These checks establish technical reproduction. Audiovisual judgment and independent scoring remain separate.
+
+The configured reference screenshot directory, `tests/visual-snapshots/`, is ignored and has no tracked entries at the frozen SHA. A separate check confirmed zero local reference files. A reachable Chrome download therefore could not establish the historical checks without the original screenshots. The recovery leaves the original test and thresholds intact. [Baseline runner diagnostic](regression/visual-direct.log)
