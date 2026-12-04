@@ -50,7 +50,7 @@ const viewports=[{width:1440,height:1000},{width:768,height:1024},{width:375,hei
           await source.scrollIntoViewIfNeeded();
           const sourceBox=await source.boundingBox();
           assert.ok(sourceBox.x>=0 && sourceBox.x+sourceBox.width<=viewport.width);
-          assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),viewport.width);
+          assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth));
           const reduced=detail.locator('[data-diagram-reduced-motion]');
           assert.ok(await reduced.isChecked());
           await reduced.focus();
