@@ -98,3 +98,52 @@ test('diagnostics report crossing routes with separate endpoints',()=>{
   assert.ok(actions.diagnostics(scene,{x:0,y:0,width:540,height:540},30).some(warning=>
     warning.roles.includes('a → b')&&warning.roles.includes('c → d')));
 });
+
+test('shared anchors allow a point join but report overlapping segments',()=>{
+  const objects=[
+    ['a',.15,.40],['b',.82,.40],['c',.60,.40],['d',.45,.76]
+  ].map(([id,x,y])=>({id,kind:'dot',x,y,w:0,h:0}));
+  const box={x:0,y:0,width:960,height:960};
+  const check=(to)=>actions.diagnostics({objects,links:[
+    {from:'a',to:'b',start:0,end:1,route:'direct'},
+    {from:'a',to,start:0,end:1,route:'direct'}
+  ]},box,3);
+  assert.ok(check('c').some(warning=>warning.roles.includes('a → b')&&warning.roles.includes('a → c')));
+  assert.ok(!check('d').some(warning=>warning.roles.includes('a → b')&&warning.roles.includes('a → d')));
+});
+
+test('horizontal and vertical routes report intersection in three aspects',()=>{
+  const objects=[
+    ['a',.15,.48],['b',.84,.48],['c',.50,.15],['d',.50,.86]
+  ].map(([id,x,y])=>({id,kind:'dot',x,y,w:0,h:0}));
+  const links=[['a','b'],['c','d']].map(([from,to])=>({from,to,start:0,end:1,route:'direct'}));
+  for (const width of [540,960,1280]) {
+    const warnings=actions.diagnostics({objects,links},{x:0,y:0,width,height:960},10);
+    assert.ok(warnings.some(warning=>warning.roles.includes('a → b')&&warning.roles.includes('c → d')));
+  }
+});
+
+test('cross-route labels, group labels and caption intersections are reported',()=>{
+  const objects=[
+    ...[['a',.15,.48],['b',.84,.48],['c',.50,.15],['d',.50,.86]]
+      .map(([id,x,y])=>({id,kind:'dot',x,y,w:.01,h:.01})),
+    {id:'group',kind:'group',x:.5,y:.6,w:.3,h:.3,label:'Group',appearance:'cards'}
+  ];
+  const links=[
+    {from:'a',to:'b',start:0,end:1,route:'direct',label:'Route A'},
+    {from:'c',to:'d',start:0,end:1,route:'direct'}
+  ];
+  const warnings=actions.diagnostics({objects,links},{x:0,y:0,width:960,height:960},10,720);
+  for (const roles of [['Route A','c → d'],['group','c → d'],['c → d','caption']]) {
+    assert.ok(warnings.some(warning=>roles.every(role=>warning.roles.includes(role))));
+  }
+});
+
+test('induction display is zero at rest and reverses polarity with motion',()=>{
+  const {examples}=require('./phase08-creative-examples');
+  const {actions:scene}=examples.find(example=>example.id==='induction');
+  const sample=frame=>actions.resolve(scene,frame,16/9).get('voltage').y;
+  for(const frame of [0,20,90,160,179]) assert.equal(sample(frame),.79);
+  assert.ok(sample(50)<.79);
+  assert.ok(sample(125)>.79);
+});

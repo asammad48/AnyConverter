@@ -533,7 +533,31 @@
       details.addEventListener('input',validate);
       details.addEventListener('change',validate);
       validate();
-      details.append(feedback);
+      const checkLayout=make('button','cs-btn',['Check diagram layout','Comprobar el diseño','Kontrollér diagramlayout'][this.locale]);
+      checkLayout.type='button';
+      checkLayout.addEventListener('click',()=>{
+        const {width,height}=app.project.canvas;
+        const result=root.StudioDiagramLayout.toScene(model,width/height,shot.durationFrames);
+        if (!result.ok) {validate();return;}
+        const renderer=root.StudioSceneActions;
+        const box=renderer.stageBox(width,height,result.scene);
+        const warnings=renderer.diagnostics(result.scene,box,shot.durationFrames-1,height*.85);
+        const ids=new Map(model.nodes.map(node=>[node.id,node.label]));
+        const pairs=warnings.slice(0,6).map(warning=>warning.roles.map(role=>ids.get(role)??role).join(' / '));
+        const help=[
+          'Overlaps detected. Try another route or anchor, shorten labels, or split the diagram.',
+          'Hay solapamientos. Cambia las rutas o los anclajes, acorta las etiquetas o divide el diagrama.',
+          'Der er overlap. Prøv en anden rute eller et andet anker, forkort etiketterne, eller opdel diagrammet.'
+        ][this.locale];
+        const labels=renderer.labelReadability(result.scene,box,document.createElement('canvas').getContext('2d'));
+        if (labels.length) pairs.push(...labels.slice(0,4));
+        feedback.textContent=pairs.length?help+' '+pairs.join(' · '):[
+          'No overlaps detected in the final frame at this aspect.',
+          'No se detectaron solapamientos en el fotograma final para este formato.',
+          'Ingen overlap fundet i sidste billede ved dette format.'
+        ][this.locale];
+      });
+      details.append(checkLayout,feedback);
       return details;
     }
 
@@ -566,11 +590,31 @@
       select('sourceClass',[[this.tr('documented'),'documented'],[this.tr('illustrative'),'illustrative']],model.source.classification,value=>{model.source.classification=value;app.render();});
       field('sourceUrlP8',model.source.url||'',value=>{if(value)model.source.url=value;else delete model.source.url;app.render();},'url');field('retrievalDate',model.source.retrievalDate||'',value=>{if(value)model.source.retrievalDate=value;else delete model.source.retrievalDate;app.render();},'date');field('licenseP8',model.source.license||'',value=>{if(value)model.source.license=value;else delete model.source.license;app.render();});
       const feedback=make('p','cs-gallery-status');feedback.setAttribute('role','status');
-      const dataDescription=make('p','sr-only');
+      const dataDescription=make('details');
+      dataDescription.append(make('summary','',['Chart data and source','Datos y fuente','Diagramdata og kilde'][this.locale]));
+      const chartMeta=make('p');
+      const observations=make('table');
+      dataDescription.append(chartMeta,observations);
       const validate=()=>{
         const geometry=root.StudioChartComponents.geometry(model);
         feedback.textContent=geometry.ok?this.tr('validationOk'):geometry.errors.map(code=>this.tr(code)).join(' · ');
-        dataDescription.textContent=geometry.ok?geometry.accessibilityDescription:'';
+        observations.replaceChildren();
+        chartMeta.textContent='';
+        if (!geometry.ok) return;
+        chartMeta.textContent=[model.title,model.units,model.source.label,model.source.url,
+          model.source.retrievalDate,model.source.license,
+          model.range.justification&&this.tr('baselineReason')+': '+model.range.justification].filter(Boolean).join(' · ');
+        const header=observations.createTHead().insertRow();
+        for (const value of [this.tr('categories'),...model.series.map(series=>series.label)]) {
+          const cell=make('th','',value);cell.scope='col';header.append(cell);
+        }
+        const body=observations.createTBody();
+        model.categories.forEach((category,index)=>{
+          const row=body.insertRow();
+          const cell=make('th','',String(category));cell.scope='row';row.append(cell);
+          for (const series of model.series) row.insertCell().textContent=
+            series.values[index]===null?['Missing','Ausente','Mangler'][this.locale]:String(series.values[index]);
+        });
       };
       details.addEventListener('input',validate);
       details.addEventListener('change',validate);

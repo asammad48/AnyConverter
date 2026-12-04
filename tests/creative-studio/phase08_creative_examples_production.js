@@ -13,9 +13,9 @@ async function save(page,selector,target) {
 }
 async function chartEditor(editor,model) {
   const area=editor.locator('[data-phase08-chart]');
-  await area.locator('summary').click();
+  await area.locator(':scope > summary').click();
   await area.getByRole('button',{name:'Animated chart'}).click();
-  await area.locator('summary').click();
+  await area.locator(':scope > summary').click();
   await area.getByLabel('Chart title').fill(model.title);
   await area.getByLabel('Categories (comma separated)').fill(model.categories.join(', '));
   await area.getByLabel('Unit',{exact:true}).fill(model.units);
@@ -25,7 +25,7 @@ async function chartEditor(editor,model) {
   for (const [index,series] of model.series.entries()) {
     if (index) {
       await area.getByRole('button',{name:'Add series'}).click();
-      await area.locator('summary').click();
+      await area.locator(':scope > summary').click();
     }
     await area.getByLabel('Series name').nth(index).fill(series.label);
     await area.getByLabel('Values (comma separated; blank is missing)').nth(index).fill(series.values.join(', '));
@@ -34,17 +34,18 @@ async function chartEditor(editor,model) {
 }
 async function mergeEditor(editor,model) {
   const area=editor.locator('[data-phase08-diagram]');
-  await area.locator('summary').click();
+  await area.locator(':scope > summary').click();
   await area.getByRole('button',{name:'Animated diagram'}).click();
-  await area.locator('summary').click();
+  await area.locator(':scope > summary').click();
   await area.getByLabel('Diagram type').selectOption(model.type);
   await area.getByLabel('Diagram style').selectOption(model.style);
   for (const [index,node] of model.nodes.entries()) await area.locator('.cs-phase08-rows input').nth(index).fill(node.label);
-  for (const [index,[from,to]] of [[0,2],[1,3],[2,4],[3,4]].entries()) {
+  const stepIds=new Map(model.nodes.map((node,index)=>[node.id,'step-'+(index+1)]));
+  for (const [index,edge] of model.edges.entries()) {
     const row=area.locator('.cs-phase08-relationships .cs-gallery-controls').nth(index);
-    await row.getByLabel('Source node').selectOption('step-'+(from+1));
-    await row.getByLabel('Destination node').selectOption('step-'+(to+1));
-    await row.getByLabel('Relationship route').selectOption('auto');
+    await row.getByLabel('Source node').selectOption(stepIds.get(edge.from));
+    await row.getByLabel('Destination node').selectOption(stepIds.get(edge.to));
+    await row.getByLabel('Relationship route').selectOption(edge.route);
   }
 }
 async function render(browser,example) {

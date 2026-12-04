@@ -287,7 +287,7 @@
     return null;
   }
 
-  function pathFor(link,items,box,frame) {
+  function pathFor(link,items,box,frame,reserved=[]) {
     const from=items.get(link.from),to=items.get(link.to);
     if (frame<link.start || !from.opacity || !to.opacity) return null;
     const aspect=box.width/box.height;
@@ -296,7 +296,7 @@
     const distance=([a,b])=>Math.hypot((b[0]-a[0])*box.width,(b[1]-a[1])*box.height);
     const axis=name=>['left','right'].includes(name)?0:['top','bottom'].includes(name)?1:null;
     const axisA=axis(link.fromAnchor),axisB=axis(link.toAnchor);
-    const bent=link.route==='orthogonal'||link.route==='auto'&&axisA!==null;
+    const bent=link.route==='orthogonal'||link.route==='auto';
     const primary=axisA??0;
     const mid=(a[primary]+b[primary])/2;
     const first=[...a],last=[...b];
@@ -312,17 +312,18 @@
         .map(item=>[item.x-item.w/2-.012,item.y-item.h/2-.012,item.x+item.w/2+.012,item.y+item.h/2+.012]);
       const penalty=route=>route.slice(1).reduce((cost,point,index)=>{
         const leg=[route[index],point];
-        return cost+distance(leg)+box.width*3*obstacles.filter(rectangle=>intersects(leg,rectangle)).length;
+        const collisions=obstacles.filter(rectangle=>intersects(leg,rectangle)).length;
+        const conflicts=reserved.filter(prior=>crosses(leg,prior)).length;
+        return cost+distance(leg)+box.width*(3*collisions+conflicts);
       },0);
       let score=penalty(points);
-      const secondary=1-primary;
-      for (const lane of [.025,.115,.235,.365,.5,.635,.765,.885,.975]) {
-        const entry=[...a], exit=[...b];
-        entry[primary]+=Math.sign(b[primary]-a[primary]||1)*.024;
-        exit[primary]-=Math.sign(b[primary]-a[primary]||1)*.024;
-        const elbow=[...entry], arrival=[...exit];
-        elbow[secondary]=lane;
-        arrival[secondary]=lane;
+      const outward={left:[-.024,0],right:[.024,0],top:[0,-.024],bottom:[0,.024]};
+      const stub=(point,name)=>point.map((value,i)=>value+(outward[name]?.[i]??0));
+      const entry=stub(a,link.fromAnchor),exit=stub(b,link.toAnchor);
+      const lanes=[.025,.115,.235,.365,.5,.635,.765,.885,.975];
+      for (const axis of [0,1]) for (const lane of lanes) {
+        const elbow=[...entry],arrival=[...exit];
+        elbow[axis]=arrival[axis]=lane;
         const candidate=[a,entry,elbow,arrival,exit,b];
         const cost=penalty(candidate);
         if (cost<score) {score=cost;points=candidate;}
@@ -346,7 +347,7 @@
     const head=[-.52,.52].map(side=>[end[0]-tip*Math.cos(angle+side)/box.width,end[1]-tip*Math.sin(angle+side)/box.height]);
     const labelLeg=legs.reduce((best,leg)=>distance(leg)>distance(best)?leg:best);
     const labelPoint=labelLeg[0].map((value,index)=>(value+labelLeg[1][index])/2);
-    return {segments:[...segments,[end,head[0]],[end,head[1]]],t,labelPoint};
+    return {segments:[...segments,[end,head[0]],[end,head[1]]],legs,t,labelPoint};
   }
 
   function intersects([a,b],r) {
@@ -366,7 +367,31 @@
 
   function crosses([a,b],[c,d]) {
     const side=(start,end,point)=>(end[0]-start[0])*(point[1]-start[1])-(end[1]-start[1])*(point[0]-start[0]);
-    return side(a,b,c)*side(a,b,d)<0&&side(c,d,a)*side(c,d,b)<0;
+    const ab=[side(a,b,c),side(a,b,d)],cd=[side(c,d,a),side(c,d,b)];
+    const epsilon=1e-6;
+    if ([...ab,...cd].every(value=>Math.abs(value)<epsilon)) {
+      const axis=Math.abs(a[0]-b[0])>=Math.abs(a[1]-b[1])?0:1;
+      return Math.min(Math.max(a[axis],b[axis]),Math.max(c[axis],d[axis]))-
+        Math.max(Math.min(a[axis],b[axis]),Math.min(c[axis],d[axis]))>epsilon;
+    }
+    const inside=(point,start,end)=>[0,1].every(axis=>
+      point[axis]>=Math.min(start[axis],end[axis])-epsilon&&point[axis]<=Math.max(start[axis],end[axis])+epsilon)
+      &&[start,end].every(other=>Math.hypot(point[0]-other[0],point[1]-other[1])>epsilon);
+    return ab[0]*ab[1]<0&&cd[0]*cd[1]<0||
+      [c,d].some((point,i)=>Math.abs(ab[i])<epsilon&&inside(point,a,b))||
+      [a,b].some((point,i)=>Math.abs(cd[i])<epsilon&&inside(point,c,d));
+  }
+
+  function scenePaths(scene,items,box,frame) {
+    const paths=new Map();
+    const reserved=[];
+    for (const link of scene.links) {
+      const path=pathFor(link,items,box,frame,reserved);
+      if (!path) continue;
+      paths.set(link,path);
+      if (!link.overlap) reserved.push(...path.legs);
+    }
+    return paths;
   }
 
   function diagnostics(scene,box,frame,captionTop=Infinity) {
@@ -377,7 +402,8 @@
     const warnings=[];
     const add=(type,roles)=>warnings.push({type,roles});
     const unit=Math.min(box.width,box.height);
-    const paths=[];
+    const paths=[],linkLabels=[];
+    const routed=scenePaths(scene,items,box,frame);
     const names=link=>link.from+' → '+link.to;
     const visible=([left,top,right,bottom])=>left<box.x+box.width&&right>box.x&&top<box.y+box.height&&bottom>box.y;
     for(const item of items.values()){
@@ -414,7 +440,7 @@
     }
     for(const link of scene.links){
       if(link.overlap) continue;
-      const path=pathFor(link,items,box,frame);
+      const path=routed.get(link);
       if(!path) continue;
       const lines=path.segments.map(segment=>segment.map(project.point));
       if (captionTop<box.y+box.height&&lines.some(segment=>intersects(segment,[box.x,captionTop,box.x+box.width,box.y+box.height]))) {
@@ -422,10 +448,9 @@
       }
       const travel=lines.slice(0,-2);
       for (const previous of paths) {
-        if ([link.from,link.to].some(id=>id===previous.link.from||id===previous.link.to)) continue;
         if (travel.some(a=>previous.lines.some(b=>crosses(a,b)))) add('collision',[names(previous.link),names(link)]);
       }
-      paths.push({link,lines:travel});
+      paths.push({link,lines:travel,withArrow:lines});
       if(link.label && path.t===1){
         const unit=Math.min(box.width,box.height);
         const center=project.point([path.labelPoint[0],path.labelPoint[1]-unit*.03/box.height]);
@@ -433,6 +458,7 @@
         for(const {item,r} of occupied){
           if(x-w<r[2]&&r[0]<x+w&&y-h<r[3]&&r[1]<y+h) add('collision',[link.label,item.id]);
         }
+        linkLabels.push({link,r:[x-w,y-h,x+w,y+h]});
         if(y+h>captionTop) add('collision',[link.label,'caption']);
       }
       for(const {item,r} of occupied){
@@ -442,15 +468,15 @@
         if(lines.some(segment=>intersects(segment,expanded))) add('collision',[item.id,link.from+' → '+link.to]);
       }
     }
+    for (const {link,r} of linkLabels) for (const path of paths) {
+      if (path.link!==link&&path.withArrow.some(line=>intersects(line,r))) add('collision',[link.label,names(path.link)]);
+    }
     return warnings;
   }
 
-  function label(ctx,value,width,height,color,unit) {
-    if (!value) return;
-    ctx.font = `600 ${Math.min(height*.66,width*.18,unit*.043)}px "DejaVu Sans", sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = color;
+  function labelMetrics(ctx,value,width,height,unit) {
+    const size=Math.min(height*.66,width*.18,unit*.043);
+    ctx.font = `600 ${size}px "DejaVu Sans", sans-serif`;
     const words = value.split(' ');
     let line = '';
     const lines = [];
@@ -463,6 +489,23 @@
     }
     if (line) lines.push(line);
     const spacing = Math.min(height/(lines.length+.25),unit*.056);
+    return {lines,spacing,size,overlong:lines.some(part=>ctx.measureText(part).width>width*.92)};
+  }
+
+  function labelReadability(scene,box,ctx) {
+    const unit=Math.min(box.width,box.height);
+    return scene.objects.filter(item=>item.kind!=='group'&&item.label).flatMap(item=>{
+      const metrics=labelMetrics(ctx,item.label,item.w*box.width,item.h*box.height*(item.kind==='symbol'?.34:1),unit);
+      return metrics.size<12||metrics.spacing<metrics.size||metrics.overlong?[item.label]:[];
+    });
+  }
+
+  function label(ctx,value,width,height,color,unit) {
+    if (!value) return;
+    const {lines,spacing}=labelMetrics(ctx,value,width,height,unit);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = color;
     lines.forEach((part,i)=>ctx.fillText(part,0,(i-(lines.length-1)/2)*spacing,width*.92));
   }
 
@@ -558,10 +601,11 @@
       ctx.fillText(item.label,0,0,Math.max(1,labelWidth-unit*.018));
       ctx.restore();
     }
+    const routed=scenePaths(scene,items,box,time);
     function paintLinks(foreground) {
       for (const link of scene.links) {
         if (Boolean(link.foreground)!==foreground) continue;
-        const path=pathFor(link,items,box,time);
+        const path=routed.get(link);
         if(!path) continue;
         ctx.strokeStyle=color(link.tone);
         ctx.lineWidth=Math.max(2,unit*.006*(link.weight??1));
@@ -728,6 +772,6 @@
     ctx.restore();
   }
 
-  root.StudioSceneActions = { validate, resolve, anchor, stageBox, projection, contactAt, firstUnreachable, diagnostics, pathFor, paint };
+  root.StudioSceneActions = { validate, resolve, anchor, stageBox, projection, contactAt, firstUnreachable, diagnostics, labelReadability, pathFor, paint };
   if (typeof module!=='undefined') module.exports = root.StudioSceneActions;
 })(typeof window==='undefined'?globalThis:window);

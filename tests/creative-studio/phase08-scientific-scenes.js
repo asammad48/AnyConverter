@@ -34,7 +34,7 @@ function panel(id,x,y,w,h) {
 
 function radiation() {
   const objects=[
-    item('sun','symbol',.15,.19,.2,.24,{symbol:'sun',tone:'gold',responsive:{portrait:{x:.21,y:.15}}}),
+    item('sun','symbol',.15,.19,.2,.24,{symbol:'sun',tone:'gold',responsive:{portrait:{x:.21,y:.15},square:{x:.17,y:.15,w:.23}}}),
     ...panel('collector',.58,.65,.68,.48),
     label('radiation','Incoming sunlight',.55,.18,.45),
     label('collector-label','Photovoltaic modules',.59,.97,.62)
@@ -94,15 +94,15 @@ function circuit() {
 function inverter() {
   const wave=(id,x,y,tone,offset,amplitude,portrait)=>item(id,'waveform',x,y,.33,.42,{
     tone,geometry:{cycles:2,offset,amplitude,start:62,end:128},
-    responsive:{portrait:{x:.5,y:portrait,w:.82,h:.24}}
+    responsive:{portrait:{x:.5,y:portrait,w:.82,h:.24},square:{x:.5,y:portrait,w:.72,h:.22}}
   });
   const left=label('dc-key','DC · one polarity',.22,.75,.35);
-  left.responsive={portrait:{x:.5,y:.07,w:.82}};
+  left.responsive={portrait:{x:.5,y:.07,w:.82},square:{x:.5,y:.07,w:.68}};
   const right=label('ac-key','AC · reverses polarity',.78,.75,.42);
-  right.responsive={portrait:{x:.5,y:.91,w:.85}};
+  right.responsive={portrait:{x:.5,y:.91,w:.85},square:{x:.5,y:.91,w:.68}};
   return scene('The inverter changes the waveform','The AC output alternates polarity at the intended frequency.',240,[
     wave('direct-wave',.22,.46,'gold',.25,0,.23),wave('alternating-wave',.78,.46,'accent',0,.39,.72),
-    item('converter','symbol',.5,.46,.15,.38,{symbol:'inverter',tone:'ink',responsive:{portrait:{x:.5,y:.48,w:.22,h:.18}}}),
+    item('converter','symbol',.5,.46,.15,.38,{symbol:'inverter',tone:'ink',responsive:{portrait:{x:.5,y:.48,w:.22,h:.18},square:{x:.5,y:.48,w:.18,h:.17}}}),
     left,right
   ],[]);
 }
@@ -130,7 +130,7 @@ function distribution() {
   for (const item of composition.actions.objects) {
     if (!portrait[item.id]) continue;
     const [x,y]=portrait[item.id];
-    item.responsive={portrait:{x,y}};
+    item.responsive={portrait:{x,y},square:{x:.5+(x-.5)*.93,y:.5+(y-.5)*.92}};
   }
   return composition;
 }
