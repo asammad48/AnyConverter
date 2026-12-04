@@ -1,0 +1,277 @@
+
+Running 21 tests using 1 worker
+
+(node:8777) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/21] [laptop-1366] › tests/visual_regression.spec.js:44:3 › Visual Regression Suite — Meaningful Tool States › JSON Formatter — Formatted State with Toolbar
+  1) [laptop-1366] › tests/visual_regression.spec.js:44:3 › Visual Regression Suite — Meaningful Tool States › JSON Formatter — Formatted State with Toolbar 
+
+    Error: browserType.launch: Chromium distribution 'chrome' is not found at /opt/google/chrome/chrome
+    Run "npx playwright install chrome"
+
+    Error Context: ../../tmp/ac-recovery-production/visual-output/visual_regression-Visual-R-f7359-ormatted-State-with-Toolbar-laptop-1366/error-context.md
+
+
+(node:8819) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[2/21] [laptop-1366] › tests/visual_regression.spec.js:58:3 › Visual Regression Suite — Meaningful Tool States › JSON Compare — Side-by-Side Diff State
+  2) [laptop-1366] › tests/visual_regression.spec.js:58:3 › Visual Regression Suite — Meaningful Tool States › JSON Compare — Side-by-Side Diff State 
+
+    Error: browserType.launch: Chromium distribution 'chrome' is not found at /opt/google/chrome/chrome
+    Run "npx playwright install chrome"
+
+    Error Context: ../../tmp/ac-recovery-production/visual-output/visual_regression-Visual-R-41843-e-—-Side-by-Side-Diff-State-laptop-1366/error-context.md
+
+
+(node:9094) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[3/21] [laptop-1366] › tests/visual_regression.spec.js:79:3 › Visual Regression Suite — Meaningful Tool States › CSV to SQL — Preview & Generated SQL State
+  3) [laptop-1366] › tests/visual_regression.spec.js:79:3 › Visual Regression Suite — Meaningful Tool States › CSV to SQL — Preview & Generated SQL State 
+
+    Error: browserType.launch: Chromium distribution 'chrome' is not found at /opt/google/chrome/chrome
+    Run "npx playwright install chrome"
+
+    Error Context: ../../tmp/ac-recovery-production/visual-output/visual_regression-Visual-R-428bc-Preview-Generated-SQL-State-laptop-1366/error-context.md
+
+
+(node:9170) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[4/21] [laptop-1366] › tests/visual_regression.spec.js:91:3 › Visual Regression Suite — Meaningful Tool States › Mortgage Calculator — Form Alignment & Calculation State
+  4) [laptop-1366] › tests/visual_regression.spec.js:91:3 › Visual Regression Suite — Meaningful Tool States › Mortgage Calculator — Form Alignment & Calculation State 
+
+    Error: browserType.launch: Chromium distribution 'chrome' is not found at /opt/google/chrome/chrome
+    Run "npx playwright install chrome"
+
+    Error Context: ../../tmp/ac-recovery-production/visual-output/visual_regression-Visual-R-93484-Alignment-Calculation-State-laptop-1366/error-context.md
+
+
+(node:9258) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[5/21] [laptop-1366] › tests/visual_regression.spec.js:103:3 › Visual Regression Suite — Meaningful Tool States › Loan Calculator — Segmented Baseline & EMI State
+  5) [laptop-1366] › tests/visual_regression.spec.js:103:3 › Visual Regression Suite — Meaningful Tool States › Loan Calculator — Segmented Baseline & EMI State 
+
+    Error: browserType.launch: Chromium distribution 'chrome' is not found at /opt/google/chrome/chrome
+    Run "npx playwright install chrome"
+
+    Error Context: ../../tmp/ac-recovery-production/visual-output/visual_regression-Visual-R-06ea2-egmented-Baseline-EMI-State-laptop-1366/error-context.md
+
+
+(node:9290) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[6/21] [laptop-1366] › tests/visual_regression.spec.js:114:3 › Visual Regression Suite — Meaningful Tool States › Pay Raise Calculator — 44px Controls & Raise Breakdown State
+  6) [laptop-1366] › tests/visual_regression.spec.js:114:3 › Visual Regression Suite — Meaningful Tool States › Pay Raise Calculator — 44px Controls & Raise Breakdown State 
+
+    Error: browserType.launch: Chromium distribution 'chrome' is not found at /opt/google/chrome/chrome
+    Run "npx playwright install chrome"
+
+    Error Context: ../../tmp/ac-recovery-production/visual-output/visual_regression-Visual-R-d0188-trols-Raise-Breakdown-State-laptop-1366/error-context.md
+
+
+(node:9307) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[7/21] [laptop-1366] › tests/visual_regression.spec.js:128:3 › Visual Regression Suite — Meaningful Tool States › Percentage Difference Calculator — Guide Note & Difference State
+  7) [laptop-1366] › tests/visual_regression.spec.js:128:3 › Visual Regression Suite — Meaningful Tool States › Percentage Difference Calculator — Guide Note & Difference State 
+
+    Error: browserType.launch: Chromium distribution 'chrome' is not found at /opt/google/chrome/chrome
+    Run "npx playwright install chrome"
+
+    Error Context: ../../tmp/ac-recovery-production/visual-output/visual_regression-Visual-R-21d74-Guide-Note-Difference-State-laptop-1366/error-context.md
+
+
+(node:9351) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[8/21] [desktop-1920] › tests/visual_regression.spec.js:44:3 › Visual Regression Suite — Meaningful Tool States › JSON Formatter — Formatted State with Toolbar
+  8) [desktop-1920] › tests/visual_regression.spec.js:44:3 › Visual Regression Suite — Meaningful Tool States › JSON Formatter — Formatted State with Toolbar 
+
+    Error: browserType.launch: Chromium distribution 'chrome' is not found at /opt/google/chrome/chrome
+    Run "npx playwright install chrome"
+
+    Error Context: ../../tmp/ac-recovery-production/visual-output/visual_regression-Visual-R-f7359-ormatted-State-with-Toolbar-desktop-1920/error-context.md
+
+
+(node:9393) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[9/21] [desktop-1920] › tests/visual_regression.spec.js:58:3 › Visual Regression Suite — Meaningful Tool States › JSON Compare — Side-by-Side Diff State
+  9) [desktop-1920] › tests/visual_regression.spec.js:58:3 › Visual Regression Suite — Meaningful Tool States › JSON Compare — Side-by-Side Diff State 
+
+    Error: browserType.launch: Chromium distribution 'chrome' is not found at /opt/google/chrome/chrome
+    Run "npx playwright install chrome"
+
+    Error Context: ../../tmp/ac-recovery-production/visual-output/visual_regression-Visual-R-41843-e-—-Side-by-Side-Diff-State-desktop-1920/error-context.md
+
+
+(node:9405) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[10/21] [desktop-1920] › tests/visual_regression.spec.js:79:3 › Visual Regression Suite — Meaningful Tool States › CSV to SQL — Preview & Generated SQL State
+  10) [desktop-1920] › tests/visual_regression.spec.js:79:3 › Visual Regression Suite — Meaningful Tool States › CSV to SQL — Preview & Generated SQL State 
+
+    Error: browserType.launch: Chromium distribution 'chrome' is not found at /opt/google/chrome/chrome
+    Run "npx playwright install chrome"
+
+    Error Context: ../../tmp/ac-recovery-production/visual-output/visual_regression-Visual-R-428bc-Preview-Generated-SQL-State-desktop-1920/error-context.md
+
+
+(node:9417) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[11/21] [desktop-1920] › tests/visual_regression.spec.js:91:3 › Visual Regression Suite — Meaningful Tool States › Mortgage Calculator — Form Alignment & Calculation State
+  11) [desktop-1920] › tests/visual_regression.spec.js:91:3 › Visual Regression Suite — Meaningful Tool States › Mortgage Calculator — Form Alignment & Calculation State 
+
+    Error: browserType.launch: Chromium distribution 'chrome' is not found at /opt/google/chrome/chrome
+    Run "npx playwright install chrome"
+
+    Error Context: ../../tmp/ac-recovery-production/visual-output/visual_regression-Visual-R-93484-Alignment-Calculation-State-desktop-1920/error-context.md
+
+
+(node:9432) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[12/21] [desktop-1920] › tests/visual_regression.spec.js:103:3 › Visual Regression Suite — Meaningful Tool States › Loan Calculator — Segmented Baseline & EMI State
+  12) [desktop-1920] › tests/visual_regression.spec.js:103:3 › Visual Regression Suite — Meaningful Tool States › Loan Calculator — Segmented Baseline & EMI State 
+
+    Error: browserType.launch: Chromium distribution 'chrome' is not found at /opt/google/chrome/chrome
+    Run "npx playwright install chrome"
+
+    Error Context: ../../tmp/ac-recovery-production/visual-output/visual_regression-Visual-R-06ea2-egmented-Baseline-EMI-State-desktop-1920/error-context.md
+
+
+(node:9477) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[13/21] [desktop-1920] › tests/visual_regression.spec.js:114:3 › Visual Regression Suite — Meaningful Tool States › Pay Raise Calculator — 44px Controls & Raise Breakdown State
+  13) [desktop-1920] › tests/visual_regression.spec.js:114:3 › Visual Regression Suite — Meaningful Tool States › Pay Raise Calculator — 44px Controls & Raise Breakdown State 
+
+    Error: browserType.launch: Chromium distribution 'chrome' is not found at /opt/google/chrome/chrome
+    Run "npx playwright install chrome"
+
+    Error Context: ../../tmp/ac-recovery-production/visual-output/visual_regression-Visual-R-d0188-trols-Raise-Breakdown-State-desktop-1920/error-context.md
+
+
+(node:9617) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[14/21] [desktop-1920] › tests/visual_regression.spec.js:128:3 › Visual Regression Suite — Meaningful Tool States › Percentage Difference Calculator — Guide Note & Difference State
+  14) [desktop-1920] › tests/visual_regression.spec.js:128:3 › Visual Regression Suite — Meaningful Tool States › Percentage Difference Calculator — Guide Note & Difference State 
+
+    Error: browserType.launch: Chromium distribution 'chrome' is not found at /opt/google/chrome/chrome
+    Run "npx playwright install chrome"
+
+    Error Context: ../../tmp/ac-recovery-production/visual-output/visual_regression-Visual-R-21d74-Guide-Note-Difference-State-desktop-1920/error-context.md
+
+
+(node:10018) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[15/21] [mobile-390] › tests/visual_regression.spec.js:44:3 › Visual Regression Suite — Meaningful Tool States › JSON Formatter — Formatted State with Toolbar
+  15) [mobile-390] › tests/visual_regression.spec.js:44:3 › Visual Regression Suite — Meaningful Tool States › JSON Formatter — Formatted State with Toolbar 
+
+    Error: browserType.launch: Chromium distribution 'chrome' is not found at /opt/google/chrome/chrome
+    Run "npx playwright install chrome"
+
+    Error Context: ../../tmp/ac-recovery-production/visual-output/visual_regression-Visual-R-f7359-ormatted-State-with-Toolbar-mobile-390/error-context.md
+
+
+(node:10130) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[16/21] [mobile-390] › tests/visual_regression.spec.js:58:3 › Visual Regression Suite — Meaningful Tool States › JSON Compare — Side-by-Side Diff State
+  16) [mobile-390] › tests/visual_regression.spec.js:58:3 › Visual Regression Suite — Meaningful Tool States › JSON Compare — Side-by-Side Diff State 
+
+    Error: browserType.launch: Chromium distribution 'chrome' is not found at /opt/google/chrome/chrome
+    Run "npx playwright install chrome"
+
+    Error Context: ../../tmp/ac-recovery-production/visual-output/visual_regression-Visual-R-41843-e-—-Side-by-Side-Diff-State-mobile-390/error-context.md
+
+
+(node:10280) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[17/21] [mobile-390] › tests/visual_regression.spec.js:79:3 › Visual Regression Suite — Meaningful Tool States › CSV to SQL — Preview & Generated SQL State
+  17) [mobile-390] › tests/visual_regression.spec.js:79:3 › Visual Regression Suite — Meaningful Tool States › CSV to SQL — Preview & Generated SQL State 
+
+    Error: browserType.launch: Chromium distribution 'chrome' is not found at /opt/google/chrome/chrome
+    Run "npx playwright install chrome"
+
+    Error Context: ../../tmp/ac-recovery-production/visual-output/visual_regression-Visual-R-428bc-Preview-Generated-SQL-State-mobile-390/error-context.md
+
+
+(node:10354) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[18/21] [mobile-390] › tests/visual_regression.spec.js:91:3 › Visual Regression Suite — Meaningful Tool States › Mortgage Calculator — Form Alignment & Calculation State
+  18) [mobile-390] › tests/visual_regression.spec.js:91:3 › Visual Regression Suite — Meaningful Tool States › Mortgage Calculator — Form Alignment & Calculation State 
+
+    Error: browserType.launch: Chromium distribution 'chrome' is not found at /opt/google/chrome/chrome
+    Run "npx playwright install chrome"
+
+    Error Context: ../../tmp/ac-recovery-production/visual-output/visual_regression-Visual-R-93484-Alignment-Calculation-State-mobile-390/error-context.md
+
+
+(node:10449) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[19/21] [mobile-390] › tests/visual_regression.spec.js:103:3 › Visual Regression Suite — Meaningful Tool States › Loan Calculator — Segmented Baseline & EMI State
+  19) [mobile-390] › tests/visual_regression.spec.js:103:3 › Visual Regression Suite — Meaningful Tool States › Loan Calculator — Segmented Baseline & EMI State 
+
+    Error: browserType.launch: Chromium distribution 'chrome' is not found at /opt/google/chrome/chrome
+    Run "npx playwright install chrome"
+
+    Error Context: ../../tmp/ac-recovery-production/visual-output/visual_regression-Visual-R-06ea2-egmented-Baseline-EMI-State-mobile-390/error-context.md
+
+
+(node:10585) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[20/21] [mobile-390] › tests/visual_regression.spec.js:114:3 › Visual Regression Suite — Meaningful Tool States › Pay Raise Calculator — 44px Controls & Raise Breakdown State
+  20) [mobile-390] › tests/visual_regression.spec.js:114:3 › Visual Regression Suite — Meaningful Tool States › Pay Raise Calculator — 44px Controls & Raise Breakdown State 
+
+    Error: browserType.launch: Chromium distribution 'chrome' is not found at /opt/google/chrome/chrome
+    Run "npx playwright install chrome"
+
+    Error Context: ../../tmp/ac-recovery-production/visual-output/visual_regression-Visual-R-d0188-trols-Raise-Breakdown-State-mobile-390/error-context.md
+
+
+(node:10635) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[21/21] [mobile-390] › tests/visual_regression.spec.js:128:3 › Visual Regression Suite — Meaningful Tool States › Percentage Difference Calculator — Guide Note & Difference State
+  21) [mobile-390] › tests/visual_regression.spec.js:128:3 › Visual Regression Suite — Meaningful Tool States › Percentage Difference Calculator — Guide Note & Difference State 
+
+    Error: browserType.launch: Chromium distribution 'chrome' is not found at /opt/google/chrome/chrome
+    Run "npx playwright install chrome"
+
+    Error Context: ../../tmp/ac-recovery-production/visual-output/visual_regression-Visual-R-21d74-Guide-Note-Difference-State-mobile-390/error-context.md
+
+
+  21 failed
+    [laptop-1366] › tests/visual_regression.spec.js:44:3 › Visual Regression Suite — Meaningful Tool States › JSON Formatter — Formatted State with Toolbar 
+    [laptop-1366] › tests/visual_regression.spec.js:58:3 › Visual Regression Suite — Meaningful Tool States › JSON Compare — Side-by-Side Diff State 
+    [laptop-1366] › tests/visual_regression.spec.js:79:3 › Visual Regression Suite — Meaningful Tool States › CSV to SQL — Preview & Generated SQL State 
+    [laptop-1366] › tests/visual_regression.spec.js:91:3 › Visual Regression Suite — Meaningful Tool States › Mortgage Calculator — Form Alignment & Calculation State 
+    [laptop-1366] › tests/visual_regression.spec.js:103:3 › Visual Regression Suite — Meaningful Tool States › Loan Calculator — Segmented Baseline & EMI State 
+    [laptop-1366] › tests/visual_regression.spec.js:114:3 › Visual Regression Suite — Meaningful Tool States › Pay Raise Calculator — 44px Controls & Raise Breakdown State 
+    [laptop-1366] › tests/visual_regression.spec.js:128:3 › Visual Regression Suite — Meaningful Tool States › Percentage Difference Calculator — Guide Note & Difference State 
+    [desktop-1920] › tests/visual_regression.spec.js:44:3 › Visual Regression Suite — Meaningful Tool States › JSON Formatter — Formatted State with Toolbar 
+    [desktop-1920] › tests/visual_regression.spec.js:58:3 › Visual Regression Suite — Meaningful Tool States › JSON Compare — Side-by-Side Diff State 
+    [desktop-1920] › tests/visual_regression.spec.js:79:3 › Visual Regression Suite — Meaningful Tool States › CSV to SQL — Preview & Generated SQL State 
+    [desktop-1920] › tests/visual_regression.spec.js:91:3 › Visual Regression Suite — Meaningful Tool States › Mortgage Calculator — Form Alignment & Calculation State 
+    [desktop-1920] › tests/visual_regression.spec.js:103:3 › Visual Regression Suite — Meaningful Tool States › Loan Calculator — Segmented Baseline & EMI State 
+    [desktop-1920] › tests/visual_regression.spec.js:114:3 › Visual Regression Suite — Meaningful Tool States › Pay Raise Calculator — 44px Controls & Raise Breakdown State 
+    [desktop-1920] › tests/visual_regression.spec.js:128:3 › Visual Regression Suite — Meaningful Tool States › Percentage Difference Calculator — Guide Note & Difference State 
+    [mobile-390] › tests/visual_regression.spec.js:44:3 › Visual Regression Suite — Meaningful Tool States › JSON Formatter — Formatted State with Toolbar 
+    [mobile-390] › tests/visual_regression.spec.js:58:3 › Visual Regression Suite — Meaningful Tool States › JSON Compare — Side-by-Side Diff State 
+    [mobile-390] › tests/visual_regression.spec.js:79:3 › Visual Regression Suite — Meaningful Tool States › CSV to SQL — Preview & Generated SQL State 
+    [mobile-390] › tests/visual_regression.spec.js:91:3 › Visual Regression Suite — Meaningful Tool States › Mortgage Calculator — Form Alignment & Calculation State 
+    [mobile-390] › tests/visual_regression.spec.js:103:3 › Visual Regression Suite — Meaningful Tool States › Loan Calculator — Segmented Baseline & EMI State 
+    [mobile-390] › tests/visual_regression.spec.js:114:3 › Visual Regression Suite — Meaningful Tool States › Pay Raise Calculator — 44px Controls & Raise Breakdown State 
+    [mobile-390] › tests/visual_regression.spec.js:128:3 › Visual Regression Suite — Meaningful Tool States › Percentage Difference Calculator — Guide Note & Difference State 

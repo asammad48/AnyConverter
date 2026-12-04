@@ -1,0 +1,34 @@
+{
+  "environment": "Cloud VM, Node v24.22.3",
+  "nodes": 32,
+  "edges": 48,
+  "results": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "frames": 150,
+      "frameFindings": 8563,
+      "uniqueFindings": 167,
+      "worstFrameMs": 109,
+      "totalMs": 2534
+    },
+    {
+      "width": 1080,
+      "height": 1920,
+      "frames": 150,
+      "frameFindings": 8558,
+      "uniqueFindings": 167,
+      "worstFrameMs": 190,
+      "totalMs": 2720
+    },
+    {
+      "width": 1080,
+      "height": 1080,
+      "frames": 150,
+      "frameFindings": 8519,
+      "uniqueFindings": 167,
+      "worstFrameMs": 111,
+      "totalMs": 3847
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+✔ scientific compositions validate and survive archive packaging (93.676569ms)
+✔ responsive overrides resolve from the frame aspect and remain deterministic (0.775142ms)
+✔ bounded geometry rejects out-of-range points, non-finite values and excessive particles (0.431816ms)
+✔ obstacle-aware auto routes clear an intervening card (1.358912ms)
+✔ area charts require disclosure when zero is outside the domain (45.647405ms)
+✔ series remain distinguishable when authors choose the same pattern (4.781955ms)
+✔ inverse kinematics maintains segment lengths and reaches the authored switch (93.435954ms)
+✔ narrow chart annotations fit through textual shortening rather than squeezing glyphs (0.607375ms)
+✔ maximum-density graph with long localized labels fits its normalized stage (41.467931ms)
+✔ diagnostics report crossing routes with separate endpoints (9.953656ms)
+✔ shared anchors allow a point join but report overlapping segments (0.747712ms)
+✔ horizontal and vertical routes report intersection in three aspects (52.667072ms)
+✔ cross-route labels, group labels and caption intersections are reported (0.600014ms)
+✔ induction display is zero at rest and reverses polarity with motion (1.047703ms)
+✔ auto routing finds a narrow channel between fixed routing lanes (1.688658ms)
+✔ timeline layout catches temporary connector collisions with a clear final frame (12.269578ms)
+✔ coincident visible link anchors produce an explicit diagnostic (0.232192ms)
+✔ readability includes cramped relationship and group labels (0.429994ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 419.931998

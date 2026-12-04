@@ -1,0 +1,44 @@
+Deterministic WebCodecs render error: Error: simulated encode failure
+    at AudioEncoder.encode (/workspace/AnyConverter/tests/creative-studio/test_export_queue_cleanup.js:45:28)
+    at NativeCanvasRenderAdapter.render (/workspace/AnyConverter/assets/js/creative-studio/render-adapter.js:375:28)
+    at async waitForActual (node:assert:646:5)
+    at async strict.rejects (node:assert:769:25)
+    at async TestContext.<anonymous> (/workspace/AnyConverter/tests/creative-studio/test_export_queue_cleanup.js:89:3)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+✔ WebCodecs bounds both queues and closes frames and encoders after failure or cancellation (421.566085ms)
+Phase 08 chart truthfulness: bounded distinct ticks, disclosed offsets, zero/missing markers and portrait category labels passed
+✔ tests/creative-studio/test_phase08_chart_truthfulness.js (99.675105ms)
+✔ scientific compositions validate and survive archive packaging (7.773373ms)
+✔ responsive overrides resolve from the frame aspect and remain deterministic (4.215768ms)
+✔ bounded geometry rejects out-of-range points, non-finite values and excessive particles (0.374878ms)
+✔ obstacle-aware auto routes clear an intervening card (1.012381ms)
+✔ area charts require disclosure when zero is outside the domain (0.490928ms)
+✔ series remain distinguishable when authors choose the same pattern (1.829467ms)
+✔ inverse kinematics maintains segment lengths and reaches the authored switch (56.592608ms)
+✔ narrow chart annotations fit through textual shortening rather than squeezing glyphs (0.534652ms)
+✔ maximum-density graph with long localized labels fits its normalized stage (10.20484ms)
+✔ diagnostics report crossing routes with separate endpoints (3.215805ms)
+✔ shared anchors allow a point join but report overlapping segments (0.883793ms)
+✔ horizontal and vertical routes report intersection in three aspects (0.6427ms)
+✔ cross-route labels, group labels and caption intersections are reported (0.573599ms)
+✔ induction display is zero at rest and reverses polarity with motion (0.609101ms)
+✔ auto routing finds a narrow channel between fixed routing lanes (2.46082ms)
+✔ timeline layout catches temporary connector collisions with a clear final frame (0.821592ms)
+✔ coincident visible link anchors produce an explicit diagnostic (0.223147ms)
+✔ readability includes cramped relationship and group labels (0.546089ms)
+Phase 08 dataset: source bytes, five plotted values, units, range and provenance match
+✔ tests/creative-studio/test_phase08_dataset.js (170.421126ms)
+Phase 08 diagram/chart contract: 22 assertions passed
+Phase 08 correction: 25 additional diagram/chart assertions passed
+✔ tests/creative-studio/test_phase08_diagrams_charts.js (129.517286ms)
+✔ the switch contact precedes the light and the hand releases before the scene ends (5.547987ms)
+✔ callouts use an authored free position and diagnose fully blocked positions (1.304248ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1356.289339

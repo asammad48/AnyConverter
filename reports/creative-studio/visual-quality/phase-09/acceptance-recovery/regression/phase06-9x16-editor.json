@@ -1,0 +1,123 @@
+{
+  "browser": "156.0.8078.79",
+  "offlineAfterInitialization": true,
+  "source": "reports/creative-studio/visual-quality/phase-07/final-acceptance-verification/phase06/exports/phase06-9x16.acstudio",
+  "media": "final-acceptance-verification/phase06/exports/phase06-9x16.webm",
+  "frame": 81,
+  "editKey": "galleryTitle",
+  "edited": "Start with this CSV file ✓",
+  "plan": {
+    "frames": 1200,
+    "size": [
+      720,
+      1280
+    ],
+    "rate": [
+      30,
+      1
+    ],
+    "shots": [
+      {
+        "id": "shot-41b18208-85ff-44dd-b0f6-138a95c52a3e",
+        "start": 0,
+        "duration": 125,
+        "title": "Start with this CSV file ✓",
+        "galleryTitle": "Start with this CSV file ✓"
+      },
+      {
+        "id": "shot-8f6ab69e-c0fa-48da-a014-1478d25612b7",
+        "start": 125,
+        "duration": 140,
+        "title": "Headers become property names",
+        "galleryTitle": "Headers become property names"
+      },
+      {
+        "id": "shot-20e03098-d5d5-47ba-bf48-05b894c212e2",
+        "start": 265,
+        "duration": 180,
+        "title": "Verify the rows in the result table",
+        "galleryTitle": "Verify the rows in the result table"
+      },
+      {
+        "id": "shot-879ba9da-27f5-4d7a-ace0-92ad1ee0a572",
+        "start": 445,
+        "duration": 165,
+        "title": "Read the two exported objects",
+        "galleryTitle": "Read the two exported objects"
+      },
+      {
+        "id": "shot-782b99ab-e60c-4a2b-99b1-4cbd666fb3be",
+        "start": 610,
+        "duration": 150,
+        "title": "Verify that both rows survived",
+        "galleryTitle": "Verify that both rows survived"
+      },
+      {
+        "id": "shot-c1a74c0b-5a3f-4ab3-b74f-d467da1bc980",
+        "start": 760,
+        "duration": 150,
+        "title": "Kea verifies the coffee row",
+        "galleryTitle": "Kea verifies the coffee row"
+      },
+      {
+        "id": "shot-1b1ca333-396e-4704-bf8e-d4fea693e303",
+        "start": 910,
+        "duration": 150,
+        "title": "Quotes tell you the value type",
+        "galleryTitle": "Quotes tell you the value type"
+      },
+      {
+        "id": "shot-cb4f8cfc-2a09-45c7-af51-4354f6a5b85f",
+        "start": 1060,
+        "duration": 140,
+        "title": "Export and validate your JSON",
+        "galleryTitle": "Export and validate your JSON"
+      }
+    ],
+    "audioClips": 3,
+    "assets": [
+      "sha256:0a76ce51be6775992d70f3b2b76cc728d89c898803c7f124d9ab3a9317dbf798",
+      "sha256:b1a4d8cefa7601088381d68be214c41ef95c08d5c6978e9f45b6edae4c403b5f",
+      "sha256:f49893690705c0fd82b104e49b78aee788dffc510a419d9b8a5d2bc5e643a94c",
+      "sha256:f75919eb13d67b66bd8e35941d4d1671d6916b0d36308d95a2679bfc96ddc5c9"
+    ]
+  },
+  "errors": [
+    {
+      "kind": "console",
+      "message": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "kind": "console",
+      "message": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "kind": "console",
+      "message": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "kind": "console",
+      "message": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    }
+  ],
+  "timings": {
+    "readyMs": 4572,
+    "reopenMs": 982,
+    "saveMs": 128,
+    "firstExport": {
+      "durationMs": 67476,
+      "startingRssKiB": 726372,
+      "peakRssKiB": 824548,
+      "finishingRssKiB": 741884
+    },
+    "editedSaveMs": 189,
+    "reexport": {
+      "durationMs": 24862,
+      "startingRssKiB": 732044,
+      "peakRssKiB": 858928,
+      "finishingRssKiB": 776236
+    },
+    "freshReadyMs": 1687,
+    "freshReopenMs": 693
+  }
+}

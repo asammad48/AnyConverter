@@ -1,0 +1,48 @@
+====================================================
+   PLAYWRIGHT VISUAL REGRESSION TEST SUITE (21/21)  
+====================================================
+
+Error: Cannot find module '@playwright/test'
+Require stack:
+- /workspace/AnyConverter/playwright.config.js
+- /home/agent/.npm/_npx/420ff84f11983ee5/node_modules/playwright/lib/common/index.js
+- /home/agent/.npm/_npx/420ff84f11983ee5/node_modules/playwright/lib/program.js
+- /home/agent/.npm/_npx/420ff84f11983ee5/node_modules/@playwright/test/cli.js
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+    at defaultResolve (node:internal/modules/cjs/loader:1199:20)
+    at nextStep (node:internal/modules/customization_hooks:189:26)
+    at resolve (/home/agent/.npm/_npx/420ff84f11983ee5/node_modules/playwright/lib/common/index.js:870:19)
+    at nextStep (node:internal/modules/customization_hooks:189:26)
+    at resolveWithHooks (node:internal/modules/customization_hooks:417:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1212:25)
+    at Module._load (node:internal/modules/cjs/loader:1341:5)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.require (node:internal/modules/cjs/loader:1674:12)
+    at require (node:internal/modules/helpers:157:16)
+    at Object.<anonymous> (/workspace/AnyConverter/playwright.config.js:1:26)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object.<anonymous> (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.require (node:internal/modules/cjs/loader:1674:12)
+    at require (node:internal/modules/helpers:157:16)
+    at requireOrImport (/home/agent/.npm/_npx/420ff84f11983ee5/node_modules/playwright/lib/common/index.js:1157:18)
+    at loadUserConfig (/home/agent/.npm/_npx/420ff84f11983ee5/node_modules/playwright/lib/common/index.js:1361:52)
+    at loadConfig (/home/agent/.npm/_npx/420ff84f11983ee5/node_modules/playwright/lib/common/index.js:1368:28)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at Object.loadConfigFromFile (/home/agent/.npm/_npx/420ff84f11983ee5/node_modules/playwright/lib/common/index.js:1586:10)
+    at runTests (/home/agent/.npm/_npx/420ff84f11983ee5/node_modules/playwright/lib/cli/testActions.js:44:18)
+    at _Command.<anonymous> (/home/agent/.npm/_npx/420ff84f11983ee5/node_modules/playwright/lib/program.js:55:7) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    '/workspace/AnyConverter/playwright.config.js',
+    '/home/agent/.npm/_npx/420ff84f11983ee5/node_modules/playwright/lib/common/index.js',
+    '/home/agent/.npm/_npx/420ff84f11983ee5/node_modules/playwright/lib/program.js',
+    '/home/agent/.npm/_npx/420ff84f11983ee5/node_modules/@playwright/test/cli.js'
+  ]
+}
+
+[FAIL] Visual regression comparisons failed: Command failed: npx --package=@playwright/test playwright test tests/visual_regression.spec.js

@@ -1,0 +1,166 @@
+Starting phase06-9x16
+Failed phase06-9x16 page.waitForEvent: Timeout 180000ms exceeded while waiting for event "download"
+=========================== logs ===========================
+waiting for event "download"
+============================================================
+    at download (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:76:24)
+    at exportMovie (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:97:44)
+    at recover (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:132:31)
+    at async main (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:183:24) {
+  log: [],
+  name: 'TimeoutError'
+}
+Starting password-safety
+Fresh export password-safety {
+  durationMs: 178928,
+  startingRssKiB: 733612,
+  peakRssKiB: 815688,
+  finishingRssKiB: 716696
+}
+Failed password-safety AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- 'One breach can unlock many accounts ✓'
+
+    at recover (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:155:12)
+    at async main (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:183:24) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: 'One breach can unlock many accounts ✓',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+Starting media-feature-16x9
+Fresh export media-feature-16x9 {
+  durationMs: 78788,
+  startingRssKiB: 792720,
+  peakRssKiB: 1138600,
+  finishingRssKiB: 1060288
+}
+Failed media-feature-16x9 AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- 'One original. A web-ready copy. ✓'
+
+    at recover (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:155:12)
+    at async main (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:183:24) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: 'One original. A web-ready copy. ✓',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+Starting phase06-16x9
+Fresh export phase06-16x9 {
+  durationMs: 7236,
+  startingRssKiB: 766300,
+  peakRssKiB: 884980,
+  finishingRssKiB: 787160
+}
+Failed phase06-16x9 AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- 'Start with this CSV file ✓'
+
+    at recover (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:155:12)
+    at async main (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:183:24) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: 'Start with this CSV file ✓',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+Starting phase06-1x1
+Fresh export phase06-1x1 {
+  durationMs: 7076,
+  startingRssKiB: 760816,
+  peakRssKiB: 870212,
+  finishingRssKiB: 776152
+}
+Failed phase06-1x1 AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- 'Start with this CSV file ✓'
+
+    at recover (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:155:12)
+    at async main (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:183:24) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: 'Start with this CSV file ✓',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+Starting media-feature-9x16
+Fresh export media-feature-9x16 {
+  durationMs: 17469,
+  startingRssKiB: 799736,
+  peakRssKiB: 1146348,
+  finishingRssKiB: 1083540
+}
+Failed media-feature-9x16 AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- 'One original. A web-ready copy. ✓'
+
+    at recover (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:155:12)
+    at async main (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:183:24) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: 'One original. A web-ready copy. ✓',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+Starting media-feature-1x1
+Fresh export media-feature-1x1 {
+  durationMs: 16937,
+  startingRssKiB: 800812,
+  peakRssKiB: 1180600,
+  finishingRssKiB: 1100132
+}
+Failed media-feature-1x1 AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- 'One original. A web-ready copy. ✓'
+
+    at recover (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:155:12)
+    at async main (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:183:24) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: 'One original. A web-ready copy. ✓',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+Starting parrot-1x1
+Fresh export parrot-1x1 {
+  durationMs: 2756,
+  startingRssKiB: 751392,
+  peakRssKiB: 848968,
+  finishingRssKiB: 790412
+}
+Failed parrot-1x1 AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- 'The latch will not lift ✓'
+
+    at recover (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:155:12)
+    at async main (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:183:24) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: 'The latch will not lift ✓',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
