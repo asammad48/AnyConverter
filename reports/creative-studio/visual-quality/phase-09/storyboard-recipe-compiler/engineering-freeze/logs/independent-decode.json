@@ -1,0 +1,321 @@
+{
+  "media": {
+    "firefox": {
+      "frames": 180,
+      "duration": "6.000000",
+      "video": "vp8",
+      "width": 1280,
+      "height": 720,
+      "audio": "opus",
+      "audioStart": "0.000000",
+      "colorRange": "tv",
+      "previewParity": {
+        "90": {
+          "mean": 1.828914,
+          "p95": 4,
+          "passTolerance": true
+        }
+      }
+    },
+    "landscape-audible": {
+      "frames": 1350,
+      "duration": "45.000000",
+      "video": "vp8",
+      "width": 1280,
+      "height": 720,
+      "audio": "opus",
+      "audioStart": "0.000000",
+      "colorRange": "pc",
+      "previewParity": {
+        "140": {
+          "mean": 1.679397,
+          "p95": 3,
+          "passTolerance": true
+        },
+        "365": {
+          "mean": 1.27327,
+          "p95": 3,
+          "passTolerance": true
+        },
+        "590": {
+          "mean": 1.497109,
+          "p95": 3,
+          "passTolerance": true
+        },
+        "815": {
+          "mean": 1.310134,
+          "p95": 3,
+          "passTolerance": true
+        },
+        "1040": {
+          "mean": 1.559088,
+          "p95": 3,
+          "passTolerance": true
+        },
+        "1265": {
+          "mean": 1.244175,
+          "p95": 3,
+          "passTolerance": true
+        }
+      }
+    },
+    "landscape-offline": {
+      "frames": 1350,
+      "duration": "45.000000",
+      "video": "vp8",
+      "width": 1280,
+      "height": 720,
+      "audio": "opus",
+      "audioStart": "0.000000",
+      "colorRange": "pc",
+      "previewParity": {}
+    },
+    "portrait": {
+      "frames": 1350,
+      "duration": "45.000000",
+      "video": "vp8",
+      "width": 720,
+      "height": 1280,
+      "audio": "opus",
+      "audioStart": "0.000000",
+      "colorRange": "pc",
+      "previewParity": {
+        "140": {
+          "mean": 1.658176,
+          "p95": 2,
+          "passTolerance": true
+        },
+        "365": {
+          "mean": 1.272939,
+          "p95": 2,
+          "passTolerance": true
+        },
+        "590": {
+          "mean": 1.546064,
+          "p95": 3,
+          "passTolerance": true
+        },
+        "815": {
+          "mean": 1.404031,
+          "p95": 3,
+          "passTolerance": true
+        },
+        "1040": {
+          "mean": 1.213633,
+          "p95": 2,
+          "passTolerance": true
+        },
+        "1265": {
+          "mean": 1.216936,
+          "p95": 3,
+          "passTolerance": true
+        }
+      }
+    },
+    "regeneration-original": {
+      "frames": 1350,
+      "duration": "45.000000",
+      "video": "vp8",
+      "width": 1280,
+      "height": 720,
+      "audio": "opus",
+      "audioStart": "0.000000",
+      "colorRange": "pc",
+      "previewParity": {
+        "140": {
+          "mean": 1.679397,
+          "p95": 3,
+          "passTolerance": true
+        },
+        "365": {
+          "mean": 1.27327,
+          "p95": 3,
+          "passTolerance": true
+        },
+        "590": {
+          "mean": 1.497109,
+          "p95": 3,
+          "passTolerance": true
+        },
+        "815": {
+          "mean": 1.310134,
+          "p95": 3,
+          "passTolerance": true
+        },
+        "1040": {
+          "mean": 1.214521,
+          "p95": 2,
+          "passTolerance": true
+        },
+        "1265": {
+          "mean": 1.244175,
+          "p95": 3,
+          "passTolerance": true
+        }
+      }
+    },
+    "square": {
+      "frames": 1350,
+      "duration": "45.000000",
+      "video": "vp8",
+      "width": 960,
+      "height": 960,
+      "audio": "opus",
+      "audioStart": "0.000000",
+      "colorRange": "pc",
+      "previewParity": {
+        "140": {
+          "mean": 1.65437,
+          "p95": 2,
+          "passTolerance": true
+        },
+        "365": {
+          "mean": 1.245393,
+          "p95": 2,
+          "passTolerance": true
+        },
+        "590": {
+          "mean": 1.486824,
+          "p95": 3,
+          "passTolerance": true
+        },
+        "815": {
+          "mean": 1.349303,
+          "p95": 3,
+          "passTolerance": true
+        },
+        "1040": {
+          "mean": 1.196905,
+          "p95": 2,
+          "passTolerance": true
+        },
+        "1265": {
+          "mean": 1.236711,
+          "p95": 3,
+          "passTolerance": true
+        }
+      }
+    },
+    "webkit": {
+      "frames": 180,
+      "duration": "6.000000",
+      "video": "vp8",
+      "width": 1280,
+      "height": 720,
+      "audio": "opus",
+      "audioStart": "0.000000",
+      "colorRange": "tv",
+      "previewParity": {
+        "90": {
+          "mean": 2.282087,
+          "p95": 4,
+          "passTolerance": true
+        }
+      }
+    }
+  },
+  "regeneration": {
+    "140": {
+      "mean": 0.0,
+      "p95": 0,
+      "passTolerance": true
+    },
+    "365": {
+      "mean": 0.0,
+      "p95": 0,
+      "passTolerance": true
+    },
+    "590": {
+      "mean": 0.0,
+      "p95": 0,
+      "passTolerance": true
+    },
+    "815": {
+      "mean": 0.0,
+      "p95": 0,
+      "passTolerance": true
+    },
+    "1040": {
+      "mean": 179.834914,
+      "p95": 217,
+      "passTolerance": false
+    },
+    "1265": {
+      "mean": 0.0,
+      "p95": 0,
+      "passTolerance": true
+    }
+  },
+  "offline": {
+    "140": {
+      "mean": 0.0,
+      "p95": 0,
+      "passTolerance": true
+    },
+    "365": {
+      "mean": 0.0,
+      "p95": 0,
+      "passTolerance": true
+    },
+    "590": {
+      "mean": 0.0,
+      "p95": 0,
+      "passTolerance": true
+    },
+    "815": {
+      "mean": 0.0,
+      "p95": 0,
+      "passTolerance": true
+    },
+    "1040": {
+      "mean": 0.0,
+      "p95": 0,
+      "passTolerance": true
+    },
+    "1265": {
+      "mean": 0.0,
+      "p95": 0,
+      "passTolerance": true
+    }
+  },
+  "audio": {
+    "landscape-audible": {
+      "samples": 2160648,
+      "cueRms": [
+        1126.91,
+        1115.5,
+        1119.49,
+        1117.68,
+        1118.88,
+        1113.94
+      ],
+      "betweenCueRms": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "landscape-offline": {
+      "samples": 2160648,
+      "cueRms": [
+        1126.91,
+        1115.5,
+        1119.49,
+        1117.68,
+        1118.88,
+        1113.94
+      ],
+      "betweenCueRms": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  }
+}

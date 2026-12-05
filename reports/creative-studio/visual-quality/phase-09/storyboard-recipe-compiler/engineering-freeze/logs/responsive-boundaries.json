@@ -1,0 +1,235 @@
+{
+  "samples": [
+    {
+      "word": "AnyConverter",
+      "size": 92,
+      "lines": [
+        "AnyConverter",
+        "Studio"
+      ],
+      "truncated": false
+    },
+    {
+      "word": "ConversiónMultilingüe",
+      "size": 60.63550013440001,
+      "lines": [
+        "ConversiónMultilingüe",
+        "Studio"
+      ],
+      "truncated": false
+    },
+    {
+      "word": "Brugerindstillingsoversigt",
+      "size": 51.32188731375617,
+      "lines": [
+        "Brugerindstillingsoversigt",
+        "Studio"
+      ],
+      "truncated": false
+    }
+  ],
+  "chains": [
+    {
+      "type": "timeline",
+      "square": {
+        "ok": true,
+        "direction": "vertical",
+        "dense": false,
+        "stageAspect": 0.82,
+        "overviewFocus": false,
+        "nodes": [
+          {
+            "id": "step-0",
+            "label": "Verify inventory received",
+            "w": 0.56,
+            "h": 0.2,
+            "x": 0.5,
+            "y": 0.21333333333333335
+          },
+          {
+            "id": "step-1",
+            "label": "Check product identifiers",
+            "w": 0.56,
+            "h": 0.2,
+            "x": 0.5,
+            "y": 0.5
+          },
+          {
+            "id": "step-2",
+            "label": "Record processing result",
+            "w": 0.56,
+            "h": 0.2,
+            "x": 0.5,
+            "y": 0.7866666666666666
+          }
+        ],
+        "edges": [
+          {
+            "id": "link-0",
+            "from": "step-0",
+            "to": "step-1",
+            "route": "auto"
+          },
+          {
+            "id": "link-1",
+            "from": "step-1",
+            "to": "step-2",
+            "route": "auto"
+          }
+        ],
+        "groups": [],
+        "accessibilityDescription": "timeline diagram with 3 nodes and 2 relationships."
+      },
+      "landscape": {
+        "ok": true,
+        "direction": "horizontal",
+        "dense": false,
+        "stageAspect": 2.6,
+        "overviewFocus": false,
+        "nodes": [
+          {
+            "id": "step-0",
+            "label": "Verify inventory received",
+            "w": 0.22,
+            "h": 0.28,
+            "x": 0.21333333333333335,
+            "y": 0.5
+          },
+          {
+            "id": "step-1",
+            "label": "Check product identifiers",
+            "w": 0.22,
+            "h": 0.28,
+            "x": 0.5,
+            "y": 0.5
+          },
+          {
+            "id": "step-2",
+            "label": "Record processing result",
+            "w": 0.22,
+            "h": 0.28,
+            "x": 0.7866666666666666,
+            "y": 0.5
+          }
+        ],
+        "edges": [
+          {
+            "id": "link-0",
+            "from": "step-0",
+            "to": "step-1",
+            "route": "auto"
+          },
+          {
+            "id": "link-1",
+            "from": "step-1",
+            "to": "step-2",
+            "route": "auto"
+          }
+        ],
+        "groups": [],
+        "accessibilityDescription": "timeline diagram with 3 nodes and 2 relationships."
+      }
+    },
+    {
+      "type": "process",
+      "square": {
+        "ok": true,
+        "direction": "vertical",
+        "dense": false,
+        "stageAspect": 0.82,
+        "overviewFocus": false,
+        "nodes": [
+          {
+            "id": "step-0",
+            "label": "Verify inventory received",
+            "w": 0.56,
+            "h": 0.2,
+            "x": 0.5,
+            "y": 0.21333333333333335
+          },
+          {
+            "id": "step-1",
+            "label": "Check product identifiers",
+            "w": 0.56,
+            "h": 0.2,
+            "x": 0.5,
+            "y": 0.5
+          },
+          {
+            "id": "step-2",
+            "label": "Record processing result",
+            "w": 0.56,
+            "h": 0.2,
+            "x": 0.5,
+            "y": 0.7866666666666666
+          }
+        ],
+        "edges": [
+          {
+            "id": "link-0",
+            "from": "step-0",
+            "to": "step-1",
+            "route": "auto"
+          },
+          {
+            "id": "link-1",
+            "from": "step-1",
+            "to": "step-2",
+            "route": "auto"
+          }
+        ],
+        "groups": [],
+        "accessibilityDescription": "process diagram with 3 nodes and 2 relationships."
+      },
+      "landscape": {
+        "ok": true,
+        "direction": "horizontal",
+        "dense": false,
+        "stageAspect": 2.6,
+        "overviewFocus": false,
+        "nodes": [
+          {
+            "id": "step-0",
+            "label": "Verify inventory received",
+            "w": 0.22,
+            "h": 0.28,
+            "x": 0.21333333333333335,
+            "y": 0.5
+          },
+          {
+            "id": "step-1",
+            "label": "Check product identifiers",
+            "w": 0.22,
+            "h": 0.28,
+            "x": 0.5,
+            "y": 0.5
+          },
+          {
+            "id": "step-2",
+            "label": "Record processing result",
+            "w": 0.22,
+            "h": 0.28,
+            "x": 0.7866666666666666,
+            "y": 0.5
+          }
+        ],
+        "edges": [
+          {
+            "id": "link-0",
+            "from": "step-0",
+            "to": "step-1",
+            "route": "auto"
+          },
+          {
+            "id": "link-1",
+            "from": "step-1",
+            "to": "step-2",
+            "route": "auto"
+          }
+        ],
+        "groups": [],
+        "accessibilityDescription": "process diagram with 3 nodes and 2 relationships."
+      }
+    }
+  ]
+}

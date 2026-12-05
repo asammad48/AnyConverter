@@ -1,0 +1,542 @@
+====================================================
+   ANYCONVERTER COMPREHENSIVE REPOSITORY TEST SUITE  
+====================================================
+
+[RUNNING] Phase 05 International SEO Audit... PASS
+[RUNNING] Tool Pages & Check Links... PASS
+[RUNNING] Phase 04 SEO Release Gate... PASS
+[RUNNING] JSON Formatter Unit Suite... PASS
+[RUNNING] IP Hero Regression Suite... PASS
+[RUNNING] Phase 05 Negative Fixtures... PASS
+[RUNNING] URL Encoder Regression Suite... PASS
+[RUNNING] CSV to SQL Server Regression Suite... PASS
+[RUNNING] Base64 Data URI & Binary Suite... PASS
+[RUNNING] Hash Checksum Verification Suite... PASS
+[RUNNING] JWT Decoder Input & Claims Suite... PASS
+[RUNNING] Cron Expression Dialects Suite... PASS
+[RUNNING] Search Synonyms & Discoverability... PASS
+[RUNNING] Sitewide Parity & Inventory Counts Suite... PASS
+[RUNNING] Privacy Statements & Disclosures Regression... PASS
+[RUNNING] Related Tools Semantic Integrity Suite... PASS
+[RUNNING] Multilingual Localization Quality Suite... PASS
+[RUNNING] Navbar Dropdowns & Favorites Suite... PASS
+[RUNNING] Multilingual Tool Names & Search Suite... PASS
+[RUNNING] Financial Calculations & Amortization Suite... PASS
+[RUNNING] Analytics Adapter & 16-Event Dictionary Suite... PASS
+[RUNNING] Sitemap Integrity & Reciprocal Alternates Suite... FAIL
+
+[RUNNING] Sprint S09 Striking-Distance ES/DA Suite... PASS
+[RUNNING] Sprint S10 Favorites UX & Persistence Suite... PASS
+[RUNNING] Sprint S11 Recents Carousel Suite... PASS
+[RUNNING] Sprint S12 Workflow Chain Suite... PASS
+[RUNNING] Sprint S13 Shareable Percentage Suite... PASS
+[RUNNING] Sprint S14 Shareable Date Difference Suite... PASS
+[RUNNING] Sprint S15 PWA Manifest & Install Prompt Suite... PASS
+[RUNNING] Sprint S16 Orphan Fix & Reciprocity Suite... PASS
+[RUNNING] Sprint S17 PDF Hub Depth Suite... PASS
+[RUNNING] Sprint S18 Dev & Calc Hub Depth Suite... PASS
+[RUNNING] Sprint S19 CWV Top 20 Suite... PASS
+[RUNNING] Sprint S20 A11y Suite... PASS
+[RUNNING] Sprint S21 Mobile Viewport Suite... PASS
+[RUNNING] Sprint S22 AI Citeable Content Suite... PASS
+[RUNNING] Sprint S23 FAQ Schema Expansion Suite... PASS
+[RUNNING] Sprint S24 BreadcrumbList & Headers Audit Suite... PASS
+[RUNNING] Sprint S25 Workflow Chain PDF Suite... PASS
+[RUNNING] Sprint S26 Workflow Chain Text Suite... PASS
+[RUNNING] Sprint S27 Theme Shortcuts Suite... PASS
+[RUNNING] Sprint S28 Privacy Modifiers Suite... PASS
+[RUNNING] Sprint S29 Internal Links & Sitemap Suite... FAIL
+====================================================
+   SPRINT S29: INTERNAL LINKS & SITEMAP TEST SUITE   
+====================================================
+
+
+[RUNNING] Sprint S30 Retrospective Ship Suite... FAIL
+====================================================
+   SPRINT S30: 60-DAY RETROSPECTIVE & SHIP SUITE     
+====================================================
+
+  ✓ [CHECK 1] Final execution report exists at docs/growth/99-FINAL-EXECUTION-REPORT-60D.md
+  ✓ [CHECK 2] Report contains Section 1: Executive Summary & Program Governance
+  ✓ [CHECK 3] Report contains Section 2: Success Contract Deltas Table
+  ✓ [CHECK 4] Report contains Section 3: Keep / Iterate / Kill Decision Register evaluating S01-S30
+  ✓ [CHECK 5] Report contains Section 3.2: Distribution Loops 1-12 Evaluation
+  ✓ [CHECK 6] Report contains Section 3.3: Explicit Kill / Hard Gate Register
+  ✓ [CHECK 7] Report contains Section 4: Production Architecture & Feature Flag Verification
+  ✓ [CHECK 8] Report contains Section 5: Next-60 Days Plan (Days 61–120 / Sprints S31–S60)
+  ✓ [CHECK 9] assets/js/shared.js defines window.AC_FEATURES with all 6 production flags
+  ✓ [CHECK 10] assets/js/shared.js guards subsystems with AC_FEATURES checks
+  ✓ [CHECK 12] Internal link graph verifies 0 broken links sitewide
+  ✓ [CHECK 13] @anyconverter/math package unit test suite passes 100%
+
+----------------------------------------------------
+Sprint S30 Verification: 12/13 checks passed
+====================================================
+
+
+[RUNNING] Creative Studio Phase 02 Feasibility Spikes... PASS
+[RUNNING] Creative Studio Phase 03 Schema & Persistence... PASS
+[RUNNING] Creative Studio Phase 04 Graphics, Cards, QR & NFC... PASS
+[RUNNING] Creative Studio Phase 05 Animation & Browser Rendering... PASS
+[RUNNING] Creative Studio Phase 06 Timeline, Audio & Captions... PASS
+[RUNNING] Creative Studio Phase 07 Wizards, Native Parser & Storyboards... PASS
+[RUNNING] Creative Studio Phase 08 Auth, BYOK & Security... PASS
+[RUNNING] Creative Studio Phase 09 AI Adapters & Notebooks... PASS
+[RUNNING] Creative Studio Phase 10 Google Drive Sync... PASS
+[RUNNING] Creative Studio Phase 11 Character Consistency & Series... PASS
+[RUNNING] Creative Studio Phase 12 Budget & Optimization... PASS
+[RUNNING] Creative Studio Phase 13 Agent Interoperability... PASS
+[RUNNING] Creative Studio Phase 14 Master Release Gate... PASS
+[RUNNING] Playwright Visual Regression Suite (21/21 Baselines)... FAIL
+
+Running 21 tests using 1 worker
+
+  ✘   1 [laptop-1366] › tests/visual_regression.spec.js:44:3 › Visual Regression Suite — Meaningful Tool States › JSON Formatter — Formatted State with Toolbar (2.4s)
+  ✘   2 [laptop-1366] › tests/visual_regression.spec.js:58:3 › Visual Regression Suite — Meaningful Tool States › JSON Compare — Side-by-Side Diff State (2.0s)
+  ✘   3 [laptop-1366] › tests/visual_regression.spec.js:79:3 › Visual Regression Suite — Meaningful Tool States › CSV to SQL — Preview & Generated SQL State (3.7s)
+  ✘   4 [laptop-1366] › tests/visual_regression.spec.js:91:3 › Visual Regression Suite — Meaningful Tool States › Mortgage Calculator — Form Alignment & Calculation State (2.3s)
+  ✘   5 [laptop-1366] › tests/visual_regression.spec.js:103:3 › Visual Regression Suite — Meaningful Tool States › Loan Calculator — Segmented Baseline & EMI State (2.0s)
+  ✘   6 [laptop-1366] › tests/visual_regression.spec.js:114:3 › Visual Regression Suite — Meaningful Tool States › Pay Raise Calculator — 44px Controls & Raise Breakdown State (2.3s)
+  ✘   7 [laptop-1366] › tests/visual_regression.spec.js:128:3 › Visual Regression Suite — Meaningful Tool States › Percentage Difference Calculator — Guide Note & Difference State (1.8s)
+  ✘   8 [desktop-1920] › tests/visual_regression.spec.js:44:3 › Visual Regression Suite — Meaningful Tool States › JSON Formatter — Formatted State with Toolbar (2.3s)
+  ✘   9 [desktop-1920] › tests/visual_regression.spec.js:58:3 › Visual Regression Suite — Meaningful Tool States › JSON Compare — Side-by-Side Diff State (2.0s)
+  ✘  10 [desktop-1920] › tests/visual_regression.spec.js:79:3 › Visual Regression Suite — Meaningful Tool States › CSV to SQL — Preview & Generated SQL State (3.6s)
+  ✘  11 [desktop-1920] › tests/visual_regression.spec.js:91:3 › Visual Regression Suite — Meaningful Tool States › Mortgage Calculator — Form Alignment & Calculation State (3.1s)
+  ✘  12 [desktop-1920] › tests/visual_regression.spec.js:103:3 › Visual Regression Suite — Meaningful Tool States › Loan Calculator — Segmented Baseline & EMI State (2.6s)
+  ✘  13 [desktop-1920] › tests/visual_regression.spec.js:114:3 › Visual Regression Suite — Meaningful Tool States › Pay Raise Calculator — 44px Controls & Raise Breakdown State (2.1s)
+  ✘  14 [desktop-1920] › tests/visual_regression.spec.js:128:3 › Visual Regression Suite — Meaningful Tool States › Percentage Difference Calculator — Guide Note & Difference State (2.5s)
+  ✘  15 [mobile-390] › tests/visual_regression.spec.js:44:3 › Visual Regression Suite — Meaningful Tool States › JSON Formatter — Formatted State with Toolbar (2.2s)
+  ✘  16 [mobile-390] › tests/visual_regression.spec.js:58:3 › Visual Regression Suite — Meaningful Tool States › JSON Compare — Side-by-Side Diff State (2.1s)
+  ✘  17 [mobile-390] › tests/visual_regression.spec.js:79:3 › Visual Regression Suite — Meaningful Tool States › CSV to SQL — Preview & Generated SQL State (2.9s)
+  ✘  18 [mobile-390] › tests/visual_regression.spec.js:91:3 › Visual Regression Suite — Meaningful Tool States › Mortgage Calculator — Form Alignment & Calculation State (2.7s)
+  ✘  19 [mobile-390] › tests/visual_regression.spec.js:103:3 › Visual Regression Suite — Meaningful Tool States › Loan Calculator — Segmented Baseline & EMI State (2.0s)
+  ✘  20 [mobile-390] › tests/visual_regression.spec.js:114:3 › Visual Regression Suite — Meaningful Tool States › Pay Raise Calculator — 44px Controls & Raise Breakdown State (1.6s)
+  ✘  21 [mobile-390] › tests/visual_regression.spec.js:128:3 › Visual Regression Suite — Meaningful Tool States › Percentage Difference Calculator — Guide Note & Difference State (1.8s)
+
+
+  1) [laptop-1366] › tests/visual_regression.spec.js:44:3 › Visual Regression Suite — Meaningful Tool States › JSON Formatter — Formatted State with Toolbar 
+
+    Error: A snapshot doesn't exist at /workspace/AnyConverter/tests/visual-snapshots/json-formatter-formatted-laptop-1366.png.
+
+      53 |     await page.waitForSelector('#json-output .j-line', { timeout: 5000 });
+      54 |     await stabilizePage(page);
+    > 55 |     await expect(page).toHaveScreenshot('json-formatter-formatted.png');
+         |                        ^
+      56 |   });
+      57 |
+      58 |   test('JSON Compare — Side-by-Side Diff State', async ({ page }) => {
+        at /workspace/AnyConverter/tests/visual_regression.spec.js:55:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/visual_regression-Visual-R-f7359-ormatted-State-with-Toolbar-laptop-1366/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/visual_regression-Visual-R-f7359-ormatted-State-with-Toolbar-laptop-1366/error-context.md
+
+  2) [laptop-1366] › tests/visual_regression.spec.js:58:3 › Visual Regression Suite — Meaningful Tool States › JSON Compare — Side-by-Side Diff State 
+
+    Error: A snapshot doesn't exist at /workspace/AnyConverter/tests/visual-snapshots/json-compare-diff-laptop-1366.png.
+
+      74 |     await page.waitForSelector('#jc-result:not([style*="display: none"])', { timeout: 5000 });
+      75 |     await stabilizePage(page);
+    > 76 |     await expect(page).toHaveScreenshot('json-compare-diff.png');
+         |                        ^
+      77 |   });
+      78 |
+      79 |   test('CSV to SQL — Preview & Generated SQL State', async ({ page }) => {
+        at /workspace/AnyConverter/tests/visual_regression.spec.js:76:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/visual_regression-Visual-R-41843-e-—-Side-by-Side-Diff-State-laptop-1366/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/visual_regression-Visual-R-41843-e-—-Side-by-Side-Diff-State-laptop-1366/error-context.md
+
+  3) [laptop-1366] › tests/visual_regression.spec.js:79:3 › Visual Regression Suite — Meaningful Tool States › CSV to SQL — Preview & Generated SQL State 
+
+    Error: A snapshot doesn't exist at /workspace/AnyConverter/tests/visual-snapshots/csv-to-sql-generated-laptop-1366.png.
+
+      86 |     await page.waitForSelector('#sql-output-code', { timeout: 5000 });
+      87 |     await stabilizePage(page);
+    > 88 |     await expect(page).toHaveScreenshot('csv-to-sql-generated.png');
+         |                        ^
+      89 |   });
+      90 |
+      91 |   test('Mortgage Calculator — Form Alignment & Calculation State', async ({ page }) => {
+        at /workspace/AnyConverter/tests/visual_regression.spec.js:88:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/visual_regression-Visual-R-428bc-Preview-Generated-SQL-State-laptop-1366/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/visual_regression-Visual-R-428bc-Preview-Generated-SQL-State-laptop-1366/error-context.md
+
+  4) [laptop-1366] › tests/visual_regression.spec.js:91:3 › Visual Regression Suite — Meaningful Tool States › Mortgage Calculator — Form Alignment & Calculation State 
+
+    Error: A snapshot doesn't exist at /workspace/AnyConverter/tests/visual-snapshots/mortgage-calculator-results-laptop-1366.png.
+
+       98 |     await page.waitForSelector('#mort-result:not([style*="display: none"])', { timeout: 5000 });
+       99 |     await stabilizePage(page);
+    > 100 |     await expect(page).toHaveScreenshot('mortgage-calculator-results.png');
+          |                        ^
+      101 |   });
+      102 |
+      103 |   test('Loan Calculator — Segmented Baseline & EMI State', async ({ page }) => {
+        at /workspace/AnyConverter/tests/visual_regression.spec.js:100:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/visual_regression-Visual-R-93484-Alignment-Calculation-State-laptop-1366/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/visual_regression-Visual-R-93484-Alignment-Calculation-State-laptop-1366/error-context.md
+
+  5) [laptop-1366] › tests/visual_regression.spec.js:103:3 › Visual Regression Suite — Meaningful Tool States › Loan Calculator — Segmented Baseline & EMI State 
+
+    Error: A snapshot doesn't exist at /workspace/AnyConverter/tests/visual-snapshots/loan-calculator-results-laptop-1366.png.
+
+      109 |     await page.waitForSelector('#loan-result:not([style*="display: none"])', { timeout: 5000 });
+      110 |     await stabilizePage(page);
+    > 111 |     await expect(page).toHaveScreenshot('loan-calculator-results.png');
+          |                        ^
+      112 |   });
+      113 |
+      114 |   test('Pay Raise Calculator — 44px Controls & Raise Breakdown State', async ({ page }) => {
+        at /workspace/AnyConverter/tests/visual_regression.spec.js:111:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/visual_regression-Visual-R-06ea2-egmented-Baseline-EMI-State-laptop-1366/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/visual_regression-Visual-R-06ea2-egmented-Baseline-EMI-State-laptop-1366/error-context.md
+
+  6) [laptop-1366] › tests/visual_regression.spec.js:114:3 › Visual Regression Suite — Meaningful Tool States › Pay Raise Calculator — 44px Controls & Raise Breakdown State 
+
+    Error: A snapshot doesn't exist at /workspace/AnyConverter/tests/visual-snapshots/pay-raise-calculator-results-laptop-1366.png.
+
+      123 |     await page.waitForSelector('#pr-out:not([hidden])', { timeout: 5000 });
+      124 |     await stabilizePage(page);
+    > 125 |     await expect(page).toHaveScreenshot('pay-raise-calculator-results.png');
+          |                        ^
+      126 |   });
+      127 |
+      128 |   test('Percentage Difference Calculator — Guide Note & Difference State', async ({ page }) => {
+        at /workspace/AnyConverter/tests/visual_regression.spec.js:125:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/visual_regression-Visual-R-d0188-trols-Raise-Breakdown-State-laptop-1366/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/visual_regression-Visual-R-d0188-trols-Raise-Breakdown-State-laptop-1366/error-context.md
+
+  7) [laptop-1366] › tests/visual_regression.spec.js:128:3 › Visual Regression Suite — Meaningful Tool States › Percentage Difference Calculator — Guide Note & Difference State 
+
+    Error: A snapshot doesn't exist at /workspace/AnyConverter/tests/visual-snapshots/percentage-difference-results-laptop-1366.png.
+
+      136 |     await page.waitForSelector('#pd-out:not([hidden])', { timeout: 5000 });
+      137 |     await stabilizePage(page);
+    > 138 |     await expect(page).toHaveScreenshot('percentage-difference-results.png');
+          |                        ^
+      139 |   });
+      140 |
+      141 | });
+        at /workspace/AnyConverter/tests/visual_regression.spec.js:138:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/visual_regression-Visual-R-21d74-Guide-Note-Difference-State-laptop-1366/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/visual_regression-Visual-R-21d74-Guide-Note-Difference-State-laptop-1366/error-context.md
+
+  8) [desktop-1920] › tests/visual_regression.spec.js:44:3 › Visual Regression Suite — Meaningful Tool States › JSON Formatter — Formatted State with Toolbar 
+
+    Error: A snapshot doesn't exist at /workspace/AnyConverter/tests/visual-snapshots/json-formatter-formatted-desktop-1920.png.
+
+      53 |     await page.waitForSelector('#json-output .j-line', { timeout: 5000 });
+      54 |     await stabilizePage(page);
+    > 55 |     await expect(page).toHaveScreenshot('json-formatter-formatted.png');
+         |                        ^
+      56 |   });
+      57 |
+      58 |   test('JSON Compare — Side-by-Side Diff State', async ({ page }) => {
+        at /workspace/AnyConverter/tests/visual_regression.spec.js:55:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/visual_regression-Visual-R-f7359-ormatted-State-with-Toolbar-desktop-1920/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/visual_regression-Visual-R-f7359-ormatted-State-with-Toolbar-desktop-1920/error-context.md
+
+  9) [desktop-1920] › tests/visual_regression.spec.js:58:3 › Visual Regression Suite — Meaningful Tool States › JSON Compare — Side-by-Side Diff State 
+
+    Error: A snapshot doesn't exist at /workspace/AnyConverter/tests/visual-snapshots/json-compare-diff-desktop-1920.png.
+
+      74 |     await page.waitForSelector('#jc-result:not([style*="display: none"])', { timeout: 5000 });
+      75 |     await stabilizePage(page);
+    > 76 |     await expect(page).toHaveScreenshot('json-compare-diff.png');
+         |                        ^
+      77 |   });
+      78 |
+      79 |   test('CSV to SQL — Preview & Generated SQL State', async ({ page }) => {
+        at /workspace/AnyConverter/tests/visual_regression.spec.js:76:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/visual_regression-Visual-R-41843-e-—-Side-by-Side-Diff-State-desktop-1920/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/visual_regression-Visual-R-41843-e-—-Side-by-Side-Diff-State-desktop-1920/error-context.md
+
+  10) [desktop-1920] › tests/visual_regression.spec.js:79:3 › Visual Regression Suite — Meaningful Tool States › CSV to SQL — Preview & Generated SQL State 
+
+    Error: A snapshot doesn't exist at /workspace/AnyConverter/tests/visual-snapshots/csv-to-sql-generated-desktop-1920.png.
+
+      86 |     await page.waitForSelector('#sql-output-code', { timeout: 5000 });
+      87 |     await stabilizePage(page);
+    > 88 |     await expect(page).toHaveScreenshot('csv-to-sql-generated.png');
+         |                        ^
+      89 |   });
+      90 |
+      91 |   test('Mortgage Calculator — Form Alignment & Calculation State', async ({ page }) => {
+        at /workspace/AnyConverter/tests/visual_regression.spec.js:88:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/visual_regression-Visual-R-428bc-Preview-Generated-SQL-State-desktop-1920/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/visual_regression-Visual-R-428bc-Preview-Generated-SQL-State-desktop-1920/error-context.md
+
+  11) [desktop-1920] › tests/visual_regression.spec.js:91:3 › Visual Regression Suite — Meaningful Tool States › Mortgage Calculator — Form Alignment & Calculation State 
+
+    Error: A snapshot doesn't exist at /workspace/AnyConverter/tests/visual-snapshots/mortgage-calculator-results-desktop-1920.png.
+
+       98 |     await page.waitForSelector('#mort-result:not([style*="display: none"])', { timeout: 5000 });
+       99 |     await stabilizePage(page);
+    > 100 |     await expect(page).toHaveScreenshot('mortgage-calculator-results.png');
+          |                        ^
+      101 |   });
+      102 |
+      103 |   test('Loan Calculator — Segmented Baseline & EMI State', async ({ page }) => {
+        at /workspace/AnyConverter/tests/visual_regression.spec.js:100:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/visual_regression-Visual-R-93484-Alignment-Calculation-State-desktop-1920/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/visual_regression-Visual-R-93484-Alignment-Calculation-State-desktop-1920/error-context.md
+
+  12) [desktop-1920] › tests/visual_regression.spec.js:103:3 › Visual Regression Suite — Meaningful Tool States › Loan Calculator — Segmented Baseline & EMI State 
+
+    Error: A snapshot doesn't exist at /workspace/AnyConverter/tests/visual-snapshots/loan-calculator-results-desktop-1920.png.
+
+      109 |     await page.waitForSelector('#loan-result:not([style*="display: none"])', { timeout: 5000 });
+      110 |     await stabilizePage(page);
+    > 111 |     await expect(page).toHaveScreenshot('loan-calculator-results.png');
+          |                        ^
+      112 |   });
+      113 |
+      114 |   test('Pay Raise Calculator — 44px Controls & Raise Breakdown State', async ({ page }) => {
+        at /workspace/AnyConverter/tests/visual_regression.spec.js:111:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/visual_regression-Visual-R-06ea2-egmented-Baseline-EMI-State-desktop-1920/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/visual_regression-Visual-R-06ea2-egmented-Baseline-EMI-State-desktop-1920/error-context.md
+
+  13) [desktop-1920] › tests/visual_regression.spec.js:114:3 › Visual Regression Suite — Meaningful Tool States › Pay Raise Calculator — 44px Controls & Raise Breakdown State 
+
+    Error: A snapshot doesn't exist at /workspace/AnyConverter/tests/visual-snapshots/pay-raise-calculator-results-desktop-1920.png.
+
+      123 |     await page.waitForSelector('#pr-out:not([hidden])', { timeout: 5000 });
+      124 |     await stabilizePage(page);
+    > 125 |     await expect(page).toHaveScreenshot('pay-raise-calculator-results.png');
+          |                        ^
+      126 |   });
+      127 |
+      128 |   test('Percentage Difference Calculator — Guide Note & Difference State', async ({ page }) => {
+        at /workspace/AnyConverter/tests/visual_regression.spec.js:125:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/visual_regression-Visual-R-d0188-trols-Raise-Breakdown-State-desktop-1920/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/visual_regression-Visual-R-d0188-trols-Raise-Breakdown-State-desktop-1920/error-context.md
+
+  14) [desktop-1920] › tests/visual_regression.spec.js:128:3 › Visual Regression Suite — Meaningful Tool States › Percentage Difference Calculator — Guide Note & Difference State 
+
+    Error: A snapshot doesn't exist at /workspace/AnyConverter/tests/visual-snapshots/percentage-difference-results-desktop-1920.png.
+
+      136 |     await page.waitForSelector('#pd-out:not([hidden])', { timeout: 5000 });
+      137 |     await stabilizePage(page);
+    > 138 |     await expect(page).toHaveScreenshot('percentage-difference-results.png');
+          |                        ^
+      139 |   });
+      140 |
+      141 | });
+        at /workspace/AnyConverter/tests/visual_regression.spec.js:138:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/visual_regression-Visual-R-21d74-Guide-Note-Difference-State-desktop-1920/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/visual_regression-Visual-R-21d74-Guide-Note-Difference-State-desktop-1920/error-context.md
+
+  15) [mobile-390] › tests/visual_regression.spec.js:44:3 › Visual Regression Suite — Meaningful Tool States › JSON Formatter — Formatted State with Toolbar 
+
+    Error: A snapshot doesn't exist at /workspace/AnyConverter/tests/visual-snapshots/json-formatter-formatted-mobile-390.png.
+
+      53 |     await page.waitForSelector('#json-output .j-line', { timeout: 5000 });
+      54 |     await stabilizePage(page);
+    > 55 |     await expect(page).toHaveScreenshot('json-formatter-formatted.png');
+         |                        ^
+      56 |   });
+      57 |
+      58 |   test('JSON Compare — Side-by-Side Diff State', async ({ page }) => {
+        at /workspace/AnyConverter/tests/visual_regression.spec.js:55:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/visual_regression-Visual-R-f7359-ormatted-State-with-Toolbar-mobile-390/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/visual_regression-Visual-R-f7359-ormatted-State-with-Toolbar-mobile-390/error-context.md
+
+  16) [mobile-390] › tests/visual_regression.spec.js:58:3 › Visual Regression Suite — Meaningful Tool States › JSON Compare — Side-by-Side Diff State 
+
+    Error: A snapshot doesn't exist at /workspace/AnyConverter/tests/visual-snapshots/json-compare-diff-mobile-390.png.
+
+      74 |     await page.waitForSelector('#jc-result:not([style*="display: none"])', { timeout: 5000 });
+      75 |     await stabilizePage(page);
+    > 76 |     await expect(page).toHaveScreenshot('json-compare-diff.png');
+         |                        ^
+      77 |   });
+      78 |
+      79 |   test('CSV to SQL — Preview & Generated SQL State', async ({ page }) => {
+        at /workspace/AnyConverter/tests/visual_regression.spec.js:76:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/visual_regression-Visual-R-41843-e-—-Side-by-Side-Diff-State-mobile-390/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/visual_regression-Visual-R-41843-e-—-Side-by-Side-Diff-State-mobile-390/error-context.md
+
+  17) [mobile-390] › tests/visual_regression.spec.js:79:3 › Visual Regression Suite — Meaningful Tool States › CSV to SQL — Preview & Generated SQL State 
+
+    Error: A snapshot doesn't exist at /workspace/AnyConverter/tests/visual-snapshots/csv-to-sql-generated-mobile-390.png.
+
+      86 |     await page.waitForSelector('#sql-output-code', { timeout: 5000 });
+      87 |     await stabilizePage(page);
+    > 88 |     await expect(page).toHaveScreenshot('csv-to-sql-generated.png');
+         |                        ^
+      89 |   });
+      90 |
+      91 |   test('Mortgage Calculator — Form Alignment & Calculation State', async ({ page }) => {
+        at /workspace/AnyConverter/tests/visual_regression.spec.js:88:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/visual_regression-Visual-R-428bc-Preview-Generated-SQL-State-mobile-390/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/visual_regression-Visual-R-428bc-Preview-Generated-SQL-State-mobile-390/error-context.md
+
+  18) [mobile-390] › tests/visual_regression.spec.js:91:3 › Visual Regression Suite — Meaningful Tool States › Mortgage Calculator — Form Alignment & Calculation State 
+
+    Error: A snapshot doesn't exist at /workspace/AnyConverter/tests/visual-snapshots/mortgage-calculator-results-mobile-390.png.
+
+       98 |     await page.waitForSelector('#mort-result:not([style*="display: none"])', { timeout: 5000 });
+       99 |     await stabilizePage(page);
+    > 100 |     await expect(page).toHaveScreenshot('mortgage-calculator-results.png');
+          |                        ^
+      101 |   });
+      102 |
+      103 |   test('Loan Calculator — Segmented Baseline & EMI State', async ({ page }) => {
+        at /workspace/AnyConverter/tests/visual_regression.spec.js:100:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/visual_regression-Visual-R-93484-Alignment-Calculation-State-mobile-390/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/visual_regression-Visual-R-93484-Alignment-Calculation-State-mobile-390/error-context.md
+
+  19) [mobile-390] › tests/visual_regression.spec.js:103:3 › Visual Regression Suite — Meaningful Tool States › Loan Calculator — Segmented Baseline & EMI State 
+
+    Error: A snapshot doesn't exist at /workspace/AnyConverter/tests/visual-snapshots/loan-calculator-results-mobile-390.png.
+
+      109 |     await page.waitForSelector('#loan-result:not([style*="display: none"])', { timeout: 5000 });
+      110 |     await stabilizePage(page);
+    > 111 |     await expect(page).toHaveScreenshot('loan-calculator-results.png');
+          |                        ^
+      112 |   });
+      113 |
+      114 |   test('Pay Raise Calculator — 44px Controls & Raise Breakdown State', async ({ page }) => {
+        at /workspace/AnyConverter/tests/visual_regression.spec.js:111:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/visual_regression-Visual-R-06ea2-egmented-Baseline-EMI-State-mobile-390/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/visual_regression-Visual-R-06ea2-egmented-Baseline-EMI-State-mobile-390/error-context.md
+
+  20) [mobile-390] › tests/visual_regression.spec.js:114:3 › Visual Regression Suite — Meaningful Tool States › Pay Raise Calculator — 44px Controls & Raise Breakdown State 
+
+    Error: A snapshot doesn't exist at /workspace/AnyConverter/tests/visual-snapshots/pay-raise-calculator-results-mobile-390.png.
+
+      123 |     await page.waitForSelector('#pr-out:not([hidden])', { timeout: 5000 });
+      124 |     await stabilizePage(page);
+    > 125 |     await expect(page).toHaveScreenshot('pay-raise-calculator-results.png');
+          |                        ^
+      126 |   });
+      127 |
+      128 |   test('Percentage Difference Calculator — Guide Note & Difference State', async ({ page }) => {
+        at /workspace/AnyConverter/tests/visual_regression.spec.js:125:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/visual_regression-Visual-R-d0188-trols-Raise-Breakdown-State-mobile-390/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/visual_regression-Visual-R-d0188-trols-Raise-Breakdown-State-mobile-390/error-context.md
+
+  21) [mobile-390] › tests/visual_regression.spec.js:128:3 › Visual Regression Suite — Meaningful Tool States › Percentage Difference Calculator — Guide Note & Difference State 
+
+    Error: A snapshot doesn't exist at /workspace/AnyConverter/tests/visual-snapshots/percentage-difference-results-mobile-390.png.
+
+      136 |     await page.waitForSelector('#pd-out:not([hidden])', { timeout: 5000 });
+      137 |     await stabilizePage(page);
+    > 138 |     await expect(page).toHaveScreenshot('percentage-difference-results.png');
+          |                        ^
+      139 |   });
+      140 |
+      141 | });
+        at /workspace/AnyConverter/tests/visual_regression.spec.js:138:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/visual_regression-Visual-R-21d74-Guide-Note-Difference-State-mobile-390/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/visual_regression-Visual-R-21d74-Guide-Note-Difference-State-mobile-390/error-context.md
+
+  21 failed
+    [laptop-1366] › tests/visual_regression.spec.js:44:3 › Visual Regression Suite — Meaningful Tool States › JSON Formatter — Formatted State with Toolbar 
+    [laptop-1366] › tests/visual_regression.spec.js:58:3 › Visual Regression Suite — Meaningful Tool States › JSON Compare — Side-by-Side Diff State 
+    [laptop-1366] › tests/visual_regression.spec.js:79:3 › Visual Regression Suite — Meaningful Tool States › CSV to SQL — Preview & Generated SQL State 
+    [laptop-1366] › tests/visual_regression.spec.js:91:3 › Visual Regression Suite — Meaningful Tool States › Mortgage Calculator — Form Alignment & Calculation State 
+    [laptop-1366] › tests/visual_regression.spec.js:103:3 › Visual Regression Suite — Meaningful Tool States › Loan Calculator — Segmented Baseline & EMI State 
+    [laptop-1366] › tests/visual_regression.spec.js:114:3 › Visual Regression Suite — Meaningful Tool States › Pay Raise Calculator — 44px Controls & Raise Breakdown State 
+    [laptop-1366] › tests/visual_regression.spec.js:128:3 › Visual Regression Suite — Meaningful Tool States › Percentage Difference Calculator — Guide Note & Difference State 
+    [desktop-1920] › tests/visual_regression.spec.js:44:3 › Visual Regression Suite — Meaningful Tool States › JSON Formatter — Formatted State with Toolbar 
+    [desktop-1920] › tests/visual_regression.spec.js:58:3 › Visual Regression Suite — Meaningful Tool States › JSON Compare — Side-by-Side Diff State 
+    [desktop-1920] › tests/visual_regression.spec.js:79:3 › Visual Regression Suite — Meaningful Tool States › CSV to SQL — Preview & Generated SQL State 
+    [desktop-1920] › tests/visual_regression.spec.js:91:3 › Visual Regression Suite — Meaningful Tool States › Mortgage Calculator — Form Alignment & Calculation State 
+    [desktop-1920] › tests/visual_regression.spec.js:103:3 › Visual Regression Suite — Meaningful Tool States › Loan Calculator — Segmented Baseline & EMI State 
+    [desktop-1920] › tests/visual_regression.spec.js:114:3 › Visual Regression Suite — Meaningful Tool States › Pay Raise Calculator — 44px Controls & Raise Breakdown State 
+    [desktop-1920] › tests/visual_regression.spec.js:128:3 › Visual Regression Suite — Meaningful Tool States › Percentage Difference Calculator — Guide Note & Difference State 
+    [mobile-390] › tests/visual_regression.spec.js:44:3 › Visual Regression Suite — Meaningful Tool States › JSON Formatter — Formatted State with Toolbar 
+    [mobile-390] › tests/visual_regression.spec.js:58:3 › Visual Regression Suite — Meaningful Tool States › JSON Compare — Side-by-Side Diff State 
+    [mobile-390] › tests/visual_regression.spec.js:79:3 › Visual Regression Suite — Meaningful Tool States › CSV to SQL — Preview & Generated SQL State 
+    [mobile-390] › tests/visual_regression.spec.js:91:3 › Visual Regression Suite — Meaningful Tool States › Mortgage Calculator — Form Alignment & Calculation State 
+    [mobile-390] › tests/visual_regression.spec.js:103:3 › Visual Regression Suite — Meaningful Tool States › Loan Calculator — Segmented Baseline & EMI State 
+    [mobile-390] › tests/visual_regression.spec.js:114:3 › Visual Regression Suite — Meaningful Tool States › Pay Raise Calculator — 44px Controls & Raise Breakdown State 
+    [mobile-390] › tests/visual_regression.spec.js:128:3 › Visual Regression Suite — Meaningful Tool States › Percentage Difference Calculator — Guide Note & Difference State 
+
+
+====================================================
+Results: 54/58 test suites passed.
+STATUS: FAILURES DETECTED.

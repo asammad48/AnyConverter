@@ -1,0 +1,42 @@
+{
+  "engine": "webkit",
+  "version": "27.2",
+  "pageErrors": [],
+  "consoleErrors": [
+    "Failed to load resource: WebKit encountered an internal error",
+    "Failed to load resource: WebKit encountered an internal error"
+  ],
+  "capabilities": {
+    "engine": "NativeCanvas",
+    "hardwareAccelerated": true,
+    "webCodecsSupported": true,
+    "audioEncoderSupported": true,
+    "offscreenCanvasSupported": true,
+    "mediaRecorderFallback": false,
+    "muxerAvailable": true,
+    "supportedVideoCodecs": [
+      "vp8",
+      "vp09.00.10.08",
+      "avc1.4d002a",
+      "av01.0.04M.08"
+    ],
+    "supportedAudioCodecs": [
+      "opus",
+      "mp4a.40.2"
+    ],
+    "recommendedCodec": "vp8",
+    "recommendedFormat": "video/webm"
+  },
+  "reopened": true,
+  "export": {
+    "success": true,
+    "engine": "WebCodecs-Deterministic",
+    "type": "video/webm;codecs=vp8",
+    "frames": 180
+  },
+  "authoredAudio": {
+    "success": true,
+    "engine": "WebCodecs-Deterministic",
+    "aborted": false
+  }
+}

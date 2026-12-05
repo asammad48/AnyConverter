@@ -1,0 +1,39 @@
+{
+  "engine": "chromium",
+  "version": "156.0.8078.79",
+  "pageErrors": [],
+  "consoleErrors": [
+    "Failed to load resource: net::ERR_FILE_NOT_FOUND"
+  ],
+  "capabilities": {
+    "engine": "NativeCanvas",
+    "hardwareAccelerated": true,
+    "webCodecsSupported": true,
+    "audioEncoderSupported": true,
+    "offscreenCanvasSupported": true,
+    "mediaRecorderFallback": true,
+    "muxerAvailable": true,
+    "supportedVideoCodecs": [
+      "vp8",
+      "vp09.00.10.08",
+      "avc1.4d002a",
+      "av01.0.04M.08"
+    ],
+    "supportedAudioCodecs": [
+      "opus"
+    ],
+    "recommendedCodec": "vp8",
+    "recommendedFormat": "video/webm"
+  },
+  "cancelled": true,
+  "durationBoundaryCheck": [
+    0,
+    240,
+    465,
+    690,
+    915,
+    1140
+  ],
+  "replacedUrlRevoked": true,
+  "offlineAudio": true
+}

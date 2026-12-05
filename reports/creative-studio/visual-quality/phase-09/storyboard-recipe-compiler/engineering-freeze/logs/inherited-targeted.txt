@@ -1,0 +1,5 @@
+22 registered shot patterns validated across three aspects, including stable layer IDs, copy limits, fallback slots and archive version checks.
+Intent-specific validation, edit revalidation and published version 1 archive compatibility passed.
+Per-frame pivots, reach references, visibility, cue bounds, budget math and archive compatibility passed.
+Credits round trip and four archive rejection cases passed.
+Phase 08 chart truthfulness: bounded distinct ticks, disclosed offsets, zero/missing markers and portrait category labels passed
