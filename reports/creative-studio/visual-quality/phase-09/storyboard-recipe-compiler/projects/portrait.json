@@ -1,0 +1,976 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectId": "project-39af37d3-91cc-417a-8088-e694c82698ad",
+  "revisionId": "visual-recipe-v1",
+  "kind": "cinematic",
+  "title": "AnyConverter Creative Studio",
+  "locale": "en",
+  "visualDirection": "shot-gallery",
+  "fps": 30,
+  "shots": [
+    {
+      "id": "shot-1",
+      "purpose": "introduction",
+      "motif": "default",
+      "motifTitle": "",
+      "title": "AnyConverter Creative Studio",
+      "startFrame": 0,
+      "durationFrames": 225,
+      "headline": "AnyConverter Creative Studio",
+      "subhead": "Build videos from an editable storyboard",
+      "badge": "PROMO",
+      "accentColor": "#38bdf8",
+      "secondaryColor": "#6366f1",
+      "backgroundColor": "#090d16",
+      "artDirection": "shot-gallery",
+      "cameraMove": "none",
+      "customData": {
+        "gallery": {
+          "version": 1,
+          "intent": "hero",
+          "aspect": "9:16",
+          "durationFrames": 225,
+          "palette": {
+            "background": "#f3eee6",
+            "surface": "#e6dfd6",
+            "shade": "#ddd5c9",
+            "ink": "#292027",
+            "accent": "#853449",
+            "muted": "#554853"
+          },
+          "children": [
+            {
+              "id": "orbit",
+              "type": "shape",
+              "box": [
+                17,
+                38,
+                66,
+                43
+              ],
+              "glyph": "orbit",
+              "color": "accent",
+              "z": 0
+            },
+            {
+              "id": "eyebrow",
+              "type": "text",
+              "box": [
+                7,
+                7,
+                86,
+                11
+              ],
+              "size": 19,
+              "color": "accent",
+              "align": "left",
+              "value": ""
+            },
+            {
+              "id": "title",
+              "type": "text",
+              "box": [
+                7,
+                17,
+                86,
+                21
+              ],
+              "size": 79,
+              "color": "ink",
+              "align": "left",
+              "value": "AnyConverter Creative Studio"
+            },
+            {
+              "id": "underline",
+              "type": "shape",
+              "box": [
+                7,
+                40,
+                19,
+                0.6
+              ],
+              "glyph": "rule",
+              "color": "accent",
+              "z": 0
+            },
+            {
+              "id": "caption",
+              "type": "text",
+              "box": [
+                7,
+                86,
+                86,
+                12
+              ],
+              "size": 26,
+              "color": "ink",
+              "align": "center",
+              "value": "Build videos from an editable storyboard"
+            }
+          ],
+          "direction": "editorial"
+        }
+      },
+      "directorNotes": ""
+    },
+    {
+      "id": "shot-2",
+      "purpose": "context",
+      "motif": "default",
+      "motifTitle": "",
+      "title": "Describe the video you want to make",
+      "startFrame": 225,
+      "durationFrames": 225,
+      "headline": "Describe the video you want to make",
+      "subhead": "Review the suggested shot sequence",
+      "badge": "PROMO",
+      "accentColor": "#38bdf8",
+      "secondaryColor": "#6366f1",
+      "backgroundColor": "#090d16",
+      "artDirection": "shot-gallery",
+      "cameraMove": "none",
+      "customData": {
+        "gallery": {
+          "version": 1,
+          "intent": "comparison",
+          "aspect": "9:16",
+          "durationFrames": 225,
+          "palette": {
+            "background": "#0e1426",
+            "surface": "#202c48",
+            "shade": "#293859",
+            "ink": "#f7f3ec",
+            "accent": "#fcc887",
+            "muted": "#c5d1ec"
+          },
+          "children": [
+            {
+              "id": "title",
+              "type": "text",
+              "box": [
+                7,
+                7,
+                86,
+                15
+              ],
+              "size": 56,
+              "color": "ink",
+              "align": "left",
+              "value": "Describe the video you want to make"
+            },
+            {
+              "id": "panel0",
+              "type": "shape",
+              "box": [
+                7,
+                26,
+                86,
+                25
+              ],
+              "glyph": "panel",
+              "color": "shade",
+              "z": 0
+            },
+            {
+              "id": "label0",
+              "type": "text",
+              "box": [
+                12,
+                28,
+                53,
+                7
+              ],
+              "size": 23,
+              "color": "accent",
+              "align": "left",
+              "value": "Describe the video you want to make"
+            },
+            {
+              "id": "item0",
+              "type": "text",
+              "box": [
+                12,
+                36,
+                53,
+                13
+              ],
+              "size": 35,
+              "color": "ink",
+              "align": "left",
+              "value": "Describe the video you want to make"
+            },
+            {
+              "id": "panel1",
+              "type": "shape",
+              "box": [
+                7,
+                55,
+                86,
+                25
+              ],
+              "glyph": "panel",
+              "color": "surface",
+              "z": 0
+            },
+            {
+              "id": "label1",
+              "type": "text",
+              "box": [
+                12,
+                57,
+                53,
+                7
+              ],
+              "size": 23,
+              "color": "accent",
+              "align": "left",
+              "value": "Review the suggested shot sequence"
+            },
+            {
+              "id": "item1",
+              "type": "text",
+              "box": [
+                12,
+                65,
+                53,
+                13
+              ],
+              "size": 35,
+              "color": "ink",
+              "align": "left",
+              "value": "Review the suggested shot sequence"
+            },
+            {
+              "id": "caption",
+              "type": "text",
+              "box": [
+                7,
+                86,
+                86,
+                12
+              ],
+              "size": 26,
+              "color": "ink",
+              "align": "center",
+              "value": "Review the suggested shot sequence"
+            }
+          ],
+          "direction": "product"
+        }
+      },
+      "directorNotes": ""
+    },
+    {
+      "id": "shot-3",
+      "purpose": "explanation",
+      "motif": "default",
+      "motifTitle": "",
+      "title": "Review each scene before exporting",
+      "startFrame": 450,
+      "durationFrames": 225,
+      "headline": "Review each scene before exporting",
+      "subhead": "Adjust the visual treatment",
+      "badge": "PROMO",
+      "accentColor": "#38bdf8",
+      "secondaryColor": "#6366f1",
+      "backgroundColor": "#090d16",
+      "artDirection": "shot-gallery",
+      "cameraMove": "none",
+      "customData": {
+        "gallery": {
+          "version": 1,
+          "intent": "diagram",
+          "aspect": "9:16",
+          "durationFrames": 225,
+          "palette": {
+            "background": "#eaf0f7",
+            "surface": "#d5e1ee",
+            "shade": "#c7d8e8",
+            "ink": "#142b45",
+            "accent": "#185d67",
+            "muted": "#3b576f"
+          },
+          "children": [
+            {
+              "id": "title",
+              "type": "text",
+              "box": [
+                7,
+                17,
+                86,
+                15
+              ],
+              "size": 54,
+              "color": "ink",
+              "align": "left",
+              "value": "Review each scene before exporting"
+            },
+            {
+              "id": "links",
+              "type": "shape",
+              "box": [
+                13,
+                37,
+                74,
+                42
+              ],
+              "glyph": "links",
+              "color": "accent",
+              "z": 0
+            },
+            {
+              "id": "item0",
+              "type": "text",
+              "box": [
+                32,
+                35,
+                36,
+                13
+              ],
+              "size": 30,
+              "color": "accent",
+              "align": "center",
+              "value": "Review the suggested shot sequence"
+            },
+            {
+              "id": "item1",
+              "type": "text",
+              "box": [
+                8,
+                67,
+                36,
+                13
+              ],
+              "size": 31,
+              "color": "ink",
+              "align": "center",
+              "value": "Adjust the visual treatment"
+            },
+            {
+              "id": "item2",
+              "type": "text",
+              "box": [
+                56,
+                67,
+                36,
+                13
+              ],
+              "size": 31,
+              "color": "ink",
+              "align": "center",
+              "value": "Export a playable film"
+            },
+            {
+              "id": "caption",
+              "type": "text",
+              "box": [
+                7,
+                86,
+                86,
+                12
+              ],
+              "size": 26,
+              "color": "ink",
+              "align": "center",
+              "value": "Adjust the visual treatment"
+            }
+          ],
+          "direction": "corporate",
+          "diagram": {
+            "version": 1,
+            "type": "process",
+            "direction": "horizontal",
+            "nodes": [
+              {
+                "id": "step-1",
+                "label": "Review the suggested shot sequence"
+              },
+              {
+                "id": "step-2",
+                "label": "Adjust the visual treatment"
+              },
+              {
+                "id": "step-3",
+                "label": "Export a playable film"
+              }
+            ],
+            "edges": [
+              {
+                "id": "edge-1",
+                "from": "step-1",
+                "to": "step-2",
+                "route": "auto"
+              },
+              {
+                "id": "edge-2",
+                "from": "step-2",
+                "to": "step-3",
+                "route": "auto"
+              }
+            ]
+          }
+        }
+      },
+      "directorNotes": ""
+    },
+    {
+      "id": "shot-4",
+      "purpose": "demonstration",
+      "motif": "default",
+      "motifTitle": "",
+      "title": "Adjust the visual treatment",
+      "startFrame": 675,
+      "durationFrames": 225,
+      "headline": "Adjust the visual treatment",
+      "subhead": "Export a playable film",
+      "badge": "PROMO",
+      "accentColor": "#38bdf8",
+      "secondaryColor": "#6366f1",
+      "backgroundColor": "#090d16",
+      "artDirection": "shot-gallery",
+      "cameraMove": "none",
+      "customData": {
+        "gallery": {
+          "version": 1,
+          "intent": "feature",
+          "aspect": "9:16",
+          "durationFrames": 225,
+          "palette": {
+            "background": "#0e1426",
+            "surface": "#202c48",
+            "shade": "#293859",
+            "ink": "#f7f3ec",
+            "accent": "#fcc887",
+            "muted": "#c5d1ec"
+          },
+          "children": [
+            {
+              "id": "visual",
+              "type": "media",
+              "box": [
+                15,
+                38,
+                70,
+                43
+              ],
+              "glyph": "files",
+              "color": "accent",
+              "z": 1,
+              "assetId": null,
+              "x": 0,
+              "y": 0,
+              "scale": 1
+            },
+            {
+              "id": "title",
+              "type": "text",
+              "box": [
+                7,
+                8,
+                86,
+                15
+              ],
+              "size": 58,
+              "color": "ink",
+              "align": "left",
+              "value": "Adjust the visual treatment"
+            },
+            {
+              "id": "item0",
+              "type": "text",
+              "box": [
+                7,
+                22,
+                41,
+                14
+              ],
+              "size": 32,
+              "color": "accent",
+              "align": "left",
+              "value": "Adjust the visual treatment"
+            },
+            {
+              "id": "item1",
+              "type": "text",
+              "box": [
+                53,
+                22,
+                40,
+                14
+              ],
+              "size": 32,
+              "color": "ink",
+              "align": "left",
+              "value": "Export a playable film"
+            },
+            {
+              "id": "caption",
+              "type": "text",
+              "box": [
+                7,
+                86,
+                86,
+                12
+              ],
+              "size": 26,
+              "color": "ink",
+              "align": "center",
+              "value": "Export a playable film"
+            }
+          ],
+          "direction": "product"
+        }
+      },
+      "directorNotes": ""
+    },
+    {
+      "id": "shot-5",
+      "purpose": "comparison",
+      "motif": "default",
+      "motifTitle": "",
+      "title": "Export a playable film",
+      "startFrame": 900,
+      "durationFrames": 225,
+      "headline": "Export a playable film",
+      "subhead": "Keep the editable project for later",
+      "badge": "PROMO",
+      "accentColor": "#38bdf8",
+      "secondaryColor": "#6366f1",
+      "backgroundColor": "#090d16",
+      "artDirection": "shot-gallery",
+      "cameraMove": "none",
+      "customData": {
+        "gallery": {
+          "version": 1,
+          "intent": "comparison",
+          "aspect": "9:16",
+          "durationFrames": 225,
+          "palette": {
+            "background": "#0e1426",
+            "surface": "#202c48",
+            "shade": "#293859",
+            "ink": "#f7f3ec",
+            "accent": "#fcc887",
+            "muted": "#c5d1ec"
+          },
+          "children": [
+            {
+              "id": "title",
+              "type": "text",
+              "box": [
+                7,
+                7,
+                86,
+                15
+              ],
+              "size": 56,
+              "color": "ink",
+              "align": "left",
+              "value": "Export a playable film"
+            },
+            {
+              "id": "panel0",
+              "type": "shape",
+              "box": [
+                7,
+                26,
+                86,
+                25
+              ],
+              "glyph": "panel",
+              "color": "shade",
+              "z": 0
+            },
+            {
+              "id": "label0",
+              "type": "text",
+              "box": [
+                12,
+                28,
+                53,
+                7
+              ],
+              "size": 23,
+              "color": "accent",
+              "align": "left",
+              "value": "Export a playable film"
+            },
+            {
+              "id": "item0",
+              "type": "text",
+              "box": [
+                12,
+                36,
+                53,
+                13
+              ],
+              "size": 35,
+              "color": "ink",
+              "align": "left",
+              "value": "Export a playable film"
+            },
+            {
+              "id": "panel1",
+              "type": "shape",
+              "box": [
+                7,
+                55,
+                86,
+                25
+              ],
+              "glyph": "panel",
+              "color": "surface",
+              "z": 0
+            },
+            {
+              "id": "label1",
+              "type": "text",
+              "box": [
+                12,
+                57,
+                53,
+                7
+              ],
+              "size": 23,
+              "color": "accent",
+              "align": "left",
+              "value": "Keep the editable project for later"
+            },
+            {
+              "id": "item1",
+              "type": "text",
+              "box": [
+                12,
+                65,
+                53,
+                13
+              ],
+              "size": 35,
+              "color": "ink",
+              "align": "left",
+              "value": "Keep the editable project for later"
+            },
+            {
+              "id": "caption",
+              "type": "text",
+              "box": [
+                7,
+                86,
+                86,
+                12
+              ],
+              "size": 26,
+              "color": "ink",
+              "align": "center",
+              "value": "Keep the editable project for later"
+            }
+          ],
+          "direction": "product"
+        }
+      },
+      "directorNotes": ""
+    },
+    {
+      "id": "shot-6",
+      "purpose": "conclusion",
+      "motif": "default",
+      "motifTitle": "",
+      "title": "Build videos from an editable storyboard",
+      "startFrame": 1125,
+      "durationFrames": 225,
+      "headline": "Build videos from an editable storyboard",
+      "subhead": "Keep the editable project for later",
+      "badge": "PROMO",
+      "accentColor": "#38bdf8",
+      "secondaryColor": "#6366f1",
+      "backgroundColor": "#090d16",
+      "artDirection": "shot-gallery",
+      "cameraMove": "none",
+      "customData": {
+        "gallery": {
+          "version": 1,
+          "intent": "hero",
+          "aspect": "9:16",
+          "durationFrames": 225,
+          "palette": {
+            "background": "#0e1426",
+            "surface": "#202c48",
+            "shade": "#293859",
+            "ink": "#f7f3ec",
+            "accent": "#fcc887",
+            "muted": "#c5d1ec"
+          },
+          "children": [
+            {
+              "id": "orbit",
+              "type": "shape",
+              "box": [
+                17,
+                38,
+                66,
+                43
+              ],
+              "glyph": "orbit",
+              "color": "accent",
+              "z": 0
+            },
+            {
+              "id": "eyebrow",
+              "type": "text",
+              "box": [
+                7,
+                7,
+                86,
+                11
+              ],
+              "size": 19,
+              "color": "accent",
+              "align": "left",
+              "value": ""
+            },
+            {
+              "id": "title",
+              "type": "text",
+              "box": [
+                7,
+                17,
+                86,
+                21
+              ],
+              "size": 79,
+              "color": "ink",
+              "align": "left",
+              "value": "Build videos from an editable storyboard"
+            },
+            {
+              "id": "underline",
+              "type": "shape",
+              "box": [
+                7,
+                40,
+                19,
+                0.6
+              ],
+              "glyph": "rule",
+              "color": "accent",
+              "z": 0
+            },
+            {
+              "id": "caption",
+              "type": "text",
+              "box": [
+                7,
+                86,
+                86,
+                12
+              ],
+              "size": 26,
+              "color": "ink",
+              "align": "center",
+              "value": "Keep the editable project for later"
+            }
+          ],
+          "direction": "product"
+        }
+      },
+      "directorNotes": ""
+    }
+  ],
+  "transitions": [],
+  "audioClips": [],
+  "assets": [],
+  "scenes": [
+    {
+      "id": "scene-01",
+      "name": "AnyConverter Creative Studio",
+      "startFrame": 0,
+      "durationFrames": 1350,
+      "layers": []
+    }
+  ],
+  "canvas": {
+    "width": 720,
+    "height": 1280,
+    "fpsNumerator": 30,
+    "fpsDenominator": 1,
+    "background": "#f3eee6"
+  },
+  "visualRecipe": {
+    "original": {
+      "schemaVersion": 1,
+      "plannerVersion": 1,
+      "seed": 0,
+      "intent": "launch",
+      "topic": "AnyConverter Creative Studio",
+      "purpose": "Build videos from an editable storyboard",
+      "audience": "Independent video creators",
+      "locale": "en",
+      "aspect": "9:16",
+      "styleId": "product",
+      "durationFrames": 1350,
+      "shots": [
+        {
+          "id": "shot-1",
+          "purpose": "introduction",
+          "componentId": "hero",
+          "payload": {
+            "content": {
+              "eyebrow": "",
+              "title": "AnyConverter Creative Studio",
+              "caption": "Build videos from an editable storyboard"
+            },
+            "styleId": "editorial"
+          },
+          "durationFrames": 225,
+          "transitionOut": {
+            "type": "cut",
+            "overlap": 0
+          },
+          "assetRefs": {},
+          "alternative": 0
+        },
+        {
+          "id": "shot-2",
+          "purpose": "context",
+          "componentId": "comparison",
+          "payload": {
+            "content": {
+              "title": "Describe the video you want to make",
+              "label0": "Describe the video you want to make",
+              "item0": "Describe the video you want to make",
+              "label1": "Review the suggested shot sequence",
+              "item1": "Review the suggested shot sequence",
+              "caption": "Review the suggested shot sequence"
+            }
+          },
+          "durationFrames": 225,
+          "transitionOut": {
+            "type": "cut",
+            "overlap": 0
+          },
+          "assetRefs": {},
+          "alternative": 0
+        },
+        {
+          "id": "shot-3",
+          "purpose": "explanation",
+          "componentId": "diagram",
+          "payload": {
+            "content": {
+              "title": "Review each scene before exporting",
+              "item0": "Review the suggested shot sequence",
+              "item1": "Adjust the visual treatment",
+              "item2": "Export a playable film",
+              "caption": "Adjust the visual treatment"
+            },
+            "diagram": {
+              "version": 1,
+              "type": "process",
+              "direction": "horizontal",
+              "nodes": [
+                {
+                  "id": "step-1",
+                  "label": "Review the suggested shot sequence"
+                },
+                {
+                  "id": "step-2",
+                  "label": "Adjust the visual treatment"
+                },
+                {
+                  "id": "step-3",
+                  "label": "Export a playable film"
+                }
+              ],
+              "edges": [
+                {
+                  "id": "edge-1",
+                  "from": "step-1",
+                  "to": "step-2",
+                  "route": "auto"
+                },
+                {
+                  "id": "edge-2",
+                  "from": "step-2",
+                  "to": "step-3",
+                  "route": "auto"
+                }
+              ]
+            },
+            "styleId": "corporate"
+          },
+          "durationFrames": 225,
+          "transitionOut": {
+            "type": "cut",
+            "overlap": 0
+          },
+          "assetRefs": {},
+          "alternative": 1
+        },
+        {
+          "id": "shot-4",
+          "purpose": "demonstration",
+          "componentId": "feature",
+          "payload": {
+            "content": {
+              "title": "Adjust the visual treatment",
+              "item0": "Adjust the visual treatment",
+              "item1": "Export a playable film",
+              "caption": "Export a playable film"
+            }
+          },
+          "durationFrames": 225,
+          "transitionOut": {
+            "type": "cut",
+            "overlap": 0
+          },
+          "assetRefs": {},
+          "alternative": 0
+        },
+        {
+          "id": "shot-5",
+          "purpose": "comparison",
+          "componentId": "comparison",
+          "payload": {
+            "content": {
+              "title": "Export a playable film",
+              "label0": "Export a playable film",
+              "item0": "Export a playable film",
+              "label1": "Keep the editable project for later",
+              "item1": "Keep the editable project for later",
+              "caption": "Keep the editable project for later"
+            }
+          },
+          "durationFrames": 225,
+          "transitionOut": {
+            "type": "cut",
+            "overlap": 0
+          },
+          "assetRefs": {},
+          "alternative": 0
+        },
+        {
+          "id": "shot-6",
+          "purpose": "conclusion",
+          "componentId": "hero",
+          "payload": {
+            "content": {
+              "eyebrow": "",
+              "title": "Build videos from an editable storyboard",
+              "caption": "Keep the editable project for later"
+            }
+          },
+          "durationFrames": 225,
+          "transitionOut": {
+            "type": "cut",
+            "overlap": 0
+          },
+          "assetRefs": {},
+          "alternative": 0
+        }
+      ]
+    },
+    "draftOnly": false
+  },
+  "totalFrames": 1350,
+  "durationSeconds": 45
+}

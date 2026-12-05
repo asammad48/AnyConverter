@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "plannerVersion": 1,
+  "seed": 0,
+  "intent": "history",
+  "topic": "Release history",
+  "purpose": "Summarize notable events",
+  "audience": "General audience",
+  "locale": "en",
+  "aspect": "16:9",
+  "styleId": "product",
+  "durationFrames": 1350,
+  "shots": [
+    {
+      "id": "shot-1",
+      "purpose": "introduction",
+      "componentId": "hero",
+      "payload": {
+        "content": {
+          "eyebrow": "",
+          "title": "Release history",
+          "caption": "Summarize notable events"
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-2",
+      "purpose": "context",
+      "componentId": "comparison",
+      "payload": {
+        "content": {
+          "title": "January: research began",
+          "label0": "January: research began",
+          "item0": "January: research began",
+          "label1": "March: prototype shipped",
+          "item1": "March: prototype shipped",
+          "caption": "March: prototype shipped"
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-3",
+      "purpose": "timeline",
+      "componentId": "timeline",
+      "payload": {
+        "content": {
+          "title": "March: prototype shipped",
+          "marker0": "",
+          "item0": "March: prototype shipped",
+          "marker1": "",
+          "item1": "June: field testing ended",
+          "marker2": "",
+          "item2": "January: research began",
+          "caption": "June: field testing ended"
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-4",
+      "purpose": "narrative",
+      "componentId": "before",
+      "payload": {
+        "content": {
+          "title": "June: field testing ended",
+          "label0": "June: field testing ended",
+          "item0": "June: field testing ended",
+          "label1": "January: research began",
+          "item1": "January: research began",
+          "caption": "January: research began"
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-5",
+      "purpose": "timeline",
+      "componentId": "timeline",
+      "payload": {
+        "content": {
+          "title": "January: research began",
+          "marker0": "",
+          "item0": "January: research began",
+          "marker1": "",
+          "item1": "March: prototype shipped",
+          "marker2": "",
+          "item2": "June: field testing ended",
+          "caption": "March: prototype shipped"
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-6",
+      "purpose": "conclusion",
+      "componentId": "hero",
+      "payload": {
+        "content": {
+          "eyebrow": "",
+          "title": "Summarize notable events",
+          "caption": "June: field testing ended"
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    }
+  ]
+}

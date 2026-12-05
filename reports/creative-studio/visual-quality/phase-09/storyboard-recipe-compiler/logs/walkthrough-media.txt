@@ -1,0 +1,7 @@
+Walkthrough playback clips checked by ffprobe
+01-brief-through-export.webm
+stream|codec_name=vp9|width=1440|height=1000
+format|duration=115.840000
+02-offline-reopen-edit-reexport.webm
+stream|codec_name=vp9|width=1440|height=1000
+format|duration=16.000000

@@ -1,0 +1,126 @@
+{
+  "browser": "156.0.8078.79",
+  "errors": [],
+  "memory": [
+    {
+      "label": "initialized",
+      "rssKiB": 579560,
+      "processes": 7
+    },
+    {
+      "label": "after-repeat",
+      "rssKiB": 692416,
+      "processes": 7
+    },
+    {
+      "label": "after-cancel",
+      "rssKiB": 665476,
+      "processes": 7
+    },
+    {
+      "label": "rendering",
+      "rssKiB": 751328,
+      "processes": 7
+    },
+    {
+      "label": "rendering",
+      "rssKiB": 737288,
+      "processes": 7
+    },
+    {
+      "label": "rendering",
+      "rssKiB": 746852,
+      "processes": 7
+    },
+    {
+      "label": "rendering",
+      "rssKiB": 760936,
+      "processes": 7
+    },
+    {
+      "label": "rendering",
+      "rssKiB": 756904,
+      "processes": 7
+    },
+    {
+      "label": "rendering",
+      "rssKiB": 749948,
+      "processes": 7
+    },
+    {
+      "label": "rendering",
+      "rssKiB": 746140,
+      "processes": 7
+    },
+    {
+      "label": "rendering",
+      "rssKiB": 753256,
+      "processes": 7
+    },
+    {
+      "label": "rendering",
+      "rssKiB": 753880,
+      "processes": 7
+    },
+    {
+      "label": "rendering",
+      "rssKiB": 768752,
+      "processes": 7
+    },
+    {
+      "label": "rendering",
+      "rssKiB": 759908,
+      "processes": 7
+    },
+    {
+      "label": "rendering",
+      "rssKiB": 755536,
+      "processes": 7
+    },
+    {
+      "label": "rendering",
+      "rssKiB": 754440,
+      "processes": 7
+    },
+    {
+      "label": "rendering",
+      "rssKiB": 753060,
+      "processes": 7
+    },
+    {
+      "label": "rendering",
+      "rssKiB": 758560,
+      "processes": 7
+    },
+    {
+      "label": "rendering",
+      "rssKiB": 759104,
+      "processes": 7
+    },
+    {
+      "label": "rendering",
+      "rssKiB": 747080,
+      "processes": 7
+    },
+    {
+      "label": "after-repeat-export",
+      "rssKiB": 704004,
+      "processes": 7
+    }
+  ],
+  "exports": [
+    2238.3389499999976,
+    2088.472113
+  ],
+  "twelveUiGenerationsMs": 1133.744737,
+  "hundredCompilationsMs": 20.29999999998836,
+  "playedCompleteTimeline": true,
+  "cancellationViaAdapter": {
+    "aborted": true,
+    "busy": false,
+    "blob": false
+  },
+  "archiveSaveMs": 44.94880700000067,
+  "archiveReopenMs": 68.03660799999852,
+  "offlineExportMs": 2257.2036219999973
+}

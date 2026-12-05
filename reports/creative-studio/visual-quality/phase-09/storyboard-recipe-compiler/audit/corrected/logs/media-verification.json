@@ -1,0 +1,142 @@
+{
+  "business.webm": {
+    "frames": 1350,
+    "frame_rate": "30/1",
+    "width": 1280,
+    "height": 720,
+    "duration": "45.000000",
+    "audio": [
+      "opus"
+    ],
+    "first_rgb_extrema": [
+      [
+        0,
+        248
+      ],
+      [
+        4,
+        255
+      ],
+      [
+        3,
+        255
+      ]
+    ],
+    "last_rgb_extrema": [
+      [
+        7,
+        255
+      ],
+      [
+        16,
+        247
+      ],
+      [
+        0,
+        255
+      ]
+    ],
+    "parity": {
+      "140": {
+        "mean_rgb_error": 1.2077,
+        "p95": 3,
+        "within_threshold": true
+      },
+      "365": {
+        "mean_rgb_error": 1.1276,
+        "p95": 2,
+        "within_threshold": true
+      },
+      "590": {
+        "mean_rgb_error": 1.1144,
+        "p95": 2,
+        "within_threshold": true
+      },
+      "815": {
+        "mean_rgb_error": 1.1412,
+        "p95": 2,
+        "within_threshold": true
+      },
+      "1040": {
+        "mean_rgb_error": 0.9934,
+        "p95": 2,
+        "within_threshold": true
+      },
+      "1265": {
+        "mean_rgb_error": 1.2192,
+        "p95": 3,
+        "within_threshold": true
+      }
+    }
+  },
+  "education.webm": {
+    "frames": 1350,
+    "frame_rate": "30/1",
+    "width": 1280,
+    "height": 720,
+    "duration": "45.000000",
+    "audio": [
+      "opus"
+    ],
+    "first_rgb_extrema": [
+      [
+        0,
+        248
+      ],
+      [
+        1,
+        255
+      ],
+      [
+        0,
+        255
+      ]
+    ],
+    "last_rgb_extrema": [
+      [
+        7,
+        255
+      ],
+      [
+        16,
+        248
+      ],
+      [
+        0,
+        255
+      ]
+    ],
+    "parity": {
+      "140": {
+        "mean_rgb_error": 1.1868,
+        "p95": 3,
+        "within_threshold": true
+      },
+      "365": {
+        "mean_rgb_error": 1.2519,
+        "p95": 3,
+        "within_threshold": true
+      },
+      "590": {
+        "mean_rgb_error": 1.1142,
+        "p95": 3,
+        "within_threshold": true
+      },
+      "815": {
+        "mean_rgb_error": 1.0994,
+        "p95": 3,
+        "within_threshold": true
+      },
+      "1040": {
+        "mean_rgb_error": 1.2512,
+        "p95": 3,
+        "within_threshold": true
+      },
+      "1265": {
+        "mean_rgb_error": 1.2162,
+        "p95": 3,
+        "within_threshold": true
+      }
+    }
+  }
+}

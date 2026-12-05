@@ -1,0 +1,41 @@
+
+test_phase07_media_security
+{
+  "denied": [
+    "script.svg",
+    "event.svg",
+    "external.svg",
+    "active.svg",
+    "oversized.png",
+    "invalid.glb",
+    "codec.webm"
+  ],
+  "rights": [
+    "unknown",
+    "NC",
+    "ND",
+    "unconfirmed SA"
+  ],
+  "privacy": "local-metadata-stripped",
+  "atlas": [
+    "grid validation",
+    "edge preview",
+    "replacement clears atlas"
+  ],
+  "scrub": [
+    "first frame",
+    "backward seek",
+    "rapid direction change",
+    "last frame held for shorter clip",
+    "source audio explicitly silent"
+  ]
+}
+Exit status: 0
+
+test_phase07_exif_orientations
+All eight EXIF orientations passed in chromium 156.0.8078.79, original and metadata-free (16 imports).
+Exit status: 0
+
+test_phase07_targeted_rights
+Legacy missing-media and rights guards, rights cache edits, treatment dependencies and localized semantic matches passed.
+Exit status: 0

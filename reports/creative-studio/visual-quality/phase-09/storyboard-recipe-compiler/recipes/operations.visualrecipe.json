@@ -1,0 +1,215 @@
+{
+  "schemaVersion": 1,
+  "plannerVersion": 1,
+  "seed": 0,
+  "intent": "operations",
+  "topic": "Warehouse delivery",
+  "purpose": "Explain the route to dispatch",
+  "audience": "General audience",
+  "locale": "en",
+  "aspect": "16:9",
+  "styleId": "product",
+  "durationFrames": 1350,
+  "shots": [
+    {
+      "id": "shot-1",
+      "purpose": "introduction",
+      "componentId": "hero",
+      "payload": {
+        "content": {
+          "eyebrow": "",
+          "title": "Warehouse delivery",
+          "caption": "Explain the route to dispatch"
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-2",
+      "purpose": "context",
+      "componentId": "comparison",
+      "payload": {
+        "content": {
+          "title": "Receive -> Inspect",
+          "label0": "Receive -> Inspect",
+          "item0": "Receive -> Inspect",
+          "label1": "Inspect -> Pack",
+          "item1": "Inspect -> Pack",
+          "caption": "Inspect -> Pack"
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-3",
+      "purpose": "explanation",
+      "componentId": "diagram",
+      "payload": {
+        "content": {
+          "title": "Inspect -> Pack",
+          "item0": "Inspect -> Pack",
+          "item1": "Pack -> Dispatch",
+          "item2": "Receive -> Inspect",
+          "caption": "Pack -> Dispatch"
+        },
+        "diagram": {
+          "version": 1,
+          "type": "process",
+          "direction": "horizontal",
+          "nodes": [
+            {
+              "id": "step-1",
+              "label": "Inspect -> Pack"
+            },
+            {
+              "id": "step-2",
+              "label": "Pack -> Dispatch"
+            },
+            {
+              "id": "step-3",
+              "label": "Receive -> Inspect"
+            }
+          ],
+          "edges": [
+            {
+              "id": "edge-1",
+              "from": "step-1",
+              "to": "step-2",
+              "route": "auto"
+            },
+            {
+              "id": "edge-2",
+              "from": "step-2",
+              "to": "step-3",
+              "route": "auto"
+            }
+          ]
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-4",
+      "purpose": "hierarchy",
+      "componentId": "diagram",
+      "payload": {
+        "content": {
+          "title": "Pack -> Dispatch",
+          "item0": "Pack -> Dispatch",
+          "item1": "Receive -> Inspect",
+          "item2": "Inspect -> Pack",
+          "caption": "Receive -> Inspect"
+        },
+        "diagram": {
+          "version": 1,
+          "type": "branch",
+          "direction": "horizontal",
+          "nodes": [
+            {
+              "id": "node-1",
+              "label": "Receive"
+            },
+            {
+              "id": "node-2",
+              "label": "Inspect"
+            },
+            {
+              "id": "node-3",
+              "label": "Pack"
+            },
+            {
+              "id": "node-4",
+              "label": "Dispatch"
+            }
+          ],
+          "edges": [
+            {
+              "id": "edge-1",
+              "from": "node-1",
+              "to": "node-2",
+              "route": "auto"
+            },
+            {
+              "id": "edge-2",
+              "from": "node-2",
+              "to": "node-3",
+              "route": "auto"
+            },
+            {
+              "id": "edge-3",
+              "from": "node-3",
+              "to": "node-4",
+              "route": "auto"
+            }
+          ]
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-5",
+      "purpose": "comparison",
+      "componentId": "comparison",
+      "payload": {
+        "content": {
+          "title": "Receive -> Inspect",
+          "label0": "Receive -> Inspect",
+          "item0": "Receive -> Inspect",
+          "label1": "Inspect -> Pack",
+          "item1": "Inspect -> Pack",
+          "caption": "Inspect -> Pack"
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-6",
+      "purpose": "conclusion",
+      "componentId": "hero",
+      "payload": {
+        "content": {
+          "eyebrow": "",
+          "title": "Explain the route to dispatch",
+          "caption": "Pack -> Dispatch"
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    }
+  ]
+}

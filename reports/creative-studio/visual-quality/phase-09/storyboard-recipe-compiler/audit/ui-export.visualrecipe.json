@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "plannerVersion": 1,
+  "seed": 0,
+  "intent": "education",
+  "topic": "Temperature control",
+  "purpose": "Explain the change",
+  "audience": "Workshop team",
+  "locale": "en",
+  "aspect": "16:9",
+  "styleId": "product",
+  "durationFrames": 300,
+  "shots": [
+    {
+      "id": "shot-2",
+      "purpose": "context",
+      "componentId": "comparison",
+      "payload": {
+        "content": {
+          "title": "Review the room conditions",
+          "label0": "Cause: Door opens",
+          "item0": "Cause: Door opens",
+          "label1": "Effect: Cooler air enters",
+          "item1": "Effect: Cooler air enters",
+          "caption": "Effect: Cooler air enters"
+        },
+        "styleId": "corporate"
+      },
+      "durationFrames": 50,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 1
+    },
+    {
+      "id": "shot-1",
+      "purpose": "introduction",
+      "componentId": "hero",
+      "payload": {
+        "content": {
+          "eyebrow": "",
+          "title": "Temperature control",
+          "caption": "Explain the change"
+        }
+      },
+      "durationFrames": 50,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-3",
+      "purpose": "mechanism",
+      "componentId": "diagram",
+      "payload": {
+        "content": {
+          "title": "Cause: Door opens",
+          "item0": "Cause: Door opens",
+          "item1": "Effect: Cooler air enters",
+          "item2": "",
+          "caption": "Effect: Cooler air enters"
+        },
+        "diagram": {
+          "version": 1,
+          "type": "process",
+          "direction": "horizontal",
+          "nodes": [
+            {
+              "id": "step-1",
+              "label": "Cause: Door opens"
+            },
+            {
+              "id": "step-2",
+              "label": "Effect: Cooler air enters"
+            }
+          ],
+          "edges": [
+            {
+              "id": "edge-1",
+              "from": "step-1",
+              "to": "step-2",
+              "route": "auto"
+            }
+          ]
+        }
+      },
+      "durationFrames": 50,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-4",
+      "purpose": "explanation",
+      "componentId": "process",
+      "payload": {
+        "content": {
+          "title": "Close the door to limit air exchange",
+          "marker0": "",
+          "item0": "Close the door to limit air exchange",
+          "marker1": "",
+          "item1": "Cause: Door opens",
+          "marker2": "",
+          "item2": "Effect: Cooler air enters",
+          "caption": "Cause: Door opens"
+        }
+      },
+      "durationFrames": 50,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-5",
+      "purpose": "comparison",
+      "componentId": "comparison",
+      "payload": {
+        "content": {
+          "title": "Cause: Door opens",
+          "label0": "Cause: Door opens",
+          "item0": "Cause: Door opens",
+          "label1": "Effect: Cooler air enters",
+          "item1": "Effect: Cooler air enters",
+          "caption": "Effect: Cooler air enters"
+        }
+      },
+      "durationFrames": 50,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-6",
+      "purpose": "conclusion",
+      "componentId": "hero",
+      "payload": {
+        "content": {
+          "eyebrow": "",
+          "title": "Explain the change",
+          "caption": "Close the door to limit air exchange"
+        }
+      },
+      "durationFrames": 50,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    }
+  ]
+}

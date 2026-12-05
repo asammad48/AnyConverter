@@ -1,0 +1,18 @@
+business.webm
+mean_volume: -91.0 dB
+max_volume: -91.0 dB
+education.webm
+mean_volume: -91.0 dB
+max_volume: -91.0 dB
+landscape-edited.webm
+mean_volume: -91.0 dB
+max_volume: -91.0 dB
+landscape.webm
+mean_volume: -91.0 dB
+max_volume: -91.0 dB
+portrait.webm
+mean_volume: -91.0 dB
+max_volume: -91.0 dB
+square.webm
+mean_volume: -91.0 dB
+max_volume: -91.0 dB

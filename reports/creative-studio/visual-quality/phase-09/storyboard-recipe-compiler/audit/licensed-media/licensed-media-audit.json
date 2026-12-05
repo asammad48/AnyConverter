@@ -1,0 +1,69 @@
+{
+  "proof": [
+    {
+      "asset": {
+        "id": "sha256:a68408d781f529434e210cf261c43fb529754659e300bbc9385a71441ecc0a83",
+        "mimeType": "image/jpeg",
+        "originalFileName": "earth.jpg",
+        "source": "import",
+        "sizeBytes": 181294,
+        "width": 1280,
+        "height": 1280,
+        "extractionMethod": "local-file",
+        "rights": {
+          "license": "Public domain (NASA imagery)",
+          "attribution": "NASA / Apollo 17 crew",
+          "sourceUrl": "https://images.nasa.gov/details/as17-148-22727",
+          "licenseId": "PDM-1.0",
+          "confirmed": true
+        }
+      },
+      "calculated": "sha256:a68408d781f529434e210cf261c43fb529754659e300bbc9385a71441ecc0a83",
+      "rightsStatus": "recorded"
+    },
+    {
+      "asset": {
+        "id": "sha256:9d9d10107c8c6c2e8dbb414a3713e8a696bf400289dadd6627efc69932b97543",
+        "mimeType": "image/png",
+        "originalFileName": "converter-controls.png",
+        "source": "import",
+        "sizeBytes": 17804,
+        "width": 848,
+        "height": 322,
+        "extractionMethod": "local-file",
+        "rights": {
+          "license": "Original capture of AnyConverter",
+          "attribution": "AnyConverter",
+          "sourceUrl": "",
+          "userOwned": true,
+          "confirmed": true
+        }
+      },
+      "calculated": "sha256:9d9d10107c8c6c2e8dbb414a3713e8a696bf400289dadd6627efc69932b97543",
+      "rightsStatus": "recorded"
+    }
+  ],
+  "manifestAssets": {
+    "records": [
+      "sha256:9d9d10107c8c6c2e8dbb414a3713e8a696bf400289dadd6627efc69932b97543"
+    ],
+    "bytes": [
+      "sha256:9d9d10107c8c6c2e8dbb414a3713e8a696bf400289dadd6627efc69932b97543"
+    ]
+  },
+  "reopened": {
+    "assetIds": [
+      "sha256:9d9d10107c8c6c2e8dbb414a3713e8a696bf400289dadd6627efc69932b97543"
+    ],
+    "audio": {
+      "clipId": "audit-native-saas",
+      "startSample": 48000,
+      "durationSamples": 96000,
+      "volume": 0.55,
+      "theme": "saas"
+    },
+    "pcmSamples": 96000
+  },
+  "replaced": "sha256:a68408d781f529434e210cf261c43fb529754659e300bbc9385a71441ecc0a83",
+  "offline": true
+}

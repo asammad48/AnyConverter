@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "plannerVersion": 1,
+  "seed": 0,
+  "intent": "education",
+  "topic": "Solar cells",
+  "purpose": "Explain charge separation",
+  "audience": "General audience",
+  "locale": "en",
+  "aspect": "16:9",
+  "styleId": "product",
+  "durationFrames": 1350,
+  "shots": [
+    {
+      "id": "shot-1",
+      "purpose": "introduction",
+      "componentId": "hero",
+      "payload": {
+        "content": {
+          "eyebrow": "",
+          "title": "Solar cells",
+          "caption": "Explain charge separation"
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-2",
+      "purpose": "context",
+      "componentId": "comparison",
+      "payload": {
+        "content": {
+          "title": "Sunlight reaches a solar cell",
+          "label0": "Sunlight reaches a solar cell",
+          "item0": "Sunlight reaches a solar cell",
+          "label1": "The junction separates charge carriers",
+          "item1": "The junction separates charge carriers",
+          "caption": "The junction separates charge carriers"
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-3",
+      "purpose": "mechanism",
+      "componentId": "diagram",
+      "payload": {
+        "content": {
+          "title": "Sunlight reaches a solar cell",
+          "item0": "Sunlight reaches a solar cell",
+          "item1": "The junction separates charge carriers",
+          "item2": "A circuit carries direct current",
+          "caption": "The junction separates charge carriers"
+        },
+        "diagram": {
+          "version": 1,
+          "type": "process",
+          "direction": "horizontal",
+          "nodes": [
+            {
+              "id": "step-1",
+              "label": "Sunlight reaches a solar cell"
+            },
+            {
+              "id": "step-2",
+              "label": "The junction separates charge carriers"
+            },
+            {
+              "id": "step-3",
+              "label": "A circuit carries direct current"
+            }
+          ],
+          "edges": [
+            {
+              "id": "edge-1",
+              "from": "step-1",
+              "to": "step-2",
+              "route": "auto"
+            },
+            {
+              "id": "edge-2",
+              "from": "step-2",
+              "to": "step-3",
+              "route": "auto"
+            }
+          ]
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-4",
+      "purpose": "explanation",
+      "componentId": "process",
+      "payload": {
+        "content": {
+          "title": "Sunlight reaches a solar cell",
+          "marker0": "",
+          "item0": "Sunlight reaches a solar cell",
+          "marker1": "",
+          "item1": "The junction separates charge carriers",
+          "marker2": "",
+          "item2": "A circuit carries direct current",
+          "caption": "The junction separates charge carriers"
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-5",
+      "purpose": "comparison",
+      "componentId": "comparison",
+      "payload": {
+        "content": {
+          "title": "Sunlight reaches a solar cell",
+          "label0": "Sunlight reaches a solar cell",
+          "item0": "Sunlight reaches a solar cell",
+          "label1": "The junction separates charge carriers",
+          "item1": "The junction separates charge carriers",
+          "caption": "The junction separates charge carriers"
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-6",
+      "purpose": "conclusion",
+      "componentId": "hero",
+      "payload": {
+        "content": {
+          "eyebrow": "",
+          "title": "Explain charge separation",
+          "caption": "A circuit carries direct current"
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    }
+  ]
+}
