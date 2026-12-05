@@ -1,0 +1,103 @@
+{
+  "sourceSha256": "3e6f5793d8fd7aca3b1f444c1cc1e86d6fa125f47af281dace001e3ce6e0b84f",
+  "years": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "valuesTWh": [
+    1053.99,
+    1333.12,
+    1664.14,
+    2142.65,
+    2778.17
+  ],
+  "archives": {
+    "solar-16x9.acstudio": {
+      "range": {
+        "min": 0,
+        "max": 3000
+      },
+      "source": {
+        "label": "Ember \u00b7 Global Electricity Review 2026",
+        "classification": "documented",
+        "url": "https://ember-energy.org/app/uploads/2026/04/Global-Electricity-Review-2026-%E2%80%93-Report-dataset.csv",
+        "retrievalDate": "2026-12-04",
+        "license": "CC BY 4.0 \u00b7 Ember Global Electricity Review 2026"
+      }
+    },
+    "solar-1x1.acstudio": {
+      "range": {
+        "min": 0,
+        "max": 3000
+      },
+      "source": {
+        "label": "Ember \u00b7 Global Electricity Review 2026",
+        "classification": "documented",
+        "url": "https://ember-energy.org/app/uploads/2026/04/Global-Electricity-Review-2026-%E2%80%93-Report-dataset.csv",
+        "retrievalDate": "2026-12-04",
+        "license": "CC BY 4.0 \u00b7 Ember Global Electricity Review 2026"
+      }
+    },
+    "solar-9x16.acstudio": {
+      "range": {
+        "min": 0,
+        "max": 3000
+      },
+      "source": {
+        "label": "Ember \u00b7 Global Electricity Review 2026",
+        "classification": "documented",
+        "url": "https://ember-energy.org/app/uploads/2026/04/Global-Electricity-Review-2026-%E2%80%93-Report-dataset.csv",
+        "retrievalDate": "2026-12-04",
+        "license": "CC BY 4.0 \u00b7 Ember Global Electricity Review 2026"
+      }
+    },
+    "solar-scene3-edited.acstudio": {
+      "range": {
+        "min": 0,
+        "max": 3000
+      },
+      "source": {
+        "label": "Ember \u00b7 Global Electricity Review 2026",
+        "classification": "documented",
+        "url": "https://ember-energy.org/app/uploads/2026/04/Global-Electricity-Review-2026-%E2%80%93-Report-dataset.csv",
+        "retrievalDate": "2026-12-04",
+        "license": "CC BY 4.0 \u00b7 Ember Global Electricity Review 2026"
+      }
+    }
+  },
+  "publishedFinalFrames": {
+    "solar-16x9-f1499.png": {
+      "barHeightsPx": [
+        77,
+        98,
+        122,
+        157,
+        204
+      ],
+      "maxProportionalResidualPx": 0.3940975534254534
+    },
+    "solar-1x1-f1499.png": {
+      "barHeightsPx": [
+        103,
+        131,
+        163,
+        210,
+        272
+      ],
+      "maxProportionalResidualPx": 0.47931912014024647
+    },
+    "solar-9x16-f1499.png": {
+      "barHeightsPx": [
+        138,
+        174,
+        217,
+        280,
+        363
+      ],
+      "maxProportionalResidualPx": 0.4391127972730544
+    }
+  }
+}

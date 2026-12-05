@@ -1,0 +1,479 @@
+[
+  {
+    "engine": "chromium",
+    "version": "156.0.8078.79",
+    "lang": "en",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "readyMs": 1150.6031549999998,
+    "mergeLabel": "Merge",
+    "focusOutline": "solid",
+    "namedDiagramControls": true,
+    "longEndpointLabelFits": true,
+    "reducedMotionSync": true,
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "version": "156.0.8078.79",
+    "lang": "en",
+    "viewport": {
+      "width": 768,
+      "height": 1024
+    },
+    "readyMs": 782.1700989999999,
+    "mergeLabel": "Merge",
+    "inspectorKeyboardFocus": true,
+    "focusOutline": "solid",
+    "namedDiagramControls": true,
+    "longEndpointLabelFits": true,
+    "reducedMotionSync": true,
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "version": "156.0.8078.79",
+    "lang": "en",
+    "viewport": {
+      "width": 375,
+      "height": 812
+    },
+    "readyMs": 729.3722149999994,
+    "mergeLabel": "Merge",
+    "inspectorKeyboardFocus": true,
+    "focusOutline": "solid",
+    "namedDiagramControls": true,
+    "longEndpointLabelFits": true,
+    "reducedMotionSync": true,
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "version": "156.0.8078.79",
+    "lang": "es",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "readyMs": 893.1842349999997,
+    "mergeLabel": "Convergencia",
+    "focusOutline": "solid",
+    "namedDiagramControls": true,
+    "longEndpointLabelFits": true,
+    "reducedMotionSync": true,
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "version": "156.0.8078.79",
+    "lang": "es",
+    "viewport": {
+      "width": 768,
+      "height": 1024
+    },
+    "readyMs": 755.5581730000004,
+    "mergeLabel": "Convergencia",
+    "inspectorKeyboardFocus": true,
+    "focusOutline": "solid",
+    "namedDiagramControls": true,
+    "longEndpointLabelFits": true,
+    "reducedMotionSync": true,
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "version": "156.0.8078.79",
+    "lang": "es",
+    "viewport": {
+      "width": 375,
+      "height": 812
+    },
+    "readyMs": 771.9455460000008,
+    "mergeLabel": "Convergencia",
+    "inspectorKeyboardFocus": true,
+    "focusOutline": "solid",
+    "namedDiagramControls": true,
+    "longEndpointLabelFits": true,
+    "reducedMotionSync": true,
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "version": "156.0.8078.79",
+    "lang": "da",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "readyMs": 841.846039,
+    "mergeLabel": "Sammenløb",
+    "focusOutline": "solid",
+    "namedDiagramControls": true,
+    "longEndpointLabelFits": true,
+    "reducedMotionSync": true,
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "version": "156.0.8078.79",
+    "lang": "da",
+    "viewport": {
+      "width": 768,
+      "height": 1024
+    },
+    "readyMs": 910.4985410000008,
+    "mergeLabel": "Sammenløb",
+    "inspectorKeyboardFocus": true,
+    "focusOutline": "solid",
+    "namedDiagramControls": true,
+    "longEndpointLabelFits": true,
+    "reducedMotionSync": true,
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "version": "156.0.8078.79",
+    "lang": "da",
+    "viewport": {
+      "width": 375,
+      "height": 812
+    },
+    "readyMs": 973.6009220000014,
+    "mergeLabel": "Sammenløb",
+    "inspectorKeyboardFocus": true,
+    "focusOutline": "solid",
+    "namedDiagramControls": true,
+    "longEndpointLabelFits": true,
+    "reducedMotionSync": true,
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "firefox",
+    "version": "157.0",
+    "lang": "en",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "readyMs": 1454.8758109999999,
+    "mergeLabel": "Merge",
+    "focusOutline": "solid",
+    "namedDiagramControls": true,
+    "longEndpointLabelFits": true,
+    "reducedMotionSync": true,
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "firefox",
+    "version": "157.0",
+    "lang": "en",
+    "viewport": {
+      "width": 768,
+      "height": 1024
+    },
+    "readyMs": 686.501233,
+    "mergeLabel": "Merge",
+    "inspectorKeyboardFocus": true,
+    "focusOutline": "solid",
+    "namedDiagramControls": true,
+    "longEndpointLabelFits": true,
+    "reducedMotionSync": true,
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "firefox",
+    "version": "157.0",
+    "lang": "en",
+    "viewport": {
+      "width": 375,
+      "height": 812
+    },
+    "readyMs": 561.2850429999999,
+    "mergeLabel": "Merge",
+    "inspectorKeyboardFocus": true,
+    "focusOutline": "solid",
+    "namedDiagramControls": true,
+    "longEndpointLabelFits": true,
+    "reducedMotionSync": true,
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "firefox",
+    "version": "157.0",
+    "lang": "es",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "readyMs": 592.7609920000004,
+    "mergeLabel": "Convergencia",
+    "focusOutline": "solid",
+    "namedDiagramControls": true,
+    "longEndpointLabelFits": true,
+    "reducedMotionSync": true,
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "firefox",
+    "version": "157.0",
+    "lang": "es",
+    "viewport": {
+      "width": 768,
+      "height": 1024
+    },
+    "readyMs": 615.547407,
+    "mergeLabel": "Convergencia",
+    "inspectorKeyboardFocus": true,
+    "focusOutline": "solid",
+    "namedDiagramControls": true,
+    "longEndpointLabelFits": true,
+    "reducedMotionSync": true,
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "firefox",
+    "version": "157.0",
+    "lang": "es",
+    "viewport": {
+      "width": 375,
+      "height": 812
+    },
+    "readyMs": 523.3469550000009,
+    "mergeLabel": "Convergencia",
+    "inspectorKeyboardFocus": true,
+    "focusOutline": "solid",
+    "namedDiagramControls": true,
+    "longEndpointLabelFits": true,
+    "reducedMotionSync": true,
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "firefox",
+    "version": "157.0",
+    "lang": "da",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "readyMs": 688.6889340000016,
+    "mergeLabel": "Sammenløb",
+    "focusOutline": "solid",
+    "namedDiagramControls": true,
+    "longEndpointLabelFits": true,
+    "reducedMotionSync": true,
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "firefox",
+    "version": "157.0",
+    "lang": "da",
+    "viewport": {
+      "width": 768,
+      "height": 1024
+    },
+    "readyMs": 584.6050319999995,
+    "mergeLabel": "Sammenløb",
+    "inspectorKeyboardFocus": true,
+    "focusOutline": "solid",
+    "namedDiagramControls": true,
+    "longEndpointLabelFits": true,
+    "reducedMotionSync": true,
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "firefox",
+    "version": "157.0",
+    "lang": "da",
+    "viewport": {
+      "width": 375,
+      "height": 812
+    },
+    "readyMs": 575.8192629999994,
+    "mergeLabel": "Sammenløb",
+    "inspectorKeyboardFocus": true,
+    "focusOutline": "solid",
+    "namedDiagramControls": true,
+    "longEndpointLabelFits": true,
+    "reducedMotionSync": true,
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "lang": "en",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "readyMs": 1041.6656,
+    "mergeLabel": "Merge",
+    "focusOutline": "solid",
+    "namedDiagramControls": true,
+    "longEndpointLabelFits": true,
+    "reducedMotionSync": true,
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "lang": "en",
+    "viewport": {
+      "width": 768,
+      "height": 1024
+    },
+    "readyMs": 896.714813,
+    "mergeLabel": "Merge",
+    "inspectorKeyboardFocus": true,
+    "focusOutline": "solid",
+    "namedDiagramControls": true,
+    "longEndpointLabelFits": true,
+    "reducedMotionSync": true,
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "lang": "en",
+    "viewport": {
+      "width": 375,
+      "height": 812
+    },
+    "readyMs": 952.5853310000002,
+    "mergeLabel": "Merge",
+    "inspectorKeyboardFocus": true,
+    "focusOutline": "solid",
+    "namedDiagramControls": true,
+    "longEndpointLabelFits": true,
+    "reducedMotionSync": true,
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "lang": "es",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "readyMs": 1079.2644369999998,
+    "mergeLabel": "Convergencia",
+    "focusOutline": "solid",
+    "namedDiagramControls": true,
+    "longEndpointLabelFits": true,
+    "reducedMotionSync": true,
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "lang": "es",
+    "viewport": {
+      "width": 768,
+      "height": 1024
+    },
+    "readyMs": 971.334143,
+    "mergeLabel": "Convergencia",
+    "inspectorKeyboardFocus": true,
+    "focusOutline": "solid",
+    "namedDiagramControls": true,
+    "longEndpointLabelFits": true,
+    "reducedMotionSync": true,
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "lang": "es",
+    "viewport": {
+      "width": 375,
+      "height": 812
+    },
+    "readyMs": 944.5103870000003,
+    "mergeLabel": "Convergencia",
+    "inspectorKeyboardFocus": true,
+    "focusOutline": "solid",
+    "namedDiagramControls": true,
+    "longEndpointLabelFits": true,
+    "reducedMotionSync": true,
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "lang": "da",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "readyMs": 1071.6124010000003,
+    "mergeLabel": "Sammenløb",
+    "focusOutline": "solid",
+    "namedDiagramControls": true,
+    "longEndpointLabelFits": true,
+    "reducedMotionSync": true,
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "lang": "da",
+    "viewport": {
+      "width": 768,
+      "height": 1024
+    },
+    "readyMs": 907.4286670000001,
+    "mergeLabel": "Sammenløb",
+    "inspectorKeyboardFocus": true,
+    "focusOutline": "solid",
+    "namedDiagramControls": true,
+    "longEndpointLabelFits": true,
+    "reducedMotionSync": true,
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "lang": "da",
+    "viewport": {
+      "width": 375,
+      "height": 812
+    },
+    "readyMs": 991.3289439999971,
+    "mergeLabel": "Sammenløb",
+    "inspectorKeyboardFocus": true,
+    "focusOutline": "solid",
+    "namedDiagramControls": true,
+    "longEndpointLabelFits": true,
+    "reducedMotionSync": true,
+    "pass": true,
+    "errors": []
+  }
+]

@@ -16,3 +16,7 @@ The score fields await a qualified reviewer. Record the Git SHA, film, playback 
 | Total | 100 | 90 | Pending | Pending | Pending |
 
 Initial acceptance also requires mandatory requirement closure and zero unresolved critical or major functional defects or major architectural defects. Final acceptance remains 95/100 with Phase 06/07 debt closure and explicit owner approval. Historical visual subtotals were 69/80 for Phase 06 and 72/80 for Phase 07. [Pinned framework](../../phase-08/CREATIVE_SCORECARD.md) · [Historical debt](../../governance/ACCEPTANCE_DEBT_REGISTER.md)
+
+## Round 02 finalization
+
+Round 02 recorded no new independently assigned creative score. The pinned 69/80 and 72/80 subtotals belong to historical review records. Phase 06, Phase 07 and Phase 08 each await separate qualified audiovisual findings and a score under the unchanged rubric. [Reviewer prerequisites](round02/OWNER_ACTIONS.md)

@@ -1,0 +1,47 @@
+{
+  "browser": "156.0.8078.79",
+  "results": [
+    {
+      "locale": "en",
+      "localizedArchiveError": true,
+      "localizedMismatch": true,
+      "authoredTitlePreserved": true,
+      "replacedUrlReleased": true,
+      "exports": 2,
+      "cancelled": {
+        "aborted": true,
+        "blob": false,
+        "rendering": false
+      },
+      "pageErrors": []
+    },
+    {
+      "locale": "es",
+      "localizedArchiveError": true,
+      "localizedMismatch": true,
+      "authoredTitlePreserved": true,
+      "replacedUrlReleased": true,
+      "exports": 2,
+      "cancelled": {
+        "aborted": true,
+        "blob": false,
+        "rendering": false
+      },
+      "pageErrors": []
+    },
+    {
+      "locale": "da",
+      "localizedArchiveError": true,
+      "localizedMismatch": true,
+      "authoredTitlePreserved": true,
+      "replacedUrlReleased": true,
+      "exports": 2,
+      "cancelled": {
+        "aborted": true,
+        "blob": false,
+        "rendering": false
+      },
+      "pageErrors": []
+    }
+  ]
+}

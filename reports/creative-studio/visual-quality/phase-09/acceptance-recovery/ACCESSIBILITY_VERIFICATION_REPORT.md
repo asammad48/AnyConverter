@@ -13,3 +13,7 @@ The mobile inspector exposes its expanded state. Opening via the toolbar moves f
 - The 2px focus outline uses #3b82f6. Against the editor surface #151d2e and the input surface #1c263c, WCAG relative luminance gives contrast ratios of 4.58:1 and 4.10:1. The editor text token #f8fafc is 16.09:1 against #151d2e, and muted text #94a3b8 is 6.57:1. These are scoped token checks and do not measure every caption, export, state, or theme.
 
 Actual assistive-technology narration, low-vision review of exported dense diagrams and captions, and a qualified accessibility sign-off remain external verification requirements. Browser role queries verify the computed accessible names and roles within the scripted path.
+
+## Round 02 finalization
+
+Round 02 rechecked the three locales and three viewports in Chromium, Firefox and WebKit. The tested editor routes preserved keyboard focus and reduced motion. Chromium also verified localized archive errors and suitability warnings without changing the authored title. Chart observations retain numerical zero and separate missing-value labels. Qualified screen-reader, low-vision and native-language assessments remain open. [Viewport results](round02/viewports.json) · [Editor verification](round02/localization-and-cleanup.json)

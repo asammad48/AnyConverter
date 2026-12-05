@@ -16,3 +16,7 @@
 | P08-D013 | Record owner acceptance after independent review. |
 
 Residual routing collisions have explicit diagnostics. Whether particular crowded compositions meet a production readability standard remains for review. [Opening reference](CONSOLIDATED_DEBT_REGISTER.md)
+
+## Round 02 finalization
+
+Round 02 final status retains the same 15 obligations. P08-D007 now specifies the 21 missing PNG names and absent canonical inventory. P08-D012 has technical coverage and awaits native-language judgment. P08-D008 remains physical-device verification after both larger isolated Cloud exports. [Per-ID final statuses](round02/DEBT_LEDGER.md)

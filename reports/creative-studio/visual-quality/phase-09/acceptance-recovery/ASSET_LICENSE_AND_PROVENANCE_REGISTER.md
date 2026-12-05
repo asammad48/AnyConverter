@@ -7,3 +7,7 @@
 | Existing production assets | Pinned per-phase manifests cover bundled fonts, local photos, fixture footage, pose artwork, audio and asset-pack sources. | Historical assets and manifests were preserved. Licensing conclusions remain bounded to the documented source vintages and grant terms. |
 
 [Ember terms](https://ember-energy.org/creative-commons/) · [First-party subset](assets/ember-world-solar-2021-2025.json) · [Phase 06 manifest](../../phase-06/evidence/asset-manifest.json) · [Phase 07 asset manifest](../../phase-07/targeted-review/ASSET_MANIFEST.md) · [Phase 08 inherited dataset review](../../phase-08/functional-visual-correction/DATASET_RIGHTS_REVIEW.md)
+
+## Round 02 finalization
+
+The retained first-party Ember CSV and a fresh download from the exact report URL both matched the pinned SHA-256. Source label, URL, retrieval date and CC BY 4.0 notice matched all four solar archives. The earlier Ember-through-OWID vintage is preserved. Its historical rights and provenance decision remains under P08-D009. [Data audit](round02/solar-provenance.json)

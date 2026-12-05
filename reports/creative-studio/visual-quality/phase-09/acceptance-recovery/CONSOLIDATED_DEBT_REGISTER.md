@@ -71,3 +71,7 @@ The opening counts above preserve the discovery snapshot. The reference below re
 Other recovery corrections and qualifying evidence appear in the linked reports. Review-dependent items remain open. [Root cause register](ROOT_CAUSE_AND_IMPLEMENTATION_REGISTER.md) · [Remaining blockers](REMAINING_BLOCKER_REGISTER.md)
 
 P07-D004 is verified for the three localized Chromium cold-restart paths. The browser matrix supplies separate cross-engine checks for offline archive reopening and export. [Cold restart retest](regression/phase07-offline-restart/es-da-verified.log) · [Cross-engine exports](browser-testing/export-matrix-retest.json)
+
+## Round 02 finalization
+
+Round 02 assessed every open stable identifier in the [final debt ledger](round02/DEBT_LEDGER.md). The browser-download URL lifecycle finding is covered by the existing P08-D008 cleanup obligation. All eight earlier scoped closures remain justified. P08-D007 is external-input blocked, P08-D012 remains partial pending native-language review, and no new separately counted debt was introduced.

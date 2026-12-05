@@ -7,3 +7,7 @@ The source is based on the frozen Phase 08 revision `e2feb84ab40b651dbb7bfc38e35
 Formal acceptance is open for all three phases. An independent score, device performance certification, and owner approval are pending. [Remaining blockers](REMAINING_BLOCKER_REGISTER.md)
 
 The recovery verifies eight scoped closures and leaves 15 registered obligations. Eight older candidate archives completed edit, offline reopen and re-export. The 27 browser viewport cases and four browser export spot checks passed. Cloud-only long and repeated-export results support the technical record. [Closure counts](DEBT_COUNT_RECONCILIATION.md) · [Browser results](BROWSER_COMPATIBILITY_REPORT.md) · [Performance](CONSUMER_DEVICE_PERFORMANCE_REPORT.md)
+
+## Round 02 finalization
+
+Round 02 retained all eight scoped closures and all 15 open obligations. It corrected localized editor messages, video URL ownership and the visual-test runner. The 300- and 600-second browser isolation exports decoded at their exact counts. The 54/58 repository result is unchanged because the original inventory and screenshot references are still unavailable. [Round 02 audit](round02/TECHNICAL_AUDIT.md) · [Final debt ledger](round02/DEBT_LEDGER.md)

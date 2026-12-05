@@ -1,0 +1,2 @@
+Fresh official Ember CSV retrieval on 2026-12-05 matched the pinned SHA-256.
+3e6f5793d8fd7aca3b1f444c1cc1e86d6fa125f47af281dace001e3ce6e0b84f

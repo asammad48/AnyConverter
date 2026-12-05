@@ -52,3 +52,7 @@ The recovery registered three additional independently scoped findings after the
 | Remaining regression or localization coverage | 0 | 0 | 2 | 2 |
 
 The eight scoped closures are P07-D002, P07-D003, P07-D004, P07-D008, P08-D001, P08-D011, P08-D017 and P08-D018. The P08-D001 closure covers the implemented routing and diagnostic contract. Dense-graph readability remains P08-D002. P07-D002 covers selected asset storage. P07-D004 covers cold-restart verification for the three localized Chromium routes. These bounded technical closures leave all three formal acceptance gates open. [Remaining blocker register](REMAINING_BLOCKER_REGISTER.md)
+
+## Round 02 finalization
+
+Round 02 opened with 15 unresolved obligations, added zero independent IDs, closed zero whole obligations and ends with 15 (3 Phase 06, 1 Phase 07, 11 Phase 08 and shared). Mathematical baseline remains 20 opening + 3 findings − 8 scoped closures = 15. The eight historical verified closures stay outside that denominator. [Round 02 ledger](round02/DEBT_LEDGER.md)
