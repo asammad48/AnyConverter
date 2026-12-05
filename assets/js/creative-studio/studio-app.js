@@ -13,6 +13,20 @@
     return map[lang] || map.en || '';
   }
 
+  function shotLabel(shot, index) {
+    const number = index + 1;
+    const title = shot.title || shot.purpose;
+    return t({ en: `Shot ${number}: ${title}`, es: `Toma ${number}: ${title}`, da: `Scene ${number}: ${title}` });
+  }
+
+  function shotMismatchMessage(number) {
+    return t({
+      en: `The illustration in shot ${number} does not match its text. Choose a matching illustration or use a placeholder.`,
+      es: `La ilustración de la toma ${number} no coincide con el texto. Elige una ilustración adecuada o usa un marcador de posición.`,
+      da: `Illustrationen i scene ${number} passer ikke til teksten. Vælg en passende illustration eller brug en pladsholder.`
+    });
+  }
+
   class StudioApp {
     constructor() {
       this.initialized = false;
@@ -792,7 +806,7 @@
       this.project.shots.forEach((s, idx) => {
         const opt = document.createElement('option');
         opt.value = idx;
-        opt.textContent = `Shot ${idx + 1}: ${s.title || s.purpose} (${s.durationFrames}f)`;
+        opt.textContent = `${shotLabel(s, idx)} (${s.durationFrames}f)`;
         if (idx === this.activeShotIndex) opt.selected = true;
         this.dom.shotSelect.appendChild(opt);
       });
@@ -852,7 +866,7 @@
         if (!evalResult.suitable) {
           this.dom.shotSuitabilityAlert.style.display = 'block';
           if (this.dom.shotSuitabilityMsg) {
-            this.dom.shotSuitabilityMsg.textContent = evalResult.reason;
+            this.dom.shotSuitabilityMsg.textContent = shotMismatchMessage(this.activeShotIndex + 1);
           }
         } else {
           this.dom.shotSuitabilityAlert.style.display = 'none';
@@ -885,7 +899,7 @@
           <div style="font-size:11px;color:var(--cs-text-muted, #94a3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;" data-shot-headline></div>
         `;
 
-        item.querySelector('[data-shot-title]').textContent = `Shot ${idx + 1}: ${s.title || s.purpose}`;
+        item.querySelector('[data-shot-title]').textContent = shotLabel(s, idx);
         item.querySelector('[data-shot-headline]').textContent = s.headline || '';
         item.addEventListener('click', (e) => {
           if (e.target.closest('.cs-shot-move-up-item') || e.target.closest('.cs-shot-move-down-item')) return;
@@ -943,12 +957,12 @@
             this.dom.timelineVideoTrack.appendChild(marker);
           }
         }
-        block.title = `Shot ${idx + 1}: ${s.title || s.purpose} (${s.durationFrames}f)`;
+        block.title = `${shotLabel(s, idx)} (${s.durationFrames}f)`;
         block.innerHTML = `
           <span class="cs-shot-block-label" data-shot-title></span>
           <span style="font-size:9px;opacity:0.8;">${Number(s.durationFrames)}f</span>
         `;
-        block.querySelector('[data-shot-title]').textContent = `Shot ${idx + 1}: ${s.title || s.purpose}`;
+        block.querySelector('[data-shot-title]').textContent = shotLabel(s, idx);
         block.addEventListener('click', (e) => {
           e.stopPropagation();
           this.selectShot(idx);
@@ -1491,7 +1505,7 @@
 
             // 1. Strict Concept Mismatch Block: Prevent publishing mismatched videos in both production and draft
             if (evalResult.isSuitable === false) {
-              const errorMsg = `Export Blocked: Concept Mismatch in Shot ${i + 1} ("${(shot.headline || '').slice(0, 30)}..."). Narrative copy discusses a topic not illustrated by the active graphic motif. Please select a matching motif or switch to placeholder before exporting.`;
+              const errorMsg = shotMismatchMessage(i + 1);
               console.warn(errorMsg);
               if (this.dom.shotSuitabilityAlert) {
                 this.dom.shotSuitabilityAlert.style.display = 'block';
@@ -1507,7 +1521,11 @@
 
             // 2. Publishable Requirement Block: Deny normal production export if placeholders exist
             if (requirePublishable && evalResult.isPublishable === false) {
-              const errorMsg = `Export Blocked: Shot ${i + 1} contains unillustrated storyboard placeholders and cannot be exported as a publishable release. Use 'Export Draft' or select an illustrated motif.`;
+              const errorMsg = t({
+                en: `Shot ${i + 1} contains placeholders. Export a draft or add an illustration before publishing.`,
+                es: `La toma ${i + 1} contiene marcadores de posición. Exporta un borrador o añade una ilustración antes de publicar.`,
+                da: `Scene ${i + 1} indeholder pladsholdere. Eksportér en kladde, eller tilføj en illustration før udgivelse.`
+              });
               console.warn(errorMsg);
               if (this.dom.shotSuitabilityAlert) {
                 this.dom.shotSuitabilityAlert.style.display = 'block';
@@ -1541,16 +1559,22 @@
         const res = await this.renderAdapter.render(this.project, renderOpts, (prog) => {
           if (this.dom.exportProgressBar && this.dom.exportProgressText) {
             this.dom.exportProgressBar.style.width = `${prog.percent}%`;
-            this.dom.exportProgressText.textContent = `Rendering frame ${prog.frame} / ${prog.totalFrames} (${prog.percent}%)`;
+            this.dom.exportProgressText.textContent = t({
+              en: `Rendering frame ${prog.frame} of ${prog.totalFrames} (${prog.percent}%)`,
+              es: `Renderizando fotograma ${prog.frame} de ${prog.totalFrames} (${prog.percent} %)`,
+              da: `Gengiver billede ${prog.frame} af ${prog.totalFrames} (${prog.percent} %)`
+            });
           }
         });
+        const previousUrl = this.lastExportResult?.videoUrl;
+        if (previousUrl && previousUrl !== res?.videoUrl) URL.revokeObjectURL(previousUrl);
         this.lastExportResult = res;
 
         if (res && res.blob) {
           const ext = res.mimeType.includes('webm') ? 'webm' : 'mp4';
           const prefix = isDraft ? '[DRAFT]_' : '';
-          const url = URL.createObjectURL(res.blob);
-          this.downloadFile(url, `${prefix}${this.project.title || 'video-export'}.${ext}`);
+          res.videoUrl ||= URL.createObjectURL(res.blob);
+          this.downloadFile(res.videoUrl, `${prefix}${this.project.title || 'video-export'}.${ext}`);
         }
         if (res) {
           res.isDraft = isDraft;
@@ -1569,7 +1593,12 @@
             da: 'Videoeksport er ikke tilgængelig i denne browser. Gem det redigerbare projekt (.acstudio), og åbn det i en understøttet version af Chromium eller Firefox for at eksportere.'
           }
         }[String(err.message).split(':')[0]];
-        const message = capabilityMessage ? t(capabilityMessage) : err.message;
+        if (!capabilityMessage) console.error('Video export failed:', err);
+        const message = t(capabilityMessage || {
+          en: 'Video export failed. Save the editable project before trying again.',
+          es: 'No se pudo exportar el vídeo. Guarda el proyecto editable antes de volver a intentarlo.',
+          da: 'Videoen kunne ikke eksporteres. Gem det redigerbare projekt, før du prøver igen.'
+        });
         if (!options.silent && typeof alert === 'function') alert(message);
         return { success: false, error: message };
       }
@@ -1650,7 +1679,11 @@
         return { success: true, size: zipBuffer.length, blob };
       } catch (err) {
         console.error('Save .acstudio failed:', err);
-        alert('Could not package .acstudio project: ' + err.message);
+        alert(t({
+          en: 'Could not save the editable project (.acstudio).',
+          es: 'No se pudo guardar el proyecto editable (.acstudio).',
+          da: 'Det redigerbare projekt (.acstudio) kunne ikke gemmes.'
+        }));
         return { success: false, error: err.message };
       }
     }
@@ -1727,7 +1760,11 @@
       } catch (err) {
         if (this.archiveOpenRequest !== request) return;
         console.error('Open .acstudio failed:', err);
-        alert('Failed to unpack .acstudio project: ' + err.message);
+        alert(t({
+          en: 'Could not open this project. Check that the file is a valid .acstudio archive.',
+          es: 'No se pudo abrir el proyecto. Comprueba que el archivo .acstudio sea válido.',
+          da: 'Projektet kunne ikke åbnes. Kontrollér, at filen er et gyldigt .acstudio-arkiv.'
+        }));
         return { success: false, error: err.message };
       }
     }
@@ -1737,7 +1774,9 @@
     togglePlayback() {
       this.isPlaying = !this.isPlaying;
       if (this.dom.btnPlay) {
-        this.dom.btnPlay.textContent = this.isPlaying ? '⏸️ Pause' : '▶️ Play';
+        this.dom.btnPlay.textContent = this.isPlaying
+          ? t({ en: '⏸️ Pause', es: '⏸️ Pausar', da: '⏸️ Sæt på pause' })
+          : t({ en: '▶️ Play', es: '▶️ Reproducir', da: '▶️ Afspil' });
       }
 
       if (this.isPlaying) {
@@ -1755,7 +1794,11 @@
     updateFrameDisplay() {
       if (this.dom.frameDisplay) {
         const sec = (this.currentFrame / this.fps).toFixed(2);
-        this.dom.frameDisplay.textContent = `Frame ${this.currentFrame} / ${this.totalFrames} (${sec}s)`;
+        this.dom.frameDisplay.textContent = t({
+          en: `Frame ${this.currentFrame} / ${this.totalFrames} (${sec}s)`,
+          es: `Fotograma ${this.currentFrame} / ${this.totalFrames} (${sec}s)`,
+          da: `Billede ${this.currentFrame} / ${this.totalFrames} (${sec}s)`
+        });
       }
     }
 
