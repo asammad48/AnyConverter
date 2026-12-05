@@ -955,3 +955,21 @@
   color: var(--cs-text);
   border-color: var(--cs-border-light);
 }
+
+.cs-storyboard-brief, .cs-storyboard-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,13rem),1fr));
+  gap: .75rem;
+}
+.cs-storyboard-brief label:has(textarea) { grid-column: 1 / -1; }
+.cs-storyboard-brief > button { justify-self: start; align-self: end; }
+.cs-storyboard-shots { display: grid; gap: 1rem; padding: 0; list-style: none; }
+.cs-storyboard-shot { border: 1px solid #455e52; border-radius: 10px; padding: .85rem; }
+.cs-storyboard-shot h3 { margin: 0 0 .65rem; }
+.cs-storyboard-shot canvas { max-width: 100%; height: auto; border-radius: 4px; }
+.cs-storyboard-actions { display: flex; flex-wrap: wrap; gap: .45rem; margin: .7rem 0; }
+.cs-storyboard-dialog textarea { resize: vertical; }
+.cs-storyboard-dialog :is(button,input,select,textarea,summary):focus-visible {
+  outline: 2px solid #d1ec9c;
+  outline-offset: 2px;
+}

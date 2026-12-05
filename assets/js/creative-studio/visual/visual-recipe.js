@@ -1,0 +1,390 @@
+(function (root) {
+  'use strict';
+
+  const sizes = Object.freeze({ '16:9':[1280,720], '9:16':[720,1280], '1:1':[960,960] });
+  const capability = Object.freeze({
+    introduction:['hero'], context:['before','comparison','hero'],
+    explanation:['process','steps','diagram'], comparison:['comparison','before'],
+    timeline:['timeline','steps'], data:['statistic'], mechanism:['diagram','process'],
+    network:['diagram'], hierarchy:['diagram'], demonstration:['product','feature'],
+    narrative:['reveal','before'], conclusion:['cta','hero']
+  });
+  for (const options of Object.values(capability)) Object.freeze(options);
+  const plans = {
+    launch:['introduction','context','explanation','demonstration','comparison','conclusion'],
+    education:['introduction','context','mechanism','explanation','comparison','conclusion'],
+    business:['introduction','context','comparison','data','explanation','conclusion'],
+    technology:['introduction','context','network','mechanism','demonstration','conclusion'],
+    operations:['introduction','context','explanation','hierarchy','comparison','conclusion'],
+    history:['introduction','context','timeline','narrative','timeline','conclusion']
+  };
+  const locales = ['en','es','da'];
+  const limits = Object.freeze({ bytes:131072, nodes:12000, depth:14, shots:24, frames:18000 });
+  const forbiddenKeys = new Set(['__proto__','prototype','constructor']);
+  const unsafeText = /<\s*[!/?a-z]|(?:javascript|vbscript|data|file|blob|https?):\s*|\/\//i;
+  const idPattern = /^[a-z][a-z0-9-]{0,35}$/;
+  const hashPattern = /^sha256:[0-9a-f]{64}$/;
+  const validStyle = value => typeof value === 'string' && Object.hasOwn(root.StudioShotRegistry.directions,value);
+  const has = (record,key) => typeof key === 'string' && Object.hasOwn(record,key);
+  const object = value => value && typeof value === 'object' &&
+    [Object.prototype,null].includes(Object.getPrototypeOf(value));
+  const integer = (value,min,max) => Number.isInteger(value) && value >= min && value <= max;
+  const copy = value => JSON.parse(JSON.stringify(value));
+  const text = (value,max) => typeof value === 'string' && value.trim().length && Array.from(value).length <= max;
+  const fail = (code, path, expected, shotId) => {
+    const error = new Error(`${code} · ${path} · ${expected}`);
+    Object.assign(error,{ code,path,expected,shotId });
+    throw error;
+  };
+
+  function shape(value, allowed, required, path, shotId) {
+    if (!object(value)) fail('OBJECT_REQUIRED',path,'object',shotId);
+    for (const key of Object.keys(value)) {
+      if (!allowed.includes(key)) fail('UNKNOWN_FIELD',`${path}.${key}`,'documented field',shotId);
+    }
+    for (const key of required) {
+      if (!Object.hasOwn(value,key)) fail('REQUIRED_FIELD',`${path}.${key}`,'required value',shotId);
+    }
+  }
+
+  function checkTree(value) {
+    const seen = new WeakSet();
+    let count = 0;
+    function visit(node,path,depth) {
+      if (++count > limits.nodes || depth > limits.depth) fail('COMPLEXITY_LIMIT',path,'smaller or shallower JSON');
+      if (typeof node === 'string') {
+        // Provenance URL is a display-only HTTPS field. It is never fetched.
+        const citation = /^shots\.\d+\.payload\.chart\.source\.url$/.test(path);
+        if ((unsafeText.test(node) && !(citation && /^https:\/\/[a-z0-9.-]+(?:\/[^\s<>"']*)?$/i.test(node))) ||
+            /[\u0000-\u0008\u000b-\u001f\u007f]/.test(node)) fail('UNSAFE_TEXT',path,'plain text or an HTTPS chart citation');
+        return;
+      }
+      if (typeof node === 'number') {
+        if (!Number.isFinite(node) || Math.abs(node) > 1e15) fail('INVALID_NUMBER',path,'finite number in range');
+        return;
+      }
+      if (node === null || typeof node === 'boolean') return;
+      if (!object(node) && !Array.isArray(node)) fail('INVALID_VALUE',path,'JSON value');
+      if (seen.has(node)) fail('RECURSIVE_VALUE',path,'JSON tree without shared or cyclic references');
+      seen.add(node);
+      if (Array.isArray(node) && Object.keys(node).length !== node.length) {
+        fail('INVALID_VALUE',path,'dense JSON array without extra properties');
+      }
+      for (const [key, item] of Object.entries(node)) {
+        const child = path ? `${path}.${key}` : key;
+        if (forbiddenKeys.has(key)) fail('UNSAFE_KEY',child,'ordinary JSON field name');
+        visit(item,child,depth + 1);
+      }
+    }
+    visit(value,'',0);
+    if (new TextEncoder().encode(JSON.stringify(value)).length > limits.bytes) fail('SIZE_LIMIT','$','at most 128 KiB');
+  }
+
+  function validate(recipe) {
+    checkTree(recipe);
+    const required = ['schemaVersion','plannerVersion','seed','intent','topic','purpose','audience','locale','aspect','styleId','durationFrames','shots'];
+    shape(recipe,required,required,'$');
+    if (recipe.schemaVersion !== 1 || recipe.plannerVersion !== 1) fail('UNSUPPORTED_VERSION','$','schemaVersion and plannerVersion 1');
+    if (!integer(recipe.seed,0,2147483647)) fail('INVALID_SEED','seed','nonnegative 31-bit integer');
+    for (const [key,max] of [['topic',120],['purpose',144],['audience',96]]) {
+      if (!text(recipe[key],max)) fail('INVALID_BRIEF',key,`1–${max} characters`);
+    }
+    if (!has(plans,recipe.intent) || !has(sizes,recipe.aspect) || !locales.includes(recipe.locale) || !validStyle(recipe.styleId)) {
+      fail('UNSUPPORTED_OPTION','$','registered domain, aspect, locale and style');
+    }
+    if (!Array.isArray(recipe.shots) || !integer(recipe.shots.length,1,limits.shots)) fail('SHOT_LIMIT','shots','1–24 shots');
+    const ids = new Set();
+    let duration = 0;
+    let previousOverlap = 0;
+    recipe.shots.forEach((shot,index) => {
+      const path = `shots.${index}`;
+      const fields = ['id','purpose','componentId','payload','durationFrames','transitionOut','assetRefs','alternative'];
+      shape(shot,fields,fields,path);
+      const { id, purpose, componentId, payload, transitionOut, assetRefs } = shot;
+      if (typeof id !== 'string' || !idPattern.test(id) || ids.has(id)) fail('INVALID_ID',path+'.id','unique lowercase shot identifier',id);
+      ids.add(id);
+      if (!has(capability,purpose) || !capability[purpose].includes(componentId)) {
+        fail('UNSUPPORTED_COMPONENT',path+'.componentId','component supported for the shot purpose',id);
+      }
+      if (!integer(shot.durationFrames,30,limits.frames) || !integer(shot.alternative,0,999)) {
+        fail('INVALID_TIMING',path,'30–18,000 frames and alternative 0–999',id);
+      }
+      shape(transitionOut,['type','overlap'],['type','overlap'],path+'.transitionOut',id);
+      const { type, overlap } = transitionOut;
+      if (!['cut','fade'].includes(type) || !integer(overlap,type === 'cut' ? 0 : 2,type === 'cut' ? 0 : 30) ||
+          overlap + previousOverlap >= shot.durationFrames || (overlap && (!recipe.shots[index+1] || overlap >= recipe.shots[index+1].durationFrames))) {
+        fail('INVALID_TRANSITION',path+'.transitionOut','cut with zero overlap, or 2–30 nonconflicting fade frames',id);
+      }
+      duration += shot.durationFrames - overlap;
+      previousOverlap = overlap;
+      shape(payload,['content','styleId','diagram','chart','sceneActions'],['content'],path+'.payload',id);
+      if (payload.styleId !== undefined && !validStyle(payload.styleId)) fail('UNKNOWN_STYLE',path+'.payload.styleId','registered style',id);
+      const entry = root.StudioShotRegistry.get(componentId);
+      shape(payload.content,Object.keys(entry.defaults),Object.keys(entry.defaults),path+'.payload.content',id);
+      for (const [key,value] of Object.entries(payload.content)) {
+        if (typeof value !== 'string' || root.StudioShotRegistry.clean(value,root.StudioShotRegistry.limit(key)) !== value) {
+          fail('INVALID_COPY',path+'.payload.content.'+key,`normalized text up to ${root.StudioShotRegistry.limit(key)} characters`,id);
+        }
+      }
+      if (!text(payload.content.title,120)) fail('INVALID_COPY',path+'.payload.content.title','nonempty title',id);
+      const complex = ['diagram','chart','sceneActions'].filter(key => Object.hasOwn(payload,key));
+      if (complex.length > 1 || (payload.diagram && componentId !== 'diagram') ||
+          (payload.chart && componentId !== 'statistic') || (payload.sceneActions && componentId !== 'reveal')) {
+        fail('INCOMPATIBLE_PAYLOAD',path+'.payload','one payload compatible with the component',id);
+      }
+      // Data compositions get their values only from explicit native chart data.
+      if (componentId === 'statistic' && !payload.chart && payload.content.value) {
+        fail('UNVERIFIED_DATA',path+'.payload.chart','explicit native chart observations',id);
+      }
+      const slots = entry.assetSlots.map(slot => slot.id);
+      shape(assetRefs,slots,[],path+'.assetRefs',id);
+      for (const [slot,asset] of Object.entries(assetRefs)) {
+        if (typeof asset !== 'string' || !hashPattern.test(asset)) fail('INVALID_ASSET',path+'.assetRefs.'+slot,'local sha256 asset ID',id);
+      }
+      try {
+        root.StudioShotRegistry.create({ intent:componentId, content:payload.content, direction:payload.styleId ?? recipe.styleId,
+          aspect:recipe.aspect, durationFrames:shot.durationFrames, assets:assetRefs,
+          diagram:payload.diagram, chart:payload.chart, sceneActions:payload.sceneActions });
+      } catch {
+        fail('INVALID_NATIVE_PAYLOAD',path+'.payload','valid native diagram, chart or scene-action parameters',id);
+      }
+    });
+    if (duration !== recipe.durationFrames || !integer(duration,30,limits.frames)) {
+      fail('INVALID_FRAME_BOUNDARIES','durationFrames',`scheduled total of ${duration} frames within the limit`);
+    }
+    return copy(recipe);
+  }
+
+  function parse(source) {
+    if (typeof source !== 'string' || new TextEncoder().encode(source).length > limits.bytes) fail('SIZE_LIMIT','$','JSON up to 128 KiB');
+    let recipe;
+    try { recipe = JSON.parse(source); } catch (error) { fail('INVALID_JSON','$',error.message); }
+    return validate(recipe);
+  }
+
+  function buildPayload(componentId,title,caption,items,aspect,existing) {
+    const entry = root.StudioShotRegistry.get(componentId);
+    const content = Object.fromEntries(Object.keys(entry.defaults).map(key => [key,'']));
+    for (const [key,value] of Object.entries({ title,caption,item0:items[0],item1:items[1],item2:items[2],
+      label0:items[0],label1:items[1],action:caption })) {
+      if (has(content,key) && value) content[key] = root.StudioShotRegistry.clean(value,root.StudioShotRegistry.limit(key));
+    }
+    const payload = { content };
+    if (componentId === 'diagram' && items.length >= 2) {
+      const nodes = items.slice(0,5).map((label,index) => ({ id:`step-${index+1}`,label:label.slice(0,96) }));
+      payload.diagram = { version:1,type:'process',direction:aspect==='16:9'?'horizontal':'vertical',nodes,
+        edges:nodes.slice(1).map((node,index) => ({id:`edge-${index+1}`,from:nodes[index].id,to:node.id,route:'auto'})) };
+    }
+    if (existing?.styleId) payload.styleId = existing.styleId;
+    return payload;
+  }
+
+  function networkModel(facts,aspect,type) {
+    const labels = new Map();
+    const seen = new Set();
+    const edges = [];
+    for (const line of facts) {
+      const pair = line.split(/\s*->\s*/);
+      if (pair.length !== 2 || pair[0] === pair[1] || pair.some(label=>!text(label,96))) continue;
+      const key = JSON.stringify(pair);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      for (const label of pair) if (!labels.has(label)) labels.set(label,`node-${labels.size+1}`);
+      edges.push({id:`edge-${edges.length+1}`,from:labels.get(pair[0]),to:labels.get(pair[1]),route:'auto'});
+    }
+    if (!edges.length) return null;
+    return {version:1,type,direction:aspect==='16:9'?'horizontal':'vertical',
+      nodes:[...labels].map(([label,id])=>({id,label})),edges};
+  }
+
+  function suppliedChart(facts,title,locale) {
+    const rows = facts.flatMap(line=>{
+      const found = observation.exec(line);
+      return found ? [[found[1].trim(),Number(found[2])]] : [];
+    });
+    if (rows.length < 2) return null;
+    const values = rows.map(row=>row[1]);
+    const language = locales.indexOf(locale);
+    const labels = ['Supplied values','Valores aportados','Angivne værdier'];
+    return {version:1,type:'bar',title,units:['Units','Unidades','Enheder'][language],
+      categories:rows.map(row=>row[0]),series:[{id:'supplied',label:labels[language],values,pattern:'solid'}],
+      range:{min:Math.min(0,...values),max:Math.max(1,...values)},source:{label:labels[language],classification:'illustrative'}};
+  }
+
+  const observation = /^([^:]{1,48}):\s*(-?\d+(?:\.\d+)?)$/;
+  const datedEvent = /^(?:1[0-9]{3}|2[0-9]{3})(?:-\d{2}-\d{2})?\s*[:–]\s*\D/;
+  const markers = {
+    en: { before:/^before\s*:/i, after:/^after\s*:/i, cause:/^cause\s*:/i, effect:/^effect\s*:/i },
+    es: { before:/^antes\s*:/i, after:/^después\s*:/i, cause:/^causa\s*:/i, effect:/^efecto\s*:/i },
+    da: { before:/^før\s*:/i, after:/^efter\s*:/i, cause:/^årsag\s*:/i, effect:/^virkning\s*:/i }
+  };
+  function resolvePlan(brief, facts) {
+    if (brief.intent !== 'auto') return {intent:brief.intent,roles:plans[brief.intent],reason:'selected-structure'};
+    const labels = markers[brief.locale];
+    const includes = pattern => facts.some(line => pattern.test(line));
+    const options = [];
+    if (facts.filter(line=>observation.test(line)).length >= 2) options.push(['business','numeric-observations']);
+    if (facts.filter(line=>datedEvent.test(line)).length >= 2) options.push(['history','dated-events']);
+    if (networkModel(facts,brief.aspect,'concept-map')) options.push(['technology','explicit-relationships']);
+    if (includes(labels.before) && includes(labels.after)) options.push(['launch','before-and-after',
+      ['introduction','context','comparison','explanation','comparison','conclusion']]);
+    if (includes(labels.cause) && includes(labels.effect)) options.push(['education','cause-and-effect']);
+    if (options.length !== 1) fail(options.length?'AMBIGUOUS_STRUCTURE':'UNRECOGNIZED_STRUCTURE','facts',
+      'select a narrative structure or use one supported pattern (observations, dates, relationships, before/after, or cause/effect)');
+    const [intent,reason,roles = plans[intent]] = options[0];
+    return {intent,reason,roles};
+  }
+
+  function normalizeBrief(brief) {
+    const { intent, locale, aspect, styleId, seed = 0, seconds = 45 } = brief;
+    if ((intent !== 'auto' && !has(plans,intent)) || !has(sizes,aspect) || !locales.includes(locale) || !validStyle(styleId) ||
+        !integer(seed,0,2147483647) || !integer(seconds,6,600)) fail('INVALID_BRIEF','$','valid options and 6–600 seconds');
+    const normalized = key => String(brief[key] ?? '').normalize('NFC').trim();
+    const topic = normalized('topic'), purpose = normalized('purpose'), audience = normalized('audience');
+    const facts = normalized('facts').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    if (facts.length < 3 || facts.length > 12 || facts.some(line => !text(line,144))) fail('INSUFFICIENT_INFORMATION','facts','3–12 lines of supplied facts or actions, up to 144 characters per line');
+    return {intent,locale,aspect,styleId,seed,seconds,topic,purpose,audience,facts};
+  }
+
+  function explain(brief) {
+    const normalized = normalizeBrief(brief);
+    return {normalized,...resolvePlan(normalized,normalized.facts)};
+  }
+
+  function generate(brief) {
+    const {normalized,intent,reason,roles} = explain(brief);
+    const {locale,aspect,styleId,seed,seconds,topic,purpose,audience,facts} = normalized;
+    const durationFrames = seconds * 30;
+    const shots = roles.map((role,index) => {
+      const options = capability[role];
+      const componentId = reason === 'cause-and-effect' && role === 'mechanism' ? 'diagram' :
+        reason === 'before-and-after' && role === 'comparison' ? 'comparison' : options[(seed + index) % options.length];
+      const start = Math.max(0,index-1) % facts.length;
+      let items = facts.slice(start).concat(facts.slice(0,start)).slice(0,3);
+      if (intent === 'education' && ['mechanism','explanation'].includes(role)) {
+        items = facts.slice(0,3);
+      }
+      if (reason === 'before-and-after' && role === 'comparison') {
+        items = [facts.find(line=>markers[locale].before.test(line)),facts.find(line=>markers[locale].after.test(line))];
+      }
+      if (reason === 'cause-and-effect' && role === 'mechanism') {
+        items = [facts.find(line=>markers[locale].cause.test(line)),facts.find(line=>markers[locale].effect.test(line))];
+      }
+      const title = index === 0 || role === 'data' ? topic : index === 5 ? purpose : items[0];
+      const caption = index === 0 ? purpose : index === 5 ? facts.at(-1) : items[1];
+      const payload = buildPayload(componentId,title,caption,items,aspect);
+      if (role === 'network' || role === 'hierarchy') {
+        const diagram = networkModel(facts,aspect,role==='network'?'concept-map':'branch');
+        if (diagram) payload.diagram = diagram;
+        else delete payload.diagram;
+      }
+      if (role === 'data') {
+        const chart = suppliedChart(facts,payload.content.title,locale);
+        if (chart) payload.chart = chart;
+      }
+      return { id:`shot-${index+1}`,purpose:role,componentId,payload,
+        durationFrames:Math.floor(durationFrames / 6) + Number(index < durationFrames % 6),
+        transitionOut:{type:'cut',overlap:0},assetRefs:{},alternative:0 };
+    });
+    return validate({schemaVersion:1,plannerVersion:1,seed,intent,topic,purpose,audience,locale,aspect,styleId,durationFrames,shots});
+  }
+
+  function changeComponent(shot,componentId,aspect) {
+    const content = shot.payload.content;
+    const items = [content.item0,content.item1,content.item2,content.title,content.caption].filter(Boolean);
+    return { ...shot, componentId, assetRefs:{}, payload:buildPayload(componentId,content.title,content.caption,items,aspect,shot.payload) };
+  }
+
+  function regenerate(recipe,id) {
+    const next = validate(recipe);
+    const shot = next.shots.find(item => item.id === id);
+    if (!shot) fail('UNKNOWN_SHOT','id','existing shot ID');
+    const alternatives = capability[shot.purpose];
+    const component = alternatives[(alternatives.indexOf(shot.componentId)+1)%alternatives.length];
+    const index = next.shots.indexOf(shot);
+    const candidate = component === shot.componentId || Object.keys(shot.assetRefs).length || shot.payload.chart ||
+      shot.payload.diagram || shot.payload.sceneActions ? shot : changeComponent(shot,component,next.aspect);
+    const styles = Object.keys(root.StudioShotRegistry.directions);
+    const currentStyle = shot.payload.styleId ?? next.styleId;
+    next.shots[index] = { ...candidate, alternative:(shot.alternative+1)%1000,
+      payload:{...candidate.payload,styleId:styles[(styles.indexOf(currentStyle)+1)%styles.length]} };
+    return validate(next);
+  }
+
+  function compile(recipe, resources = new Map()) {
+    const value = validate(recipe);
+    const assets = new Map();
+    const warnings = [];
+    const [width,height] = sizes[value.aspect];
+    const shots = value.shots.map(shot => {
+      const { id, purpose, componentId, payload, durationFrames, assetRefs } = shot;
+      const { content, diagram, chart, sceneActions } = payload;
+      const bound = {};
+      for (const [slot,assetId] of Object.entries(assetRefs)) {
+        const asset = resources.get(assetId);
+        if (!asset || asset.id !== assetId || !/^image\/(?:png|jpeg|webp|svg\+xml)$/.test(asset.mimeType) ||
+            root.StudioAssetRegistry?.rightsStatus(asset.rights) !== 'recorded') {
+          warnings.push({id,code:'NEEDS_ASSET',slot,assetId});
+        } else {
+          bound[slot] = assetId;
+          assets.set(assetId,asset);
+        }
+      }
+      if (componentId === 'product' && !bound.visual) warnings.push({id,code:'NEEDS_SCREENSHOT'});
+      if (componentId === 'statistic' && !chart) warnings.push({id,code:'NEEDS_OBSERVATIONS'});
+      if (['network','hierarchy'].includes(purpose) && !diagram) warnings.push({id,code:'NEEDS_RELATIONSHIPS'});
+      const gallery = root.StudioShotRegistry.create({ intent:componentId, content, aspect:value.aspect,durationFrames,
+        direction:payload.styleId??value.styleId, diagram, chart, sceneActions, assets:bound });
+      return {id,purpose,title:content.title,headline:content.title,subhead:content.caption||'',durationFrames,
+        artDirection:'shot-gallery',customData:{ gallery }};
+    });
+    const transitions = value.shots.flatMap((shot,index) => shot.transitionOut.overlap ? [{
+      from:shot.id,to:value.shots[index+1].id,type:'fade',overlap:shot.transitionOut.overlap,duration:shot.transitionOut.overlap
+    }] : []);
+    const project = {schemaVersion:'1.0.0',projectId:'visual-recipe-project',revisionId:'visual-recipe-v1',kind:'cinematic',
+      title:value.topic,locale:value.locale,visualDirection:'shot-gallery',fps:30,shots,transitions,audioClips:[],assets:[...assets.values()],
+      scenes:[{id:'scene-01',name:value.topic,startFrame:0,durationFrames:value.durationFrames,layers:[]}],
+      canvas:{width,height,fpsNumerator:30,fpsDenominator:1,background:shots[0].customData.gallery.palette.background},
+      visualRecipe:{original:value,draftOnly:warnings.length>0} };
+    root.StudioTransitionEngine.schedule(project);
+    return { project,warnings };
+  }
+
+  function fromProject(project) {
+    const recipe = validate(project.visualRecipe?.original);
+    const originals = new Map(recipe.shots.map(shot=>[shot.id,shot]));
+    if (originals.size !== project.shots?.length) fail('INCOMPATIBLE_TIMELINE','shots','original set of recipe shot IDs');
+    const aspect = Object.keys(sizes).find(key=>sizes[key][0]===project.canvas.width&&sizes[key][1]===project.canvas.height);
+    if (!aspect || project.fps !== 30) fail('INCOMPATIBLE_TIMELINE','canvas','supported format at 30 fps');
+    recipe.aspect = aspect;
+    recipe.topic = project.title;
+    recipe.shots = project.shots.map((shot,index)=>{
+      const original = originals.get(shot.id);
+      const gallery = root.StudioShotRegistry.read(shot.customData?.gallery);
+      if (!original || !gallery) fail('INCOMPATIBLE_TIMELINE',`shots.${index}`,'editable recipe shot with native composition');
+      const next = project.shots[index+1];
+      const joins = project.transitions.filter(item=>item.from===shot.id);
+      const join = joins[0];
+      if (joins.length > 1 || (join && (join.to!==next?.id || !['cut','fade'].includes(join.type) ||
+          join.pre || join.post || join.clearText || join.ease || (join.duration && join.duration!==join.overlap)))) {
+        fail('INCOMPATIBLE_TIMELINE',`shots.${index}.transitionOut`,'plain cut or fade to the next shot',shot.id);
+      }
+      const payload = { content:Object.fromEntries(gallery.children.filter(node=>node.type==='text').map(node=>[node.id,node.value])) };
+      for (const key of ['diagram','chart','sceneActions']) if (gallery[key]) payload[key]=copy(gallery[key]);
+      if (gallery.direction && gallery.direction!==recipe.styleId) payload.styleId=gallery.direction;
+      const assetRefs = Object.fromEntries(gallery.children.filter(node=>node.type==='media'&&node.assetId).map(node=>[node.id,node.assetId]));
+      if (shot.customData.motion || shot.customData.typography || project.audioClips?.length ||
+          gallery.children.some(node=>node.fill || node.treatment || node.atlas || node.visual ||
+            (node.type==='media'&&(node.x || node.y || node.scale!==1)))) {
+        fail('INCOMPATIBLE_TIMELINE',`shots.${index}.payload`,'save advanced native edits in the editable archive',shot.id);
+      }
+      return { ...original,componentId:gallery.intent,durationFrames:shot.durationFrames,payload,assetRefs,
+        transitionOut:join?.type==='fade'?{type:'fade',overlap:join.overlap}:{type:'cut',overlap:0} };
+    });
+    recipe.durationFrames = recipe.shots.reduce((sum,shot)=>sum+shot.durationFrames-shot.transitionOut.overlap,0);
+    return validate(recipe);
+  }
+
+  root.StudioVisualRecipe = { sizes,capability,limits,intents:Object.keys(plans),parse,validate,generate,explain,compile,regenerate,changeComponent,fromProject };
+  if (typeof module !== 'undefined') module.exports = root.StudioVisualRecipe;
+})(typeof window === 'undefined' ? globalThis : window);

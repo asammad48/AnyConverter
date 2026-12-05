@@ -472,7 +472,26 @@
 
       const gallery = typeof window !== 'undefined' && window.StudioShotComposition;
       const composition = gallery && gallery.dataFor(activeShot);
-      if (composition) return gallery.render(ctx, activeShot, composition, shotLocalFrame, width, height, { ...options, absoluteFrame: f, fps: project.fps, locale: project.locale });
+      if (composition) {
+        const rendered = gallery.render(ctx, activeShot, composition, shotLocalFrame, width, height,
+          { ...options, absoluteFrame: f, fps: project.fps, locale: project.locale });
+        if (project.visualRecipe?.draftOnly) {
+          const label = {en:'DRAFT',es:'BORRADOR',da:'KLADDE'}[project.locale] || 'DRAFT';
+          const unit = Math.min(width,height);
+          ctx.save();
+          ctx.font = `bold ${Math.round(unit * .027)}px sans-serif`;
+          ctx.textBaseline = 'middle';
+          ctx.textAlign = 'right';
+          const edge = width - unit * .045, y = unit * .052;
+          const textWidth = ctx.measureText(label).width;
+          ctx.fillStyle = '#242018';
+          ctx.fillRect(edge-textWidth-unit*.025,y-unit*.021,textWidth+unit*.04,unit*.042);
+          ctx.fillStyle = '#ffdf92';
+          ctx.fillText(label,edge,y);
+          ctx.restore();
+        }
+        return rendered;
+      }
 
       const layout = activeShot.customData?.layout;
       if (layout?.version === 1) {

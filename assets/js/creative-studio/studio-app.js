@@ -125,6 +125,7 @@
       this.motionEditor = window.StudioMotionEditor ? new window.StudioMotionEditor(this) : null;
       this.transitionEditor = window.StudioTransitionEditor ? new window.StudioTransitionEditor(this) : null;
       this.shotGallery = window.StudioShotGallery ? new window.StudioShotGallery(this) : null;
+      this.storyboardEditor = window.StudioStoryboardEditor ? new window.StudioStoryboardEditor(this) : null;
       this.bindEvents();
       window.StudioFonts?.prepare().then(() => {
         this.typographyEditor?.sync();
@@ -1425,6 +1426,15 @@
         }
 
         const isDraft = options.isDraft === true;
+        if (this.project.visualRecipe?.draftOnly && !isDraft) {
+          const error = t({
+            en:'The storyboard has unresolved assets or observations. Resolve them in the storyboard and apply it again.',
+            es:'Faltan recursos u observaciones. Resuélvelos en el guion gráfico y vuelve a aplicarlo.',
+            da:'Der mangler medier eller observationer. Ret det i storyboardet, og anvend det igen.'
+          });
+          if (!options.silent) alert(error);
+          return {success:false,blocked:true,error};
+        }
         const requirePublishable = options.requirePublishable !== undefined ? options.requirePublishable : !isDraft;
 
         if (requirePublishable && window.StudioShotComposition?.mediaNodes(this.project).some(node =>

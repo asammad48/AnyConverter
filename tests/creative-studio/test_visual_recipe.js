@@ -1,0 +1,120 @@
+'use strict';
+
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+for (const module of ['shot-registry','diagram-layout','chart-components','transition-engine','shot-components/scene-actions']) {
+  require('../../assets/js/creative-studio/visual/' + module);
+}
+globalThis.window = globalThis;
+require('../../assets/js/creative-studio/visual/assets/asset-registry');
+delete globalThis.window;
+const api = require('../../assets/js/creative-studio/visual/visual-recipe');
+const brief = {
+  intent:'launch',locale:'en',aspect:'16:9',styleId:'product',topic:'Creative Studio',
+  purpose:'Build and export an editable storyboard',audience:'First-time creators',
+  facts:'Enter a clear goal\nArrange six scenes\nSave the editable project\nExport the finished film'
+};
+const recipe = () => api.generate(brief);
+
+test('generation and compilation are deterministic and fill exactly 45 seconds',()=>{
+  const a = recipe(), b = recipe();
+  assert.deepEqual(a,b);
+  assert.deepEqual(api.compile(a),api.compile(b));
+  const {project,warnings} = api.compile(a);
+  assert.equal(project.totalFrames,1350);
+  assert.deepEqual(project.shots.map(shot=>shot.startFrame),[0,225,450,675,900,1125]);
+  assert.equal(new Set(project.shots.map(shot=>shot.id)).size,6);
+  assert.equal(warnings.length,0);
+  assert.deepEqual(api.parse(JSON.stringify(a)),a);
+});
+
+test('only the selected native shot changes during regeneration',()=>{
+  const before = recipe(), after = api.regenerate(before,'shot-3');
+  assert.notDeepEqual(before.shots[2],after.shots[2]);
+  assert.deepEqual(before.shots.filter((_,i)=>i!==2),after.shots.filter((_,i)=>i!==2));
+  assert.equal(before.shots[2].id,after.shots[2].id);
+  assert.equal(api.compile(after).project.totalFrames,1350);
+});
+
+test('domains differ and business observations require supplied numbers',()=>{
+  const compositions = api.intents.map(intent=>api.generate({...brief,intent}).shots.map(shot=>shot.componentId).join(','));
+  assert.equal(new Set(compositions).size,api.intents.length);
+  const noData=api.compile(api.generate({...brief,intent:'business'}));
+  assert.equal(noData.warnings[0].code,'NEEDS_OBSERVATIONS');
+  const withData=api.compile(api.generate({...brief,intent:'business',facts:'Revenue: 20\nExpenses: 12\nProfit: 8'}));
+  assert.deepEqual(withData.project.shots[3].customData.gallery.chart.series[0].values,[20,12,8]);
+  assert.equal(withData.warnings.length,0);
+  const network=api.compile(api.generate({...brief,intent:'technology',facts:'Router -> Switch\nSwitch -> Workstation\nWorkstation receives a connection'}));
+  assert.equal(network.project.shots[2].customData.gallery.diagram.edges.length,2);
+  assert.ok(api.compile(api.generate({...brief,intent:'technology'})).warnings.some(w=>w.code==='NEEDS_RELATIONSHIPS'));
+});
+
+for (const [code,modify] of [
+  ['UNSUPPORTED_VERSION',r=>r.schemaVersion=2],['UNKNOWN_FIELD',r=>r.extra=true],
+  ['UNSUPPORTED_COMPONENT',r=>r.shots[0].componentId='not-a-component'],
+  ['INVALID_ID',r=>r.shots[1].id=r.shots[0].id],['INVALID_TIMING',r=>r.shots[0].durationFrames=-1],
+  ['INVALID_TRANSITION',r=>r.shots.at(-1).transitionOut={type:'fade',overlap:12}],
+  ['UNSAFE_TEXT',r=>r.shots[0].payload.content.title='<svg onload=x()>'],
+  ['UNSAFE_TEXT',r=>r.shots[0].payload.content.title='javascript:alert(0)'],
+  ['UNSAFE_KEY',r=>Object.defineProperty(r,'__proto__',{enumerable:true,value:{}})],
+  ['INVALID_NUMBER',r=>r.shots[0].durationFrames=Infinity],
+  ['INVALID_FRAME_BOUNDARIES',r=>r.durationFrames=99],
+  ['INVALID_COPY',r=>r.shots[0].payload.content.title='x'.repeat(121)],
+  ['UNKNOWN_FIELD',r=>r.shots[0].payload.content.execute='do something']
+]) test(`fails closed with ${code}`,()=>{
+  const r=recipe();
+  modify(r);
+  assert.throws(()=>api.validate(r),{code});
+});
+
+test('bounded import, local asset diagnostics and fade scheduling',()=>{
+  assert.throws(()=>api.parse('{'),{code:'INVALID_JSON'});
+  assert.throws(()=>api.parse(' '.repeat(api.limits.bytes+1)),{code:'SIZE_LIMIT'});
+  const r=recipe();
+  r.shots[3].assetRefs.visual='sha256:'+'a'.repeat(64);
+  r.shots[0].transitionOut={type:'fade',overlap:12};
+  r.durationFrames=1338;
+  const {project,warnings}=api.compile(r);
+  assert.equal(project.shots[1].startFrame,213);
+  assert.equal(project.totalFrames,1338);
+  assert.equal(warnings[0].code,'NEEDS_ASSET');
+  assert.equal(project.visualRecipe.draftOnly,true);
+});
+
+test('licensed local media resolve through native gallery slots',()=>{
+  const input=recipe();
+  input.shots[3]=api.changeComponent(input.shots[3],'product',input.aspect);
+  const id='sha256:'+'a'.repeat(64);
+  input.shots[3].assetRefs.visual=id;
+  const record={id,mimeType:'image/png',rights:{userOwned:true,confirmed:true}};
+  const valid=api.compile(input,new Map([[id,record]]));
+  assert.equal(valid.project.visualRecipe.draftOnly,false);
+  assert.deepEqual(valid.project.assets,[record]);
+  assert.ok(valid.project.shots[3].customData.gallery.children.some(child=>child.assetId===id));
+  const restricted={...record,rights:{licenseId:'CC-BY-NC-4.0',confirmed:true}};
+  assert.equal(api.compile(input,new Map([[id,restricted]])).project.visualRecipe.draftOnly,true);
+});
+
+test('native reverse exchange preserves shot identities and rejects silent audio loss',()=>{
+  const {project}=api.compile(recipe());
+  assert.deepEqual(api.fromProject(project).shots.map(shot=>shot.id),project.shots.map(shot=>shot.id));
+  project.audioClips=[{id:'audio-01'}];
+  assert.throws(()=>api.fromProject(project),{code:'INCOMPATIBLE_TIMELINE'});
+});
+
+test('rejects nested hostile or invalid native payloads before compilation',()=>{
+  const chart = () => api.generate({...brief,intent:'business',facts:'A: 0\nB: -12\nC: 3'});
+  const executable = chart();
+  executable.shots[3].payload.chart.source.url='data:text/html,unsafe';
+  assert.throws(()=>api.parse(JSON.stringify(executable)),{code:'UNSAFE_TEXT'});
+  const invalid = chart();
+  invalid.shots[3].payload.chart.series[0].values.push(15);
+  assert.throws(()=>api.compile(invalid),{code:'INVALID_NATIVE_PAYLOAD'});
+  const nested=chart();
+  let parent=nested.shots[3].payload.chart;
+  for (let level=0;level<16;level++) { parent.extra={}; parent=parent.extra; }
+  assert.throws(()=>api.parse(JSON.stringify(nested)),{code:'COMPLEXITY_LIMIT'});
+  const sparse=recipe();
+  delete sparse.shots[3];
+  assert.throws(()=>api.compile(sparse),{code:'INVALID_VALUE'});
+});
