@@ -83,7 +83,7 @@
   function validate(recipe) {
     checkTree(recipe);
     const required = ['schemaVersion','plannerVersion','seed','intent','topic','purpose','audience','locale','aspect','styleId','durationFrames','shots'];
-    shape(recipe,required,required,'$');
+    shape(recipe,[...required,'audio'],required,'$');
     if (recipe.schemaVersion !== 1 || recipe.plannerVersion !== 1) fail('UNSUPPORTED_VERSION','$','schemaVersion and plannerVersion 1');
     if (!integer(recipe.seed,0,2147483647)) fail('INVALID_SEED','seed','nonnegative 31-bit integer');
     for (const [key,max] of [['topic',120],['purpose',144],['audience',96]]) {
@@ -152,7 +152,72 @@
     if (duration !== recipe.durationFrames || !integer(duration,30,limits.frames)) {
       fail('INVALID_FRAME_BOUNDARIES','durationFrames',`scheduled total of ${duration} frames within the limit`);
     }
+    if (recipe.audio !== undefined) validateAudio(recipe.audio,duration);
     return copy(recipe);
+  }
+
+  function validateAudio(audio, frames) {
+    shape(audio,['version','clips'],['version','clips'],'audio');
+    if (audio.version !== 1 || !Array.isArray(audio.clips) || audio.clips.length > 4) {
+      fail('UNSUPPORTED_AUDIO','audio','version 1 and up to four local PCM WAV clips');
+    }
+    const ids = new Set();
+    let total = 0;
+    for (const clip of audio.clips) {
+      const fields = ['id','assetId','startSample','trimSample','durationSamples','volume','fadeInSamples','fadeOutSamples'];
+      shape(clip,fields,fields,'audio.clips');
+      if (!idPattern.test(clip.id) || typeof clip.id !== 'string' || ids.has(clip.id) ||
+          typeof clip.assetId !== 'string' || !hashPattern.test(clip.assetId)) {
+        fail('INVALID_AUDIO_REFERENCE','audio.clips','unique clip ID and local SHA-256 asset reference');
+      }
+      ids.add(clip.id);
+      const {startSample,trimSample,durationSamples,fadeInSamples,fadeOutSamples,volume} = clip;
+      total += durationSamples;
+      if (!integer(startSample,0,frames*1600) || !integer(durationSamples,1,2880000) ||
+          !integer(trimSample,0,2880000-durationSamples) || startSample+durationSamples > frames*1600 ||
+          !integer(fadeInSamples,0,durationSamples) || !integer(fadeOutSamples,0,durationSamples-fadeInSamples) ||
+          typeof volume !== 'number' || volume < 0 || volume > 1 || total > 2880000) {
+        fail('INVALID_AUDIO_TIMING','audio.clips','bounded valid start, trim, duration, gain and fades at 48 kHz');
+      }
+    }
+  }
+
+  function restoreAudio(project, blobs) {
+    const clips=(project.audioClips || []).filter(clip=>clip.assetId!==undefined);
+    if (clips.length) {
+      validateAudio({version:1,clips:clips.map(({clipId,assetId,startSample,trimSample,durationSamples,volume,fadeInSamples,fadeOutSamples})=>
+        ({id:clipId,assetId,startSample,trimSample,durationSamples,volume,fadeInSamples,fadeOutSamples}))},project.totalFrames);
+    }
+    for (const clip of clips) {
+      const asset = project.assets?.find(item=>item.id===clip.assetId);
+      const bytes = blobs.get(clip.assetId);
+      if (!asset || asset.mimeType!=='audio/wav' || !bytes || bytes.byteLength>5764096 ||
+          root.StudioAssetRegistry?.rightsStatus(asset.rights)!=='recorded') {
+        fail('NEEDS_AUDIO_ASSET','audio','embedded local PCM WAV with recorded rights');
+      }
+      const view = new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+      const word=(offset,tag)=>offset+4<=view.byteLength && [...tag].every((letter,index)=>view.getUint8(offset+index)===letter.charCodeAt(0));
+      const uint16=offset=>view.getUint16(offset,true);
+      const uint32=offset=>view.getUint32(offset,true);
+      let start, length, format;
+      if (word(0,'RIFF') && word(8,'WAVE') && uint32(4)+8===view.byteLength) {
+        for (let offset=12;offset+8<=view.byteLength;) {
+          const size=uint32(offset+4);
+          const data=offset+8;
+          if (size>view.byteLength-data) break;
+          if (word(offset,'fmt ') && size>=16) format=[uint16(data),uint16(data+2),uint32(data+4),uint16(data+14),uint16(data+12)];
+          if (word(offset,'data')) { start=data; length=size; }
+          offset=data+size+(size%2);
+        }
+      }
+      const end=clip.trimSample+clip.durationSamples;
+      if (!format || format.join(',')!=='1,1,48000,16,2' || !integer(length,2,5760000) || length%2 ||
+          !integer(clip.trimSample,0,2880000) || !integer(clip.durationSamples,1,2880000) || end*2>length) {
+        fail('INVALID_AUDIO_WAV','audio','16-bit mono 48 kHz PCM WAV covering the requested trim');
+      }
+      clip.pcmData=Float32Array.from({length:clip.durationSamples},(_,index)=>
+        view.getInt16(start+2*(clip.trimSample+index),true)/32768);
+    }
   }
 
   function parse(source) {
@@ -255,10 +320,17 @@
     const {normalized,intent,reason,roles} = explain(brief);
     const {locale,aspect,styleId,seed,seconds,topic,purpose,audience,facts} = normalized;
     const durationFrames = seconds * 30;
+    const contextIndex = roles.indexOf('context');
+    const contextUsesComparison = contextIndex >= 0 &&
+      capability.context[(seed+contextIndex)%capability.context.length] === 'comparison';
     const shots = roles.map((role,index) => {
       const options = capability[role];
-      const componentId = reason === 'cause-and-effect' && role === 'mechanism' ? 'diagram' :
-        reason === 'before-and-after' && role === 'comparison' ? 'comparison' : options[(seed + index) % options.length];
+      let componentId = options[(seed+index)%options.length];
+      if (reason === 'cause-and-effect' && role === 'mechanism') componentId = 'diagram';
+      if (role === 'comparison') {
+        if (reason === 'before-and-after') componentId = 'comparison';
+        else if (componentId === 'comparison' && contextUsesComparison) componentId = 'before';
+      }
       const start = Math.max(0,index-1) % facts.length;
       let items = facts.slice(start).concat(facts.slice(0,start)).slice(0,3);
       if (intent === 'education' && ['mechanism','explanation'].includes(role)) {
@@ -338,11 +410,20 @@
       return {id,purpose,title:content.title,headline:content.title,subhead:content.caption||'',durationFrames,
         artDirection:'shot-gallery',customData:{ gallery }};
     });
+    const audioClips=(value.audio?.clips || []).map(({id,...clip})=>{
+      const asset=resources.get(clip.assetId);
+      if (asset?.id!==clip.assetId || asset.mimeType!=='audio/wav' ||
+          root.StudioAssetRegistry?.rightsStatus(asset.rights)!=='recorded') {
+        fail('NEEDS_AUDIO_ASSET','audio','load the local PCM WAV from an editable archive with recorded rights');
+      }
+      assets.set(asset.id,asset);
+      return {clipId:id,...clip};
+    });
     const transitions = value.shots.flatMap((shot,index) => shot.transitionOut.overlap ? [{
       from:shot.id,to:value.shots[index+1].id,type:'fade',overlap:shot.transitionOut.overlap,duration:shot.transitionOut.overlap
     }] : []);
     const project = {schemaVersion:'1.0.0',projectId:'visual-recipe-project',revisionId:'visual-recipe-v1',kind:'cinematic',
-      title:value.topic,locale:value.locale,visualDirection:'shot-gallery',fps:30,shots,transitions,audioClips:[],assets:[...assets.values()],
+      title:value.topic,locale:value.locale,visualDirection:'shot-gallery',fps:30,shots,transitions,audioClips,assets:[...assets.values()],
       scenes:[{id:'scene-01',name:value.topic,startFrame:0,durationFrames:value.durationFrames,layers:[]}],
       canvas:{width,height,fpsNumerator:30,fpsDenominator:1,background:shots[0].customData.gallery.palette.background},
       visualRecipe:{original:value,draftOnly:warnings.length>0} };
@@ -373,7 +454,7 @@
       for (const key of ['diagram','chart','sceneActions']) if (gallery[key]) payload[key]=copy(gallery[key]);
       if (gallery.direction && gallery.direction!==recipe.styleId) payload.styleId=gallery.direction;
       const assetRefs = Object.fromEntries(gallery.children.filter(node=>node.type==='media'&&node.assetId).map(node=>[node.id,node.assetId]));
-      if (shot.customData.motion || shot.customData.typography || project.audioClips?.length ||
+      if (shot.customData.motion || shot.customData.typography ||
           gallery.children.some(node=>node.fill || node.treatment || node.atlas || node.visual ||
             (node.type==='media'&&(node.x || node.y || node.scale!==1)))) {
         fail('INCOMPATIBLE_TIMELINE',`shots.${index}.payload`,'save advanced native edits in the editable archive',shot.id);
@@ -382,9 +463,16 @@
         transitionOut:join?.type==='fade'?{type:'fade',overlap:join.overlap}:{type:'cut',overlap:0} };
     });
     recipe.durationFrames = recipe.shots.reduce((sum,shot)=>sum+shot.durationFrames-shot.transitionOut.overlap,0);
+    if (project.audioClips?.length) {
+      if (project.audioClips.some(clip=>!clip.assetId || clip.shotId || clip.theme)) {
+        fail('INCOMPATIBLE_TIMELINE','audio','use the editable archive for unsupported native audio configurations');
+      }
+      recipe.audio={version:1,clips:project.audioClips.map(({clipId,assetId,startSample,trimSample,durationSamples,volume,fadeInSamples,fadeOutSamples})=>
+        ({id:clipId,assetId,startSample,trimSample,durationSamples,volume,fadeInSamples,fadeOutSamples}))};
+    } else delete recipe.audio;
     return validate(recipe);
   }
 
-  root.StudioVisualRecipe = { sizes,capability,limits,intents:Object.keys(plans),parse,validate,generate,explain,compile,regenerate,changeComponent,fromProject };
+  root.StudioVisualRecipe = { sizes,capability,limits,intents:Object.keys(plans),parse,validate,generate,explain,compile,restoreAudio,regenerate,changeComponent,fromProject };
   if (typeof module !== 'undefined') module.exports = root.StudioVisualRecipe;
 })(typeof window === 'undefined' ? globalThis : window);

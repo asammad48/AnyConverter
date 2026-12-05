@@ -277,6 +277,20 @@
         this.dom.btnExportQr.addEventListener('click', () => this.exportQr());
       }
       if (this.dom.btnExportVideo) {
+        this.dom.btnCancelExport ||= document.createElement('button');
+        const cancel = this.dom.btnCancelExport;
+        cancel.id = 'cs-btn-cancel-export';
+        cancel.type = 'button';
+        cancel.className = 'cs-btn';
+        cancel.hidden = true;
+        cancel.textContent = t({en:'Cancel export',es:'Cancelar exportación',da:'Annuller eksport'});
+        this.dom.btnExportVideo.after(cancel);
+        cancel.addEventListener('click', () => {
+          if (this.renderAdapter.isRendering) {
+            this.renderAdapter.cancel();
+            cancel.disabled = true;
+          }
+        });
         this.dom.btnExportVideo.addEventListener('click', () => this.exportVideo({ requirePublishable: true }));
       }
       if (this.dom.btnExportDraft) {
@@ -1412,7 +1426,7 @@
       const samples = Math.round(frames * 48000 / this.fps);
       for (const clip of this.project.audioClips || []) {
         const theme = builtinThemes.get(clip.clipId);
-        if (!theme || clip.startSample !== 0 || clip.durationSamples === samples) continue;
+        if (clip.assetId || !theme || clip.startSample !== 0 || clip.durationSamples === samples) continue;
         clip.pcmData = window.CreativeDirector.synthesizeAudibleAudio(frames / this.fps, theme, 48000);
         clip.durationSamples = samples;
         clip.theme = theme;
@@ -1420,6 +1434,8 @@
     }
 
     async exportVideo(options = {}) {
+      if (this.exportInProgress) return { success:false,busy:true };
+      this.exportInProgress = true;
       try {
         if (this.dom.titleInput) {
           this.project.title = this.dom.titleInput.value;
@@ -1566,6 +1582,11 @@
         this.syncLayoutSoundtrack();
         if (this.hasParrotMotion()) await window.StudioPuppet.prepare(this.assetBlobs.get(window.StudioPuppet.asset.id));
         await this.transitionEditor?.restore({ forExport: true });
+        const cancel = this.dom.btnCancelExport;
+        if (cancel) {
+          cancel.hidden = false;
+          cancel.disabled = false;
+        }
         const res = await this.renderAdapter.render(this.project, renderOpts, (prog) => {
           if (this.dom.exportProgressBar && this.dom.exportProgressText) {
             this.dom.exportProgressBar.style.width = `${prog.percent}%`;
@@ -1576,6 +1597,7 @@
             });
           }
         });
+        if (res?.aborted) return res;
         const previousUrl = this.lastExportResult?.videoUrl;
         if (previousUrl && previousUrl !== res?.videoUrl) URL.revokeObjectURL(previousUrl);
         this.lastExportResult = res;
@@ -1611,6 +1633,10 @@
         });
         if (!options.silent && typeof alert === 'function') alert(message);
         return { success: false, error: message };
+      } finally {
+        if (document.activeElement === this.dom.btnCancelExport) this.dom.btnExportVideo?.focus();
+        if (this.dom.btnCancelExport) this.dom.btnCancelExport.hidden = true;
+        this.exportInProgress = false;
       }
     }
 
@@ -1661,7 +1687,8 @@
           offsetFrames: c.offsetFrames,
           durationSamples: c.durationSamples,
           volume: c.volume,
-          theme: c.theme || (this.project.visualDirection === 'character-comedy' ? 'comedy' : (this.project.visualDirection === 'minimal-suspense' ? 'suspense' : 'saas'))
+          ...(c.assetId ? {assetId:c.assetId,trimSample:c.trimSample,fadeInSamples:c.fadeInSamples,fadeOutSamples:c.fadeOutSamples} : {
+            theme: c.theme || (this.project.visualDirection === 'character-comedy' ? 'comedy' : (this.project.visualDirection === 'minimal-suspense' ? 'suspense' : 'saas')) })
         }));
         const projectToPackage = Object.assign({}, this.project, {
           brandMode: this.project.brandMode || 'branded',
@@ -1710,6 +1737,7 @@
         if (res && res.project) {
           if (res.project.shots?.some(shot => shot.customData?.typography?.version === 1)) await window.StudioFonts.prepare();
           const assets = res.assets || new Map();
+          window.StudioVisualRecipe?.restoreAudio(res.project, assets);
           await window.StudioShotComposition?.restore(res.project, assets);
           await this.pendingMediaPreview?.catch(() => {});
           if (this.archiveOpenRequest !== request) {
@@ -1746,7 +1774,7 @@
             }
             if (this.project.audioClips && window.CreativeDirector) {
               this.project.audioClips.forEach(c => {
-                if (!c.pcmData) {
+                if (!c.pcmData && !c.assetId) {
                   const theme = c.theme || (this.project.visualDirection === 'character-comedy' ? 'comedy' : (this.project.visualDirection === 'minimal-suspense' ? 'suspense' : 'saas'));
                   const durSec = c.durationSamples ? c.durationSamples / 48000 : 24;
                   c.pcmData = window.CreativeDirector.synthesizeAudibleAudio(durSec, theme, 48000);

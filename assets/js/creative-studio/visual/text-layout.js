@@ -86,7 +86,9 @@
       count = Math.min(node.maxLines, Math.floor(box.height / step));
       lines = node.singleLine ? [node.content.replace(/\s+/gu, ' ').trim()] : wrap(ctx, node, size, box.width);
       truncated = lines.length > count || lines.some(line => measure(ctx, node, size, line).width > box.width);
-      if (!truncated || size <= floor || node.overflow === 'ellipsis') break;
+      const splitWord = !node.singleLine && node.preserveWords &&
+        node.content.split(/\s+/u).some(word => measure(ctx, node, size, word).width > box.width);
+      if ((!truncated && !splitWord) || size <= floor || node.overflow === 'ellipsis') break;
       size = Math.max(floor, size * .92);
     } while (true);
     lines = lines.slice(0, count);

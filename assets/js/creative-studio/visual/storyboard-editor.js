@@ -88,7 +88,32 @@
             if (this.error) await navigator.clipboard.writeText(this.error.message);
           }))
       );
-      transfer.append(tools);
+      const rights = make('input');
+      rights.type = 'checkbox';
+      const wav = make('input');
+      wav.type = 'file';
+      wav.accept = '.wav,audio/wav';
+      this.audioResources = new Map();
+      wav.disabled = true;
+      rights.addEventListener('change',()=>{wav.disabled = !rights.checked;});
+      wav.addEventListener('change',()=>this.perform(async()=>{
+        const file=wav.files[0];
+        if (!file || !rights.checked) return;
+        if (file.size > 5764096 || this.audioResources.size >= 4) {
+          throw new Error('AUDIO_LIMIT · 4 local WAV files, up to 5.5 MiB each');
+        }
+        const bytes=new Uint8Array(await file.arrayBuffer());
+        const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+        const id='sha256:'+Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('');
+        const asset={id,mimeType:'audio/wav',originalFileName:file.name,rights:{userOwned:true,confirmed:true}};
+        this.audioResources.set(id,{asset,bytes});
+        this.status.textContent=this.t('Use this local audio ID in the recipe JSON: ','Usa este ID de audio local en el JSON: ',
+          'Brug dette lokale lyd-id i opskriftens JSON: ')+id;
+        wav.value='';
+      }));
+      transfer.append(this.label(this.t('I own the rights to the selected audio','Tengo los derechos del audio seleccionado',
+        'Jeg ejer rettighederne til den valgte lyd'),rights),
+      this.label(this.t('Local 48 kHz PCM WAV','WAV PCM local de 48 kHz','Lokal 48 kHz PCM-WAV'),wav),tools);
       const footer = make('div',null,'cs-storyboard-actions');
       this.applyButton = this.button(this.t('Replace timeline with storyboard','Sustituir línea de tiempo','Erstat tidslinje med storyboard'),
         () => this.perform(async () => this.apply()));
@@ -153,7 +178,9 @@
       }
     }
     resources() {
-      return new Map((this.app.project.assets || []).filter(asset=>this.app.assetBlobs.has(asset.id)).map(asset=>[asset.id,asset]));
+      const result=new Map((this.app.project.assets || []).filter(asset=>this.app.assetBlobs.has(asset.id)).map(asset=>[asset.id,asset]));
+      for (const [id,{asset}] of this.audioResources) result.set(id,asset);
+      return result;
     }
     open() {
       this.dialog.showModal();
@@ -193,6 +220,7 @@
       const revision = String(Number(canvas.dataset.revision || 0)+1);
       canvas.dataset.revision = revision;
       const one = { ...this.recipe,durationFrames:shot.durationFrames,shots:[{...shot,transitionOut:{type:'cut',overlap:0}}] };
+      delete one.audio;
       const { project } = api.compile(one,this.resources());
       const frame = Math.floor(shot.durationFrames*.75);
       const paint = () => root.CreativeDirector.renderFrame(canvas.getContext('2d'),project,frame,shot.durationFrames,canvas.width,canvas.height,
@@ -311,14 +339,15 @@
       }[code])).join(' ');
     }
     async apply() {
-      if (this.busy || this.app.renderAdapter.isRendering) return;
+      if (this.busy || this.app.exportInProgress || this.app.renderAdapter.isRendering) return;
       const { project } = api.compile(this.recipe,this.resources());
       const previous = this.app.project;
       const blobs = this.app.assetBlobs;
       this.busy = true;
       this.applyButton.disabled = true;
       try {
-        const selectedBlobs = new Map(project.assets.map(asset=>[asset.id,blobs.get(asset.id)]));
+        const selectedBlobs = new Map(project.assets.map(asset=>[asset.id,blobs.get(asset.id) || this.audioResources.get(asset.id)?.bytes]));
+        api.restoreAudio(project,selectedBlobs);
         await root.StudioShotComposition.restore(project,selectedBlobs);
         if (previous !== this.app.project || blobs !== this.app.assetBlobs) throw new Error('PROJECT_CHANGED');
         const missing = root.StudioShotComposition.mediaNodes(project).some(node=>node.assetId && !root.StudioShotComposition.hasImage(node));
@@ -329,6 +358,7 @@
         this.applied = project;
         this.install(project,'video',selectedBlobs);
         this.projectAtOpen = project;
+        this.audioResources.clear();
         this.dialog.close();
       } finally {
         this.busy = false;

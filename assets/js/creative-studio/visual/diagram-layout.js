@@ -85,7 +85,8 @@
   function layout(model,aspect=16/9){
     const errors=validation(model); if(errors.length) return {ok:false,errors};
     const portrait=aspect<.85;
-    const direction=portrait?'vertical':model.direction;
+    const compactChain=aspect<=1.12 && model.nodes.length>=3 && ['process','timeline'].includes(model.type);
+    const direction=portrait||compactChain?'vertical':model.direction;
     const level=levels(model);
     if(model.type==='timeline') model.nodes.forEach((node,index)=>level.set(node.id,index));
     if(model.type==='comparison') model.nodes.forEach((node,index)=>level.set(node.id,index));
@@ -94,7 +95,7 @@
     const depth=Math.max(...buckets.keys(),0)+1;
     const geometry=[];
     const vertical=direction==='vertical';
-    const stageAspect=vertical?(portrait?.82:1.25):(aspect>1.2?2.6:1.12);
+    const stageAspect=vertical ? (portrait || compactChain ? 0.82 : 1.25) : (aspect>1.2 ? 2.6 : 1.12);
     const sizeNode=(node,x,y,width,height)=>{
       const w=Math.min(width,.92), h=Math.min(height,.84);
       return {...node,w,h,x:Math.max(.04+w/2,Math.min(.96-w/2,x)),y:Math.max(.07+h/2,Math.min(.91-h/2,y))};

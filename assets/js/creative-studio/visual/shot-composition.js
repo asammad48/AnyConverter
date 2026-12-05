@@ -151,7 +151,7 @@
           const track = isCaption ? 'caption' : node.id === 'action' ? 'cta' : 'title';
           const type = shot.customData.typography?.[node.id] || (track === 'cta' ? shot.customData.typography?.cta : undefined);
           const typeScale = unit * 720 / 1080 * (direction && aspect === '9:16' ? 1.14 : 1);
-          const cue = { ...root.StudioKineticType.cue(type, track, shot.durationFrames, 310), content: node.value, singleLine: node.id === 'value' };
+          const cue = { ...root.StudioKineticType.cue(type, track, shot.durationFrames, 310), content: node.value, singleLine: node.id === 'value', preserveWords: aspect === '9:16' && node.id === 'title' };
           if (!type) Object.assign(cue, { size: Math.max(22, node.size) * 1.5, weight: node.size >= 45 ? 700 : 400, lineHeight: 1.12 });
           if (scene?.stageMode==='illustration'&&node.id==='title'&&!type) cue.size=Math.min(cue.size,52);
           if (!type && direction && !isCaption) cue.family = direction.family;

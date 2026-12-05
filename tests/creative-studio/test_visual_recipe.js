@@ -118,3 +118,36 @@ test('rejects nested hostile or invalid native payloads before compilation',()=>
   delete sparse.shots[3];
   assert.throws(()=>api.compile(sparse),{code:'INVALID_VALUE'});
 });
+
+test('bounded local WAV descriptors compile, restore and round-trip without loss',()=>{
+  const input=recipe();
+  const id='sha256:'+'a'.repeat(64);
+  const clip={id:'local-cue',assetId:id,startSample:1600,trimSample:1,durationSamples:2,volume:.5,fadeInSamples:0,fadeOutSamples:1};
+  input.audio={version:1,clips:[clip]};
+  const assets=new Map([[id,{id,mimeType:'audio/wav',rights:{userOwned:true,confirmed:true}}]]);
+  assert.throws(()=>api.compile(input),{code:'NEEDS_AUDIO_ASSET'});
+  const {project}=api.compile(input,assets);
+  const wav=Buffer.alloc(50);
+  wav.write('RIFF'); wav.writeUInt32LE(42,4); wav.write('WAVEfmt ',8);
+  wav.writeUInt32LE(16,16); wav.writeUInt16LE(1,20); wav.writeUInt16LE(1,22);
+  wav.writeUInt32LE(48000,24); wav.writeUInt32LE(96000,28); wav.writeUInt16LE(2,32);
+  wav.writeUInt16LE(16,34); wav.write('data',36); wav.writeUInt32LE(6,40);
+  wav.writeInt16LE(16384,46); wav.writeInt16LE(-16384,48);
+  api.restoreAudio(project,new Map([[id,wav]]));
+  assert.deepEqual([...project.audioClips[0].pcmData],[.5,-.5]);
+  assert.deepEqual(api.fromProject(project).audio,input.audio);
+  assert.throws(()=>api.restoreAudio(project,new Map([[id,wav.subarray(0,44)]])),{code:'INVALID_AUDIO_WAV'});
+  clip.fadeInSamples=3;
+  assert.throws(()=>api.validate(input),{code:'INVALID_AUDIO_TIMING'});
+});
+
+test('compact chains get wider vertical cards without changing landscape',()=>{
+  const model={version:1,type:'process',direction:'horizontal',
+    nodes:['Inspect the equipment','Confirm the destination','Record verification'].map((label,index)=>({id:'node-'+index,label})),
+    edges:[{id:'a',from:'node-0',to:'node-1',route:'auto'},{id:'b',from:'node-1',to:'node-2',route:'auto'}]};
+  const square=StudioDiagramLayout.layout(model,1);
+  const landscape=StudioDiagramLayout.layout(model,16/9);
+  assert.equal(square.direction,'vertical');
+  assert.equal(landscape.direction,'horizontal');
+  assert.ok(square.nodes.every((node,i)=>node.w>landscape.nodes[i].w));
+});

@@ -143,6 +143,77 @@
           }
         ]
       }
+    },
+    "audio": {
+      "type": "object",
+      "required": [
+        "version",
+        "clips"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "clips": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "assetId",
+              "volume",
+              "startSample",
+              "trimSample",
+              "durationSamples",
+              "fadeInSamples",
+              "fadeOutSamples"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,35}$"
+              },
+              "assetId": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              "volume": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "startSample": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 28800000
+              },
+              "trimSample": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2880000
+              },
+              "durationSamples": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2880000
+              },
+              "fadeInSamples": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2880000
+              },
+              "fadeOutSamples": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2880000
+              }
+            }
+          }
+        }
+      }
     }
   },
   "required": [

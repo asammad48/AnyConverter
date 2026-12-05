@@ -973,3 +973,5 @@
   outline: 2px solid #d1ec9c;
   outline-offset: 2px;
 }
+
+#cs-btn-cancel-export[hidden] { display: none; }

@@ -36,7 +36,6 @@ class RenderAdapter {
 
   cancel() {
     this.aborted = true;
-    this.isRendering = false;
   }
 }
 
@@ -681,7 +680,9 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
         if (globalSample >= clipStart && globalSample < clipEnd) {
           const clipSampleIdx = globalSample - clipStart;
           if (clipSampleIdx < pcm.length) {
-            const val = pcm[clipSampleIdx] * volume;
+            const fadeIn = clip.fadeInSamples ? Math.min(1,clipSampleIdx/clip.fadeInSamples) : 1;
+            const fadeOut = clip.fadeOutSamples ? Math.min(1,(clipDuration-1-clipSampleIdx)/clip.fadeOutSamples) : 1;
+            const val = pcm[clipSampleIdx] * volume * Math.min(fadeIn,fadeOut);
             left[s] += val;
             right[s] += val;
           }
