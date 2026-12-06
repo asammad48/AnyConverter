@@ -193,7 +193,7 @@
 
     templateRemix() {
       const container = make('div');
-      const panel = make('details',null,'cs-quick-create');
+      const panel = make('details',null,'cs-template-remix');
       panel.append(make('summary',this.t('Template Remix','Remezcla de plantillas','Tilpas en skabelon')));
       const templates = this.options(remixTemplates.map((template,index)=>[String(index),template.brief[this.language][0]]));
       const description = make('p');
@@ -692,6 +692,25 @@
       const duration = make('input',null,'cs-input');
       duration.type = 'number'; duration.min = '30'; duration.max = String(api.limits.frames); duration.value = shot.durationFrames;
       on(duration,'frames',this.t('Duration in frames','Duración en fotogramas','Varighed i billeder'),next=>{next.durationFrames=Number(duration.value);});
+      if (Object.hasOwn(payload.content,'caption')) {
+        for (const [key,label] of [
+          ['startFrame',this.t('Caption starts at frame','El subtítulo empieza en el fotograma','Undertekst starter ved billede')],
+          ['endFrame',this.t('Caption ends before frame','El subtítulo termina antes del fotograma','Undertekst slutter før billede')]
+        ]) {
+          const control = make('input',null,'cs-input');
+          control.type = 'number';
+          control.min = key==='startFrame'?'0':'1';
+          control.max = String(key==='startFrame'?shot.durationFrames-1:shot.durationFrames);
+          control.value = payload.captionWindow?.[key] ?? '';
+          on(control,`caption-${key}`,label,next=>{
+            const window = {...next.payload.captionWindow};
+            if (!control.value) delete window[key];
+            else window[key] = Number(control.value);
+            if (Object.keys(window).length) next.payload.captionWindow = {startFrame:0,endFrame:next.durationFrames,...window};
+            else delete next.payload.captionWindow;
+          });
+        }
+      }
       const chapter = make('input',null,'cs-input');
       chapter.dataset.chapter = '';
       chapter.maxLength = 96;
@@ -863,12 +882,12 @@
           'Usa un guion de 60 segundos o menos para el plan de Blender.',
           'Brug et storyboard på højst 60 sekunder til Blender-planen.'));
       }
-      const unsupported = recipe.shots.find(shot=>shot.transitionOut.overlap || Object.keys(shot.assetRefs).length);
+      const unsupported = recipe.shots.find(shot=>shot.transitionOut.overlap || Object.keys(shot.assetRefs).length || shot.payload.captionWindow);
       if (unsupported) {
         throw new Error(this.t(
-          `Shot ${unsupported.id}: the Blender typography stage supports cuts and built-in visuals.`,
-          `Toma ${unsupported.id}: el escenario tipográfico de Blender admite cortes y gráficos integrados.`,
-          `Scene ${unsupported.id}: typografiscenen i Blender understøtter klip og indbygget grafik.`));
+          `Shot ${unsupported.id}: the Blender typography stage supports cuts, full-shot captions and built-in visuals.`,
+          `Toma ${unsupported.id}: el escenario tipográfico de Blender admite cortes, subtítulos durante toda la toma y gráficos integrados.`,
+          `Scene ${unsupported.id}: typografiscenen i Blender understøtter klip, undertekster i hele scenen og indbygget grafik.`));
       }
       let startFrame = 0;
       const shots = recipe.shots.map(shot=>{

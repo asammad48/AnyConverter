@@ -993,7 +993,8 @@
   }
 }
 
-.cs-quick-create {
+.cs-quick-create,
+.cs-template-remix {
   margin-block: .75rem;
 }
 

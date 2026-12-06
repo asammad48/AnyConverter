@@ -176,3 +176,14 @@ test('chapter headings survive native exchange and require unique existing shot 
   input.chapters[1].shotId = 'missing-shot';
   assert.throws(()=>api.validate(input),{code:'INVALID_CHAPTER'});
 });
+
+test('shot-local caption windows use exclusive end frames and survive native exchange',()=>{
+  const input=recipe();
+  const first=input.shots[0];
+  first.payload.captionWindow={startFrame:30,endFrame:60};
+  const project=api.compile(input).project;
+  assert.deepEqual(project.shots[0].customData.captionWindow,{startFrame:30,endFrame:60});
+  assert.deepEqual(api.fromProject(project).shots[0].payload.captionWindow,first.payload.captionWindow);
+  first.payload.captionWindow.endFrame=first.durationFrames+1;
+  assert.throws(()=>api.validate(input),{code:'INVALID_CAPTION_WINDOW'});
+});

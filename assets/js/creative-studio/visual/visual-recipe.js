@@ -117,7 +117,7 @@
       }
       duration += shot.durationFrames - overlap;
       previousOverlap = overlap;
-      shape(payload,['content','styleId','diagram','chart','sceneActions'],['content'],path+'.payload',id);
+      shape(payload,['content','styleId','diagram','chart','sceneActions','captionWindow'],['content'],path+'.payload',id);
       if (payload.styleId !== undefined && !validStyle(payload.styleId)) fail('UNKNOWN_STYLE',path+'.payload.styleId','registered style',id);
       const entry = root.StudioShotRegistry.get(componentId);
       shape(payload.content,Object.keys(entry.defaults),Object.keys(entry.defaults),path+'.payload.content',id);
@@ -127,6 +127,14 @@
         }
       }
       if (!text(payload.content.title,120)) fail('INVALID_COPY',path+'.payload.content.title','nonempty title',id);
+      if (payload.captionWindow !== undefined) {
+        const window = payload.captionWindow;
+        shape(window,['startFrame','endFrame'],['startFrame','endFrame'],path+'.payload.captionWindow',id);
+        if (!has(entry.defaults,'caption') || !integer(window.startFrame,0,shot.durationFrames-1) ||
+            !integer(window.endFrame,window.startFrame+1,shot.durationFrames)) {
+          fail('INVALID_CAPTION_WINDOW',path+'.payload.captionWindow','caption range within the shot',id);
+        }
+      }
       const complex = ['diagram','chart','sceneActions'].filter(key => Object.hasOwn(payload,key));
       if (complex.length > 1 || (payload.diagram && componentId !== 'diagram') ||
           (payload.chart && componentId !== 'statistic') || (payload.sceneActions && componentId !== 'reveal')) {
@@ -264,6 +272,7 @@
         edges:nodes.slice(1).map((node,index) => ({id:`edge-${index+1}`,from:nodes[index].id,to:node.id,route:'auto'})) };
     }
     if (existing?.styleId) payload.styleId = existing.styleId;
+    if (existing?.captionWindow && has(content,'caption')) payload.captionWindow = copy(existing.captionWindow);
     return payload;
   }
 
@@ -431,7 +440,8 @@
       const gallery = root.StudioShotRegistry.create({ intent:componentId, content, aspect:value.aspect,durationFrames,
         direction:payload.styleId??value.styleId, diagram, chart, sceneActions, assets:bound });
       return {id,purpose,title:content.title,headline:content.title,subhead:content.caption||'',durationFrames,
-        artDirection:'shot-gallery',customData:{ gallery }};
+        artDirection:'shot-gallery',customData:{ gallery,
+          ...(payload.captionWindow ? {captionWindow:copy(payload.captionWindow)} : {}) }};
     });
     const audioClips=(value.audio?.clips || []).map(({id,...clip})=>{
       const asset=resources.get(clip.assetId);
@@ -475,6 +485,7 @@
       }
       const payload = { content:Object.fromEntries(gallery.children.filter(node=>node.type==='text').map(node=>[node.id,node.value])) };
       for (const key of ['diagram','chart','sceneActions']) if (gallery[key]) payload[key]=copy(gallery[key]);
+      if (shot.customData.captionWindow) payload.captionWindow = copy(shot.customData.captionWindow);
       if (gallery.direction && (gallery.direction!==recipe.styleId || original.payload.styleId !== undefined)) {
         payload.styleId = gallery.direction;
       }

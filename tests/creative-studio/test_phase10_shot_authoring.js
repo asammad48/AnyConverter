@@ -110,7 +110,7 @@ async function run() {
       assert.equal(await shots.count(),4);
       await button(remove,shots.nth(1)).click();
       assert.equal(await shots.count(),3);
-      const seconds = shots.first().locator('input[type=number]');
+      const seconds = shots.first().locator('[data-restore-focus$="-frames"]');
       await seconds.fill('29');
       await seconds.press('Tab');
       assert.match(await dialog.getByRole('status').textContent(),/INVALID_TIMING/);

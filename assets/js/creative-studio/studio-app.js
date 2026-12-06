@@ -1010,7 +1010,7 @@
       };
       for (const shot of this.project.shots) {
         if (!shot.subhead) continue;
-        const caption = shot.customData?.typography?.caption;
+        const caption = shot.customData?.typography?.caption ?? shot.customData?.captionWindow;
         const start = Math.max(0, caption?.startFrame || 0);
         const end = Math.min(shot.durationFrames, caption?.endFrame || shot.durationFrames);
         blocks(captionTrack, shot.subhead, shot.startFrame + start, Math.max(1, end - start));

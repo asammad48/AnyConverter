@@ -2867,7 +2867,16 @@
                 "editorial"
               ]
             },
-            "sceneActions": {
+            "captionWindow": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["startFrame", "endFrame"],
+          "properties": {
+            "startFrame": { "type": "integer", "minimum": 0 },
+            "endFrame": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "sceneActions": {
               "$ref": "#/$defs/sceneActions"
             }
           },
