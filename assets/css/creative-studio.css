@@ -992,3 +992,18 @@
     min-height: 44px;
   }
 }
+
+.cs-quick-create {
+  margin-block: .75rem;
+}
+
+.cs-quick-create fieldset {
+  border: 1px solid currentColor;
+  border-radius: .5rem;
+  margin: .75rem 0;
+  min-inline-size: 0;
+}
+
+.cs-quick-create [hidden] {
+  display: none;
+}

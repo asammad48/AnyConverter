@@ -137,10 +137,110 @@
       this.undoButton = this.button(this.t('Restore previous timeline','Restaurar línea de tiempo anterior','Gendan forrige tidslinje'),
         () => this.perform(() => this.undo()));
       footer.append(this.applyButton,this.undoButton);
-      this.dialog.append(header,make('p', this.t('Rule-based planning uses the facts you supply. Enter at least three lines.',
+      this.dialog.append(header,this.quickCreate(),make('p', this.t('Rule-based planning uses the facts you supply. Enter at least three lines.',
         'La planificación usa los datos que aportas. Escribe al menos tres líneas.',
         'Planlægningen bruger dine oplysninger. Skriv mindst tre linjer.')),this.form,this.status,this.draftActions,this.rail,this.grid,footer,transfer);
       document.body.append(this.dialog);
+    }
+
+    quickCreate() {
+      const panel = make('details',null,'cs-quick-create');
+      panel.append(make('summary',this.t('Quick Create','Creación rápida','Hurtig oprettelse')));
+      const form = make('form');
+      const steps = [];
+      const fields = {};
+      const step = title => {
+        const group = make('fieldset');
+        group.append(make('legend',title));
+        steps.push(group);
+        form.append(group);
+        return group;
+      };
+      const choice = (group,key,label,options,selected) => {
+        const field = this.options(options,selected);
+        fields[key] = field;
+        group.append(this.label(label,field));
+      };
+      const input = (group,key,label,limit) => {
+        const field = make('input',null,'cs-input');
+        field.required = true;
+        field.maxLength = limit;
+        fields[key] = field;
+        group.append(this.label(label,field));
+      };
+      const idea = step(this.t('What are you making?','¿Qué quieres crear?','Hvad vil du lave?'));
+      choice(idea,'intent',this.t('Kind of video','Tipo de vídeo','Type af video'),
+        Object.entries(domains).filter(([id])=>id !== 'auto').map(([id,names])=>[id,names[this.language]]),'education');
+      const format = step(this.t('Where will people watch?','¿Dónde se verá?','Hvor skal videoen ses?'));
+      choice(format,'aspect',this.t('Video shape','Forma del vídeo','Videoformat'),[
+        ['9:16',this.t('Vertical','Vertical','Lodret')],
+        ['16:9',this.t('Wide','Horizontal','Bred')],
+        ['1:1',this.t('Square','Cuadrado','Kvadratisk')]
+      ],'9:16');
+      choice(format,'seconds',this.t('Length','Duración','Længde'),[['20','20 s'],['30','30 s'],['45','45 s']],'30');
+      const message = step(this.t('What should people learn?','¿Qué quieres contar?','Hvad skal seerne lære?'));
+      input(message,'topic',this.t('Title','Título','Titel'),120);
+      input(message,'purpose',this.t('Main message','Mensaje principal','Hovedbudskab'),144);
+      const story = step(this.t('Add three points or actions','Añade tres ideas o acciones','Tilføj tre pointer eller handlinger'));
+      for (let i=1;i<=3;i++) {
+        input(story,`point${i}`,this.t(`Point ${i}`,`Idea ${i}`,`Punkt ${i}`),144);
+      }
+      const look = step(this.t('Choose a look and preview','Elige un estilo y revisa el resultado','Vælg et udtryk, og se resultatet'));
+      choice(look,'styleId',this.t('Look','Estilo','Udtryk'),
+        Object.entries(registry.directions).map(([id,direction])=>[id,direction.names[this.language]]),'product');
+
+      let active = 0;
+      const actions = make('div',null,'cs-storyboard-actions');
+      const back = this.button(this.t('Back','Atrás','Tilbage'),()=>show(active-1));
+      const next = make('input',null,'cs-btn');
+      next.type = 'submit';
+      next.value = this.t('Next','Siguiente','Næste');
+      actions.append(back,next);
+      form.append(actions);
+      form.noValidate = true;
+      const feedback = make('p');
+      feedback.setAttribute('role','status');
+      form.append(feedback);
+      const show = index => {
+        active = index;
+        steps.forEach((group,i)=>{ group.hidden = i !== active; });
+        back.hidden = active === 0;
+        next.value = active === steps.length-1 ?
+          this.t('Preview shots','Ver las tomas','Se scener') : this.t('Next','Siguiente','Næste');
+        steps[active].querySelector('input,select').focus();
+      };
+      form.addEventListener('submit',event=>{
+        event.preventDefault();
+        const inputs = [...steps[active].querySelectorAll('input')];
+        for (const field of inputs) {
+          field.value = field.value.trim();
+          if (!field.reportValidity()) return;
+        }
+        if (active < steps.length-1) {
+          show(active+1);
+          return;
+        }
+        feedback.textContent = '';
+        try {
+          const brief = Object.fromEntries(Object.entries(fields).map(([key,field])=>[key,field.value]));
+          const { point1,point2,point3,seconds,...rest } = brief;
+          this.stage(api.generate({ ...rest,seconds:Number(seconds),facts:[point1,point2,point3].join('\n'),
+            audience:this.t('General audience','Público general','Bredt publikum'),locale:this.locale }));
+          panel.open = false;
+          this.rail.querySelector('button')?.focus();
+        } catch {
+          feedback.textContent = this.t('Check your title and three points. Use plain text without links.',
+            'Revisa el título y las tres ideas. Usa texto sin enlaces.',
+            'Kontrollér titlen og de tre pointer. Brug tekst uden links.');
+        }
+      });
+      panel.append(form);
+      panel.addEventListener('toggle',()=>{ if (panel.open) show(active); });
+      steps.slice(1).forEach(group=>{ group.hidden = true; });
+      back.hidden = true;
+      const section = make('div');
+      section.append(panel);
+      return section;
     }
 
     t(...values) { return values[this.language]; }

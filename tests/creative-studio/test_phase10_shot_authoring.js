@@ -38,6 +38,44 @@ async function captureFrames(page, prefix) {
   }
 }
 
+async function testQuickCreate(page, route) {
+  const dialog = page.locator('#cs-storyboard');
+  if (!await dialog.isVisible()) await page.locator('#cs-storyboard-open').click();
+  const quick = dialog.locator('.cs-quick-create');
+  await quick.locator('summary').click();
+  const next = quick.locator('input[type=submit]');
+  await next.click();
+  await next.click();
+  const message = quick.locator('fieldset:visible input');
+  await next.click();
+  assert.equal(await message.first().evaluate(field=>field.validity.valueMissing),true);
+  await message.nth(0).fill('How sound travels');
+  await message.nth(1).fill('Vibrations travel through air');
+  await next.click();
+  const story = quick.locator('fieldset:visible input');
+  await story.nth(0).fill('A speaker cone moves');
+  await story.nth(1).fill('The air moves in waves');
+  await story.nth(2).fill('Your ear detects the vibrations');
+  await next.click();
+  await quick.locator('.cs-storyboard-actions button').click();
+  assert.equal(await story.nth(1).inputValue(),'The air moves in waves');
+  await next.click();
+  await next.click();
+  await dialog.locator('.cs-storyboard-shot').nth(5).waitFor();
+  const staged = JSON.parse(await dialog.locator(':scope > details textarea').first().inputValue());
+  assert.equal(staged.durationFrames,900);
+  assert.equal(staged.locale,route ? route.slice(0,-1) : 'en');
+  assert.equal(staged.aspect,'9:16');
+  assert.equal(staged.shots.length,6);
+  if (!route && output) {
+    await dialog.screenshot({path:path.join(output,'quick-create-storyboard.png')});
+    await dialog.getByRole('button',{name:'Replace timeline with storyboard',exact:true}).click();
+    await dialog.waitFor({state:'hidden'});
+    await save(page,page.locator('#cs-btn-save-project'),'quick-create.acstudio');
+    await save(page,page.locator('#cs-btn-export-video'),'quick-create.webm');
+  }
+}
+
 async function run() {
   const browser = await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
   try {
@@ -138,6 +176,9 @@ async function run() {
         assert.deepEqual(errors,[]);
       }
       console.log(`PASS ${route || 'en/'} ${width}px: add, author, drag, undo, redo, duplicate, delete, reject invalid duration`);
+      await testQuickCreate(page,route);
+      assert.deepEqual(errors,[]);
+      console.log(`PASS ${route || 'en/'} ${width}px: Quick Create, blank title, Back, six shots, 30 seconds`);
       await page.close();
     }
   } finally {

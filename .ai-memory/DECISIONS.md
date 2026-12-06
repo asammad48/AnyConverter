@@ -2290,3 +2290,5 @@ ChatGPT independently audits each phase and the final release. AGY verification 
 ## Visual quality Phase 10 storyboard checkpoint
 
 The storyboard draft uses the existing VisualRecipe validator and compiler for editable shot operations. Thumbnails and exports continue through the native frame evaluator. Draft history is bounded and remains local to the dialog. Reverse interchange validates the active native project before reopening a saved storyboard, and direct use of the native archive remains necessary for advanced properties VisualRecipe cannot represent.
+
+Quick Create stages a validated VisualRecipe through five localized steps. It uses the same storyboard draft history, native shot thumbnails, archive and export path as Guided Storyboard. The wizard does not apply edits to the timeline until the user chooses to replace it.
