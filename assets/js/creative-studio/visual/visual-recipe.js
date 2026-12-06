@@ -628,6 +628,6 @@
     return validate(recipe);
   }
 
-  root.StudioVisualRecipe = { sizes,fullSizes,capability,limits,intents:Object.keys(plans),parse,validate,generate,explain,compile,restoreAudio,wavSamples:bytes=>readWav(bytes).samples,wavPeaks,regenerate,changeComponent,fromProject };
+  root.StudioVisualRecipe = { sizes,fullSizes,capability,limits,intents:Object.keys(plans),parse,validate,generate,explain,compile,restoreAudio,wavSamples:bytes=>readWav(bytes).samples,wavPeaks,regenerate,changeComponent,fromProject,brandPalette };
   if (typeof module !== 'undefined') module.exports = root.StudioVisualRecipe;
 })(typeof window === 'undefined' ? globalThis : window);

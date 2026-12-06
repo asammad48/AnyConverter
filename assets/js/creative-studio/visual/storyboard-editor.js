@@ -329,6 +329,11 @@
       this.brandBackground.type = 'color';
       this.brandAccent = make('input');
       this.brandAccent.type = 'color';
+      this.brandContrast = make('output');
+      this.brandContrast.setAttribute('aria-label',this.t('Brand contrast','Contraste de marca','Brandkontrast'));
+      for (const input of [this.brandBackground,this.brandAccent]) {
+        input.addEventListener('input',()=>this.updateBrandContrast());
+      }
       this.brandLogo = this.options([]);
       this.brandFont = this.options([
         ['',this.t('Template font','Fuente de la plantilla','Skabelonens skrifttype')],
@@ -375,6 +380,7 @@
       this.brandPanel.append(
         this.label(this.t('Background colour','Color de fondo','Baggrundsfarve'),this.brandBackground),
         this.label(this.t('Accent colour','Color de acento','Accentfarve'),this.brandAccent),
+        this.brandContrast,
         this.label(this.t('Logo','Logotipo','Logo'),this.brandLogo),
         this.label(this.t('Heading font','Fuente de títulos','Skrifttype til overskrifter'),this.brandFont),
         this.label(this.t('I own publishing rights to this logo','Tengo los derechos de publicación de este logotipo',
@@ -396,6 +402,26 @@
       );
       container.append(this.brandPanel);
       return container;
+    }
+
+    updateBrandContrast() {
+      const background = this.brandBackground.value;
+      const accent = this.brandAccent.value;
+      const palette = api.brandPalette({background,accent});
+      const surfaces = [palette.background,palette.surface,palette.shade];
+      const contrast = root.StudioDesignTokens.contrast;
+      const format = new Intl.NumberFormat(this.locale,{maximumFractionDigits:2});
+      const ratio = color => format.format(Math.min(...surfaces.map(surface=>contrast(surface,color)))) + ':1';
+      const text = ratio(palette.ink);
+      const renderedAccent = ratio(palette.accent);
+      this.brandContrast.textContent = this.t(
+        `Minimum palette contrast. Text ${text}. Accent ${renderedAccent}.`,
+        `Contraste mínimo de la paleta. Texto ${text}. Acento ${renderedAccent}.`,
+        `Mindste kontrast i paletten. Tekst ${text}. Accent ${renderedAccent}.`);
+      if (palette.accent!==accent) this.brandContrast.append(' ' + this.t(
+        `Studio renders the accent as ${palette.accent} to improve contrast.`,
+        `Studio muestra el acento como ${palette.accent} para mejorar el contraste.`,
+        `Studio viser accentfarven som ${palette.accent} for at øge kontrasten.`));
     }
 
     downloadBrandKit() {
@@ -1210,6 +1236,7 @@
         this.brandBackground.value = palette.background;
         this.brandAccent.value = palette.accent;
         this.brandFont.value = this.recipe.brand?.font ?? '';
+        this.updateBrandContrast();
       }
       this.formatChooser.disabled = !this.recipe;
       this.resolutionChooser.disabled = !this.recipe;

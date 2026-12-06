@@ -2306,3 +2306,5 @@ Use the export mixer for bounded local audition. Keep caption sidecar timing tie
 Blender plans use version 4 only for a nonzero prop pitch. Older plans retain their default orientation and validation.
 
 - Creative Studio custom obstruction margins are editor overlays. Storyboard pacing flags uncovered runs of at least three seconds using authored caption windows and narration placement. The diagnostic measures timeline coverage.
+
+- The brand contrast readout uses the same computed palette as the renderer. Studio displays an adjusted accent when needed and preserves the authored swatch in portable brand kits.

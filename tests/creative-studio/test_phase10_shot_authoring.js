@@ -309,6 +309,16 @@ async function testBrandTransfer(browser, page) {
   const source = page.locator('#cs-storyboard');
   const brandPanel = source.locator('details').filter({has:page.getByText('Brand colours',{exact:true})});
   if (await brandPanel.getAttribute('open')===null) await brandPanel.locator('summary').click();
+  const contrast = brandPanel.getByRole('status',{name:'Brand contrast'});
+  for (const shade of ['#111111','#eeeeee']) {
+    await brandPanel.getByLabel('Background colour').fill(shade);
+    await brandPanel.getByLabel('Accent colour').fill(shade);
+    const readout = await contrast.textContent();
+    assert.match(readout,/renders the accent as #[0-9a-f]{6}/);
+    const reported = [...readout.matchAll(/([\d.]+):1/g)].map(match=>Number(match[1]));
+    assert.equal(reported.length,2);
+    assert.ok(reported.every(ratio=>ratio>=4.5));
+  }
   await brandPanel.getByLabel('I own publishing rights to this logo').check();
   const png = await page.evaluate(()=>{
     const canvas = document.createElement('canvas');
@@ -390,14 +400,14 @@ async function testAudioReplacement(page) {
   await transfer.getByRole('spinbutton',{name:'Fade in (seconds)',exact:true}).fill('0.1');
   await transfer.getByRole('button',{name:'Add audio clip',exact:true}).click();
   await transfer.getByRole('button',{name:'Check mix peaks',exact:true}).click();
-  assert.match(await dialog.getByRole('status').textContent(),/Mix peak 14\.6%/);
+  assert.match(await dialog.getByRole('status',{name:'',exact:true}).textContent(),/Mix peak 14\.6%/);
   await input.setInputFiles({name:'overload.wav',mimeType:'audio/wav',buffer:wav(48000,440,30000)});
   await asset.selectOption({label:'overload.wav'});
   const add = transfer.getByRole('button',{name:'Add audio clip',exact:true});
   await add.click();
   await add.click();
   await transfer.getByRole('button',{name:'Check mix peaks',exact:true}).click();
-  assert.match(await dialog.getByRole('status').textContent(),/Lower overlapping clip volumes to avoid clipping/);
+  assert.match(await dialog.getByRole('status',{name:'',exact:true}).textContent(),/Lower overlapping clip volumes to avoid clipping/);
   const remove = transfer.getByRole('button',{name:'Remove audio clip',exact:true});
   await remove.last().click();
   await remove.last().click();
@@ -411,7 +421,7 @@ async function testAudioReplacement(page) {
   const replace = transfer.getByRole('button',{name:'Replace audio source',exact:true});
   await source.selectOption({label:'short.wav'});
   await replace.click();
-  assert.match(await dialog.getByRole('status').textContent(),/exceeds the audio file/);
+  assert.match(await dialog.getByRole('status',{name:'',exact:true}).textContent(),/exceeds the audio file/);
   assert.deepEqual(JSON.parse(await json.inputValue()),original);
   await source.selectOption({label:'replacement.wav'});
   await replace.click();
@@ -428,7 +438,7 @@ async function testAudioReplacement(page) {
   assert.equal(await startTime.inputValue(),'1');
   await startTime.fill('12');
   await saveEdit.click();
-  assert.match(await dialog.getByRole('status').textContent(),/INVALID_BEAT_LINK/);
+  assert.match(await dialog.getByRole('status',{name:'',exact:true}).textContent(),/INVALID_BEAT_LINK/);
   assert.deepEqual(JSON.parse(await json.inputValue()),revised);
   await transfer.getByRole('button',{name:'Cancel audio edits',exact:true}).click();
   assert.deepEqual(JSON.parse(await json.inputValue()),revised);
@@ -536,7 +546,7 @@ async function run() {
       const seconds = shots.first().locator('[data-restore-focus$="-frames"]');
       await seconds.fill('29');
       await seconds.press('Tab');
-      assert.match(await dialog.getByRole('status').textContent(),/INVALID_TIMING/);
+      assert.match(await dialog.getByRole('status',{name:'',exact:true}).textContent(),/INVALID_TIMING/);
       assert.equal(await shots.count(),3);
       await button(undo).click();
       assert.equal(await shots.count(),4);
@@ -566,7 +576,7 @@ async function run() {
         const staged = await json.inputValue();
         await json.fill('{');
         await button('Validate and stage JSON').click();
-        assert.match(await dialog.getByRole('status').textContent(),/INVALID_JSON/);
+        assert.match(await dialog.getByRole('status',{name:'',exact:true}).textContent(),/INVALID_JSON/);
         assert.deepEqual(await shots.evaluateAll(items=>items.map(item=>item.dataset.shot)),ids);
         await json.fill(staged);
         await save(page,button('Download recipe'),'three-shots.visualrecipe.json');
