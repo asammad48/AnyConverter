@@ -316,6 +316,11 @@ async function testBrandTransfer(browser, page) {
   await brandPanel.getByLabel('Logo',{exact:true}).locator('option').nth(1).waitFor({state:'attached'});
   await brandPanel.getByLabel('Heading font').selectOption('serif');
   await brandPanel.getByRole('button',{name:'Apply brand colours'}).click();
+  const [kit] = await Promise.all([
+    page.waitForEvent('download'),brandPanel.getByRole('button',{name:'Download brand kit',exact:true}).click()
+  ]);
+  assert.equal(kit.suggestedFilename(),'brand-kit.acbrand');
+  if (output) await kit.saveAs(path.join(output,'brand-kit.acbrand'));
   await source.getByRole('button',{name:'Replace timeline with storyboard',exact:true}).click();
   await source.waitFor({state:'hidden'});
   const expected = await page.evaluate(()=>app.project.visualRecipe.original.brand);
@@ -334,10 +339,16 @@ async function testBrandTransfer(browser, page) {
     await dialog.getByRole('button',{name:'Add shot',exact:true}).click();
     const panel = dialog.locator('details').filter({has:target.getByText('Brand colours',{exact:true})});
     await panel.locator('summary').click();
-    await panel.getByLabel('Import brand from .acstudio').setInputFiles({
+    await panel.getByLabel('Import brand kit or project').setInputFiles({
       name:'brand-source.acstudio',mimeType:'application/zip',buffer:await fs.readFile(await download.path())
     });
     await panel.getByLabel('Logo',{exact:true}).locator('option').nth(1).waitFor({state:'attached'});
+    await panel.getByRole('button',{name:'Use template colours',exact:true}).click();
+    await panel.getByLabel('Import brand kit or project').setInputFiles({
+      name:'brand-kit.acbrand',mimeType:'application/zip',buffer:await fs.readFile(await kit.path())
+    });
+    await target.waitForFunction(brand=>app.storyboardEditor.recipe.brand?.logoAssetId===brand.logoAssetId,expected);
+
     await dialog.getByRole('button',{name:'Replace timeline with storyboard',exact:true}).click();
     await dialog.waitFor({state:'hidden'});
     const reopened = await target.evaluate(()=>({
@@ -350,7 +361,7 @@ async function testBrandTransfer(browser, page) {
   } finally {
     await context.close();
   }
-  console.log('PASS brand, font and licensed PNG transfer into a different draft in a fresh offline session');
+  console.log('PASS brand kit and project transfer of font and licensed PNG into a fresh offline draft');
 }
 
 async function testAudioReplacement(page) {

@@ -284,12 +284,14 @@
         cancel.className = 'cs-btn';
         cancel.hidden = true;
         cancel.textContent = t({en:'Cancel export',es:'Cancelar exportación',da:'Annuller eksport'});
-        this.dom.btnExportVideo.after(cancel);
+        this.dom.exportStatus = document.createElement('span');
+        this.dom.exportStatus.setAttribute('role','status');
+        this.dom.btnExportVideo.after(cancel,this.dom.exportStatus);
         cancel.addEventListener('click', () => {
           if (this.renderAdapter.isRendering) {
             this.renderAdapter.cancel();
             cancel.disabled = true;
-            if (this.dom.exportProgressText) this.dom.exportProgressText.textContent = t({
+            if (this.dom.exportStatus) this.dom.exportStatus.textContent = t({
               en:'Cancelling export…',es:'Cancelando exportación…',da:'Annullerer eksport…'
             });
           }
@@ -1474,6 +1476,7 @@
     async exportVideo(options = {}) {
       if (this.exportInProgress) return { success:false,busy:true };
       this.exportInProgress = true;
+      if (this.dom.exportStatus) this.dom.exportStatus.textContent = '';
       try {
         if (this.dom.titleInput) {
           this.project.title = this.dom.titleInput.value;
@@ -1637,7 +1640,7 @@
         });
         if (res?.aborted) {
           if (this.dom.exportProgressBar) this.dom.exportProgressBar.style.width = '0%';
-          if (this.dom.exportProgressText) this.dom.exportProgressText.textContent = t({
+          if (this.dom.exportStatus) this.dom.exportStatus.textContent = t({
             en:'Export cancelled. You can export again.',
             es:'Exportación cancelada. Puedes volver a exportar.',
             da:'Eksport annulleret. Du kan eksportere igen.'

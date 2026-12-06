@@ -347,7 +347,7 @@
       }));
       const brandProject = make('input');
       brandProject.type = 'file';
-      brandProject.accept = '.acstudio';
+      brandProject.accept = '.acstudio,.acbrand';
       brandProject.addEventListener('change',()=>this.perform(async()=>{
         const selected = brandProject.files[0];
         brandProject.value = '';
@@ -361,7 +361,9 @@
         this.label(this.t('I own publishing rights to this logo','Tengo los derechos de publicación de este logotipo',
           'Jeg har udgivelsesrettighederne til dette logo'),rights),
         this.label(this.t('Upload PNG logo','Subir logotipo PNG','Upload PNG-logo'),file),
-        this.label(this.t('Import brand from .acstudio','Importar marca de .acstudio','Importér brand fra .acstudio'),brandProject),
+        this.label(this.t('Import brand kit or project','Importar kit de marca o proyecto','Importér brandpakke eller projekt'),brandProject),
+        this.button(this.t('Download brand kit','Descargar kit de marca','Download brandpakke'),
+          ()=>this.perform(()=>this.downloadBrandKit())),
         this.button(this.t('Apply brand colours','Aplicar colores de marca','Anvend brandfarver'),()=>this.perform(()=>{
           const logoAssetId = this.brandLogo.value;
           const font = this.brandFont.value;
@@ -377,6 +379,26 @@
       return container;
     }
 
+    downloadBrandKit() {
+      const brand = this.recipe?.brand;
+      if (!brand) throw new Error(this.t('Apply a brand before downloading the kit.',
+        'Aplica una marca antes de descargar el kit.','Anvend et brand, før du downloader pakken.'));
+      const id = brand.logoAssetId;
+      const asset = id ? this.resources().get(id) : undefined;
+      const bytes = id ? this.logoResources.get(id)?.bytes ?? this.app.assetBlobs.get(id) : undefined;
+      if (id && (asset?.mimeType!=='image/png' || !bytes || root.StudioAssetRegistry.rightsStatus(asset.rights)!=='recorded')) {
+        throw new Error(this.t('The brand needs its embedded PNG logo and recorded rights.',
+          'La marca requiere el logotipo PNG incorporado y sus derechos registrados.',
+          'Brandet kræver sit indlejrede PNG-logo og registrerede rettigheder.'));
+      }
+      const kit = {brandKitVersion:1,brand,projectId:crypto.randomUUID(),revisionId:crypto.randomUUID(),
+        title:'AnyConverter Brand Kit',kind:'brand-kit',assets:asset ? [asset] : []};
+      const archive = this.app.archive.package(kit,id ? new Map([[id,bytes]]) : new Map());
+      const url = URL.createObjectURL(new Blob([archive],{type:'application/zip'}));
+      this.app.downloadFile(url,'brand-kit.acbrand');
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }
+
     async importProjectBrand(file) {
       const draft = this.recipe;
       if (!draft) return;
@@ -385,7 +407,7 @@
           'Projektet overskrider arkivets størrelsesgrænse.'));
       }
       const {project,assets} = this.app.archive.unpackage(new Uint8Array(await file.arrayBuffer()));
-      const brand = project.visualRecipe?.original?.brand;
+      const brand = project.brandKitVersion===1 ? project.brand : project.visualRecipe?.original?.brand;
       if (!brand) throw new Error(this.t('This project has no saved brand.','Este proyecto no tiene una marca guardada.','Projektet har intet gemt brand.'));
       const next = {...draft,brand};
       api.validate(next);
