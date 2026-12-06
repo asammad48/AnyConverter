@@ -131,5 +131,12 @@
     "acceptance": "pending independent review",
     "verifiedManifestEntries": 304,
     "inheritedObligations": 15
+  },
+  "phase10To17FollowUp": {
+    "implementation": "331be85cc5da262788a7476c7508c4f7ccd75845",
+    "base": "b2fd0396ad8db11367c02057373f0eed0b10e73f",
+    "status": "Partial engineering checkpoint; independent review pending",
+    "verification": "create_studio/VERIFICATION.md",
+    "remainingWork": "create_studio/REMAINING_WORK.md"
   }
 }

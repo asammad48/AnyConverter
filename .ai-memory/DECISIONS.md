@@ -2292,3 +2292,8 @@ ChatGPT independently audits each phase and the final release. AGY verification 
 The storyboard draft uses the existing VisualRecipe validator and compiler for editable shot operations. Thumbnails and exports continue through the native frame evaluator. Draft history is bounded and remains local to the dialog. Reverse interchange validates the active native project before reopening a saved storyboard, and direct use of the native archive remains necessary for advanced properties VisualRecipe cannot represent.
 
 Quick Create stages a validated VisualRecipe through five localized steps. It uses the same storyboard draft history, native shot thumbnails, archive and export path as Guided Storyboard. The wizard does not apply edits to the timeline until the user chooses to replace it.
+
+
+## 2026-12-06 · Storyboard follow-up
+
+Keep high-resolution output an explicit choice in VisualRecipe. Existing recipes continue to use their original dimensions. Both choices compile into the project canvas used by the shared preview and export renderer, and the Blender bridge carries the chosen dimensions. Platform guide presets are approximate editor overlays. Storyboard cuts preserve the scheduled duration and caption timing, with a new native entrance in the second shot. A WAV source swap retains the clip identity and validates the existing source range before staging.
