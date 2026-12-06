@@ -36,6 +36,31 @@
       ['A seedling journal','Follow an example seedling through three days','Home gardeners','Day 1: Sow the seed','Day 7: The shoot appears','Day 14: The first true leaves unfold'],
       ['Diario de una plántula','Sigue una plántula de ejemplo en tres días clave','Jardineros aficionados','Día 1: Siembra la semilla','Día 7: Aparece el brote','Día 14: Se abren las primeras hojas verdaderas'],
       ['En kimplantes dagbog','Følg en kimplante på tre udvalgte dage','Haveejere','Dag 1: Så frøet','Dag 7: Spiringen bliver synlig','Dag 14: De første rigtige blade folder sig ud']
+    ]},
+    { intent:'launch',aspect:'16:9',styleId:'product',brief:[
+      ['A cleaner file workflow','Show how to save an editable copy','People sharing reports','Choose a source file','Choose a format the recipient can open','Review the result before sharing'],
+      ['Un flujo de archivos más claro','Muestra cómo guardar una copia editable','Personas que comparten informes','Elige un archivo de origen','Elige un formato que pueda abrir el destinatario','Revisa el resultado antes de compartir'],
+      ['En enklere arbejdsgang for filer','Vis, hvordan man gemmer en redigerbar kopi','Personer der deler rapporter','Vælg en kildefil','Vælg et format modtageren kan åbne','Kontrollér resultatet inden deling']
+    ]},
+    { intent:'operations',aspect:'16:9',styleId:'corporate',brief:[
+      ['A library hold moves to pickup','Trace a requested item from the shelf to the desk','Library volunteers','Shelf -> Collection cart','Collection cart -> Hold shelf','Hold shelf -> Pickup desk'],
+      ['De la estantería al mostrador','Sigue el recorrido de un libro reservado','Voluntarios de biblioteca','Estantería -> Carro','Carro -> Estante de reservas','Estante de reservas -> Mostrador'],
+      ['Fra boghylde til afhentning','Følg en reserveret bog fra hylden til skranken','Biblioteksfrivillige','Boghylde -> Bogvogn','Bogvogn -> Reservationshylde','Reservationshylde -> Skranke']
+    ]},
+    { intent:'technology',aspect:'16:9',styleId:'explain',seed:1,brief:[
+      ['A signal reaches a display','Trace an example path from touch to display','New technology learners','Touch sensor -> Controller','Controller -> Application','Application -> Display'],
+      ['Una señal llega a la pantalla','Sigue una ruta de ejemplo desde el toque hasta la pantalla','Estudiantes de tecnología','Sensor táctil -> Controlador','Controlador -> Aplicación','Aplicación -> Pantalla'],
+      ['Et signal når skærmen','Følg et signal fra berøring til skærm','Teknologielever','Berøringssensor -> Styring','Styring -> Program','Program -> Skærm']
+    ]},
+    { intent:'launch',aspect:'9:16',styleId:'playful',seed:2,brief:[
+      ['A field-notes pouch','Pack essential items for a short walk','City walkers','Take a notebook and pencil','Leave space for an observation','Record the place, date and detail'],
+      ['Estuche para notas de campo','Prepara lo esencial para un paseo corto','Personas que pasean por la ciudad','Lleva un cuaderno y un lápiz','Deja espacio para una observación','Anota el lugar, la fecha y el detalle'],
+      ['En taske til feltnoter','Pak det vigtigste til en kort gåtur','Byvandrere','Tag en notesbog og en blyant med','Gør plads til en observation','Notér sted, dato og detalje']
+    ]},
+    { intent:'history',aspect:'16:9',styleId:'cinematic',seed:1,brief:[
+      ['The evening lantern','Tell a short story about returning a lost lantern','Short-film viewers','A keeper notices an empty hook','A warm light appears beyond the gate','A neighbour returns the borrowed lantern'],
+      ['El farol de la tarde','Cuenta la devolución de un farol perdido','Público de cortometrajes','El guardián ve un gancho vacío','Se ve una luz cálida al otro lado del portón','Un vecino devuelve el farol prestado'],
+      ['Aftenlanternen','Fortæl en kort historie om en forsvundet lanterne','Kortfilmseere','Passeren ser en tom krog','Et varmt lys dukker op bag porten','En nabo kommer tilbage med den lånte lanterne']
     ]}
   ];
   const make = (tag,value,style) => {
@@ -63,7 +88,10 @@
       const heading = make('h2',this.launcher.textContent);
       heading.id = 'cs-storyboard-heading';
       header.append(heading,this.button(this.t('Close','Cerrar','Luk'),() => this.dialog.close()));
-      this.dialog.addEventListener('close',() => this.launcher.focus());
+      this.dialog.addEventListener('close',() => {
+        (this.returnFocus ?? this.launcher).focus();
+        this.returnFocus = null;
+      });
       this.form = make('form',null,'cs-storyboard-brief');
       this.fields = {};
       this.input('topic',this.t('Topic or product','Tema o producto','Emne eller produkt'),120);
@@ -129,26 +157,18 @@
       this.json.rows = 9;
       this.json.maxLength = api.limits.bytes;
       transfer.append(this.label(this.t('Recipe JSON','JSON de la receta','Opskriftens JSON'),this.json));
-      const promptDetails = make('details');
-      promptDetails.append(make('summary',this.t('Preview the design prompt','Ver las instrucciones de diseño','Se designprompten')));
       this.designPrompt = this.buildPrompt();
-      promptDetails.append(make('pre',this.designPrompt,'cs-storyboard-prompt'));
-      transfer.append(promptDetails);
       const tools = make('div',null,'cs-storyboard-actions');
       tools.append(
+        this.button(this.t('Check recipe','Comprobar receta','Kontrollér opskrift'),
+          () => this.perform(() => this.checkRecipe(this.json.value))),
         this.button(this.t('Validate and stage JSON','Validar y preparar JSON','Validér og klargør JSON'),
           () => this.perform(() => this.stage(api.parse(this.json.value)))),
         this.button(this.t('Load current timeline','Cargar línea de tiempo actual','Indlæs aktuel tidslinje'),
           () => this.perform(() => this.stage(api.fromProject(this.app.project)))),
         this.button(this.t('Download recipe','Descargar receta','Download opskrift'),() => this.perform(() => this.download())),
         this.button(this.t('Download Blender shot plan','Descargar plan para Blender','Download sceneplan til Blender'),
-          () => this.perform(() => this.downloadBlenderPlan())),
-        this.button(this.t('Copy design prompt','Copiar instrucciones de diseño','Kopiér designprompt'),
-          () => this.perform(async () => this.copyPrompt())),
-        this.button(this.t('Copy validation report','Copiar informe de validación','Kopiér valideringsrapport'),
-          () => this.perform(async () => {
-            if (this.error) await navigator.clipboard.writeText(this.error.message);
-          }))
+          () => this.perform(() => this.downloadBlenderPlan()))
       );
       const rights = make('input');
       rights.type = 'checkbox';
@@ -179,16 +199,113 @@
         'Jeg ejer rettighederne til den valgte lyd'),rights),
       this.label(this.t('Local 48 kHz PCM WAV','WAV PCM local de 48 kHz','Lokal 48 kHz PCM-WAV'),wav),tools);
       transfer.append(this.audioEditor());
+      this.blenderCamera = this.options([
+        ['static',this.t('Static camera','Cámara fija','Fast kamera')],
+        ['push',this.t('Slow camera push','Acercamiento lento','Langsom indkørsel')]
+      ]);
+      transfer.append(this.label(this.t('Blender camera movement','Movimiento de cámara en Blender','Kamerabevægelse i Blender'),this.blenderCamera));
       const footer = make('div',null,'cs-storyboard-actions');
       this.applyButton = this.button(this.t('Replace timeline with storyboard','Sustituir línea de tiempo','Erstat tidslinje med storyboard'),
         () => this.perform(async () => this.apply()));
       this.undoButton = this.button(this.t('Restore previous timeline','Restaurar línea de tiempo anterior','Gendan forrige tidslinje'),
         () => this.perform(() => this.undo()));
       footer.append(this.applyButton,this.undoButton);
-      this.dialog.append(header,this.quickCreate(),this.templateRemix(),make('p', this.t('Rule-based planning uses the facts you supply. Enter at least three lines.',
+      const quick = this.quickCreate();
+      const remix = this.templateRemix();
+      const assisted = this.assistedDesign();
+      const modeBar = make('nav',null,'cs-storyboard-actions');
+      modeBar.setAttribute('aria-label',this.t('Creation workflow','Flujo de creación','Oprettelsesforløb'));
+      const jump = (name,container) => this.button(name,()=>{
+        const disclosure = container.matches('details') ? container : container.querySelector('details');
+        if (disclosure) {
+          disclosure.open = true;
+          disclosure.querySelector('summary').focus();
+        } else container.querySelector('input').focus();
+      });
+      modeBar.append(
+        jump(this.t('Quick Create','Creación rápida','Hurtig oprettelse'),quick),
+        jump(this.t('Guided Storyboard','Guion guiado','Guidet storyboard'),this.form),
+        jump(this.t('Template Remix','Remezcla de plantillas','Tilpas en skabelon'),remix),
+        jump(this.t('AI Copy/Paste','Copiar y pegar con IA','Kopiér og indsæt med AI'),assisted),
+        this.button(this.t('Advanced Visual Editor','Editor visual avanzado','Avanceret visuel editor'),()=>{
+          this.returnFocus = this.app.dom.modeSelect;
+          this.dialog.close();
+        }),
+        jump(this.t('Developer JSON','JSON para desarrolladores','JSON for udviklere'),transfer)
+      );
+      this.dialog.append(header,modeBar,quick,remix,this.brandEditor(),make('p', this.t('Rule-based planning uses the facts you supply. Enter at least three lines.',
         'La planificación usa los datos que aportas. Escribe al menos tres líneas.',
-        'Planlægningen bruger dine oplysninger. Skriv mindst tre linjer.')),this.form,this.status,this.draftActions,comparisonPanel,this.rail,this.chapters,this.pacing,this.grid,footer,transfer);
+        'Planlægningen bruger dine oplysninger. Skriv mindst tre linjer.')),this.form,this.status,this.draftActions,comparisonPanel,
+        this.rail,this.chapters,this.pacing,this.grid,footer,assisted,transfer);
       document.body.append(this.dialog);
+    }
+
+    brandEditor() {
+      const container = make('div');
+      this.brandPanel = make('details');
+      this.brandPanel.append(make('summary',this.t('Brand colours','Colores de marca','Brandfarver')));
+      this.brandBackground = make('input');
+      this.brandBackground.type = 'color';
+      this.brandAccent = make('input');
+      this.brandAccent.type = 'color';
+      this.brandPanel.append(
+        this.label(this.t('Background colour','Color de fondo','Baggrundsfarve'),this.brandBackground),
+        this.label(this.t('Accent colour','Color de acento','Accentfarve'),this.brandAccent),
+        this.button(this.t('Apply brand colours','Aplicar colores de marca','Anvend brandfarver'),()=>this.perform(()=>{
+          this.stage({...this.recipe,brand:{background:this.brandBackground.value,accent:this.brandAccent.value}});
+        })),
+        this.button(this.t('Use template colours','Usar colores de la plantilla','Brug skabelonfarver'),()=>this.perform(()=>{
+          const {brand,...original} = this.recipe;
+          if (brand) this.stage(original);
+        }))
+      );
+      container.append(this.brandPanel);
+      return container;
+    }
+
+    assistedDesign() {
+      const container = make('div');
+      const panel = make('details');
+      panel.append(make('summary',this.t('AI-assisted design','Diseño asistido por IA','AI-assisteret design')));
+      const promptDetails = make('details');
+      promptDetails.append(make('summary',this.t('Preview the design prompt','Ver las instrucciones de diseño','Se designprompten')),
+        make('pre',this.designPrompt,'cs-storyboard-prompt'));
+      const reply = make('textarea',null,'cs-input');
+      reply.rows = 8;
+      reply.spellcheck = false;
+      const actions = make('div',null,'cs-storyboard-actions');
+      actions.append(
+        this.button(this.t('Copy design prompt','Copiar instrucciones de diseño','Kopiér designprompt'),
+          () => this.perform(() => this.copyPrompt())),
+        this.button(this.t('Check pasted design','Comprobar diseño pegado','Kontrollér indsat design'),
+          () => this.perform(() => this.checkRecipe(reply.value))),
+        this.button(this.t('Preview pasted design','Ver diseño pegado','Se indsat design'),
+          () => this.perform(()=>{
+            this.stage(api.parse(reply.value));
+            panel.open = false;
+            this.rail.querySelector('button')?.focus();
+          })),
+        this.button(this.t('Copy validation report','Copiar informe de validación','Kopiér valideringsrapport'),()=>{
+          const message = this.error?.message;
+          if (message) this.perform(() => navigator.clipboard.writeText(message));
+        })
+      );
+      panel.append(promptDetails,this.label(this.t('Paste a design from your own AI chat','Pega un diseño de tu propio chat de IA',
+        'Indsæt et design fra din egen AI-chat'),reply),actions);
+      container.append(panel);
+      return container;
+    }
+
+    checkRecipe(source) {
+      const candidate = api.parse(source);
+      const { warnings } = api.compile(candidate,this.resources());
+      const previous = new Map((this.recipe?.shots ?? []).map(shot=>[shot.id,JSON.stringify(shot)]));
+      const changed = candidate.shots.filter(shot=>previous.get(shot.id)!==JSON.stringify(shot)).length;
+      const removed = [...previous.keys()].filter(id=>!candidate.shots.some(shot=>shot.id===id)).length;
+      this.status.textContent = this.t(
+        `Recipe compiled. ${changed} new or changed shots, ${removed} removed, ${warnings.length} to review.`,
+        `Receta compilada. ${changed} tomas nuevas o cambiadas, ${removed} eliminadas, ${warnings.length} por revisar.`,
+        `Opskriften er kompileret. ${changed} nye eller ændrede scener, ${removed} fjernet, ${warnings.length} til gennemsyn.`);
     }
 
     templateRemix() {
@@ -205,9 +322,9 @@
       show();
       panel.append(this.label(this.t('Template','Plantilla','Skabelon'),templates),description,
         this.button(this.t('Preview editable template','Ver plantilla editable','Se redigerbar skabelon'),()=>this.perform(()=>{
-          const { intent,aspect,styleId,brief } = remixTemplates[Number(templates.value)];
+          const { intent,aspect,styleId,seed,brief } = remixTemplates[Number(templates.value)];
           const [topic,purpose,audience,...facts] = brief[this.language];
-          this.stage(api.generate({topic,purpose,audience,facts:facts.join('\n'),intent,aspect,styleId,seconds:30,locale:this.locale}));
+          this.stage(api.generate({topic,purpose,audience,facts:facts.join('\n'),intent,aspect,styleId,seed,seconds:30,locale:this.locale}));
           panel.open = false;
           this.rail.querySelector('button')?.focus();
         })));
@@ -273,7 +390,10 @@
         const end = number.format((clip.startSample+clip.durationSamples)/48000);
         const row = make('li',`${asset?.originalFileName || clip.assetId} · ${start}–${end} s · ${number.format(clip.volume*100)}% `);
         row.append(this.button(this.t('Remove audio clip','Quitar clip de audio','Fjern lydklip'),()=>this.perform(()=>{
-          this.stage({...this.recipe,audio:{version:1,clips:clips.filter(item=>item.id!==clip.id)}});
+          const next = structuredClone(this.recipe);
+          next.audio.clips = clips.filter(item=>item.id!==clip.id);
+          for (const shot of next.shots) if (shot.payload.beatClipId===clip.id) delete shot.payload.beatClipId;
+          this.stage(next);
         })));
         return row;
       }));
@@ -460,18 +580,19 @@
       });
     }
     stage(value, editedIndex) {
-      const checked = api.validate(value);
+      // Compile before mutating the draft so missing resources cannot partially apply.
+      const { project,warnings } = api.compile(value,this.resources());
       this.draftUndo.push(this.recipe);
       if (this.draftUndo.length > 50) this.draftUndo.shift();
       this.draftRedo.length = 0;
-      this.showDraft(checked, editedIndex);
+      this.showDraft(project.visualRecipe.original,editedIndex,warnings);
     }
 
-    showDraft(recipe, editedIndex) {
+    showDraft(recipe,editedIndex,warnings) {
       this.recipe = recipe;
       this.json.value = recipe ? JSON.stringify(recipe,null,2) : '';
       if (editedIndex === undefined) {
-        this.render();
+        this.render(warnings);
       } else {
         const canvas = this.grid.children[editedIndex]?.querySelector('canvas');
         const title = recipe.shots[editedIndex].payload.content.title;
@@ -567,6 +688,8 @@
       const one = { ...recipe,durationFrames:shot.durationFrames,shots:[{...shot,transitionOut:{type:'cut',overlap:0}}] };
       delete one.audio;
       delete one.chapters;
+      one.shots[0].payload = {...one.shots[0].payload};
+      delete one.shots[0].payload.beatClipId;
       const { project } = api.compile(one,this.resources());
       const frame = Math.floor(shot.durationFrames*.75);
       const paint = () => root.CreativeDirector.renderFrame(canvas.getContext('2d'),project,frame,shot.durationFrames,canvas.width,canvas.height,
@@ -586,7 +709,7 @@
       }).catch(()=>{});
 
     }
-    render() {
+    render(checkedWarnings) {
       const focused = document.activeElement?.dataset.restoreFocus;
       this.rail.replaceChildren();
       this.grid.replaceChildren();
@@ -594,6 +717,12 @@
       this.pacing.textContent = '';
       this.updateDraftActions();
       this.refreshAudioEditor();
+      this.brandPanel.hidden = !this.recipe;
+      if (this.recipe) {
+        const palette = this.recipe.brand ?? registry.directionPalette(this.recipe.styleId);
+        this.brandBackground.value = palette.background;
+        this.brandAccent.value = palette.accent;
+      }
       this.formatChooser.disabled = !this.recipe;
       this.formatComparison.hidden = !this.recipe;
       this.storyboardLook.disabled = !this.recipe;
@@ -606,7 +735,7 @@
       this.applyButton.disabled = !this.recipe || Boolean(this.busy);
       this.undoButton.disabled = !this.previous || this.app.project !== this.applied;
       if (!this.recipe) return;
-      const { warnings } = api.compile(this.recipe,this.resources());
+      const warnings = checkedWarnings ?? api.compile(this.recipe,this.resources()).warnings;
       const chapters = new Map((this.recipe.chapters ?? []).map(chapter=>[chapter.shotId,chapter.title]));
       const longHolds = this.recipe.shots.filter(shot=>shot.durationFrames>600).length;
       if (longHolds) this.pacing.textContent = this.t(
@@ -711,6 +840,50 @@
           });
         }
       }
+      const start = this.recipe.shots.slice(0,index).reduce((frame,item)=>frame+item.durationFrames-item.transitionOut.overlap,0);
+      const cues = (this.recipe.audio?.clips ?? []).filter(clip=>{
+        const frame = Math.ceil(clip.startSample/1600);
+        return frame>=start && frame<start+shot.durationFrames;
+      });
+      if (cues.length) {
+        const resources = this.resources();
+        const cue = this.options([['',this.t('At shot start','Al inicio de la toma','Ved scenestart')],
+          ...cues.map(clip=>[clip.id,`${resources.get(clip.assetId)?.originalFileName ?? clip.id} · ${(clip.startSample/48000).toFixed(3)} s`])],
+          payload.beatClipId ?? '');
+        on(cue,'beat',this.t('Reveal title on audio cue','Mostrar título con señal de audio','Vis titel ved lydsignal'),next=>{
+          if (cue.value) next.payload.beatClipId = cue.value;
+          else delete next.payload.beatClipId;
+        });
+      }
+      const layout = make('details');
+      const aspect = this.recipe.aspect;
+      layout.append(make('summary',this.t(`Layout for ${aspect}`,`Diseño para ${aspect}`,`Layout til ${aspect}`)));
+      for (const [key,label,min,max] of [
+        ['titleOffset',this.t('Title vertical offset (%)','Desplazamiento vertical del título (%)','Lodret titelforskydning (%)'),-10,10],
+        ['captionOffset',this.t('Caption vertical offset (%)','Desplazamiento vertical del subtítulo (%)','Lodret undertekstforskydning (%)'),-10,10],
+        ['focalX',this.t('Photo focus from left (%)','Foco de foto desde la izquierda (%)','Fotofokus fra venstre (%)'),0,100],
+        ['focalY',this.t('Photo focus from top (%)','Foco de foto desde arriba (%)','Fotofokus fra toppen (%)'),0,100]
+      ]) {
+        if (key.startsWith('focal') && !Object.keys(shot.assetRefs).length) continue;
+        const input = make('input',null,'cs-input');
+        const divisor = key.startsWith('focal') ? 100 : 1;
+        const value = payload.variants?.[aspect]?.[key];
+        Object.assign(input,{type:'number',min:String(min),max:String(max),value:value===undefined?'':String(value*divisor)});
+        input.addEventListener('change',()=>this.perform(()=>{
+          if (!input.reportValidity()) return;
+          this.edit(id,next=>{
+            const variants = {...next.payload.variants};
+            const current = {...variants[aspect]};
+            if (input.value==='') delete current[key];
+            else current[key] = Number(input.value)/divisor;
+            if (Object.keys(current).length) variants[aspect] = current;
+            else delete variants[aspect];
+            next.payload.variants = variants;
+          },false);
+        }));
+        layout.append(this.label(label,input));
+      }
+      controls.append(layout);
       const chapter = make('input',null,'cs-input');
       chapter.dataset.chapter = '';
       chapter.maxLength = 96;
@@ -798,41 +971,60 @@
     }
     async apply() {
       if (this.busy || this.app.exportInProgress || this.app.renderAdapter.isRendering) return;
-      const { project } = api.compile(this.recipe,this.resources());
-      const previous = this.app.project;
-      const blobs = this.app.assetBlobs;
+      const recipe = this.recipe;
+      const { project } = api.compile(recipe,this.resources());
+      const previous = this.snapshot();
+      const blobs = previous.blobs;
+      let installed = false;
       this.busy = true;
       this.applyButton.disabled = true;
       try {
         const selectedBlobs = new Map(project.assets.map(asset=>[asset.id,blobs.get(asset.id) || this.audioResources.get(asset.id)?.bytes]));
         api.restoreAudio(project,selectedBlobs);
         await root.StudioShotComposition.restore(project,selectedBlobs);
-        if (previous !== this.app.project || blobs !== this.app.assetBlobs) throw new Error('PROJECT_CHANGED');
+        if (!this.dialog.open || recipe !== this.recipe ||
+          previous.project !== this.app.project || blobs !== this.app.assetBlobs) {
+          throw new Error(this.t('The project changed while the storyboard was loading. Apply it again.',
+            'El proyecto cambió mientras se cargaba el guion. Vuelve a aplicarlo.',
+            'Projektet blev ændret, mens storyboardet blev indlæst. Anvend det igen.'));
+        }
         const missing = root.StudioShotComposition.mediaNodes(project).some(node=>node.assetId && !root.StudioShotComposition.hasImage(node));
         if (missing) project.visualRecipe.draftOnly = true;
         project.shots = project.shots.map(shot=>new root.ReferenceShot(shot));
-        project.projectId = 'project-' + crypto.randomUUID();
-        this.previous = { project:previous,mode:this.app.currentMode,blobs,frame:this.app.currentFrame,shot:this.app.activeShotIndex };
+        project.projectId = previous.project.projectId;
+        project.revisionId = 'rev-' + crypto.randomUUID();
+        this.install({project,mode:'video',blobs:selectedBlobs});
+        installed = true;
+        this.previous = previous;
         this.applied = project;
-        this.install(project,'video',selectedBlobs);
+        this.redoSnapshot = null;
         this.projectAtOpen = project;
         this.draftUndo.length = 0;
         this.draftRedo.length = 0;
         this.audioResources.clear();
         this.dialog.close();
       } finally {
+        if (!installed) root.StudioShotComposition.release(project);
         this.busy = false;
-        this.applyButton.disabled = false;
+        this.applyButton.disabled = !this.recipe;
       }
     }
-    install(project,mode,blobs,frame = 0,shot = 0) {
+
+    snapshot() {
+      const { project,currentMode:mode,assetBlobs:blobs,currentFrame:frame,activeShotIndex:shot,commands,
+        activeSceneIndex:scene,selectedLayerId } = this.app;
+      return { project,mode,blobs,frame,shot,commands,scene,selectedLayerId };
+    }
+
+    install({project,mode,blobs,frame = 0,shot = 0,scene = 0,selectedLayerId = null,commands}) {
       const app = this.app;
       if (app.isPlaying) app.togglePlayback();
       app.project = project;
       app.assetBlobs = blobs;
-      if (root.CommandEngine) app.commands = new root.CommandEngine(project);
-      app.graphics.layers = project.scenes?.[0]?.layers || [];
-      app.activeSceneIndex = 0;
+      if (root.CommandEngine) app.commands = commands ?? new root.CommandEngine(project);
+      app.graphics.layers = project.scenes?.[scene]?.layers || [];
+      app.activeSceneIndex = scene;
+      app.selectedLayerId = selectedLayerId;
       app.currentMode = mode;
       app.totalFrames = project.totalFrames || 1;
       app.fps = project.fps || 30;
@@ -844,17 +1036,33 @@
       app.dom.titleInput.value = project.title;
       if (Array.isArray(project.shots)) app.retimeTransitions();
       app.updateShotSelectOptions();
+      app.updateShotInspectorUI();
       app.updateShotsListUI();
       app.updateTimelineTracks();
       app.seekFrame(frame);
     }
-    undo() {
-      if (!this.previous || this.app.project !== this.applied) return;
-      const previous = this.previous;
-      this.previous = null;
-      this.install(previous.project,previous.mode,previous.blobs,previous.frame,previous.shot);
-      this.dialog.close();
+    undoApplied() {
+      if (this.busy || this.app.exportInProgress || this.app.renderAdapter.isRendering ||
+        !this.previous || this.app.project !== this.applied) return false;
+      this.redoSnapshot = this.snapshot();
+      this.install(this.previous);
+      return true;
     }
+
+    redoApplied() {
+      if (this.busy || this.app.exportInProgress || this.app.renderAdapter.isRendering ||
+        !this.redoSnapshot || this.app.project !== this.previous?.project) return false;
+      const restored = this.redoSnapshot;
+      this.previous = this.snapshot();
+      this.install(restored);
+      this.redoSnapshot = null;
+      return true;
+    }
+
+    undo() {
+      if (this.undoApplied()) this.dialog.close();
+    }
+
     download() {
       const recipe = api.validate(this.recipe);
       const url = URL.createObjectURL(new Blob([JSON.stringify(recipe,null,2)+'\n'],{type:'application/json'}));
@@ -882,12 +1090,12 @@
           'Usa un guion de 60 segundos o menos para el plan de Blender.',
           'Brug et storyboard på højst 60 sekunder til Blender-planen.'));
       }
-      const unsupported = recipe.shots.find(shot=>shot.transitionOut.overlap || Object.keys(shot.assetRefs).length || shot.payload.captionWindow);
+      const unsupported = recipe.shots.find(shot=>shot.transitionOut.overlap || Object.keys(shot.assetRefs).length);
       if (unsupported) {
         throw new Error(this.t(
-          `Shot ${unsupported.id}: the Blender typography stage supports cuts, full-shot captions and built-in visuals.`,
-          `Toma ${unsupported.id}: el escenario tipográfico de Blender admite cortes, subtítulos durante toda la toma y gráficos integrados.`,
-          `Scene ${unsupported.id}: typografiscenen i Blender understøtter klip, undertekster i hele scenen og indbygget grafik.`));
+          `Shot ${unsupported.id}: the Blender typography stage supports cuts and built-in visuals.`,
+          `Toma ${unsupported.id}: el escenario tipográfico de Blender admite cortes y gráficos integrados.`,
+          `Scene ${unsupported.id}: typografiscenen i Blender understøtter klip og indbygget grafik.`));
       }
       let startFrame = 0;
       const shots = recipe.shots.map(shot=>{
@@ -897,12 +1105,14 @@
           id:shot.id,startFrame:start,durationFrames:shot.durationFrames,
           title:shot.payload.content.title,caption:shot.payload.content.caption || '',
           framing:shot.purpose === 'introduction' ? 'wide' : 'medium',
+          cameraMove:this.blenderCamera.value,
+          captionWindow:shot.payload.captionWindow ?? {startFrame:0,endFrame:shot.durationFrames},
           assetIds:Object.values(shot.assetRefs)
         };
       });
       const [width,height] = api.sizes[recipe.aspect];
       const plan = {
-        version:1,template:'typography-stage',fps:30,width,height,
+        version:2,template:'typography-stage',fps:30,width,height,
         durationFrames:recipe.durationFrames,shots
       };
       const url = URL.createObjectURL(new Blob([JSON.stringify(plan,null,2)+'\n'],{type:'application/json'}));

@@ -137,3 +137,5 @@ All master and newly verified media files:
 ## Visual quality phases 10–17 batch checkpoint
 
 The owner requested batch implementation on `feat/phase-10`. Work includes visible local audio placement, static GLB framing, localized editable templates, aspect comparison and switching, chapter navigation and pacing advisories, and an optional Blender shot-plan importer with a verified local footage round trip. The batch scope remains incomplete and independent acceptance remains open. [Evidence and remaining requirements](../reports/creative-studio/visual-quality/phase-10-17-batch/EVIDENCE_INDEX.md)
+
+The latest follow-up fixes atomic storyboard imports and native apply/undo/redo, adds separate AI paste and developer validation flows, persists brand colours and aspect-specific adjustments, links a title reveal to an audio cue, expands the template picker to eight drafts and supports timed captions and camera movement in Blender recipe v2. Original regression inventory and visual baselines are still absent. Independent release acceptance remains pending. [Follow-up verification](../reports/creative-studio/visual-quality/phase-10-17-batch/follow-up/VERIFICATION.md)

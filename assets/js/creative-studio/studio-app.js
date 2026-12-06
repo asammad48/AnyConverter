@@ -1906,17 +1906,13 @@
     }
 
     undo() {
-      if (this.commands && this.commands.undo) {
-        this.commands.undo();
-        this.render();
-      }
+      if (this.commands?.undo()) this.render();
+      else this.storyboardEditor?.undoApplied();
     }
 
     redo() {
-      if (this.commands && this.commands.redo) {
-        this.commands.redo();
-        this.render();
-      }
+      if (this.commands?.redo()) this.render();
+      else this.storyboardEditor?.redoApplied();
     }
 
     downloadFile(url, filename) {

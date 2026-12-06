@@ -64,7 +64,8 @@
       }
       return { ...layout, fill: child.fill };
     });
-    const lightDirection = direction && ['explain','corporate','editorial'].includes(data.direction);
+    const lightDirection = shot.customData.brandPalette ? data.palette.ink==='#000000' :
+      direction && ['explain','corporate','editorial'].includes(data.direction);
     const palette = { ...data.palette, dark: lightDirection ? '#ffffff' : '#101c17' };
     const unit = aspect === '9:16' ? width / 870 : Math.min(width / 1280, height / 720);
     const actual = frame / Math.max(1, shot.durationFrames - 1);
@@ -109,8 +110,12 @@
     }
     const replacesVisual = Boolean(scene?.replaceVisual || data.chart);
     nodes.sort((a, b) => (a.type === 'text' ? 10 : a.z) - (b.type === 'text' ? 10 : b.z));
+    const variant = shot.customData.aspectLayout;
     for (const node of nodes) {
       const isCaption = node.id === 'caption';
+      const beat = node.id==='title' && Number.isInteger(shot.customData.titleBeatFrame) ? shot.customData.titleBeatFrame : null;
+      if (beat!==null && frame<beat) continue;
+      const progress = beat===null ? actual : (frame-beat)/Math.max(1,shot.durationFrames-1);
       if (replacesVisual && node.id !== 'title' && !isCaption) continue;
       if (replacesVisual && node.id === 'title') node.box = [6,5,88,15];
       if (node.id === 'prop' && !node.assetId && node.visual === undefined && root.StudioChoreography.replacesProp(shot)) continue;
@@ -119,7 +124,7 @@
       const progressive = direction && data.intent === 'diagram' && (node.id === 'links' || Number.isInteger(index));
       const delay = progressive ? (node.id === 'links' ? direction.stagger : index ? direction.stagger * (index + 1) : 0) : entry.entrance === 'sequence' && Number.isInteger(index) ? index * .075 :
         entry.entrance === 'reveal' && node.id === 'prop' ? .17 : entry.entrance === 'snap' ? .045 : 0;
-      const entrance = Math.max(0, Math.min(1, (actual - delay) / (entry.entrance === 'snap' ? .07 : direction?.pace || .18)));
+      const entrance = Math.max(0, Math.min(1, (progress - delay) / (entry.entrance === 'snap' ? .07 : direction?.pace || .18)));
       const state = states.get(node.id);
       const authoredMotion = root.StudioMotionGraph.chain(states, node.id).some(item => item.animated.size || item.action);
       const idle = options.reducedMotionPreview || isCaption || entry.entrance === 'hold' || authoredMotion;
@@ -137,9 +142,11 @@
       const drift = direction ? Math.min(travel * 1.2, Math.max(0, 100 - bx - bw)) : travel * 2.4;
       const drop = direction && !isCaption ? Math.min((1 - tween) * 1.4, Math.max(0, 85 - by - bh)) : (1 - tween) * 3;
       const x = width * (bx + drift) / 100;
-      const y = height * (by + drop) / 100;
-      ctx.save();
       const lane = isCaption ? captionClip : compositionClip;
+      const offset = node.id==='title' ? variant?.titleOffset : isCaption ? variant?.captionOffset : undefined;
+      const baseY = height * (by + drop) / 100;
+      const y = Number.isFinite(offset) ? Math.max(lane.y,Math.min(lane.y+lane.height-h,baseY+height*offset/100)) : baseY;
+      ctx.save();
       ctx.beginPath();
       ctx.rect(lane.x, lane.y, lane.width, lane.height);
       ctx.clip();
@@ -246,10 +253,16 @@
             if (node.atlas && !root.StudioPoseAtlas.fits(node.atlas,image.bitmap)) {
               resolved.warnings.push({ type:'atlasGrid', roles:[node.id] });
             }
-            if (node.treatment || node.atlas) {
+            const hasFocal = Number.isFinite(variant?.focalX) || Number.isFinite(variant?.focalY);
+            const treatment = hasFocal && !node.atlas ? {
+              ...node.treatment,fit:'cover',
+              focalX:Math.max(0,Math.min(1,variant.focalX ?? .5)),
+              focalY:Math.max(0,Math.min(1,variant.focalY ?? .5))
+            } : node.treatment;
+            if (treatment || node.atlas) {
               const role = reaction && actual >= .22 ? 'react' : speaking ? 'talk' : 'idle';
               const { source, pivot } = root.StudioPoseAtlas.resolve(ctx, image.seek ? undefined : node.atlas, image.bitmap, role, actual);
-              const scale = root.StudioMediaPresenter.draw(ctx, source, rigBox, node.treatment, actual, options.reducedMotionPreview, pivot, Boolean(image.seek), image.vector, Boolean(direction));
+              const scale = root.StudioMediaPresenter.draw(ctx, source, rigBox, treatment, actual, options.reducedMotionPreview, pivot, Boolean(image.seek), image.vector, Boolean(direction));
               if (!image.vector && scale > 1.05) resolved.warnings.push({ type: 'upscale', roles: [node.id] });
             } else {
               const crop = root.StudioFocalCrop.fit(image.bitmap.width, image.bitmap.height, rigBox, 'contain');

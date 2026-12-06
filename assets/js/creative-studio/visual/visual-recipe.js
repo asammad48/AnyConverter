@@ -80,10 +80,43 @@
     if (new TextEncoder().encode(JSON.stringify(value)).length > limits.bytes) fail('SIZE_LIMIT','$','at most 128 KiB');
   }
 
+  function brandPalette(brand) {
+    shape(brand,['background','accent'],['background','accent'],'brand');
+    for (const key of ['background','accent']) {
+      if (typeof brand[key]!=='string' || !/^#[0-9a-f]{6}$/i.test(brand[key])) {
+        fail('INVALID_BRAND_COLOR','brand.'+key,'six-digit hex color');
+      }
+    }
+    const rgb = color => [1,3,5].map(offset=>Number.parseInt(color.slice(offset,offset+2),16));
+    const hex = values => '#'+values.map(value=>Math.round(value).toString(16).padStart(2,'0')).join('');
+    const mix = (from,to,amount) => from.map((value,index)=>value+(to[index]-value)*amount);
+    const luminance = values => values.map(value=>{
+      const scaled = Math.round(value)/255;
+      return scaled<=.04045 ? scaled/12.92 : ((scaled+.055)/1.055)**2.4;
+    }).reduce((sum,value,index)=>sum+value*[.2126,.7152,.0722][index],0);
+    const contrast = (a,b) => {
+      const [high,low] = [luminance(a),luminance(b)].sort((x,y)=>y-x);
+      return (high+.05)/(low+.05);
+    };
+    const background = rgb(brand.background);
+    const dark = [0,0,0], light = [255,255,255];
+    const ink = contrast(background,dark) >= contrast(background,light) ? dark : light;
+    const base = ink===dark ? light : dark;
+    const surface = mix(background,base,.09);
+    const shade = mix(background,base,.18);
+    let accent = rgb(brand.accent);
+    for (let step=0;step<20 && [background,surface,shade].some(color=>contrast(color,accent)<4.5);step++) {
+      accent = mix(accent,ink,.2);
+    }
+    return {background:hex(background),surface:hex(surface),shade:hex(shade),ink:hex(ink),
+      accent:hex(accent),muted:hex(ink)};
+  }
+
   function validate(recipe) {
     checkTree(recipe);
     const required = ['schemaVersion','plannerVersion','seed','intent','topic','purpose','audience','locale','aspect','styleId','durationFrames','shots'];
-    shape(recipe,[...required,'audio','chapters'],required,'$');
+    shape(recipe,[...required,'audio','chapters','brand'],required,'$');
+    if (recipe.brand !== undefined) brandPalette(recipe.brand);
     if (recipe.schemaVersion !== 1 || recipe.plannerVersion !== 1) fail('UNSUPPORTED_VERSION','$','schemaVersion and plannerVersion 1');
     if (!integer(recipe.seed,0,2147483647)) fail('INVALID_SEED','seed','nonnegative 31-bit integer');
     for (const [key,max] of [['topic',120],['purpose',144],['audience',96]]) {
@@ -117,7 +150,7 @@
       }
       duration += shot.durationFrames - overlap;
       previousOverlap = overlap;
-      shape(payload,['content','styleId','diagram','chart','sceneActions','captionWindow'],['content'],path+'.payload',id);
+      shape(payload,['content','styleId','diagram','chart','sceneActions','captionWindow','variants','beatClipId'],['content'],path+'.payload',id);
       if (payload.styleId !== undefined && !validStyle(payload.styleId)) fail('UNKNOWN_STYLE',path+'.payload.styleId','registered style',id);
       const entry = root.StudioShotRegistry.get(componentId);
       shape(payload.content,Object.keys(entry.defaults),Object.keys(entry.defaults),path+'.payload.content',id);
@@ -133,6 +166,19 @@
         if (!has(entry.defaults,'caption') || !integer(window.startFrame,0,shot.durationFrames-1) ||
             !integer(window.endFrame,window.startFrame+1,shot.durationFrames)) {
           fail('INVALID_CAPTION_WINDOW',path+'.payload.captionWindow','caption range within the shot',id);
+        }
+      }
+      if (payload.variants !== undefined) {
+        shape(payload.variants,Object.keys(sizes),[],path+'.payload.variants',id);
+        for (const [aspect,variant] of Object.entries(payload.variants)) {
+          const variantPath = path+'.payload.variants.'+aspect;
+          shape(variant,['titleOffset','captionOffset','focalX','focalY'],[],variantPath,id);
+          for (const [key,value] of Object.entries(variant)) {
+            const offset = key.endsWith('Offset');
+            if (!Number.isFinite(value) || value < (offset ? -10 : 0) || value > (offset ? 10 : 1)) {
+              fail('INVALID_VARIANT',variantPath+'.'+key,'a value within the layout adjustment range',id);
+            }
+          }
         }
       }
       const complex = ['diagram','chart','sceneActions'].filter(key => Object.hasOwn(payload,key));
@@ -161,6 +207,18 @@
       fail('INVALID_FRAME_BOUNDARIES','durationFrames',`scheduled total of ${duration} frames within the limit`);
     }
     if (recipe.audio !== undefined) validateAudio(recipe.audio,duration);
+    let start = 0;
+    for (const shot of recipe.shots) {
+      const id = shot.payload.beatClipId;
+      if (id!==undefined) {
+        const clip = recipe.audio?.clips.find(item=>item.id===id);
+        const frame = clip ? Math.ceil(clip.startSample/1600) : -1;
+        if (typeof id!=='string' || frame<start || frame>=start+shot.durationFrames) {
+          fail('INVALID_BEAT_LINK','shots.payload.beatClipId','audio clip start inside the selected shot',shot.id);
+        }
+      }
+      start += shot.durationFrames-shot.transitionOut.overlap;
+    }
     if (recipe.chapters !== undefined) {
       if (!Array.isArray(recipe.chapters) || recipe.chapters.length > 12) {
         fail('INVALID_CHAPTERS','chapters','up to 12 chapter headings');
@@ -272,6 +330,8 @@
         edges:nodes.slice(1).map((node,index) => ({id:`edge-${index+1}`,from:nodes[index].id,to:node.id,route:'auto'})) };
     }
     if (existing?.styleId) payload.styleId = existing.styleId;
+    if (existing?.beatClipId) payload.beatClipId = existing.beatClipId;
+    if (existing?.variants) payload.variants = copy(existing.variants);
     if (existing?.captionWindow && has(content,'caption')) payload.captionWindow = copy(existing.captionWindow);
     return payload;
   }
@@ -420,9 +480,14 @@
     const assets = new Map();
     const warnings = [];
     const [width,height] = sizes[value.aspect];
+    const palette = value.brand ? brandPalette(value.brand) : {};
+    let start = 0;
     const shots = value.shots.map(shot => {
       const { id, purpose, componentId, payload, durationFrames, assetRefs } = shot;
       const { content, diagram, chart, sceneActions } = payload;
+      const clip = value.audio?.clips.find(item=>item.id===payload.beatClipId);
+      const beat = clip ? Math.ceil(clip.startSample/1600)-start : undefined;
+      start += shot.durationFrames-shot.transitionOut.overlap;
       const bound = {};
       for (const [slot,assetId] of Object.entries(assetRefs)) {
         const asset = resources.get(assetId);
@@ -438,9 +503,12 @@
       if (componentId === 'statistic' && !chart) warnings.push({id,code:'NEEDS_OBSERVATIONS'});
       if (['network','hierarchy'].includes(purpose) && !diagram) warnings.push({id,code:'NEEDS_RELATIONSHIPS'});
       const gallery = root.StudioShotRegistry.create({ intent:componentId, content, aspect:value.aspect,durationFrames,
-        direction:payload.styleId??value.styleId, diagram, chart, sceneActions, assets:bound });
+        direction:payload.styleId??value.styleId, palette, diagram, chart, sceneActions, assets:bound });
       return {id,purpose,title:content.title,headline:content.title,subhead:content.caption||'',durationFrames,
         artDirection:'shot-gallery',customData:{ gallery,
+          ...(value.brand ? {brandPalette:true} : {}),
+          ...(beat!==undefined ? {titleBeatFrame:beat} : {}),
+          ...(payload.variants?.[value.aspect] ? {aspectLayout:copy(payload.variants[value.aspect])} : {}),
           ...(payload.captionWindow ? {captionWindow:copy(payload.captionWindow)} : {}) }};
     });
     const audioClips=(value.audio?.clips || []).map(({id,...clip})=>{
@@ -486,6 +554,8 @@
       const payload = { content:Object.fromEntries(gallery.children.filter(node=>node.type==='text').map(node=>[node.id,node.value])) };
       for (const key of ['diagram','chart','sceneActions']) if (gallery[key]) payload[key]=copy(gallery[key]);
       if (shot.customData.captionWindow) payload.captionWindow = copy(shot.customData.captionWindow);
+      if (original.payload.variants) payload.variants = copy(original.payload.variants);
+      if (original.payload.beatClipId) payload.beatClipId = original.payload.beatClipId;
       if (gallery.direction && (gallery.direction!==recipe.styleId || original.payload.styleId !== undefined)) {
         payload.styleId = gallery.direction;
       }

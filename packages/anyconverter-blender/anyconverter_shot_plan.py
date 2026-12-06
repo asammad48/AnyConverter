@@ -3,7 +3,7 @@
 bl_info = {
     "name": "AnyConverter Shot Plan",
     "blender": (4, 3, 0),
-    "version": (1, 0, 0),
+    "version": (1, 1, 0),
     "category": "Import-Export",
 }
 
@@ -41,7 +41,7 @@ def read_plan(path):
     for key in ("version", "fps", "width", "height", "durationFrames"):
         if type(plan[key]) is not int:
             raise ValueError(f"{key} must be an integer.")
-    if (plan["version"], plan["template"], plan["fps"]) != (1, "typography-stage", 30):
+    if plan["version"] not in (1, 2) or (plan["template"], plan["fps"]) != ("typography-stage", 30):
         raise ValueError("This version supports the 30 fps typography stage.")
     if (plan["width"], plan["height"]) not in FORMATS:
         raise ValueError("Unsupported frame size.")
@@ -51,9 +51,10 @@ def read_plan(path):
     ids = set()
     frame = 0
     for shot in shots:
-        if type(shot) is not dict or set(shot) != {
-            "id", "startFrame", "durationFrames", "title", "caption", "framing", "assetIds"
-        }:
+        fields = {"id", "startFrame", "durationFrames", "title", "caption", "framing", "assetIds"}
+        if plan["version"] == 2:
+            fields |= {"captionWindow", "cameraMove"}
+        if type(shot) is not dict or set(shot) != fields:
             raise ValueError("Unsupported shot fields.")
         name = shot["id"]
         if type(name) is not str or not IDENTIFIER.fullmatch(name) or name in ids:
@@ -68,6 +69,14 @@ def read_plan(path):
         duration = shot["durationFrames"]
         if type(duration) is not int or not 30 <= duration <= 1800:
             raise ValueError(f"{name}: unsupported shot duration.")
+        if plan["version"] == 2:
+            window = shot["captionWindow"]
+            if type(window) is not dict or set(window) != {"startFrame", "endFrame"} or any(
+                type(value) is not int for value in window.values()
+            ) or not 0 <= window["startFrame"] < window["endFrame"] <= duration:
+                raise ValueError(f"{name}: caption window falls outside the shot.")
+            if shot["cameraMove"] not in ("static", "push"):
+                raise ValueError(f"{name}: unsupported camera movement.")
         frame += duration
         for key, maximum in (("title", 120), ("caption", 144)):
             value = shot[key]
@@ -139,6 +148,10 @@ def build_scene(plan):
         camera = bpy.data.objects.new(name + "-camera", camera_data)
         camera.location.z = 10
         scene.collection.objects.link(camera)
+        if shot.get("cameraMove") == "push":
+            camera_data.keyframe_insert(data_path="ortho_scale", frame=start)
+            camera_data.ortho_scale *= 0.9
+            camera_data.keyframe_insert(data_path="ortho_scale", frame=stop - 1)
         marker = scene.timeline_markers.new(name, frame=start)
         marker.camera = camera
         headline = text_object(scene, name + "-title", shot["title"], 0.46 if portrait else 0.59,
@@ -146,7 +159,8 @@ def build_scene(plan):
         subhead = text_object(scene, name + "-caption", shot["caption"], 0.22 if portrait else 0.28,
                               -1.48, 34 if portrait else 48, accent)
         reveal(headline, start, stop)
-        reveal(subhead, start, stop)
+        window = shot.get("captionWindow", {"startFrame": 0, "endFrame": shot["durationFrames"]})
+        reveal(subhead, start + window["startFrame"], start + window["endFrame"])
         if scene.camera is None:
             scene.camera = camera
     scene.frame_set(1)

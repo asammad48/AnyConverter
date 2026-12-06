@@ -64,6 +64,15 @@
         "editorial"
       ]
     },
+    "brand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["background", "accent"],
+      "properties": {
+        "background": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"},
+        "accent": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"}
+      }
+    },
     "chapters": {
       "type": "array",
       "maxItems": 12,
@@ -2867,7 +2876,24 @@
                 "editorial"
               ]
             },
-            "captionWindow": {
+            "beatClipId": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,35}$"},
+        "variants": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^(16:9|9:16|1:1)$": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "titleOffset": {"type": "number", "minimum": -10, "maximum": 10},
+                "captionOffset": {"type": "number", "minimum": -10, "maximum": 10},
+                "focalX": {"type": "number", "minimum": 0, "maximum": 1},
+                "focalY": {"type": "number", "minimum": 0, "maximum": 1}
+              }
+            }
+          }
+        },
+        "captionWindow": {
           "type": "object",
           "additionalProperties": false,
           "required": ["startFrame", "endFrame"],

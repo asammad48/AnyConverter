@@ -187,3 +187,35 @@ test('shot-local caption windows use exclusive end frames and survive native exc
   first.payload.captionWindow.endFrame=first.durationFrames+1;
   assert.throws(()=>api.validate(input),{code:'INVALID_CAPTION_WINDOW'});
 });
+
+test('brand and per-format layout survive native interchange and leave other formats inherited',()=>{
+  const input = recipe();
+  input.brand = {background:'#f0e8dc',accent:'#eadacc'};
+  input.shots[0].payload.variants = {'9:16':{titleOffset:6,focalX:.2}};
+  input.aspect = '9:16';
+  const portrait = api.compile(input).project;
+  assert.deepEqual(portrait.shots[0].customData.aspectLayout,{titleOffset:6,focalX:.2});
+  assert.equal(portrait.shots[0].customData.gallery.palette.ink,'#000000');
+  assert.notEqual(portrait.shots[0].customData.gallery.palette.accent,input.brand.accent);
+  const reopened=api.fromProject(portrait);
+  assert.deepEqual(reopened.brand,input.brand);
+  assert.deepEqual(reopened.shots[0].payload.variants,input.shots[0].payload.variants);
+  reopened.aspect='16:9';
+  assert.equal(api.compile(reopened).project.shots[0].customData.aspectLayout,undefined);
+  input.shots[0].payload.variants['9:16'].titleOffset=11;
+  assert.throws(()=>api.compile(input),{code:'INVALID_VARIANT'});
+});
+
+test('a title beat follows its declared audio clip start and rejects a dangling or out-of-shot link',()=>{
+  const input=recipe();
+  const assetId='sha256:'+'a'.repeat(64);
+  input.audio={version:1,clips:[{id:'cue',assetId,startSample:15999,trimSample:0,
+    durationSamples:1000,volume:.5,fadeInSamples:0,fadeOutSamples:0}]};
+  input.shots[0].payload.beatClipId='cue';
+  const assets=new Map([[assetId,{id:assetId,mimeType:'audio/wav',rights:{userOwned:true,confirmed:true}}]]);
+  const compiled=api.compile(input,assets).project;
+  assert.equal(compiled.shots[0].customData.titleBeatFrame,10);
+  assert.equal(api.fromProject(compiled).shots[0].payload.beatClipId,'cue');
+  input.audio.clips[0].startSample=input.shots[0].durationFrames*1600;
+  assert.throws(()=>api.compile(input,assets),{code:'INVALID_BEAT_LINK'});
+});

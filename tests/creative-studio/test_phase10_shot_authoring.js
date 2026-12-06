@@ -76,6 +76,70 @@ async function testQuickCreate(page, route) {
   }
 }
 
+async function testStoryboardHandoffs(page) {
+  const dialog = page.locator('#cs-storyboard');
+  if (!await dialog.isVisible()) await page.locator('#cs-storyboard-open').click();
+  await dialog.getByRole('button',{name:'Add shot',exact:true}).click();
+  const cards = dialog.locator('.cs-storyboard-shot');
+  const previous = await page.evaluate(()=>app.project);
+  const workingTitle = await cards.last().getByRole('textbox',{name:'Headline',exact:true}).inputValue();
+  await dialog.getByRole('button',{name:'Developer JSON',exact:true}).click();
+  const json = dialog.getByRole('textbox',{name:'Recipe JSON',exact:true});
+  const saved = await json.inputValue();
+  const input = JSON.parse(saved);
+  input.shots.at(-1).payload.content.title = 'A rejected edit';
+  input.audio = {version:1,clips:[{id:'missing-cue',assetId:'sha256:'+'a'.repeat(64),
+    startSample:0,trimSample:0,durationSamples:48000,volume:0.5,fadeInSamples:0,fadeOutSamples:0}]};
+  await json.fill(JSON.stringify(input));
+  await dialog.getByRole('button',{name:'Validate and stage JSON',exact:true}).click();
+  assert.match(await dialog.locator('.cs-gallery-status').textContent(),/NEEDS_AUDIO_ASSET/);
+  assert.equal(await cards.last().getByRole('textbox',{name:'Headline',exact:true}).inputValue(),workingTitle);
+
+  await dialog.getByRole('button',{name:'AI Copy/Paste',exact:true}).click();
+  const pasted = dialog.getByRole('textbox',{name:'Paste a design from your own AI chat',exact:true});
+  await pasted.fill('{');
+  await dialog.getByRole('button',{name:'Check pasted design',exact:true}).click();
+  assert.match(await dialog.locator('.cs-gallery-status').textContent(),/INVALID_JSON/);
+  await pasted.fill(saved);
+  await dialog.getByRole('button',{name:'Check pasted design',exact:true}).click();
+  assert.match(await dialog.locator('.cs-gallery-status').textContent(),/0 new or changed shots, 0 removed/);
+  await dialog.getByRole('button',{name:'Preview pasted design',exact:true}).click();
+  await dialog.getByRole('button',{name:'Advanced Visual Editor',exact:true}).click();
+  await dialog.waitFor({state:'hidden'});
+  await page.locator('#cs-storyboard-open').click();
+  assert.equal(await cards.count(),input.shots.length);
+  const brand = dialog.locator('details').filter({has:page.getByText('Brand colours',{exact:true})});
+  await brand.locator('summary').click();
+  await brand.getByLabel('Background colour').fill('#f0e8dc');
+  await brand.getByLabel('Accent colour').fill('#eadacc');
+  await brand.getByRole('button',{name:'Apply brand colours'}).click();
+  const format = dialog.getByLabel('Storyboard format');
+  await format.selectOption('9:16');
+  await cards.first().getByText('Layout for 9:16',{exact:true}).click();
+  const offset=cards.first().getByLabel('Title vertical offset (%)',{exact:true});
+  await offset.fill('6');
+  await offset.press('Tab');
+  await format.selectOption('16:9');
+  const branded = JSON.parse(await json.inputValue());
+  assert.deepEqual(branded.brand,{background:'#f0e8dc',accent:'#eadacc'});
+  assert.deepEqual(branded.shots[0].payload.variants,{'9:16':{titleOffset:6}});
+  await dialog.getByRole('button',{name:'Replace timeline with storyboard',exact:true}).click();
+  await dialog.waitFor({state:'hidden'});
+  const title = page.locator('#cs-shot-headline');
+  assert.equal(await title.inputValue(),input.shots[0].payload.content.title);
+  assert.equal(await page.evaluate(()=>app.project.projectId),previous.projectId);
+  await page.locator('#cs-btn-undo').click();
+  assert.equal(await page.evaluate(()=>app.project.projectId),previous.projectId);
+  assert.equal(await page.evaluate(()=>app.project.revisionId),previous.revisionId);
+  await page.locator('#cs-btn-redo').click();
+  assert.equal(await title.inputValue(),input.shots[0].payload.content.title);
+  assert.notEqual(await page.evaluate(()=>app.project.revisionId),previous.revisionId);
+  const restored = await page.evaluate(()=>StudioVisualRecipe.fromProject(app.project));
+  assert.deepEqual(restored.brand,branded.brand);
+  assert.deepEqual(restored.shots[0].payload.variants,branded.shots[0].payload.variants);
+  console.log('PASS atomic import, six-workflow navigation, active timeline undo/redo, identity, branding and portrait overrides');
+}
+
 async function run() {
   const browser = await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
   try {
@@ -179,6 +243,7 @@ async function run() {
       await testQuickCreate(page,route);
       assert.deepEqual(errors,[]);
       console.log(`PASS ${route || 'en/'} ${width}px: Quick Create, blank title, Back, six shots, 30 seconds`);
+      if (!route) await testStoryboardHandoffs(page);
       await page.close();
     }
   } finally {
