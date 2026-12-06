@@ -151,3 +151,7 @@ Implementation `331be85cc5da262788a7476c7508c4f7ccd75845` adds storyboard cuts, 
 The next local checkpoint `da0aa0c7252d180c2d0900c753f83950c9eb55ba` adds audio editing and audition, caption diagnostics and WebVTT, brand transfer from verified project archives, and independent 3D lighting presets. Fresh offline recovery was verified for brand transfer, a relit model and the 45-second Repair Café technical candidate. [Verification](../create_studio/VERIFICATION.md) · [Open requirements](../create_studio/REMAINING_WORK.md)
 
 The subsequent implementation `0247c018ede1f2922ba33836e13358c8ff695ce8` carries prop pitch from the Studio UI to the Blender scene. The 20-second static-prop workflow leaves licensed rig animation, shot reassembly and audio continuity open.
+
+## Creative Studio continuation
+
+The owner supplied the final continuation prompt at `7eb14f82de00ebabc3355b09677b1da96a177f56`, a documentation-only descendant of the checkpoint. The continuation ledger records Phases 01–17. This increment adds custom vertical overlay obstruction margins and timed narration/caption coverage notices. The historical evidence archives and original regression inputs are still needed. Engineering and independent review remain open.

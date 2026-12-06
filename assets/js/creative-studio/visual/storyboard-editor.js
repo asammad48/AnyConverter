@@ -161,22 +161,41 @@
         'La línea blanca marca la zona segura, la dorada los subtítulos y la azul la marca de agua. El reproductor puede cubrir los bordes sombreados.',
         'Hvid stipling viser det sikre område, guld viser undertekster, og blå viser vandmærket. Afspilleren kan dække de skyggede kanter.'));
       guideLegend.hidden = true;
+      this.customFormatGuide = make('fieldset');
+      this.customFormatGuide.hidden = true;
+      this.customFormatGuide.append(make('legend',this.t('Custom vertical guide','Guía vertical personalizada','Tilpasset lodret guide')));
+      for (const [label,value] of [
+        [this.t('Top obstruction (%)','Obstrucción superior (%)','Dækning øverst (%)'),8],
+        [this.t('Right obstruction (%)','Obstrucción derecha (%)','Dækning til højre (%)'),15],
+        [this.t('Bottom obstruction (%)','Obstrucción inferior (%)','Dækning nederst (%)'),18],
+        [this.t('Left obstruction (%)','Obstrucción izquierda (%)','Dækning til venstre (%)'),5]
+      ]) {
+        const input = make('input',null,'cs-input');
+        input.type = 'number';
+        input.min = '0';
+        input.max = '40';
+        input.value = String(value);
+        input.addEventListener('change',()=>{
+          input.value = String(Math.max(0,Math.min(40,Math.round(input.valueAsNumber || 0))));
+          this.updateVerticalGuide();
+        });
+        this.customFormatGuide.append(this.label(label,input));
+      }
       this.formatGuide.addEventListener('change',()=>{
         this.comparisonFrames.classList.toggle('cs-show-format-guides',this.formatGuide.checked);
         this.formatGuideProfile.disabled = !this.formatGuide.checked;
         guideLegend.hidden = !this.formatGuide.checked;
+        this.updateVerticalGuide();
       });
       this.formatGuideProfile = this.options([
         ['general',this.t('General','General','Generel')],
         ['shorts','YouTube Shorts'],
         ['reels','Instagram Reels'],
-        ['tiktok','TikTok']
+        ['tiktok','TikTok'],
+        ['custom',this.t('Custom','Personalizada','Tilpasset')]
       ]);
       this.formatGuideProfile.disabled = true;
-      this.formatGuideProfile.addEventListener('change',()=>{
-        const guide = this.comparisonFrames.querySelector('[data-profile]');
-        if (guide) guide.dataset.profile = this.formatGuideProfile.value;
-      });
+      this.formatGuideProfile.addEventListener('change',()=>this.updateVerticalGuide());
       this.formatComparison.append(
         this.label(this.t('Shot to compare','Toma para comparar','Scene til sammenligning'),this.comparisonShot),
         this.label(this.t('Show editor safe areas','Mostrar zonas seguras del editor','Vis sikre områder i editoren'),this.formatGuide),
@@ -184,7 +203,7 @@
         make('p',this.t('Approximate guides. Overlay positions can vary by device and app.',
           'Guías aproximadas. Los controles superpuestos pueden variar según el dispositivo y la aplicación.',
           'Vejledende zoner. Placeringen af betjeningselementer kan variere mellem enheder og apps.')),
-        guideLegend,this.comparisonFrames
+        guideLegend,this.customFormatGuide,this.comparisonFrames
       );
       this.formatComparison.addEventListener('toggle',()=>this.perform(()=>this.renderFormatComparison()));
       this.rail = make('nav',null,'cs-storyboard-actions cs-storyboard-rail');
@@ -1108,6 +1127,16 @@
       if (canvas) this.paintShotThumbnail(canvas,this.recipe,this.recipe.shots[index]);
     }
 
+    updateVerticalGuide() {
+      const profile = this.formatGuideProfile.value;
+      this.customFormatGuide.hidden = !this.formatGuide.checked || profile!=='custom';
+      const guide = this.comparisonFrames.querySelector('[data-profile]');
+      if (!guide) return;
+      guide.dataset.profile = profile;
+      const margins = [...this.customFormatGuide.querySelectorAll('input')].map(input=>`${input.value}%`);
+      guide.style.inset = profile==='custom' ? margins.join(' ') : '';
+    }
+
     renderFormatComparison() {
       this.comparisonFrames.replaceChildren();
       if (!this.recipe || !this.formatComparison.open) return;
@@ -1134,6 +1163,7 @@
         this.comparisonFrames.append(figure);
         this.paintShotThumbnail(canvas,{ ...this.recipe,aspect },current);
       }
+      this.updateVerticalGuide();
     }
 
     paintShotThumbnail(canvas,recipe,shot) {
@@ -1221,7 +1251,11 @@
       this.pacing.hidden = true;
       if (!this.recipe) return;
       const chapters = new Map((this.recipe.chapters ?? []).map(chapter=>[chapter.shotId,chapter.title]));
-      const narration = (this.recipe.audio?.clips ?? []).filter(clip=>clip.role==='narration' && clip.volume>0);
+      const samplesPerFrame = 1600;
+      const reviewGapSamples = 3 * 48000;
+      const narration = (this.recipe.audio?.clips ?? [])
+        .filter(clip=>clip.role==='narration' && clip.volume>0)
+        .map(clip=>[clip.startSample,clip.startSample+clip.durationSamples]);
       const timeFormat = new Intl.NumberFormat(this.locale,{maximumFractionDigits:2});
       const time = frame => timeFormat.format(frame/30) + ' s';
       let start = 0;
@@ -1252,11 +1286,35 @@
         if (caption && caption===previous?.payload.content.caption) pacingNotes.push(this.t(
           'The previous shot uses the same caption.','La toma anterior usa el mismo subtítulo.',
           'Den foregående scene bruger samme undertekst.'));
-        if (narration.length && !caption && !narration.some(clip=>
-          clip.startSample<(start+shot.durationFrames)*1600 && clip.startSample+clip.durationSamples>start*1600)) {
-          pacingNotes.push(this.t('No narration clip or caption covers this shot.',
-            'Ningún clip de narración ni subtítulo cubre esta toma.',
-            'Intet fortællerklip eller undertekst dækker denne scene.'));
+        if (narration.length) {
+          const firstSample = start*samplesPerFrame;
+          const lastSample = shotEnd*samplesPerFrame;
+          const coverage = narration.filter(([from,to])=>from<lastSample && to>firstSample);
+          if (caption) {
+            const window = shot.payload.captionWindow ?? {startFrame:0,endFrame:shot.durationFrames};
+            const from = (start+window.startFrame)*samplesPerFrame;
+            if (from<lastSample) coverage.push([from,(start+window.endFrame)*samplesPerFrame]);
+          }
+          if (!coverage.length) {
+            pacingNotes.push(this.t('No narration clip or caption covers this shot.',
+              'Ningún clip de narración ni subtítulo cubre esta toma.',
+              'Intet fortællerklip eller undertekst dækker denne scene.'));
+          } else {
+            coverage.sort(([left],[right])=>left-right);
+            let cursor = firstSample;
+            const gaps = [];
+            for (const [from,to] of coverage) {
+              if (from-cursor>=reviewGapSamples) gaps.push([cursor,from]);
+              cursor = Math.max(cursor,to);
+            }
+            if (lastSample-cursor>=reviewGapSamples) gaps.push([cursor,lastSample]);
+            for (const [from,to] of gaps) {
+              const range = `${time(from/samplesPerFrame)} – ${time(to/samplesPerFrame)}`;
+              pacingNotes.push(this.t(`Review the gap without narration or captions at ${range}.`,
+                `Revisa el tramo sin narración ni subtítulos en ${range}.`,
+                `Gennemgå passagen uden fortællerstemme eller undertekster ved ${range}.`));
+            }
+          }
         }
         if (pacingNotes.length) {
           const item = make('li');

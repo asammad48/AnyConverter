@@ -216,6 +216,14 @@ async function testFormatAndPacing(page, dialog, shots, route) {
   assert.equal(await guides.count(),3);
   assert.equal(await guide.isVisible(),true);
   assert.deepEqual(await pixels(),before);
+  await comparison.locator('select').last().selectOption('custom');
+  const bottom = comparison.getByRole('spinbutton',{name:/Bottom obstruction|Obstrucción inferior|Dækning nederst/});
+  await bottom.fill('32');
+  await bottom.press('Tab');
+  assert.equal(await guide.evaluate(node=>node.style.bottom),'32%');
+  assert.deepEqual(await pixels(),before);
+  await comparison.locator('select').last().selectOption('reels');
+  assert.equal(await guide.evaluate(node=>node.style.bottom),'');
   if (output) await comparison.screenshot({path:path.join(output,`format-guides-${route.replace('/','') || 'en'}.png`)});
   await comparison.locator('summary').click();
 
@@ -462,6 +470,25 @@ async function testAudioReplacement(page) {
     }
   }
   console.log('PASS audio source replacement, waveform, clip edits, cue validation and mix playback controls');
+  if (!await dialog.isVisible()) await page.locator('#cs-storyboard-open').click();
+  if (await transfer.getAttribute('open')===null) await transfer.locator('summary').click();
+  const pacingRecipe = structuredClone(revised);
+  const first = pacingRecipe.shots[0];
+  first.payload.content.caption = '';
+  delete first.payload.captionWindow;
+  pacingRecipe.audio.clips[0].role = 'narration';
+  await json.fill(JSON.stringify(pacingRecipe));
+  await transfer.getByRole('button',{name:'Validate and stage JSON'}).click();
+  const pacing = dialog.getByRole('list',{name:'Pacing review'});
+  const firstNote = pacing.getByRole('listitem').filter({has:page.getByRole('button',{name:/^0 s · /})});
+  assert.match(await firstNote.textContent(),/gap without narration or captions at 2 s –/);
+
+  first.payload.content.caption = 'The next step';
+  first.payload.captionWindow = {startFrame:60,endFrame:first.durationFrames};
+  await json.fill(JSON.stringify(pacingRecipe));
+  await transfer.getByRole('button',{name:'Validate and stage JSON'}).click();
+  assert.equal(await firstNote.filter({hasText:'gap without narration or captions'}).count(),0);
+  console.log('PASS pacing identifies the uncovered narration range and respects the caption window');
 }
 
 async function run() {

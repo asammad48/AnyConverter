@@ -2304,3 +2304,5 @@ Keep high-resolution output an explicit choice in VisualRecipe. Existing recipes
 Use the export mixer for bounded local audition. Keep caption sidecar timing tied to the compiled shot schedule. Transfer a brand through the existing verified project archive and carry over only its palette, heading font and rights-recorded embedded PNG. Preserve legacy 3D lighting when a project lacks an explicit light choice.
 
 Blender plans use version 4 only for a nonzero prop pitch. Older plans retain their default orientation and validation.
+
+- Creative Studio custom obstruction margins are editor overlays. Storyboard pacing flags uncovered runs of at least three seconds using authored caption windows and narration placement. The diagnostic measures timeline coverage.
