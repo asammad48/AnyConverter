@@ -76,7 +76,16 @@
     return binary ? bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) : text;
   }
 
-  async function load(bytes, mime) {
+  const stages = Object.freeze({
+    studio:{ camera:[1,.58,1.18], ambient:.8, key:1.5, fill:.6 },
+    frontal:{ camera:[0,.18,1.65], ambient:1, key:1.3, fill:.45 },
+    rim:{ camera:[-1.25,.38,1.15], ambient:.34, key:.8, fill:1.7 }
+  });
+  const validStage = id => Object.hasOwn(stages,id);
+
+  async function load(bytes, mime, stage = 'studio') {
+    if (!validStage(stage)) throw new Error('Unsupported static model stage');
+    const settings = stages[stage];
     const source = unpack(bytes, mime);
     const three = root.THREE;
     if (!three?.GLTFLoader) throw new Error('3D renderer unavailable. Import pre-rendered PNG poses.');
@@ -103,7 +112,12 @@
       adapter.characterGroup.position.sub(center);
       adapter.camera.near = extent / 100;
       adapter.camera.far = extent * 10;
-      adapter.camera.position.set(extent, extent * .58, extent * 1.18);
+      adapter.camera.position.set(...settings.camera.map(axis=>extent*axis));
+      const ambient = adapter.scene.children.find(item=>item.isAmbientLight);
+      const [key,fill] = adapter.scene.children.filter(item=>item.isDirectionalLight);
+      ambient.intensity = settings.ambient;
+      key.intensity = settings.key;
+      fill.intensity = settings.fill;
       adapter.camera.lookAt(0, 0, 0);
       adapter.camera.updateProjectionMatrix();
       adapter.renderFrame(0);
@@ -124,5 +138,5 @@
     }
   }
 
-  root.StudioModelPoster = { load };
+  root.StudioModelPoster = { load,validStage };
 })(window);

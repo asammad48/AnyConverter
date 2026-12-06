@@ -1007,3 +1007,25 @@
 .cs-quick-create [hidden] {
   display: none;
 }
+
+.cs-format-comparison > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
+}
+
+.cs-format-comparison figure {
+  min-inline-size: 0;
+  margin: .5rem 0;
+}
+
+.cs-format-comparison canvas {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+.cs-model-stage[hidden] {
+  display: none;
+}

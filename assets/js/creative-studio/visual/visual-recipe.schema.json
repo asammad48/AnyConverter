@@ -64,6 +64,19 @@
         "editorial"
       ]
     },
+    "chapters": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["shotId", "title"],
+        "properties": {
+          "shotId": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,35}$" },
+          "title": { "type": "string", "minLength": 1, "maxLength": 96 }
+        }
+      }
+    },
     "durationFrames": {
       "type": "integer",
       "minimum": 30,

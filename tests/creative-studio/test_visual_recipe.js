@@ -133,12 +133,26 @@ test('bounded local WAV descriptors compile, restore and round-trip without loss
   wav.writeUInt32LE(48000,24); wav.writeUInt32LE(96000,28); wav.writeUInt16LE(2,32);
   wav.writeUInt16LE(16,34); wav.write('data',36); wav.writeUInt32LE(6,40);
   wav.writeInt16LE(16384,46); wav.writeInt16LE(-16384,48);
+  assert.equal(api.wavSamples(wav),3);
   api.restoreAudio(project,new Map([[id,wav]]));
   assert.deepEqual([...project.audioClips[0].pcmData],[.5,-.5]);
   assert.deepEqual(api.fromProject(project).audio,input.audio);
   assert.throws(()=>api.restoreAudio(project,new Map([[id,wav.subarray(0,44)]])),{code:'INVALID_AUDIO_WAV'});
   clip.fadeInSamples=3;
   assert.throws(()=>api.validate(input),{code:'INVALID_AUDIO_TIMING'});
+});
+
+test('a shot explicitly pinned to the project look stays pinned across archive interchange',()=>{
+  const input = recipe();
+  input.shots[0].payload.styleId = input.styleId;
+  const { project } = api.compile(input);
+  const restored = api.fromProject(project);
+  assert.equal(restored.shots[0].payload.styleId,input.styleId);
+  assert.equal(restored.shots[1].payload.styleId,undefined);
+  restored.styleId = Object.keys(StudioShotRegistry.directions).find(id=>id!==input.styleId);
+  const changed = api.compile(restored).project;
+  assert.equal(changed.shots[0].customData.gallery.direction,input.styleId);
+  assert.equal(changed.shots[1].customData.gallery.direction,restored.styleId);
 });
 
 test('compact chains get wider vertical cards without changing landscape',()=>{
@@ -150,4 +164,15 @@ test('compact chains get wider vertical cards without changing landscape',()=>{
   assert.equal(square.direction,'vertical');
   assert.equal(landscape.direction,'horizontal');
   assert.ok(square.nodes.every((node,i)=>node.w>landscape.nodes[i].w));
+});
+
+test('chapter headings survive native exchange and require unique existing shot anchors',()=>{
+  const input = recipe();
+  input.chapters = [{shotId:input.shots[0].id,title:'Opening'},{shotId:input.shots[2].id,title:'Explanation'}];
+  const { project } = api.compile(input);
+  assert.deepEqual(api.fromProject(project).chapters,input.chapters);
+  input.chapters[1].shotId = input.chapters[0].shotId;
+  assert.throws(()=>api.validate(input),{code:'INVALID_CHAPTER'});
+  input.chapters[1].shotId = 'missing-shot';
+  assert.throws(()=>api.validate(input),{code:'INVALID_CHAPTER'});
 });

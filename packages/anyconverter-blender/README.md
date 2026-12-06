@@ -1,0 +1,9 @@
+# AnyConverter Shot Plan for Blender
+
+This optional local add-on has been exercised on Blender 4.3.2 on Cloud Linux. Install `anyconverter_shot_plan.py` through Blender Preferences using Install from Disk, then enable AnyConverter Shot Plan.
+
+In Creative Studio, stage or open a storyboard, expand VisualRecipe JSON, and download the Blender shot plan. In Blender, choose File → Import → AnyConverter Shot Plan (.json). The importer validates the entire plan before creating a separate scene with editable text objects, a camera for each shot, and timeline markers. Inspect the scene, edit its cameras or text, and choose the render settings and output location in Blender.
+
+The typography stage supports 30 fps, three Studio frame shapes, at most 24 shots and up to 60 seconds. It uses local text, hard cuts and built-in materials. Studio flags media references and fades before download. The importer also rejects unknown or duplicate fields, external assets, out-of-range durations and timing gaps. Import and render run locally. The browser and add-on exchange a JSON file without a background desktop connection.
+
+The Studio Canvas compositions and Blender typography stage share shot order, timing, titles and captions. The Blender stage has its own layout. Browser diagrams, animations, audio, rigs and imported media do not transfer through this version.

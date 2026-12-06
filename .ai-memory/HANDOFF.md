@@ -133,3 +133,7 @@ All master and newly verified media files:
 ## 4. Final Mandatory Governance Statement
 
 `PHASE 01 — FIVE-SHOT REORDERING IMPLEMENTED — AWAITING OWNER REVIEW — NOT PUSHED — NOT MERGED — NOT DEPLOYED — PHASE 02 NOT STARTED.`
+
+## Visual quality phases 10–17 batch checkpoint
+
+The owner requested batch implementation on `feat/phase-10`. Work includes visible local audio placement, static GLB framing, localized editable templates, aspect comparison and switching, chapter navigation and pacing advisories, and an optional Blender shot-plan importer with a verified local footage round trip. The batch scope remains incomplete and independent acceptance remains open. [Evidence and remaining requirements](../reports/creative-studio/visual-quality/phase-10-17-batch/EVIDENCE_INDEX.md)

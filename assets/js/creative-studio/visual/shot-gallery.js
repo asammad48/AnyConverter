@@ -963,9 +963,22 @@
       const atlasHost = make('div');
       const assetFor = () => app.project.assets?.find(asset => asset.id === node.assetId);
       const treatment = this.treatment(node);
+      const modelStage = make('select', 'cs-input');
+      const modelStages = {
+        studio:['Three-quarter studio','Estudio de tres cuartos','Tre kvart profil'],
+        frontal:['Front light','Luz frontal','Frontlys'],
+        rim:['Side silhouette','Silueta lateral','Silhuet fra siden']
+      };
+      for (const [id,labels] of Object.entries(modelStages)) modelStage.add(new Option(labels[this.locale],id));
+      const stageLabel = ['Static 3D framing','Encuadre 3D estático','Statisk 3D-indramning'][this.locale];
+      modelStage.setAttribute('aria-label',stageLabel);
+      const stageControl = this.label(stageLabel,modelStage);
+      stageControl.classList.add('cs-model-stage');
       const refresh = () => {
         treatment.syncTreatment();
         const asset = assetFor();
+        stageControl.hidden = !asset?.mimeType?.startsWith('model/');
+        modelStage.value = node.modelStage || 'studio';
         status.textContent = node.assetId && composition.hasImage(node) ? asset?.originalFileName || this.name(node.id)
           : node.assetId || node.requiredMedia ? this.tr('missing') : '';
         if (asset?.width && asset.height && composition.hasImage(node)) {
@@ -1062,6 +1075,7 @@
             if (!existing.rights?.licenseId && !existing.rights?.license) existing.rights = provenance;
           }
           if (node.assetId !== id) delete node.atlas;
+          delete node.modelStage;
           node.assetId = id;
           delete node.visual;
           node.requiredMedia = true;
@@ -1082,6 +1096,33 @@
           if (current === revision) input.value = '';
         }
       };
+      modelStage.addEventListener('change',async()=>{
+        const asset = assetFor();
+        const project = app.project;
+        const bytes = app.assetBlobs.get(node.assetId);
+        if (!bytes || !asset?.mimeType?.startsWith('model/')) return;
+        const selected = modelStage.value;
+        const attempt = ++revision;
+        let media;
+        try {
+          media = await composition.load(bytes,asset.mimeType,selected);
+          if (attempt!==revision || app.project!==project || node.assetId!==asset.id ||
+              !project.shots.some(shot=>composition.dataFor(shot)===data)) return;
+          if (!composition.canAttach(project,node,media)) throw new Error('Model exceeds decoded media budget');
+          node.modelStage = selected;
+          composition.setImage(node,media);
+          media = null;
+          refresh();
+          app.render();
+        } catch {
+          if (attempt===revision) {
+            refresh();
+            status.textContent = this.tr('modelError');
+          }
+        } finally {
+          media?.close();
+        }
+      });
       input.addEventListener('change', () => replace(input.files[0]));
       group.addEventListener('dragover', event => {
         if (event.dataTransfer.types.includes('Files')) event.preventDefault();
@@ -1094,6 +1135,7 @@
       restore.addEventListener('click', () => {
         revision++;
         node.assetId = null;
+        delete node.modelStage;
         delete node.visual;
         delete node.atlas;
         delete node.requiredMedia;
@@ -1113,6 +1155,7 @@
           revision++;
           composition.clearImage(node);
           node.assetId = null;
+          delete node.modelStage;
           delete node.atlas;
           delete node.requiredMedia;
           if (choice.unresolved) {
@@ -1124,7 +1167,7 @@
           return true;
         }
       }));
-      group.append(this.label(this.name(node.id), input), this.label(this.tr('privacyStrip'), stripMetadata), assets, restore, status, rights, treatment, atlasHost);
+      group.append(this.label(this.name(node.id), input), this.label(this.tr('privacyStrip'), stripMetadata), assets, restore, status, rights, treatment, stageControl, atlasHost);
       for (const [key, label, min, max, step] of [
         ['x', 'horizontal', -20, 20, 1], ['y', 'vertical', -20, 20, 1],
         ['scale', 'scale', .5, 1.5, .05], ['z', 'depth', 0, 8, 1]

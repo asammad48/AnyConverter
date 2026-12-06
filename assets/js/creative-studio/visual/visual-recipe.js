@@ -83,7 +83,7 @@
   function validate(recipe) {
     checkTree(recipe);
     const required = ['schemaVersion','plannerVersion','seed','intent','topic','purpose','audience','locale','aspect','styleId','durationFrames','shots'];
-    shape(recipe,[...required,'audio'],required,'$');
+    shape(recipe,[...required,'audio','chapters'],required,'$');
     if (recipe.schemaVersion !== 1 || recipe.plannerVersion !== 1) fail('UNSUPPORTED_VERSION','$','schemaVersion and plannerVersion 1');
     if (!integer(recipe.seed,0,2147483647)) fail('INVALID_SEED','seed','nonnegative 31-bit integer');
     for (const [key,max] of [['topic',120],['purpose',144],['audience',96]]) {
@@ -153,6 +153,19 @@
       fail('INVALID_FRAME_BOUNDARIES','durationFrames',`scheduled total of ${duration} frames within the limit`);
     }
     if (recipe.audio !== undefined) validateAudio(recipe.audio,duration);
+    if (recipe.chapters !== undefined) {
+      if (!Array.isArray(recipe.chapters) || recipe.chapters.length > 12) {
+        fail('INVALID_CHAPTERS','chapters','up to 12 chapter headings');
+      }
+      const anchors = new Set();
+      for (const chapter of recipe.chapters) {
+        shape(chapter,['shotId','title'],['shotId','title'],'chapters');
+        if (!ids.has(chapter.shotId) || anchors.has(chapter.shotId) || !text(chapter.title,96)) {
+          fail('INVALID_CHAPTER','chapters','one nonempty heading per existing shot');
+        }
+        anchors.add(chapter.shotId);
+      }
+    }
     return copy(recipe);
   }
 
@@ -182,6 +195,31 @@
     }
   }
 
+  function readWav(bytes) {
+    if (!(bytes instanceof Uint8Array) || bytes.byteLength > 5764096) {
+      fail('INVALID_AUDIO_WAV','audio','bounded 16-bit mono 48 kHz PCM WAV');
+    }
+    const view = new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+    const word=(offset,tag)=>offset+4<=view.byteLength && [...tag].every((letter,index)=>view.getUint8(offset+index)===letter.charCodeAt(0));
+    const uint16=offset=>view.getUint16(offset,true);
+    const uint32=offset=>view.getUint32(offset,true);
+    let start, length, format;
+    if (word(0,'RIFF') && word(8,'WAVE') && uint32(4)+8===view.byteLength) {
+      for (let offset=12;offset+8<=view.byteLength;) {
+        const size=uint32(offset+4);
+        const data=offset+8;
+        if (size>view.byteLength-data) break;
+        if (word(offset,'fmt ') && size>=16) format=[uint16(data),uint16(data+2),uint32(data+4),uint16(data+14),uint16(data+12)];
+        if (word(offset,'data')) { start=data; length=size; }
+        offset=data+size+(size%2);
+      }
+    }
+    if (!format || format.join(',')!=='1,1,48000,16,2' || !integer(length,2,5760000) || length%2) {
+      fail('INVALID_AUDIO_WAV','audio','16-bit mono 48 kHz PCM WAV');
+    }
+    return { view,start,samples:length/2 };
+  }
+
   function restoreAudio(project, blobs) {
     const clips=(project.audioClips || []).filter(clip=>clip.assetId!==undefined);
     if (clips.length) {
@@ -195,24 +233,9 @@
           root.StudioAssetRegistry?.rightsStatus(asset.rights)!=='recorded') {
         fail('NEEDS_AUDIO_ASSET','audio','embedded local PCM WAV with recorded rights');
       }
-      const view = new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
-      const word=(offset,tag)=>offset+4<=view.byteLength && [...tag].every((letter,index)=>view.getUint8(offset+index)===letter.charCodeAt(0));
-      const uint16=offset=>view.getUint16(offset,true);
-      const uint32=offset=>view.getUint32(offset,true);
-      let start, length, format;
-      if (word(0,'RIFF') && word(8,'WAVE') && uint32(4)+8===view.byteLength) {
-        for (let offset=12;offset+8<=view.byteLength;) {
-          const size=uint32(offset+4);
-          const data=offset+8;
-          if (size>view.byteLength-data) break;
-          if (word(offset,'fmt ') && size>=16) format=[uint16(data),uint16(data+2),uint32(data+4),uint16(data+14),uint16(data+12)];
-          if (word(offset,'data')) { start=data; length=size; }
-          offset=data+size+(size%2);
-        }
-      }
+      const { view,start,samples } = readWav(bytes);
       const end=clip.trimSample+clip.durationSamples;
-      if (!format || format.join(',')!=='1,1,48000,16,2' || !integer(length,2,5760000) || length%2 ||
-          !integer(clip.trimSample,0,2880000) || !integer(clip.durationSamples,1,2880000) || end*2>length) {
+      if (end > samples) {
         fail('INVALID_AUDIO_WAV','audio','16-bit mono 48 kHz PCM WAV covering the requested trim');
       }
       clip.pcmData=Float32Array.from({length:clip.durationSamples},(_,index)=>
@@ -452,10 +475,12 @@
       }
       const payload = { content:Object.fromEntries(gallery.children.filter(node=>node.type==='text').map(node=>[node.id,node.value])) };
       for (const key of ['diagram','chart','sceneActions']) if (gallery[key]) payload[key]=copy(gallery[key]);
-      if (gallery.direction && gallery.direction!==recipe.styleId) payload.styleId=gallery.direction;
+      if (gallery.direction && (gallery.direction!==recipe.styleId || original.payload.styleId !== undefined)) {
+        payload.styleId = gallery.direction;
+      }
       const assetRefs = Object.fromEntries(gallery.children.filter(node=>node.type==='media'&&node.assetId).map(node=>[node.id,node.assetId]));
       if (shot.customData.motion || shot.customData.typography ||
-          gallery.children.some(node=>node.fill || node.treatment || node.atlas || node.visual ||
+          gallery.children.some(node=>node.fill || node.treatment || node.atlas || node.visual || node.modelStage ||
             (node.type==='media'&&(node.x || node.y || node.scale!==1)))) {
         fail('INCOMPATIBLE_TIMELINE',`shots.${index}.payload`,'save advanced native edits in the editable archive',shot.id);
       }
@@ -473,6 +498,6 @@
     return validate(recipe);
   }
 
-  root.StudioVisualRecipe = { sizes,capability,limits,intents:Object.keys(plans),parse,validate,generate,explain,compile,restoreAudio,regenerate,changeComponent,fromProject };
+  root.StudioVisualRecipe = { sizes,capability,limits,intents:Object.keys(plans),parse,validate,generate,explain,compile,restoreAudio,wavSamples:bytes=>readWav(bytes).samples,regenerate,changeComponent,fromProject };
   if (typeof module !== 'undefined') module.exports = root.StudioVisualRecipe;
 })(typeof window === 'undefined' ? globalThis : window);
