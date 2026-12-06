@@ -443,7 +443,7 @@ async function run() {
   const browser = await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
   try {
     for (const [route,width,add,undo,redo,duplicate,remove] of routes) {
-      const page = await browser.newPage({ viewport:{width,height:900},reducedMotion:route ? 'reduce' : 'no-preference' });
+      const page = await browser.newPage({ viewport:{width,height:900},hasTouch:route==='da/',reducedMotion:route ? 'reduce' : 'no-preference' });
       const errors = [];
       page.on('pageerror',error=>errors.push(error.message));
       if (!route && output) await page.context().tracing.start({screenshots:true,snapshots:true});
@@ -469,6 +469,12 @@ async function run() {
       assert.equal(await shots.first().getAttribute('data-shot'),ids[0]);
       await button(redo).click();
       assert.equal(await shots.first().getAttribute('data-shot'),ids[1]);
+      if (route==='da/') {
+        await button('Flyt senere',shots.first()).tap();
+        assert.equal(await shots.first().getAttribute('data-shot'),ids[0]);
+        await button('Flyt tidligere',shots.nth(1)).tap();
+        assert.equal(await shots.first().getAttribute('data-shot'),ids[1]);
+      }
       await button(duplicate,shots.first()).click();
       assert.equal(await shots.count(),4);
       await button(remove,shots.nth(1)).click();

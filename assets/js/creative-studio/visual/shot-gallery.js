@@ -976,11 +976,23 @@
       modelStage.setAttribute('aria-label',stageLabel);
       const stageControl = this.label(stageLabel,modelStage);
       stageControl.classList.add('cs-model-stage');
+      const modelLight = make('select','cs-input');
+      for (const [id,names] of [
+        ['', ['Stage lighting','Iluminación de escena','Scenelys']],
+        ['softbox', ['Soft studio light','Luz suave de estudio','Blødt studielys']],
+        ['lowkey', ['Low-key light','Luz en clave baja','Dæmpet kontrastlys']]
+      ]) modelLight.add(new Option(names[this.locale],id));
+      const lightLabel = ['3D lighting','Iluminación 3D','3D-lys'][this.locale];
+      modelLight.setAttribute('aria-label',lightLabel);
+      const lightControl = this.label(lightLabel,modelLight);
+      lightControl.classList.add('cs-model-stage');
       const refresh = () => {
         treatment.syncTreatment();
         const asset = assetFor();
         stageControl.hidden = !asset?.mimeType?.startsWith('model/');
+        lightControl.hidden = stageControl.hidden;
         modelStage.value = node.modelStage || 'studio';
+        modelLight.value = node.modelLight || '';
         status.textContent = node.assetId && composition.hasImage(node) ? asset?.originalFileName || this.name(node.id)
           : node.assetId || node.requiredMedia ? this.tr('missing') : '';
         if (asset?.width && asset.height && composition.hasImage(node)) {
@@ -1078,6 +1090,7 @@
           }
           if (node.assetId !== id) delete node.atlas;
           delete node.modelStage;
+          delete node.modelLight;
           node.assetId = id;
           delete node.visual;
           node.requiredMedia = true;
@@ -1098,20 +1111,23 @@
           if (current === revision) input.value = '';
         }
       };
-      modelStage.addEventListener('change',async()=>{
+      const restageModel = async()=>{
         const asset = assetFor();
         const project = app.project;
         const bytes = app.assetBlobs.get(node.assetId);
         if (!bytes || !asset?.mimeType?.startsWith('model/')) return;
         const selected = modelStage.value;
+        const light = modelLight.value || undefined;
         const attempt = ++revision;
         let media;
         try {
-          media = await composition.load(bytes,asset.mimeType,selected);
+          media = await composition.load(bytes,asset.mimeType,selected,light);
           if (attempt!==revision || app.project!==project || node.assetId!==asset.id ||
               !project.shots.some(shot=>composition.dataFor(shot)===data)) return;
           if (!composition.canAttach(project,node,media)) throw new Error('Model exceeds decoded media budget');
           node.modelStage = selected;
+          if (light) node.modelLight = light;
+          else delete node.modelLight;
           composition.setImage(node,media);
           media = null;
           refresh();
@@ -1128,7 +1144,9 @@
         } finally {
           media?.close();
         }
-      });
+      };
+      modelStage.addEventListener('change',restageModel);
+      modelLight.addEventListener('change',restageModel);
       input.addEventListener('change', () => replace(input.files[0]));
       group.addEventListener('dragover', event => {
         if (event.dataTransfer.types.includes('Files')) event.preventDefault();
@@ -1142,6 +1160,7 @@
         revision++;
         node.assetId = null;
         delete node.modelStage;
+        delete node.modelLight;
         delete node.visual;
         delete node.atlas;
         delete node.requiredMedia;
@@ -1162,6 +1181,7 @@
           composition.clearImage(node);
           node.assetId = null;
           delete node.modelStage;
+          delete node.modelLight;
           delete node.atlas;
           delete node.requiredMedia;
           if (choice.unresolved) {
@@ -1173,7 +1193,7 @@
           return true;
         }
       }));
-      group.append(this.label(this.name(node.id), input), this.label(this.tr('privacyStrip'), stripMetadata), assets, restore, status, rights, treatment, stageControl, atlasHost);
+      group.append(this.label(this.name(node.id), input), this.label(this.tr('privacyStrip'), stripMetadata), assets, restore, status, rights, treatment, stageControl, lightControl, atlasHost);
       for (const [key, label, min, max, step] of [
         ['x', 'horizontal', -20, 20, 1], ['y', 'vertical', -20, 20, 1],
         ['scale', 'scale', .5, 1.5, .05], ['z', 'depth', 0, 8, 1]

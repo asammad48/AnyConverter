@@ -83,12 +83,18 @@
     orbit:{ camera:[.85,.58,1.3], ambient:.65, key:1.6, fill:.8, orbit:1.36 },
     push:{ camera:[.55,.44,1.76], ambient:.8, key:1.5, fill:.6, push:.23 }
   });
+  const lighting = Object.freeze({
+    softbox:{ ambient:1.1, key:1.25, fill:.85, fillColor:0xffebd0 },
+    lowkey:{ ambient:.22, key:1.65, fill:.42, fillColor:0xaccbfa }
+  });
   const validStage = id => Object.hasOwn(stages,id);
+  const validLighting = id => Object.hasOwn(lighting,id);
   let motionContexts = 0;
 
-  async function load(bytes, mime, stage = 'studio') {
-    if (!validStage(stage)) throw new Error('Unsupported model stage');
+  async function load(bytes, mime, stage = 'studio', light) {
+    if (!validStage(stage) || (light!==undefined && !validLighting(light))) throw new Error('Unsupported model stage');
     const settings = stages[stage];
+    const lights = light===undefined ? settings : lighting[light];
     const dynamic = Boolean(settings.orbit || settings.push);
     if (dynamic && motionContexts>=6) throw new Error('The motion renderer has reached its context limit.');
     const source = unpack(bytes, mime);
@@ -135,9 +141,10 @@
       adapter.camera.position.set(...settings.camera.map(axis=>extent*axis));
       const ambient = adapter.scene.children.find(item=>item.isAmbientLight);
       const [key,fill] = adapter.scene.children.filter(item=>item.isDirectionalLight);
-      ambient.intensity = settings.ambient;
-      key.intensity = settings.key;
-      fill.intensity = settings.fill;
+      ambient.intensity = lights.ambient;
+      key.intensity = lights.key;
+      fill.intensity = lights.fill;
+      if (lights.fillColor) fill.color.setHex(lights.fillColor);
       adapter.camera.lookAt(0, 0, 0);
       adapter.camera.updateProjectionMatrix();
       const canvas = document.createElement('canvas');
@@ -176,5 +183,5 @@
     }
   }
 
-  root.StudioModelPoster = { load,validStage };
+  root.StudioModelPoster = { load,validStage,validLighting };
 })(window);

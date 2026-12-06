@@ -246,6 +246,7 @@
         'Jeg ejer rettighederne til den valgte lyd'),rights),
       this.label(this.t('Local 48 kHz PCM WAV','WAV PCM local de 48 kHz','Lokal 48 kHz PCM-WAV'),wav),tools);
       transfer.append(this.audioEditor());
+      transfer.addEventListener('toggle',()=>{ if (!transfer.open) this.stopAudioPreview(); });
       this.blenderCamera = this.options([
         ['static',this.t('Static camera','Cámara fija','Fast kamera')],
         ['push',this.t('Slow camera push','Acercamiento lento','Langsom indkørsel')]

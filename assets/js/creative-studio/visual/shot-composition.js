@@ -413,7 +413,7 @@
       const asset = assets.get(id);
       if (!bytes || !root.StudioLocalMedia.types.test(asset?.mimeType)) continue;
       try {
-        const media = await load(bytes, asset.mimeType, node.modelStage);
+        const media = await load(bytes, asset.mimeType, node.modelStage, node.modelLight);
         if (node.assetId === id && canAttach(project, node, media)) setImage(node, media);
         else media.close();
       } catch {
@@ -422,7 +422,7 @@
     }
   }
 
-  async function load(bytes, mime, modelStage) {
+  async function load(bytes, mime, modelStage, modelLight) {
     const video = mime.startsWith('video/');
     if (bytes.length > (video ? 48 : 15) * 1024 * 1024) throw new Error('Media exceeds its size limit');
     if (video) {
@@ -433,7 +433,7 @@
       const { image, width, height } = await root.StudioLocalMedia.svgSource(bytes);
       return { bitmap: image, width, height, vector: true, close: () => image.removeAttribute('src') };
     }
-    if (mime.startsWith('model/')) return root.StudioModelPoster.load(bytes,mime,modelStage);
+    if (mime.startsWith('model/')) return root.StudioModelPoster.load(bytes,mime,modelStage,modelLight);
     const bitmap = await decode(bytes,mime);
     return { bitmap, close: () => bitmap.close() };
   }
