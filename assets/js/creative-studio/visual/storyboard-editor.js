@@ -133,6 +133,14 @@
         this.stage(next);
       }));
       this.draftActions.append(this.label(this.t('Storyboard format','Formato del guion','Storyboardformat'),this.formatChooser));
+      this.resolutionChooser = this.options([['',''],['full-hd','']]);
+      this.resolutionChooser.addEventListener('change',()=>this.perform(()=>{
+        const next = {...this.recipe};
+        if (this.resolutionChooser.value) next.resolution = this.resolutionChooser.value;
+        else delete next.resolution;
+        this.stage(next);
+      }));
+      this.draftActions.append(this.label(this.t('Output resolution','Resolución de salida','Outputopløsning'),this.resolutionChooser));
       this.storyboardLook = this.options(Object.entries(registry.directions).map(([id,direction])=>[id,direction.names[this.language]]));
       this.storyboardLook.addEventListener('change',()=>this.perform(()=>{
         this.stage({...this.recipe,styleId:this.storyboardLook.value});
@@ -143,19 +151,42 @@
       this.formatComparison.append(make('summary',this.t('Compare formats','Comparar formatos','Sammenlign formater')));
       comparisonPanel.append(this.formatComparison);
       this.comparisonFrames = make('div');
+      this.comparisonShot = this.options([]);
+      this.comparisonShot.addEventListener('change',()=>this.perform(()=>this.renderFormatComparison()));
       this.formatGuide = make('input');
       this.formatGuide.type = 'checkbox';
       this.formatGuide.addEventListener('change',()=>{
         this.comparisonFrames.classList.toggle('cs-show-format-guides',this.formatGuide.checked);
+        this.formatGuideProfile.disabled = !this.formatGuide.checked;
       });
-      this.formatComparison.append(this.label(this.t('Show editor safe areas','Mostrar zonas seguras del editor',
-        'Vis sikre områder i editoren'),this.formatGuide),this.comparisonFrames);
+      this.formatGuideProfile = this.options([
+        ['general',this.t('General','General','Generel')],
+        ['shorts','YouTube Shorts'],
+        ['reels','Instagram Reels'],
+        ['tiktok','TikTok']
+      ]);
+      this.formatGuideProfile.disabled = true;
+      this.formatGuideProfile.addEventListener('change',()=>{
+        const guide = this.comparisonFrames.querySelector('[data-profile]');
+        if (guide) guide.dataset.profile = this.formatGuideProfile.value;
+      });
+      this.formatComparison.append(
+        this.label(this.t('Shot to compare','Toma para comparar','Scene til sammenligning'),this.comparisonShot),
+        this.label(this.t('Show editor safe areas','Mostrar zonas seguras del editor','Vis sikre områder i editoren'),this.formatGuide),
+        this.label(this.t('Vertical platform guide','Guía de plataforma vertical','Lodret platformguide'),this.formatGuideProfile),
+        make('p',this.t('Approximate guides. Overlay positions can vary by device and app.',
+          'Guías aproximadas. Los controles superpuestos pueden variar según el dispositivo y la aplicación.',
+          'Vejledende zoner. Placeringen af betjeningselementer kan variere mellem enheder og apps.')),
+        this.comparisonFrames
+      );
       this.formatComparison.addEventListener('toggle',()=>this.perform(()=>this.renderFormatComparison()));
       this.rail = make('nav',null,'cs-storyboard-actions cs-storyboard-rail');
       this.rail.setAttribute('aria-label',this.t('Shot navigator','Navegador de tomas','Scenenavigation'));
       this.chapters = make('nav',null,'cs-storyboard-actions');
       this.chapters.setAttribute('aria-label',this.t('Chapters','Capítulos','Kapitler'));
-      this.pacing = make('p');
+      this.pacing = make('ul');
+      this.pacing.hidden = true;
+      this.pacing.setAttribute('aria-label',this.t('Pacing review','Revisión del ritmo','Tempogennemgang'));
       this.grid = make('ol',null,'cs-storyboard-shots');
       const transfer = make('details');
       transfer.append(make('summary',this.t('VisualRecipe JSON','JSON de VisualRecipe','VisualRecipe-JSON')));
@@ -212,6 +243,10 @@
       ]);
       transfer.append(this.label(this.t('Blender camera movement','Movimiento de cámara en Blender','Kamerabevægelse i Blender'),this.blenderCamera));
       this.blenderModel = this.options([]);
+      transfer.append(make('p',this.t(
+        'Blender receives shot timing, cameras, titles and captions. Add audio separately in Blender.',
+        'Blender recibe la duración de las tomas, las cámaras, los títulos y los subtítulos. Añade el audio por separado en Blender.',
+        'Blender modtager scenetider, kameraer, titler og undertekster. Tilføj lyd separat i Blender.')));
       transfer.append(this.label(this.t('Local GLB prop for Blender','Accesorio GLB local para Blender','Lokal GLB-rekvisit til Blender'),this.blenderModel),
         this.button(this.t('Download verified GLB prop','Descargar accesorio GLB verificado','Download verificeret GLB-rekvisit'),
           ()=>this.perform(()=>this.downloadBlenderModel())));
@@ -378,23 +413,51 @@
       const container = make('div');
       const panel = make('details',null,'cs-template-remix');
       panel.append(make('summary',this.t('Template Remix','Remezcla de plantillas','Tilpas en skabelon')));
-      const templates = this.options(remixTemplates.map((template,index)=>[String(index),template.brief[this.language][0]]));
+      const useCases = [...new Set(remixTemplates.map(template=>template.intent))];
+      const filter = this.options([['',this.t('All use cases','Todos los casos de uso','Alle anvendelser')],
+        ...useCases.map(intent=>[intent,domains[intent][this.language]])]);
+      const templates = this.options([]);
       const description = make('p');
+      const preview = make('canvas');
+      preview.setAttribute('role','img');
       const keepBrand = make('input');
       keepBrand.type = 'checkbox';
       keepBrand.checked = true;
+      const candidateRecipe = () => {
+        const { intent,aspect,styleId,seed,brief } = remixTemplates[Number(templates.value)];
+        const [topic,purpose,audience,...facts] = brief[this.language];
+        return api.generate({topic,purpose,audience,facts:facts.join('\n'),intent,aspect,styleId,seed,seconds:30,locale:this.locale});
+      };
       const show = () => {
         const selected = remixTemplates[Number(templates.value)];
         description.textContent = `${selected.brief[this.language][1]} · ${selected.aspect} · 30 s`;
+        if (!panel.open) return;
+        const candidate = candidateRecipe();
+        const [width,height] = api.sizes[candidate.aspect];
+        const scale = 288 / Math.max(width,height);
+        preview.width = Math.round(width*scale);
+        preview.height = Math.round(height*scale);
+        const shot = candidate.shots[0];
+        preview.setAttribute('aria-label',shot.payload.content.title);
+        this.paintShotThumbnail(preview,candidate,shot);
       };
-      templates.addEventListener('change',show);
-      show();
-      panel.append(this.label(this.t('Template','Plantilla','Skabelon'),templates),description,
+      const updateOptions = () => {
+        const selected = templates.value;
+        const matching = remixTemplates.flatMap((template,index)=>!filter.value || template.intent===filter.value
+          ? [new Option(template.brief[this.language][0],String(index))] : []);
+        templates.replaceChildren(...matching);
+        if (matching.some(option=>option.value===selected)) templates.value = selected;
+        show();
+      };
+      filter.addEventListener('change',()=>this.perform(updateOptions));
+      templates.addEventListener('change',()=>this.perform(show));
+      panel.addEventListener('toggle',()=>{ if (panel.open) this.perform(show); });
+      updateOptions();
+      panel.append(this.label(this.t('Use case','Caso de uso','Anvendelse'),filter),
+        this.label(this.t('Template','Plantilla','Skabelon'),templates),description,preview,
         this.label(this.t('Keep current brand','Conservar la marca actual','Behold det aktuelle brand'),keepBrand),
         this.button(this.t('Preview editable template','Ver plantilla editable','Se redigerbar skabelon'),()=>this.perform(()=>{
-          const { intent,aspect,styleId,seed,brief } = remixTemplates[Number(templates.value)];
-          const [topic,purpose,audience,...facts] = brief[this.language];
-          const candidate = api.generate({topic,purpose,audience,facts:facts.join('\n'),intent,aspect,styleId,seed,seconds:30,locale:this.locale});
+          const candidate = candidateRecipe();
           const brand = this.recipe?.brand ?? this.app.project.visualRecipe?.original?.brand;
           this.stage(keepBrand.checked && brand ? {...candidate,brand} : candidate);
           panel.open = false;
@@ -446,11 +509,7 @@
         const value = key => Number(fields[key].value);
         const samples = key => Math.round(value(key)*48000);
         const assetId = this.audioAsset.value;
-        const source = this.audioResources.get(assetId)?.bytes ?? this.app.assetBlobs.get(assetId);
-        if (samples('trim')+samples('duration') > api.wavSamples(source)) {
-          throw new Error(this.t('The selected range exceeds the audio file.','El intervalo excede el archivo de audio.',
-            'Det valgte interval er længere end lydfilen.'));
-        }
+        this.checkAudioRange(assetId,samples('trim')+samples('duration'));
         const clip={id:'audio-'+crypto.randomUUID().replaceAll('-','').slice(0,30),assetId,startSample:samples('start'),
           trimSample:samples('trim'),durationSamples:samples('duration'),volume:value('gain')/100,
           fadeInSamples:samples('fadeIn'),fadeOutSamples:samples('fadeOut'),role:role.value,
@@ -460,6 +519,14 @@
       this.audioList = make('ul');
       panel.append(this.addAudio,this.audioList);
       return panel;
+    }
+
+    checkAudioRange(assetId,endSample) {
+      const source = this.audioResources.get(assetId)?.bytes ?? this.app.assetBlobs.get(assetId);
+      if (endSample > api.wavSamples(source)) {
+        throw new Error(this.t('The selected range exceeds the audio file.','El intervalo excede el archivo de audio.',
+          'Det valgte interval er længere end lydfilen.'));
+      }
     }
 
     refreshAudioEditor() {
@@ -475,6 +542,19 @@
         const start = number.format(clip.startSample/48000);
         const end = number.format((clip.startSample+clip.durationSamples)/48000);
         const row = make('li',`${asset?.originalFileName || clip.assetId} · ${start}–${end} s · ${number.format(clip.volume*100)}% `);
+        if (assets.length>1) {
+          const replacement = this.options(assets.map(([id,resource])=>[id,resource.originalFileName||id]),clip.assetId);
+          replacement.dataset.restoreFocus = clip.id+'-source';
+          const replace = this.button(this.t('Replace audio source','Reemplazar fuente de audio','Udskift lydkilde'),()=>this.perform(()=>{
+            this.checkAudioRange(replacement.value,clip.trimSample+clip.durationSamples);
+            const clips = this.recipe.audio.clips.map(item=>item.id===clip.id ? {...item,assetId:replacement.value} : item);
+            this.stage({...this.recipe,audio:{...this.recipe.audio,clips}});
+            this.audioList.querySelector(`[data-restore-focus="${replacement.dataset.restoreFocus}"]`)?.focus();
+          }));
+          replace.disabled = true;
+          replacement.addEventListener('change',()=>{ replace.disabled = replacement.value===clip.assetId; });
+          row.append(this.label(this.t('Audio source','Fuente de audio','Lydkilde'),replacement),replace);
+        }
         row.append(this.button(this.t('Remove audio clip','Quitar clip de audio','Fjern lydklip'),()=>this.perform(()=>{
           const next = structuredClone(this.recipe);
           next.audio.clips = clips.filter(item=>item.id!==clip.id);
@@ -688,7 +768,8 @@
         this.rail.children[editedIndex]?.setAttribute('aria-label',`${editedIndex+1}. ${title}`);
         this.updateDraftActions();
         this.renderThumbnail(editedIndex);
-        if (editedIndex === 0) this.renderFormatComparison();
+        this.renderFormatComparison();
+        this.renderPacing();
       }
     }
 
@@ -735,6 +816,37 @@
       this.stageTimeline(next, rerender ? undefined : index);
     }
 
+    splitDraftShot(id,frame) {
+      this.edit(id,(left,recipe,index)=>{
+        const originalDuration = left.durationFrames;
+        const right = structuredClone(left);
+        right.id = 'shot-'+crypto.randomUUID().replaceAll('-','').slice(0,31);
+        right.durationFrames = originalDuration-frame;
+        left.durationFrames = frame;
+        left.transitionOut = {type:'cut',overlap:0};
+
+        const window = left.payload.captionWindow;
+        if (window) {
+          for (const [shot,from,to] of [[left,0,frame],[right,frame,originalDuration]]) {
+            const startFrame = Math.max(window.startFrame,from)-from;
+            const endFrame = Math.min(window.endFrame,to)-from;
+            if (startFrame<endFrame) shot.payload.captionWindow = {startFrame,endFrame};
+            else {
+              delete shot.payload.captionWindow;
+              shot.payload.content.caption = '';
+            }
+          }
+        }
+        const cue = recipe.audio?.clips.find(clip=>clip.id===left.payload.beatClipId);
+        if (cue) {
+          const start = recipe.shots.slice(0,index).reduce((sum,shot)=>sum+shot.durationFrames-shot.transitionOut.overlap,0);
+          const cueFrame = Math.ceil(cue.startSample/1600);
+          delete (cueFrame<start+frame ? right : left).payload.beatClipId;
+        }
+        recipe.shots.splice(index+1,0,right);
+      });
+    }
+
     moveDraftShot(id,destination) {
       this.edit(id,(shot,recipe,index) => {
         if (destination === index) return;
@@ -755,18 +867,23 @@
     renderFormatComparison() {
       this.comparisonFrames.replaceChildren();
       if (!this.recipe || !this.formatComparison.open) return;
-      for (const [aspect,[width,height]] of Object.entries(api.sizes)) {
+      const selectedId = this.comparisonShot.value;
+      const shots = this.recipe.shots;
+      const current = shots.find(shot=>shot.id===selectedId) ?? shots[0];
+      const options = shots.map((shot,index)=>new Option(`${index+1}. ${shot.payload.content.title}`,shot.id));
+      this.comparisonShot.replaceChildren(...options);
+      this.comparisonShot.value = current.id;
+      for (const [aspect,[width,height]] of Object.entries(this.recipe.resolution==='full-hd' ? api.fullSizes : api.sizes)) {
         const figure = make('figure');
         const canvas = make('canvas');
         const scale = 240 / Math.max(width,height);
         canvas.width = Math.round(width * scale);
         canvas.height = Math.round(height * scale);
-        const current = this.recipe.shots[0];
         canvas.setAttribute('role','img');
         canvas.setAttribute('aria-label',current.payload.content.title);
         const preview = make('div',null,'cs-format-preview');
         const guide = make('div',null,'cs-format-guide');
-        guide.dataset.portrait = String(aspect==='9:16');
+        if (aspect==='9:16') guide.dataset.profile = this.formatGuideProfile.value;
         guide.setAttribute('aria-hidden','true');
         preview.append(canvas,guide);
         figure.append(preview,make('figcaption',aspect));
@@ -809,8 +926,6 @@
       const focused = document.activeElement?.dataset.restoreFocus;
       this.rail.replaceChildren();
       this.grid.replaceChildren();
-      this.chapters.replaceChildren();
-      this.pacing.textContent = '';
       this.updateDraftActions();
       this.refreshAudioEditor();
       this.brandPanel.hidden = !this.recipe;
@@ -823,24 +938,24 @@
         this.brandFont.value = this.recipe.brand?.font ?? '';
       }
       this.formatChooser.disabled = !this.recipe;
+      this.resolutionChooser.disabled = !this.recipe;
       this.formatComparison.hidden = !this.recipe;
       this.storyboardLook.disabled = !this.recipe;
       if (this.recipe) {
         this.formatChooser.value = this.recipe.aspect;
+        const dimensions = sizes=>sizes[this.recipe.aspect].join(' × ');
+        this.resolutionChooser.options[0].textContent = this.t('Standard','Estándar','Standard')+' · '+dimensions(api.sizes);
+        this.resolutionChooser.options[1].textContent = this.t('High resolution','Alta resolución','Høj opløsning')+' · '+dimensions(api.fullSizes);
+        this.resolutionChooser.value = this.recipe.resolution ?? '';
         this.storyboardLook.value = this.recipe.styleId;
       }
       this.renderFormatComparison();
+      this.renderPacing();
       this.status.textContent = '';
       this.applyButton.disabled = !this.recipe || Boolean(this.busy);
       this.undoButton.disabled = !this.previous || this.app.project !== this.applied;
       if (!this.recipe) return;
       const warnings = checkedWarnings ?? api.compile(this.recipe,this.resources()).warnings;
-      const chapters = new Map((this.recipe.chapters ?? []).map(chapter=>[chapter.shotId,chapter.title]));
-      const longHolds = this.recipe.shots.filter(shot=>shot.durationFrames>600).length;
-      if (longHolds) this.pacing.textContent = this.t(
-        `${longHolds} shots run longer than 20 seconds. Review narration and visual changes for those shots.`,
-        `${longHolds} tomas duran más de 20 segundos. Revisa su narración y sus cambios visuales.`,
-        `${longHolds} scener varer over 20 sekunder. Gennemgå deres fortælling og visuelle skift.`);
       this.status.textContent = `${this.recipe.shots.length} · ${(this.recipe.durationFrames/30).toFixed(2)} s · ${this.recipe.aspect}` +
         (warnings.length ? ' · ' + this.t('Assets or observations required','Faltan recursos o datos','Der mangler medier eller data') : '');
       this.recipe.shots.forEach((shot,index) => {
@@ -851,14 +966,52 @@
         jump.dataset.restoreFocus = `${shot.id}-jump`;
         this.bindShotDrag(jump,shot.id,index);
         this.rail.append(jump);
-        if (chapters.has(shot.id)) {
-          this.chapters.append(this.button(chapters.get(shot.id),()=>card.querySelector('input[data-chapter]')?.focus()));
-        }
         this.renderThumbnail(index);
       });
       if (focused) [...this.dialog.querySelectorAll('[data-restore-focus]')].find(
         element=>element.dataset.restoreFocus===focused)?.focus();
     }
+    renderPacing() {
+      this.chapters.replaceChildren();
+      this.pacing.replaceChildren();
+      this.pacing.hidden = true;
+      if (!this.recipe) return;
+      const chapters = new Map((this.recipe.chapters ?? []).map(chapter=>[chapter.shotId,chapter.title]));
+      const narration = (this.recipe.audio?.clips ?? []).filter(clip=>clip.role==='narration' && clip.volume>0);
+      const timeFormat = new Intl.NumberFormat(this.locale,{maximumFractionDigits:2});
+      const time = frame => timeFormat.format(frame/30) + ' s';
+      let start = 0;
+      this.recipe.shots.forEach((shot,index)=>{
+        const shotEnd = start+shot.durationFrames-shot.transitionOut.overlap;
+        const caption = shot.payload.content.caption;
+        const previous = this.recipe.shots[index-1];
+        const pacingNotes = [];
+        if (shotEnd-start>300) pacingNotes.push(this.t('Review visual changes during this hold of more than 10 seconds.',
+          'Revisa los cambios visuales durante esta toma de más de 10 segundos.',
+          'Gennemgå de visuelle skift i denne scene på over 10 sekunder.'));
+        if (caption && caption===previous?.payload.content.caption) pacingNotes.push(this.t(
+          'The previous shot uses the same caption.','La toma anterior usa el mismo subtítulo.',
+          'Den foregående scene bruger samme undertekst.'));
+        if (narration.length && !caption && !narration.some(clip=>
+          clip.startSample<(start+shot.durationFrames)*1600 && clip.startSample+clip.durationSamples>start*1600)) {
+          pacingNotes.push(this.t('No narration clip or caption covers this shot.',
+            'Ningún clip de narración ni subtítulo cubre esta toma.',
+            'Intet fortællerklip eller undertekst dækker denne scene.'));
+        }
+        if (pacingNotes.length) {
+          const item = make('li');
+          item.append(this.button(`${time(start)} · ${shot.payload.content.title}`,()=>
+            this.grid.children[index]?.querySelector('[data-restore-focus$="-title"]')?.focus()),document.createTextNode(' ' + pacingNotes.join(' ')));
+          this.pacing.append(item);
+          this.pacing.hidden = false;
+        }
+        if (chapters.has(shot.id)) {
+          this.chapters.append(this.button(`${time(start)} · ${chapters.get(shot.id)}`,()=>this.grid.children[index]?.querySelector('input[data-chapter]')?.focus()));
+        }
+        start = shotEnd;
+      });
+    }
+
     bindShotDrag(handle,id,index,target = handle) {
       handle.draggable = true;
       handle.addEventListener('dragstart',event=>{
@@ -1031,6 +1184,24 @@
         button.dataset.restoreFocus = `${id}-move-${offset}`;
         button.disabled = index+offset<0 || index+offset>=this.recipe.shots.length;
         actions.append(button);
+      }
+      const minSplit = Math.max(30,(this.recipe.shots[index-1]?.transitionOut.overlap ?? 0)+1);
+      const maxSplit = shot.durationFrames-Math.max(30,shot.transitionOut.overlap+1);
+      if (minSplit<=maxSplit && !payload.sceneActions && this.recipe.shots.length<api.limits.shots) {
+        const split = make('details');
+        const frame = make('input',null,'cs-input');
+        Object.assign(frame,{type:'number',min:String(minSplit),max:String(maxSplit),step:'1',required:true,
+          value:String(Math.max(minSplit,Math.min(maxSplit,Math.floor(shot.durationFrames/2))))});
+        split.append(make('summary',this.t('Split shot','Dividir toma','Del scene')),
+          this.label(this.t('Cut after this many frames','Cortar después de estos fotogramas','Klip efter dette antal billeder'),frame),
+          make('p',this.t('The new shot starts its own entrance animation.','La nueva toma inicia su propia animación de entrada.',
+            'Den nye scene starter sin egen indgangsanimation.')),
+          this.button(this.t('Create cut','Crear corte','Opret klip'),()=>this.perform(()=>{
+            if (!frame.reportValidity()) return;
+            this.splitDraftShot(id,Number(frame.value));
+            this.grid.children[index+1]?.querySelector('[data-restore-focus$="-title"]')?.focus();
+          })));
+        actions.append(split);
       }
       const duplicate = this.button(this.t('Duplicate shot','Duplicar toma','Duplikér scene'),
         () => this.perform(()=>this.edit(id,(next,recipe,i)=>{
@@ -1235,7 +1406,7 @@
           assetIds:Object.values(shot.assetRefs)
         };
       });
-      const [width,height] = api.sizes[recipe.aspect];
+      const [width,height] = (recipe.resolution==='full-hd' ? api.fullSizes : api.sizes)[recipe.aspect];
       const propAssetId = this.blenderModel.value;
       const plan = {
         version:propAssetId ? 3 : 2,template:propAssetId ? 'prop-stage' : 'typography-stage',fps:30,width,height,

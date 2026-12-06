@@ -80,28 +80,29 @@
     studio:{ camera:[1,.58,1.18], ambient:.8, key:1.5, fill:.6 },
     frontal:{ camera:[0,.18,1.65], ambient:1, key:1.3, fill:.45 },
     rim:{ camera:[-1.25,.38,1.15], ambient:.34, key:.8, fill:1.7 },
-    orbit:{ camera:[.85,.58,1.3], ambient:.65, key:1.6, fill:.8 }
+    orbit:{ camera:[.85,.58,1.3], ambient:.65, key:1.6, fill:.8, orbit:1.36 },
+    push:{ camera:[.55,.44,1.76], ambient:.8, key:1.5, fill:.6, push:.23 }
   });
   const validStage = id => Object.hasOwn(stages,id);
-  let orbitContexts = 0;
+  let motionContexts = 0;
 
   async function load(bytes, mime, stage = 'studio') {
     if (!validStage(stage)) throw new Error('Unsupported model stage');
-    const dynamic = stage==='orbit';
-    if (dynamic && orbitContexts>=6) throw new Error('The orbit renderer has reached its context limit.');
     const settings = stages[stage];
+    const dynamic = Boolean(settings.orbit || settings.push);
+    if (dynamic && motionContexts>=6) throw new Error('The motion renderer has reached its context limit.');
     const source = unpack(bytes, mime);
     const three = root.THREE;
     if (!three?.GLTFLoader) throw new Error('3D renderer unavailable. Import pre-rendered PNG poses.');
     const adapter = new root.ThreeSceneAdapter({ width: 768, height: 768 });
     if (!adapter.renderer || adapter.contextState !== 'active') throw new Error('WebGL unavailable. Import pre-rendered PNG poses.');
-    if (dynamic) orbitContexts++;
+    if (dynamic) motionContexts++;
     let retained = false;
     let released = false;
     const dispose = () => {
       if (released) return;
       released = true;
-      if (dynamic) orbitContexts--;
+      if (dynamic) motionContexts--;
       adapter.characterGroup?.traverse(item => {
         item.geometry?.dispose();
         if (Array.isArray(item.material)) item.material.forEach(material => material.dispose());
@@ -153,15 +154,17 @@
         const bitmap = await createImageBitmap(canvas);
         return {bitmap,close:()=>bitmap.close()};
       }
-      let lastAngle;
+      let lastProgress;
       const seek = (seconds,{reducedMotionPreview=false,duration=15}={}) => {
         if (released || adapter.renderer.getContext().isContextLost()) return;
         const progress = reducedMotionPreview ? 0 : Math.max(0,Math.min(1,seconds/Math.max(duration,1/30)));
-        const angle = Math.atan2(settings.camera[0],settings.camera[2])+(1-Math.cos(Math.PI*progress))*.68;
-        if (angle===lastAngle) return;
-        lastAngle = angle;
-        const radius = Math.hypot(settings.camera[0],settings.camera[2])*extent;
-        adapter.camera.position.set(Math.sin(angle)*radius,settings.camera[1]*extent,Math.cos(angle)*radius);
+        if (progress===lastProgress) return;
+        lastProgress = progress;
+        const eased = (1-Math.cos(Math.PI*progress))/2;
+        const angle = Math.atan2(settings.camera[0],settings.camera[2])+eased*(settings.orbit ?? 0);
+        const distance = extent*(1-eased*(settings.push ?? 0));
+        const radius = Math.hypot(settings.camera[0],settings.camera[2])*distance;
+        adapter.camera.position.set(Math.sin(angle)*radius,settings.camera[1]*distance,Math.cos(angle)*radius);
         adapter.camera.lookAt(0,0,0);
         paint();
       };

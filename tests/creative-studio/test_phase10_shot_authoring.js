@@ -140,6 +140,209 @@ async function testStoryboardHandoffs(page) {
   console.log('PASS atomic import, six-workflow navigation, active timeline undo/redo, identity, branding and portrait overrides');
 }
 
+async function testTemplatePreview(page, route) {
+  const panel = page.locator('#cs-storyboard .cs-template-remix');
+  await panel.locator('summary').click();
+  const [filter,templates] = [panel.locator('select').first(),panel.locator('select').last()];
+  assert.equal(await templates.locator('option').count(),8);
+  const preview = panel.getByRole('img');
+  const before = await preview.evaluate(canvas=>canvas.toDataURL());
+  await filter.selectOption('history');
+  assert.equal(await templates.locator('option').count(),2);
+  assert.notEqual(await preview.evaluate(canvas=>canvas.toDataURL()),before);
+  if (output) await panel.screenshot({path:path.join(output,`template-preview-${route.replace('/','') || 'en'}.png`)});
+  await panel.locator('summary').click();
+}
+
+async function testFullResolutionExports(browser, page, dialog) {
+  for (const [aspect,width,height] of [['16:9',1920,1080],['9:16',1080,1920],['1:1',1080,1080]]) {
+    if (!await dialog.isVisible()) await page.locator('#cs-storyboard-open').click();
+    await dialog.getByLabel('Storyboard format').selectOption(aspect);
+    const resolution = dialog.getByLabel('Output resolution');
+    await resolution.selectOption('full-hd');
+    assert.match(await resolution.locator('option:checked').textContent(),new RegExp(`${width} × ${height}`));
+    await dialog.getByRole('button',{name:'Replace timeline with storyboard',exact:true}).click();
+    await dialog.waitFor({state:'hidden'});
+    const canvas = page.locator('#cs-canvas');
+    assert.deepEqual(await canvas.evaluate(node=>[node.width,node.height]),[width,height]);
+    const prefix = 'full-' + aspect.replace(':','x');
+    await captureFrames(page,prefix);
+    await save(page,page.locator('#cs-btn-save-project'),prefix+'.acstudio');
+    await save(page,page.locator('#cs-btn-export-video'),prefix+'.webm');
+  }
+  await page.locator('#cs-storyboard-open').click();
+  await dialog.getByLabel('Storyboard format').selectOption('9:16');
+  const transfer = dialog.locator('details').filter({has:page.getByText('VisualRecipe JSON',{exact:true})});
+  if (await transfer.getAttribute('open')===null) await transfer.locator('summary').click();
+  await save(page,transfer.getByRole('button',{name:'Download Blender shot plan',exact:true}),'full-9x16.blender-shot-plan.json');
+  const plan = JSON.parse(await fs.readFile(path.join(output,'full-9x16.blender-shot-plan.json'),'utf8'));
+  assert.deepEqual([plan.width,plan.height,plan.durationFrames],[1080,1920,900]);
+  await dialog.getByRole('button',{name:'Close',exact:true}).click();
+  const context = await browser.newContext({viewport:{width:1440,height:900}});
+  try {
+    const reopened = await context.newPage();
+    await reopened.goto(origin+'/creative-studio/');
+    await reopened.locator('#cs-storyboard-open').waitFor();
+    await context.setOffline(true);
+    await reopened.locator('#cs-file-input').setInputFiles(path.join(output,'full-9x16.acstudio'));
+    await reopened.waitForFunction(()=>window.app?.lastOpenedUnpack && app.project.canvas.height===1920);
+    await reopened.locator('#cs-storyboard-open').click();
+    assert.equal(await reopened.getByLabel('Output resolution').inputValue(),'full-hd');
+    assert.equal(await reopened.getByLabel('Storyboard format').inputValue(),'9:16');
+  } finally {
+    await context.close();
+  }
+  console.log('PASS all three high-resolution exports and offline portrait archive reopen');
+}
+
+async function testFormatAndPacing(page, dialog, shots, route) {
+  if (!await dialog.isVisible()) await page.locator('#cs-storyboard-open').click();
+  const comparison = dialog.locator('.cs-format-comparison');
+  await comparison.locator('summary').click();
+  const selected = comparison.locator('select').first();
+  await selected.selectOption({index:1});
+  const target = shots.nth(1).locator('[data-restore-focus$="-title"]');
+  const previews = comparison.getByRole('img');
+  assert.deepEqual(await previews.evaluateAll(items=>items.map(item=>item.getAttribute('aria-label'))),
+    Array(3).fill(await target.inputValue()));
+  const pixels = () => previews.evaluateAll(items=>items.map(item=>item.toDataURL()));
+  const before = await pixels();
+  const guides = comparison.locator('.cs-format-guide');
+  const guide = comparison.locator('[data-profile]');
+  assert.equal(await guide.isVisible(),false);
+  await comparison.getByRole('checkbox').check();
+  await comparison.locator('select').last().selectOption('reels');
+  assert.equal(await guide.getAttribute('data-profile'),'reels');
+  assert.equal(await guides.count(),3);
+  assert.equal(await guide.isVisible(),true);
+  assert.deepEqual(await pixels(),before);
+  if (output) await comparison.screenshot({path:path.join(output,`format-guides-${route.replace('/','') || 'en'}.png`)});
+  await comparison.locator('summary').click();
+
+  const chapter = shots.nth(1).locator('[data-chapter]');
+  await chapter.fill('Serving');
+  await chapter.press('Tab');
+  const chapterJump = dialog.getByRole('button',{name:/^10 s · Serving$/});
+  await chapterJump.click();
+  assert.equal(await chapter.evaluate(node=>document.activeElement===node),true);
+  const frames = shots.nth(1).locator('[data-restore-focus$="-frames"]');
+  await frames.fill('301');
+  await frames.press('Tab');
+  const pacing = dialog.getByRole('list',{name:/Pacing review|Revisión del ritmo|Tempogennemgang/});
+  await pacing.getByRole('button',{name:/^10 s · /}).click();
+  assert.equal(await target.evaluate(node=>document.activeElement===node),true);
+  await frames.fill('300');
+  await frames.press('Tab');
+  assert.equal(await pacing.isVisible(),false);
+}
+
+async function testSplit(dialog,shots) {
+  const first = shots.first();
+  const caption = first.getByRole('textbox',{name:'Caption',exact:true});
+  const previousCaption = await caption.inputValue();
+  const start = first.getByLabel('Caption starts at frame');
+  const end = first.getByLabel('Caption ends before frame');
+  await caption.fill('An apple ready to slice');
+  await caption.press('Tab');
+  await start.fill('90');
+  await start.press('Tab');
+  await end.fill('180');
+  await end.press('Tab');
+  const split = first.getByText('Split shot',{exact:true});
+  await split.click();
+  await first.getByLabel('Cut after this many frames').fill('120');
+  await first.getByRole('button',{name:'Create cut',exact:true}).click();
+  assert.equal(await shots.count(),4);
+  assert.equal(await first.locator('[data-restore-focus$="-frames"]').inputValue(),'120');
+  assert.equal(await end.inputValue(),'120');
+  assert.equal(await shots.nth(1).getByLabel('Caption starts at frame').inputValue(),'0');
+  assert.equal(await shots.nth(1).getByLabel('Caption ends before frame').inputValue(),'60');
+  const id = await shots.nth(1).getAttribute('data-shot');
+  const undo = dialog.getByRole('button',{name:'Undo shot edit',exact:true});
+  await undo.click();
+  assert.equal(await shots.count(),3);
+  await dialog.getByRole('button',{name:'Redo shot edit',exact:true}).click();
+  assert.equal(await shots.nth(1).getAttribute('data-shot'),id);
+  for (let index=0;index<4;index++) await undo.click();
+  assert.equal(await caption.inputValue(),previousCaption);
+  console.log('PASS undoable shot split preserves total duration and rebases caption windows');
+}
+
+function wav(samples,frequency) {
+  const file = Buffer.alloc(44+2*samples);
+  file.write('RIFF');
+  file.writeUInt32LE(file.length-8,4);
+  file.write('WAVEfmt ',8);
+  file.writeUInt32LE(16,16);
+  file.writeUInt16LE(1,20);
+  file.writeUInt16LE(1,22);
+  file.writeUInt32LE(48000,24);
+  file.writeUInt32LE(96000,28);
+  file.writeUInt16LE(2,32);
+  file.writeUInt16LE(16,34);
+  file.write('data',36);
+  file.writeUInt32LE(2*samples,40);
+  for (let i=0;i<samples;i++) file.writeInt16LE(Math.round(6000*Math.sin(i*frequency*2*Math.PI/48000)),44+2*i);
+  return file;
+}
+
+async function testAudioReplacement(page) {
+  await page.locator('#cs-storyboard-open').click();
+  const dialog = page.locator('#cs-storyboard');
+  const transfer = dialog.locator('details').filter({has:page.getByText('VisualRecipe JSON',{exact:true})});
+  if (await transfer.getAttribute('open')===null) await transfer.locator('summary').click();
+  await transfer.getByRole('checkbox',{name:'I own the rights to the selected audio'}).check();
+  const input = transfer.getByLabel('Local 48 kHz PCM WAV');
+  const files = [['original.wav',48000,440],['replacement.wav',48000,660],['short.wav',24000,880]];
+  const asset = transfer.getByRole('combobox',{name:'Audio file',exact:true});
+  for (const [index,[name,samples,frequency]] of files.entries()) {
+    await input.setInputFiles({name,mimeType:'audio/wav',buffer:wav(samples,frequency)});
+    await asset.locator('option').nth(index).waitFor({state:'attached'});
+  }
+  await asset.selectOption({label:'original.wav'});
+  await transfer.getByRole('spinbutton',{name:'Start (seconds)',exact:true}).fill('1');
+  await transfer.getByRole('spinbutton',{name:'Fade in (seconds)',exact:true}).fill('0.1');
+  await transfer.getByRole('button',{name:'Add audio clip',exact:true}).click();
+  const cue = dialog.locator('.cs-storyboard-shot').first().getByRole('combobox',{name:'Reveal title on audio cue'});
+  await cue.selectOption({index:1});
+  const json = transfer.getByRole('textbox',{name:'Recipe JSON',exact:true});
+  const original = JSON.parse(await json.inputValue());
+  const source = transfer.getByRole('combobox',{name:'Audio source',exact:true});
+  const replace = transfer.getByRole('button',{name:'Replace audio source',exact:true});
+  await source.selectOption({label:'short.wav'});
+  await replace.click();
+  assert.match(await dialog.getByRole('status').textContent(),/exceeds the audio file/);
+  assert.deepEqual(JSON.parse(await json.inputValue()),original);
+  await source.selectOption({label:'replacement.wav'});
+  await replace.click();
+  const revised = JSON.parse(await json.inputValue());
+  assert.notEqual(revised.audio.clips[0].assetId,original.audio.clips[0].assetId);
+  assert.deepEqual(revised.audio.clips[0],{...original.audio.clips[0],assetId:revised.audio.clips[0].assetId});
+  assert.equal(revised.shots[0].payload.beatClipId,original.audio.clips[0].id);
+  if (output) {
+    await dialog.getByRole('button',{name:'Replace timeline with storyboard',exact:true}).click();
+    await dialog.waitFor({state:'hidden'});
+    await save(page,page.locator('#cs-btn-save-project'),'replaced-audio.acstudio');
+    await save(page,page.locator('#cs-btn-export-video'),'replaced-audio.webm');
+    const context = await page.context().browser().newContext({viewport:{width:1440,height:900}});
+    try {
+      const reopened = await context.newPage();
+      await reopened.goto(origin+'/creative-studio/');
+      await reopened.locator('#cs-storyboard-open').waitFor();
+      await context.setOffline(true);
+      await reopened.locator('#cs-file-input').setInputFiles(path.join(output,'replaced-audio.acstudio'));
+      await reopened.waitForFunction(()=>window.app?.lastOpenedUnpack && app.project.audioClips?.length===1);
+      const value = await reopened.evaluate(()=>StudioVisualRecipe.fromProject(app.project));
+      assert.deepEqual(value.audio,revised.audio);
+      assert.equal(value.shots[0].payload.beatClipId,revised.shots[0].payload.beatClipId);
+      await save(reopened,reopened.locator('#cs-btn-export-video'),'replaced-audio-reopened.webm');
+    } finally {
+      await context.close();
+    }
+  }
+  console.log('PASS atomic source replacement preserves a clip’s timing, fade and beat link');
+}
+
 async function run() {
   const browser = await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
   try {
@@ -240,10 +443,17 @@ async function run() {
         assert.deepEqual(errors,[]);
       }
       console.log(`PASS ${route || 'en/'} ${width}px: add, author, drag, undo, redo, duplicate, delete, reject invalid duration`);
+      await testFormatAndPacing(page,dialog,shots,route);
+      await testTemplatePreview(page,route);
+      if (!route) await testSplit(dialog,shots);
+      if (!route && output) await testFullResolutionExports(browser,page,dialog);
       await testQuickCreate(page,route);
       assert.deepEqual(errors,[]);
       console.log(`PASS ${route || 'en/'} ${width}px: Quick Create, blank title, Back, six shots, 30 seconds`);
-      if (!route) await testStoryboardHandoffs(page);
+      if (!route) {
+        await testStoryboardHandoffs(page);
+        await testAudioReplacement(page);
+      }
       await page.close();
     }
   } finally {

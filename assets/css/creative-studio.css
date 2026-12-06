@@ -1019,7 +1019,8 @@
   margin: .5rem 0;
 }
 
-.cs-format-comparison canvas {
+.cs-format-comparison canvas,
+.cs-template-remix canvas {
   display: block;
   max-inline-size: 100%;
   block-size: auto;
@@ -1046,8 +1047,21 @@
   pointer-events: none;
 }
 
-.cs-format-guide[data-portrait="true"] {
+/* Editorial estimates for vertical player overlays. */
+.cs-format-guide[data-profile="general"] {
   inset: 8% 15% 18% 5%;
+}
+
+.cs-format-guide[data-profile="shorts"] {
+  inset: 8% 18% 24% 6%;
+}
+
+.cs-format-guide[data-profile="reels"] {
+  inset: 12% 16% 26% 6%;
+}
+
+.cs-format-guide[data-profile="tiktok"] {
+  inset: 10% 18% 25% 7%;
 }
 
 .cs-show-format-guides .cs-format-guide {

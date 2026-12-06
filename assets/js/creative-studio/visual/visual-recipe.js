@@ -2,6 +2,7 @@
   'use strict';
 
   const sizes = Object.freeze({ '16:9':[1280,720], '9:16':[720,1280], '1:1':[960,960] });
+  const fullSizes = Object.freeze({ '16:9':[1920,1080], '9:16':[1080,1920], '1:1':[1080,1080] });
   const capability = Object.freeze({
     introduction:['hero'], context:['before','comparison','hero'],
     explanation:['process','steps','diagram'], comparison:['comparison','before'],
@@ -121,12 +122,15 @@
   function validate(recipe) {
     checkTree(recipe);
     const required = ['schemaVersion','plannerVersion','seed','intent','topic','purpose','audience','locale','aspect','styleId','durationFrames','shots'];
-    shape(recipe,[...required,'audio','chapters','brand'],required,'$');
+    shape(recipe,[...required,'audio','chapters','brand','resolution'],required,'$');
     if (recipe.brand !== undefined) brandPalette(recipe.brand);
     if (recipe.schemaVersion !== 1 || recipe.plannerVersion !== 1) fail('UNSUPPORTED_VERSION','$','schemaVersion and plannerVersion 1');
     if (!integer(recipe.seed,0,2147483647)) fail('INVALID_SEED','seed','nonnegative 31-bit integer');
     for (const [key,max] of [['topic',120],['purpose',144],['audience',96]]) {
       if (!text(recipe[key],max)) fail('INVALID_BRIEF',key,`1–${max} characters`);
+    }
+    if (recipe.resolution!==undefined && recipe.resolution!=='full-hd') {
+      fail('UNSUPPORTED_OPTION','resolution','full-hd or omitted for standard');
     }
     if (!has(plans,recipe.intent) || !has(sizes,recipe.aspect) || !locales.includes(recipe.locale) || !validStyle(recipe.styleId)) {
       fail('UNSUPPORTED_OPTION','$','registered domain, aspect, locale and style');
@@ -490,7 +494,7 @@
     const value = validate(recipe);
     const assets = new Map();
     const warnings = [];
-    const [width,height] = sizes[value.aspect];
+    const [width,height] = (value.resolution==='full-hd' ? fullSizes : sizes)[value.aspect];
     const palette = value.brand ? brandPalette(value.brand) : {};
     const logoId = value.brand?.logoAssetId;
     if (logoId) {
@@ -558,9 +562,13 @@
     const recipe = validate(project.visualRecipe?.original);
     const originals = new Map(recipe.shots.map(shot=>[shot.id,shot]));
     if (originals.size !== project.shots?.length) fail('INCOMPATIBLE_TIMELINE','shots','original set of recipe shot IDs');
-    const aspect = Object.keys(sizes).find(key=>sizes[key][0]===project.canvas.width&&sizes[key][1]===project.canvas.height);
+    const matchesCanvas = ([, [width,height]])=>width===project.canvas.width && height===project.canvas.height;
+    const fullAspect = Object.entries(fullSizes).find(matchesCanvas)?.[0];
+    const aspect = fullAspect ?? Object.entries(sizes).find(matchesCanvas)?.[0];
     if (!aspect || project.fps !== 30) fail('INCOMPATIBLE_TIMELINE','canvas','supported format at 30 fps');
     recipe.aspect = aspect;
+    if (fullAspect) recipe.resolution = 'full-hd';
+    else delete recipe.resolution;
     recipe.topic = project.title;
     recipe.shots = project.shots.map((shot,index)=>{
       const original = originals.get(shot.id);
@@ -602,6 +610,6 @@
     return validate(recipe);
   }
 
-  root.StudioVisualRecipe = { sizes,capability,limits,intents:Object.keys(plans),parse,validate,generate,explain,compile,restoreAudio,wavSamples:bytes=>readWav(bytes).samples,regenerate,changeComponent,fromProject };
+  root.StudioVisualRecipe = { sizes,fullSizes,capability,limits,intents:Object.keys(plans),parse,validate,generate,explain,compile,restoreAudio,wavSamples:bytes=>readWav(bytes).samples,regenerate,changeComponent,fromProject };
   if (typeof module !== 'undefined') module.exports = root.StudioVisualRecipe;
 })(typeof window === 'undefined' ? globalThis : window);

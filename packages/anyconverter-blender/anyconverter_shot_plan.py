@@ -21,7 +21,7 @@ from bpy_extras.io_utils import ImportHelper
 from mathutils import Matrix, Vector
 
 MAX_BYTES = 64 * 1024
-FORMATS = {(1280, 720), (720, 1280), (960, 960)}
+FORMATS = {(1280, 720), (720, 1280), (960, 960), (1920, 1080), (1080, 1920), (1080, 1080)}
 IDENTIFIER = re.compile(r"[a-z][a-z0-9-]{0,35}\Z")
 
 

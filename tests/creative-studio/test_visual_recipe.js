@@ -237,3 +237,15 @@ test('music ducks at narration overlap and returns smoothly to the original gain
   adapter._mixProjectAudio(clips,sliced,new Float32Array(80),80,80,1000);
   assert.deepEqual(sliced,left.slice(80,160));
 });
+
+test('high-resolution layouts round-trip all three canvas sizes and preserve legacy defaults',()=>{
+  for (const [aspect,width,height] of [['16:9',1920,1080],['9:16',1080,1920],['1:1',1080,1080]]) {
+    const standard = {...recipe(),aspect};
+    const full = {...standard,resolution:'full-hd'};
+    const {project} = api.compile(full);
+    assert.deepEqual([project.canvas.width,project.canvas.height],[width,height]);
+    assert.equal(api.fromProject(project).resolution,'full-hd');
+    assert.equal(api.fromProject(api.compile(standard).project).resolution,undefined);
+  }
+  assert.throws(()=>api.compile({...recipe(),resolution:'4k'}),/UNSUPPORTED_OPTION/);
+});
