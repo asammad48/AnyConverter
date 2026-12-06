@@ -146,3 +146,8 @@ The continued integration adds sample-accurate narration ducking, GLB orbital st
 ## Phases 10–17 local follow-up
 
 Implementation `331be85cc5da262788a7476c7508c4f7ccd75845` adds storyboard cuts, WAV replacement, a 3D camera push, template filtering and previews, high-resolution formats, shot-specific guides and timestamped pacing navigation. The Blender bridge retained the selected portrait dimensions through import and render. The branch remains local. The original inventory and 21 visual references are missing. All 304 Phase 09 entries passed integrity checks, and all 15 inherited obligations are still tracked. [Measured evidence](../create_studio/VERIFICATION.md) · [Remaining scope](../create_studio/REMAINING_WORK.md)
+
+
+The next local checkpoint `da0aa0c7252d180c2d0900c753f83950c9eb55ba` adds audio editing and audition, caption diagnostics and WebVTT, brand transfer from verified project archives, and independent 3D lighting presets. Fresh offline recovery was verified for brand transfer, a relit model and the 45-second Repair Café technical candidate. [Verification](../create_studio/VERIFICATION.md) · [Open requirements](../create_studio/REMAINING_WORK.md)
+
+The subsequent implementation `0247c018ede1f2922ba33836e13358c8ff695ce8` carries prop pitch from the Studio UI to the Blender scene. The 20-second static-prop workflow leaves licensed rig animation, shot reassembly and audio continuity open.

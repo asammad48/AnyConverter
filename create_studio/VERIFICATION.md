@@ -42,3 +42,20 @@ Implementation `331be85cc5da262788a7476c7508c4f7ccd75845` derives directly from 
 | 17 · Blender dimensions | Blender 4.3.2 imported Studio's 1080 × 1920 download as editable cameras and text with markers at Blender frames 1, 301 and 601. It saved the scene and rendered frame 450. | The plan carries camera and caption timing. Rig handoff, audio continuity, shot reassembly, and multi-platform review remain open. |
 
 The local review package includes this checkpoint’s patch, browser logs, FFmpeg measurements using the repository’s full-range BT.709 procedure, playable media, native archives, asset provenance and checksums. The remaining-work ledger records the release blockers. Status is **AWAITING INDEPENDENT CHATGPT REVIEW**. Current evidence supports technical review of the sampled workflows. Independent phase approval requires the remaining mandatory engineering proofs.
+
+
+## Audio, brand and lighting continuation
+
+Local implementation `da0aa0c7252d180c2d0900c753f83950c9eb55ba` includes the audio and brand work from `a48f215d51617fe1a2527f6f2370f48212c640ce`.
+
+- Chromium exercised audio source replacement, sample-bounded edits, rejection of a broken cue link, waveform feedback, playback and stop. An offline draft imported a palette, font and embedded PNG with its rights record from another Studio project. The Danish mobile-sized browser exercised touch reorder controls.
+- The Repair Café project ran 45 seconds with 12 exported caption cues and four audio-linked title reveals. Both WebM outputs decoded to 1,350 frames at 30 fps. Across the two outputs, 16 preview comparisons passed the existing mean and p95 RGB limits. Each narration onset matched the source within one decoded sample in the inspected windows. Peak decoded amplitude was 0.7485. The three narration files contain locally synthesized original text, and the music was composed procedurally for this candidate. The creative and listening review remains open.
+- The original pendant reopened offline with its independent soft light setting and camera push intact. The motion was held under reduced-motion preview. The exporter retained the selected light and camera.
+- The current missing-input blockers remain the original tool inventory and 21 visual snapshots. Preserve the Phase 08 and 09 freezes and the 15 inherited obligations.
+
+
+## Native motion and Blender footage proof
+
+Local implementation `0247c018ede1f2922ba33836e13358c8ff695ce8` adds a bounded prop pitch adjustment to the Blender handoff. Blender accepted versions 1 through 4 and rejected mistyped, missing and out-of-range pitch fields. Its 20-second pendant sequence used three Studio-authored shots, an owned embedded GLB, editable Blender cameras and timed captions. Blender rendered 600 frames. The Studio gallery imported the result with its rights record, reopened it offline and rendered a second 600-frame output. Independent FFmpeg decode verified frame counts and sampled frame parity within each rendering stage.
+
+In the native motion editor, Chromium attached the title to a group, authored a group transform and moved the second key from frame 60 to frame 59 with the keyboard. A fresh offline session recovered the exact motion graph. The full repository rerun retained the four known failures and the Phase 09 check retained 304 verified artifacts.

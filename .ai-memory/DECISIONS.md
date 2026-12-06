@@ -2297,3 +2297,10 @@ Quick Create stages a validated VisualRecipe through five localized steps. It us
 ## 2026-12-06 · Storyboard follow-up
 
 Keep high-resolution output an explicit choice in VisualRecipe. Existing recipes continue to use their original dimensions. Both choices compile into the project canvas used by the shared preview and export renderer, and the Blender bridge carries the chosen dimensions. Platform guide presets are approximate editor overlays. Storyboard cuts preserve the scheduled duration and caption timing, with a new native entrance in the second shot. A WAV source swap retains the clip identity and validates the existing source range before staging.
+
+
+## 2026-12-06 · Audio and brand continuation
+
+Use the export mixer for bounded local audition. Keep caption sidecar timing tied to the compiled shot schedule. Transfer a brand through the existing verified project archive and carry over only its palette, heading font and rights-recorded embedded PNG. Preserve legacy 3D lighting when a project lacks an explicit light choice.
+
+Blender plans use version 4 only for a nonzero prop pitch. Older plans retain their default orientation and validation.
