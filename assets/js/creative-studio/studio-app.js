@@ -289,6 +289,9 @@
           if (this.renderAdapter.isRendering) {
             this.renderAdapter.cancel();
             cancel.disabled = true;
+            if (this.dom.exportProgressText) this.dom.exportProgressText.textContent = t({
+              en:'Cancelling export…',es:'Cancelando exportación…',da:'Annullerer eksport…'
+            });
           }
         });
         this.dom.btnExportVideo.addEventListener('click', () => this.exportVideo({ requirePublishable: true }));
@@ -1632,7 +1635,16 @@
             });
           }
         });
-        if (res?.aborted) return res;
+        if (res?.aborted) {
+          if (this.dom.exportProgressBar) this.dom.exportProgressBar.style.width = '0%';
+          if (this.dom.exportProgressText) this.dom.exportProgressText.textContent = t({
+            en:'Export cancelled. You can export again.',
+            es:'Exportación cancelada. Puedes volver a exportar.',
+            da:'Eksport annulleret. Du kan eksportere igen.'
+          });
+          this.render();
+          return res;
+        }
         const previousUrl = this.lastExportResult?.videoUrl;
         if (previousUrl && previousUrl !== res?.videoUrl) URL.revokeObjectURL(previousUrl);
         this.lastExportResult = res;

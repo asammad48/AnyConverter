@@ -278,7 +278,7 @@ async function testSplit(dialog,shots) {
   console.log('PASS undoable shot split preserves total duration and rebases caption windows');
 }
 
-function wav(samples,frequency) {
+function wav(samples,frequency,amplitude=6000) {
   const file = Buffer.alloc(44+2*samples);
   file.write('RIFF');
   file.writeUInt32LE(file.length-8,4);
@@ -292,7 +292,7 @@ function wav(samples,frequency) {
   file.writeUInt16LE(16,34);
   file.write('data',36);
   file.writeUInt32LE(2*samples,40);
-  for (let i=0;i<samples;i++) file.writeInt16LE(Math.round(6000*Math.sin(i*frequency*2*Math.PI/48000)),44+2*i);
+  for (let i=0;i<samples;i++) file.writeInt16LE(Math.round(amplitude*Math.sin(i*frequency*2*Math.PI/48000)),44+2*i);
   return file;
 }
 
@@ -370,6 +370,20 @@ async function testAudioReplacement(page) {
   await transfer.getByRole('spinbutton',{name:'Start (seconds)',exact:true}).fill('1');
   await transfer.getByRole('spinbutton',{name:'Fade in (seconds)',exact:true}).fill('0.1');
   await transfer.getByRole('button',{name:'Add audio clip',exact:true}).click();
+  await transfer.getByRole('button',{name:'Check mix peaks',exact:true}).click();
+  assert.match(await dialog.getByRole('status').textContent(),/Mix peak 14\.6%/);
+  await input.setInputFiles({name:'overload.wav',mimeType:'audio/wav',buffer:wav(48000,440,30000)});
+  await asset.selectOption({label:'overload.wav'});
+  const add = transfer.getByRole('button',{name:'Add audio clip',exact:true});
+  await add.click();
+  await add.click();
+  await transfer.getByRole('button',{name:'Check mix peaks',exact:true}).click();
+  assert.match(await dialog.getByRole('status').textContent(),/Lower overlapping clip volumes to avoid clipping/);
+  const remove = transfer.getByRole('button',{name:'Remove audio clip',exact:true});
+  await remove.last().click();
+  await remove.last().click();
+
+
   const cue = dialog.locator('.cs-storyboard-shot').first().getByRole('combobox',{name:'Reveal title on audio cue'});
   await cue.selectOption({index:1});
   const json = transfer.getByRole('textbox',{name:'Recipe JSON',exact:true});
@@ -477,6 +491,8 @@ async function run() {
       }
       await button(duplicate,shots.first()).click();
       assert.equal(await shots.count(),4);
+      if (!route) assert.equal(await dialog.getByText('The previous shot repeats this composition and visible copy.',{exact:false}).count(),1);
+
       await button(remove,shots.nth(1)).click();
       assert.equal(await shots.count(),3);
       const seconds = shots.first().locator('[data-restore-focus$="-frames"]');

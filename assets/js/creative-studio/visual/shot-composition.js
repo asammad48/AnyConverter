@@ -413,7 +413,7 @@
       const asset = assets.get(id);
       if (!bytes || !root.StudioLocalMedia.types.test(asset?.mimeType)) continue;
       try {
-        const media = await load(bytes, asset.mimeType, node.modelStage, node.modelLight);
+        const media = await load(bytes, asset.mimeType, node.modelStage, node.modelLight, node.modelRoughness);
         if (node.assetId === id && canAttach(project, node, media)) setImage(node, media);
         else media.close();
       } catch {
@@ -422,7 +422,7 @@
     }
   }
 
-  async function load(bytes, mime, modelStage, modelLight) {
+  async function load(bytes, mime, modelStage, modelLight, modelRoughness) {
     const video = mime.startsWith('video/');
     if (bytes.length > (video ? 48 : 15) * 1024 * 1024) throw new Error('Media exceeds its size limit');
     if (video) {
@@ -433,7 +433,7 @@
       const { image, width, height } = await root.StudioLocalMedia.svgSource(bytes);
       return { bitmap: image, width, height, vector: true, close: () => image.removeAttribute('src') };
     }
-    if (mime.startsWith('model/')) return root.StudioModelPoster.load(bytes,mime,modelStage,modelLight);
+    if (mime.startsWith('model/')) return root.StudioModelPoster.load(bytes,mime,modelStage,modelLight,modelRoughness);
     const bitmap = await decode(bytes,mime);
     return { bitmap, close: () => bitmap.close() };
   }
@@ -446,7 +446,8 @@
       for (const node of dataFor(shot)?.children || []) {
         const media = images.get(node);
         if (media?.seek && media.id === node.assetId) {
-          const task = media.seek(local/fps,{reducedMotionPreview,duration:(shot.durationFrames-1)/fps});
+          const offset = Number.isFinite(media.duration) ? node.sourceStartFrame ?? 0 : 0;
+          const task = media.seek((local+offset)/fps,{reducedMotionPreview,duration:(shot.durationFrames-1)/fps});
           if (task) tasks.push(task);
         }
       }
@@ -472,5 +473,6 @@
       brandLogos.delete(project);
     },
     bitmapFor: node => images.get(node)?.bitmap,
+    footageDuration: node => images.get(node)?.duration,
     hasImage: node => images.get(node)?.id === node.assetId };
 })(window);

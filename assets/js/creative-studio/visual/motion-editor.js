@@ -143,7 +143,7 @@
       if (!options) input.type = 'number';
       Object.assign(input, attributes);
       options?.forEach(option => input.add(new Option(this.name(option), option)));
-      input.addEventListener(input.type === 'range' ? 'input' : 'change', () => this.update(id, input));
+      input.addEventListener(input.type === 'range' ? 'input' : 'change', () => this.recordEdit(() => this.update(id, input)));
       wrapper.append(input);
       host.append(wrapper);
       this.fields[id] = input;
@@ -155,9 +155,40 @@
       button.id = 'cs-motion-' + id;
       button.className = 'cs-btn';
       button.textContent = this.tr(label);
-      button.addEventListener('click', click);
+      button.addEventListener('click', () => this.recordEdit(click));
       this.fields[id] = button;
       this.host.append(button);
+    }
+
+    recordEdit(edit) {
+      const shot = this.shot();
+      const commands = this.app.commands;
+      if (!shot || !commands) return edit();
+
+      // Motion controls can initialize layout and typography. Preserve other
+      // custom data by reference, including the gallery's decoded media nodes.
+      const fields = ['motion', 'layout', 'typography'];
+      const snapshot = () => fields.map(key => structuredClone(shot.customData?.[key]));
+      const hadCustomData = Boolean(shot.customData);
+      const before = snapshot();
+      edit();
+      const after = snapshot();
+      if (JSON.stringify(before) === JSON.stringify(after)) return;
+
+      const restore = (values, keepCustomData) => {
+        const customData = shot.customData ||= {};
+        fields.forEach((key, index) => {
+          if (values[index] === undefined) delete customData[key];
+          else customData[key] = structuredClone(values[index]);
+        });
+        if (!keepCustomData && !Object.keys(customData).length) delete shot.customData;
+        this.sync();
+      };
+      commands.execute({
+        name: 'EDIT_MOTION',
+        execute: () => restore(after, true),
+        undo: () => restore(before, hadCustomData)
+      });
     }
 
     shot() {

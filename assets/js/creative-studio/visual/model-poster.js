@@ -91,8 +91,11 @@
   const validLighting = id => Object.hasOwn(lighting,id);
   let motionContexts = 0;
 
-  async function load(bytes, mime, stage = 'studio', light) {
+  const validRoughness = value => Number.isFinite(value) && value >= 0 && value <= 1;
+
+  async function load(bytes, mime, stage = 'studio', light, roughness) {
     if (!validStage(stage) || (light!==undefined && !validLighting(light))) throw new Error('Unsupported model stage');
+    if (roughness!==undefined && !validRoughness(roughness)) throw new Error('Unsupported material roughness');
     const settings = stages[stage];
     const lights = light===undefined ? settings : lighting[light];
     const dynamic = Boolean(settings.orbit || settings.push);
@@ -131,6 +134,13 @@
     });
     try {
       await adapter.loadGltfFromArrayBuffer(source, 'media-poster', manager);
+      if (roughness!==undefined) {
+        adapter.characterGroup.traverse(item=>{
+          const materials = Array.isArray(item.material) ? item.material : [item.material];
+          for (const material of materials) if (material && Number.isFinite(material.roughness)) material.roughness = roughness;
+        });
+      }
+
       const bounds = new three.Box3().setFromObject(adapter.characterGroup);
       const center = bounds.getCenter(new three.Vector3());
       const extent = bounds.getSize(new three.Vector3()).length();
@@ -183,5 +193,5 @@
     }
   }
 
-  root.StudioModelPoster = { load,validStage,validLighting };
+  root.StudioModelPoster = { load,validStage,validLighting,validRoughness };
 })(window);

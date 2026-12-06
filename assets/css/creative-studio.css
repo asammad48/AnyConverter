@@ -1098,3 +1098,7 @@
 .cs-storyboard-dialog .cs-btn[hidden] {
   display: none;
 }
+
+.cs-gallery-media .cs-gallery-field[hidden] {
+  display: none;
+}

@@ -630,7 +630,10 @@
       this.stopAudio = this.button(this.t('Stop audio preview','Detener vista previa de audio','Stop lydeksempel'),
         ()=>this.stopAudioPreview());
       this.stopAudio.hidden = true;
-      panel.append(this.addAudio,cancel,this.stopAudio,this.audioList);
+      this.checkMix = this.button(this.t('Check mix peaks','Comprobar picos de la mezcla','Kontrollér miksets spidser'),
+        ()=>this.perform(()=>this.checkMixPeaks()));
+      this.checkMix.disabled = true;
+      panel.append(this.addAudio,cancel,this.stopAudio,this.checkMix,this.audioList);
       return panel;
     }
 
@@ -648,6 +651,7 @@
       this.audioAsset.replaceChildren(...assets.map(([id,asset])=>new Option(asset.originalFileName || id,id)));
       if (assets.some(([id])=>id===selection)) this.audioAsset.value = selection;
       const clips = this.recipe?.audio?.clips ?? [];
+      this.checkMix.disabled = !clips.length;
       if (this.audioEdit && !clips.includes(this.audioEdit)) this.resetAudioEdit();
       this.addAudio.disabled = !this.recipe || !assets.length || (clips.length>=4 && !this.audioEdit);
       const number = new Intl.NumberFormat(this.locale,{maximumFractionDigits:4});
@@ -683,12 +687,42 @@
       }));
     }
 
-    async previewAudioFrom(startSample) {
-      this.stopAudioPreview();
+    compileAudioProject() {
       const {project} = api.compile(this.recipe,this.resources());
       const blobs = new Map(this.app.assetBlobs);
       for (const [id,{bytes}] of this.audioResources) blobs.set(id,bytes);
       api.restoreAudio(project,blobs);
+      return project;
+    }
+
+    checkMixPeaks() {
+      const {audioClips} = this.compileAudioProject();
+      const rate = 48000;
+      const seconds = new Set();
+      for (const clip of audioClips) {
+        const end = Math.ceil((clip.startSample+clip.durationSamples)/rate);
+        for (let second=Math.floor(clip.startSample/rate);second<end;second++) seconds.add(second);
+      }
+      const left = new Float32Array(rate);
+      const right = new Float32Array(rate);
+      let peak = 0;
+      for (const second of seconds) {
+        left.fill(0);
+        right.fill(0);
+        this.app.renderAdapter._mixProjectAudio(audioClips,left,right,second*rate,rate,rate);
+        for (let index=0;index<rate;index++) peak = Math.max(peak,Math.abs(left[index]),Math.abs(right[index]));
+      }
+      const percent = new Intl.NumberFormat(this.locale,{style:'percent',maximumFractionDigits:1}).format(peak);
+      this.status.textContent = peak>1
+        ? this.t(`Mix peak ${percent}. Lower overlapping clip volumes to avoid clipping.`,
+          `Pico de mezcla ${percent}. Reduce el volumen de los clips superpuestos para evitar saturación.`,
+          `Miksets spids er ${percent}. Sænk lydstyrken på overlappende klip for at undgå klipning.`)
+        : this.t(`Mix peak ${percent}.`,`Pico de mezcla ${percent}.`,`Miksets spids er ${percent}.`);
+    }
+
+    async previewAudioFrom(startSample) {
+      this.stopAudioPreview();
+      const project = this.compileAudioProject();
       const rate = 48000;
       const count = Math.min(10*rate,project.totalFrames*1600-startSample);
       const context = new AudioContext();
@@ -1169,11 +1203,20 @@
       const timeFormat = new Intl.NumberFormat(this.locale,{maximumFractionDigits:2});
       const time = frame => timeFormat.format(frame/30) + ' s';
       let start = 0;
+      let previousVisual;
       this.recipe.shots.forEach((shot,index)=>{
         const shotEnd = start+shot.durationFrames-shot.transitionOut.overlap;
-        const caption = shot.payload.content.caption;
+        const {caption,...visibleCopy} = shot.payload.content;
+        const {styleId,variants,diagram,chart,sceneActions} = shot.payload;
+        const visual = JSON.stringify([shot.componentId,visibleCopy,shot.assetRefs,styleId ?? this.recipe.styleId,
+          variants?.[this.recipe.aspect],diagram,chart,sceneActions]);
         const previous = this.recipe.shots[index-1];
         const pacingNotes = [];
+        if (visual===previousVisual) pacingNotes.push(this.t(
+          'The previous shot repeats this composition and visible copy.',
+          'La toma anterior repite esta composición y el texto visible.',
+          'Den foregående scene gentager denne komposition og synlige tekst.'));
+        previousVisual = visual;
         if (shotEnd-start>300) pacingNotes.push(this.t('Review visual changes during this hold of more than 10 seconds.',
           'Revisa los cambios visuales durante esta toma de más de 10 segundos.',
           'Gennemgå de visuelle skift i denne scene på over 10 sekunder.'));
