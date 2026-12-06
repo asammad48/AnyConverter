@@ -694,6 +694,7 @@
         if (editing) this.audioList.querySelector(`[data-restore-focus="${clip.id}-edit"]`)?.focus();
       }));
       this.audioList = make('ul');
+      this.audioList.setAttribute('aria-label',this.t('Audio tracks','Pistas de audio','Lydspor'));
       this.stopAudio = this.button(this.t('Stop audio preview','Detener vista previa de audio','Stop lydeksempel'),
         ()=>this.stopAudioPreview());
       this.stopAudio.hidden = true;
@@ -722,35 +723,58 @@
       if (this.audioEdit && !clips.includes(this.audioEdit)) this.resetAudioEdit();
       this.addAudio.disabled = !this.recipe || !assets.length || (clips.length>=4 && !this.audioEdit);
       const number = new Intl.NumberFormat(this.locale,{maximumFractionDigits:4});
-      this.audioList.replaceChildren(...clips.map(clip=>{
-        const asset = assets.find(([id])=>id===clip.assetId)?.[1];
-        const start = number.format(clip.startSample/48000);
-        const end = number.format((clip.startSample+clip.durationSamples)/48000);
-        const row = make('li',`${asset?.originalFileName || clip.assetId} · ${start}–${end} s · ${number.format(clip.volume*100)}% `);
-        const edit = this.button(this.t('Edit audio clip','Editar clip de audio','Redigér lydklip'),()=>this.editAudio(clip));
-        edit.dataset.restoreFocus = clip.id+'-edit';
-        row.append(edit,this.button(this.t('Preview mix from here (10 s)','Escuchar la mezcla desde aquí (10 s)',
-          'Hør mikset herfra (10 s)'),()=>this.perform(()=>this.previewAudioFrom(clip.startSample))),this.audioWaveform(clip,number));
-        if (assets.length>1) {
-          const replacement = this.options(assets.map(([id,resource])=>[id,resource.originalFileName||id]),clip.assetId);
-          replacement.dataset.restoreFocus = clip.id+'-source';
-          const replace = this.button(this.t('Replace audio source','Reemplazar fuente de audio','Udskift lydkilde'),()=>this.perform(()=>{
-            this.checkAudioRange(replacement.value,clip.trimSample+clip.durationSamples);
-            const clips = this.recipe.audio.clips.map(item=>item.id===clip.id ? {...item,assetId:replacement.value} : item);
-            this.stage({...this.recipe,audio:{...this.recipe.audio,clips}});
-            this.audioList.querySelector(`[data-restore-focus="${replacement.dataset.restoreFocus}"]`)?.focus();
-          }));
-          replace.disabled = true;
-          replacement.addEventListener('change',()=>{ replace.disabled = replacement.value===clip.assetId; });
-          row.append(this.label(this.t('Audio source','Fuente de audio','Lydkilde'),replacement),replace);
-        }
-        row.append(this.button(this.t('Remove audio clip','Quitar clip de audio','Fjern lydklip'),()=>this.perform(()=>{
-          const next = structuredClone(this.recipe);
-          next.audio.clips = clips.filter(item=>item.id!==clip.id);
-          for (const shot of next.shots) if (shot.payload.beatClipId===clip.id) delete shot.payload.beatClipId;
-          this.stage(next);
-        })));
-        return row;
+      const totalSamples = (this.recipe?.durationFrames ?? 0)*1600;
+      const tracks = [
+        ['narration',this.t('Narration','Narración','Fortællerstemme')],
+        ['music',this.t('Background music','Música de fondo','Baggrundsmusik')],
+        ['effect',this.t('Sound effects','Efectos de sonido','Lydeffekter')]
+      ];
+      this.audioList.replaceChildren(...tracks.flatMap(([role,label])=>{
+        const track = clips.filter(clip=>(clip.role ?? 'effect')===role)
+          .sort((left,right)=>left.startSample-right.startSample);
+        if (!track.length) return [];
+        const lane = make('li');
+        const entries = make('ul');
+        entries.setAttribute('aria-label',label);
+        lane.append(make('strong',label),entries);
+        entries.append(...track.map(clip=>{
+          const asset = assets.find(([id])=>id===clip.assetId)?.[1];
+          const start = number.format(clip.startSample/48000);
+          const end = number.format((clip.startSample+clip.durationSamples)/48000);
+          const row = make('li',`${asset?.originalFileName || clip.assetId} · ${start}–${end} s · ${number.format(clip.volume*100)}% `);
+          const timing = make('div',null,'cs-audio-track-timing');
+          const span = make('span');
+          timing.setAttribute('aria-hidden','true');
+          span.style.insetInlineStart = `${clip.startSample/totalSamples*100}%`;
+          span.style.inlineSize = `${clip.durationSamples/totalSamples*100}%`;
+          timing.append(span);
+          row.append(timing);
+          const edit = this.button(this.t('Edit audio clip','Editar clip de audio','Redigér lydklip'),()=>this.editAudio(clip));
+          edit.dataset.restoreFocus = clip.id+'-edit';
+          row.append(edit,this.button(this.t('Preview mix from here (10 s)','Escuchar la mezcla desde aquí (10 s)',
+            'Hør mikset herfra (10 s)'),()=>this.perform(()=>this.previewAudioFrom(clip.startSample))),this.audioWaveform(clip,number));
+          if (assets.length>1) {
+            const replacement = this.options(assets.map(([id,resource])=>[id,resource.originalFileName||id]),clip.assetId);
+            replacement.dataset.restoreFocus = clip.id+'-source';
+            const replace = this.button(this.t('Replace audio source','Reemplazar fuente de audio','Udskift lydkilde'),()=>this.perform(()=>{
+              this.checkAudioRange(replacement.value,clip.trimSample+clip.durationSamples);
+              const clips = this.recipe.audio.clips.map(item=>item.id===clip.id ? {...item,assetId:replacement.value} : item);
+              this.stage({...this.recipe,audio:{...this.recipe.audio,clips}});
+              this.audioList.querySelector(`[data-restore-focus="${replacement.dataset.restoreFocus}"]`)?.focus();
+            }));
+            replace.disabled = true;
+            replacement.addEventListener('change',()=>{ replace.disabled = replacement.value===clip.assetId; });
+            row.append(this.label(this.t('Audio source','Fuente de audio','Lydkilde'),replacement),replace);
+          }
+          row.append(this.button(this.t('Remove audio clip','Quitar clip de audio','Fjern lydklip'),()=>this.perform(()=>{
+            const next = structuredClone(this.recipe);
+            next.audio.clips = clips.filter(item=>item.id!==clip.id);
+            for (const shot of next.shots) if (shot.payload.beatClipId===clip.id) delete shot.payload.beatClipId;
+            this.stage(next);
+          })));
+          return row;
+        }));
+        return [lane];
       }));
     }
 
@@ -1278,6 +1302,12 @@
       this.pacing.hidden = true;
       if (!this.recipe) return;
       const chapters = new Map((this.recipe.chapters ?? []).map(chapter=>[chapter.shotId,chapter.title]));
+      const chapterTitleKey = title => title.trim().replace(/\s+/g,' ').toLocaleLowerCase(this.locale);
+      const chapterTitleCounts = new Map();
+      for (const title of chapters.values()) {
+        const key = chapterTitleKey(title);
+        chapterTitleCounts.set(key,(chapterTitleCounts.get(key) ?? 0)+1);
+      }
       const samplesPerFrame = 1600;
       const reviewGapSamples = 3 * 48000;
       const narration = (this.recipe.audio?.clips ?? [])
@@ -1295,6 +1325,11 @@
           variants?.[this.recipe.aspect],diagram,chart,sceneActions]);
         const previous = this.recipe.shots[index-1];
         const pacingNotes = [];
+        const chapterTitle = chapters.get(shot.id);
+        if (chapterTitle && chapterTitleCounts.get(chapterTitleKey(chapterTitle))>1) {
+          pacingNotes.push(this.t('Another chapter uses this title.',
+            'Otro capítulo usa este título.','Et andet kapitel bruger denne titel.'));
+        }
         if (visual===previousVisual) pacingNotes.push(this.t(
           'The previous shot repeats this composition and visible copy.',
           'La toma anterior repite esta composición y el texto visible.',

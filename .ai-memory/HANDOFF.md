@@ -155,3 +155,7 @@ The subsequent implementation `0247c018ede1f2922ba33836e13358c8ff695ce8` carries
 ## Creative Studio continuation
 
 The owner supplied the final continuation prompt at `7eb14f82de00ebabc3355b09677b1da96a177f56`, a documentation-only descendant of the checkpoint. The continuation ledger records Phases 01–17. This increment adds custom vertical overlay obstruction margins and timed narration/caption coverage notices. The historical evidence archives and original regression inputs are still needed. Engineering and independent review remain open.
+
+## Studio layout and audio continuation
+
+The native composition editor records a drag as one undoable change and rolls back interrupted gestures. Keyboard-operable move buttons share the same command history. Storyboard groups audio by role with proportional timing bars and flags repeated chapter titles. Gallery manipulation, advanced audio and caption authoring, and the remaining Phases 01–17 requirements are open in the continuation ledger.

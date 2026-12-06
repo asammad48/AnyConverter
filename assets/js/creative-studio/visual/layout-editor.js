@@ -56,10 +56,7 @@
       ], value => {
         const shot = this.shot();
         if (!shot) return;
-        if (value) shot.customData.layout = { version: 1, preset: value, blocks: {} };
-        else delete shot.customData.layout;
-        this.app.motionEditor?.sync();
-        this.app.render();
+        this.commitLayout(shot, shot.customData.layout, value ? { version: 1, preset: value, blocks: {} } : undefined);
       });
       select('format', ['Canvas size', 'Tamaño del lienzo', 'Lærredsstørrelse'],
         formats.map(([w, h]) => [w + 'x' + h, w + ' × ' + h]), value => {
@@ -111,6 +108,21 @@
       distribute.addEventListener('click', () => this.distribute());
       host.append(distribute);
       this.controls.distribute = distribute;
+      this.nudgeButtons = [];
+      for (const [dx, dy, label] of [
+        [-1, 0, tr('Move block left', 'Mover bloque a la izquierda', 'Flyt blok til venstre')],
+        [1, 0, tr('Move block right', 'Mover bloque a la derecha', 'Flyt blok til højre')],
+        [0, -1, tr('Move block up', 'Mover bloque arriba', 'Flyt blok op')],
+        [0, 1, tr('Move block down', 'Mover bloque abajo', 'Flyt blok ned')]
+      ]) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'cs-btn';
+        button.textContent = label;
+        button.addEventListener('click', () => this.nudgeBlock(dx, dy));
+        this.nudgeButtons.push(button);
+        host.append(button);
+      }
       this.status = document.createElement('div');
       this.status.id = 'cs-layout-warnings';
       this.status.setAttribute('role', 'status');
@@ -118,8 +130,9 @@
 
       this.canvas.addEventListener('pointerdown', event => this.startDrag(event));
       this.canvas.addEventListener('pointermove', event => this.moveDrag(event));
-      this.canvas.addEventListener('lostpointercapture', () => { this.drag = null; });
-      this.canvas.addEventListener('pointerup', () => { this.drag = null; });
+      this.canvas.addEventListener('lostpointercapture', event => this.finishDrag(event, false));
+      this.canvas.addEventListener('pointercancel', event => this.finishDrag(event, false));
+      this.canvas.addEventListener('pointerup', event => this.finishDrag(event, true));
     }
 
     fit() {
@@ -151,17 +164,41 @@
     }
 
     updateLayout(change) {
-      const layout = this.layout();
-      if (!layout) return;
-      Object.assign(layout, change);
-      this.app.render();
+      this.editLayout(layout => Object.assign(layout, change));
     }
 
     updateBlock(change) {
-      const layout = this.layout();
-      if (!layout) return;
-      layout.blocks ||= {};
-      layout.blocks[this.role] = { ...layout.blocks[this.role], ...change };
+      this.editLayout(layout => {
+        layout.blocks ||= {};
+        layout.blocks[this.role] = { ...layout.blocks[this.role], ...change };
+      });
+    }
+
+    editLayout(change) {
+      const shot = this.shot();
+      const before = this.layout();
+      if (!before) return;
+      const after = structuredClone(before);
+      change(after);
+      this.commitLayout(shot, before, after);
+    }
+
+    commitLayout(shot, before, after) {
+      if (JSON.stringify(before) === JSON.stringify(after)) return;
+      const undoLayout = structuredClone(before);
+      const redoLayout = structuredClone(after);
+      const assign = layout => {
+        if (layout) shot.customData.layout = structuredClone(layout);
+        else delete shot.customData.layout;
+        this.app.motionEditor?.sync();
+      };
+      if (this.app.commands) {
+        this.app.commands.execute({
+          name: 'EDIT_LAYOUT',
+          execute: () => assign(redoLayout),
+          undo: () => assign(undoLayout)
+        });
+      } else assign(redoLayout);
       this.app.render();
     }
 
@@ -174,18 +211,19 @@
       const factor = Math.min(1, safe.height * .90 / height);
       const heights = solver.roles.map(role => Math.max(1, Math.round(blocks[role].height * factor)));
       const gap = Math.max(0, safe.height - heights.reduce((sum, pixels) => sum + pixels, 0)) / (solver.roles.length - 1);
-      let y = 0;
-      layout.blocks ||= {};
-      for (const [index, role] of solver.roles.entries()) {
-        const box = blocks[role];
-        layout.blocks[role] = {
-          ...layout.blocks[role], anchor: '', relativeTo: '', baseline: false, intrinsic: false,
-          x: (box.x - safe.x) / safe.width, y: Math.round(y) / safe.height,
-          width: Math.max(1, box.width) / safe.width, height: heights[index] / safe.height, minSize: 0
-        };
-        y += heights[index] + gap;
-      }
-      this.app.render();
+      this.editLayout(next => {
+        let y = 0;
+        next.blocks ||= {};
+        for (const [index, role] of solver.roles.entries()) {
+          const box = blocks[role];
+          next.blocks[role] = {
+            ...next.blocks[role], anchor: '', relativeTo: '', baseline: false, intrinsic: false,
+            x: (box.x - safe.x) / safe.width, y: Math.round(y) / safe.height,
+            width: Math.max(1, box.width) / safe.width, height: heights[index] / safe.height, minSize: 0
+          };
+          y += heights[index] + gap;
+        }
+      });
     }
 
     point(event) {
@@ -194,8 +232,19 @@
         (event.clientY - rect.top) * this.canvas.height / rect.height];
     }
 
+    nudgeBlock(dx, dy) {
+      if (!this.resolved || !this.layout() || this.app.isPlaying || this.drag) return;
+      const { safe, blocks } = this.resolved;
+      const box = blocks[this.role];
+      const bounded = (value, max) => Math.max(0, Math.min(Math.max(0, max), value));
+      const x = bounded(box.x - safe.x + dx * safe.width * .02, safe.width - box.width) / safe.width;
+      const y = bounded(box.y - safe.y + dy * safe.height * .02, safe.height - box.height) / safe.height;
+      if (x === (box.x - safe.x) / safe.width && y === (box.y - safe.y) / safe.height) return;
+      this.updateBlock({ anchor: '', relativeTo: '', baseline: false, x, y });
+    }
+
     startDrag(event) {
-      if (event.button !== 0 || !this.layout() || !this.resolved || this.app.isPlaying) return;
+      if (event.button !== 0 || this.drag || !this.layout() || !this.resolved || this.app.isPlaying) return;
       const [x, y] = this.point(event);
       const { blocks } = this.resolved;
       const hit = [...solver.roles].sort((a, b) => blocks[b].depth - blocks[a].depth).find(role => {
@@ -204,17 +253,36 @@
       });
       if (!hit) return;
       this.role = hit;
-      this.drag = { dx: x - blocks[hit].x, dy: y - blocks[hit].y };
+      this.drag = { pointerId: event.pointerId, project: this.app.project, shot: this.shot(),
+        before: this.layout(), role: hit, dx: x - blocks[hit].x, dy: y - blocks[hit].y };
       this.canvas.setPointerCapture(event.pointerId);
       event.preventDefault();
       this.app.render();
     }
 
     moveDrag(event) {
-      if (!this.drag || !this.resolved) return;
+      const drag = this.drag;
+      if (!drag || drag.pointerId !== event.pointerId || drag.project !== this.app.project ||
+          drag.shot !== this.shot() || !this.resolved) return;
       const [x, y] = this.point(event);
-      const position = solver.snap(this.resolved.blocks[this.role], this.resolved, this.role, x - this.drag.dx, y - this.drag.dy);
-      this.updateBlock({ anchor: '', relativeTo: '', baseline: false, ...position });
+      const position = solver.snap(this.resolved.blocks[drag.role], this.resolved, drag.role, x - drag.dx, y - drag.dy);
+      const preview = structuredClone(drag.before);
+      preview.blocks ||= {};
+      preview.blocks[drag.role] = { ...preview.blocks[drag.role], anchor: '', relativeTo: '', baseline: false, ...position };
+      drag.preview = preview;
+      drag.shot.customData.layout = preview;
+      this.app.render();
+    }
+
+    finishDrag(event, commit) {
+      const drag = this.drag;
+      if (!drag || drag.pointerId !== event.pointerId) return;
+      this.drag = null;
+      if (!drag.preview || drag.shot.customData.layout !== drag.preview) return;
+      drag.shot.customData.layout = drag.before;
+      if (commit && drag.project === this.app.project && drag.shot === this.shot()) {
+        this.commitLayout(drag.shot, drag.before, drag.preview);
+      } else this.app.render();
     }
 
     afterRender(resolved) {
@@ -239,6 +307,7 @@
         this.controls[key].disabled = !layout;
       }
       this.controls.preset.disabled = gallery;
+      for (const button of this.nudgeButtons) button.disabled = !layout || !this.resolved;
       const warnings = resolved?.warnings || [];
       const messages = gallery ? [this.tr('Gallery staging is edited in Shot Layers.', 'La composición de galería se edita en Capas del plano.', 'Gallerikompositionen redigeres i Kliplag.')] : [];
       if (warnings.some(item => item.type === 'overlap' && !item.intentional)) {

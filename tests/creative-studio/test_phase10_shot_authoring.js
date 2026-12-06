@@ -242,6 +242,13 @@ async function testFormatAndPacing(page, dialog, shots, route) {
   await frames.fill('300');
   await frames.press('Tab');
   assert.equal(await pacing.isVisible(),false);
+  const firstChapter = shots.first().locator('[data-chapter]');
+  await firstChapter.fill('serving');
+  await firstChapter.press('Tab');
+  assert.equal(await pacing.getByRole('listitem').count(),2);
+  await firstChapter.fill('');
+  await firstChapter.press('Tab');
+  assert.equal(await pacing.isVisible(),false);
 }
 
 async function testSplit(dialog,shots) {
@@ -403,12 +410,21 @@ async function testAudioReplacement(page) {
   assert.match(await dialog.getByRole('status',{name:'',exact:true}).textContent(),/Mix peak 14\.6%/);
   await input.setInputFiles({name:'overload.wav',mimeType:'audio/wav',buffer:wav(48000,440,30000)});
   await asset.selectOption({label:'overload.wav'});
+  await transfer.getByLabel('Audio role').selectOption('music');
   const add = transfer.getByRole('button',{name:'Add audio clip',exact:true});
   await add.click();
   await add.click();
+  const tracks = transfer.getByRole('list',{name:'Audio tracks',exact:true});
+  assert.equal(await tracks.getByRole('list',{name:'Sound effects',exact:true}).getByRole('listitem').count(),1);
+  assert.equal(await tracks.getByRole('list',{name:'Background music',exact:true}).getByRole('listitem').count(),2);
+  const timing = tracks.getByRole('list',{name:'Sound effects',exact:true}).locator('.cs-audio-track-timing span');
+  const [offset,length] = await timing.evaluate(span=>[span.style.insetInlineStart,span.style.inlineSize]);
+  assert.equal(offset,length);
+  assert.ok(parseFloat(length)>0);
   await transfer.getByRole('button',{name:'Check mix peaks',exact:true}).click();
   assert.match(await dialog.getByRole('status',{name:'',exact:true}).textContent(),/Lower overlapping clip volumes to avoid clipping/);
-  const remove = transfer.getByRole('button',{name:'Remove audio clip',exact:true});
+  const remove = tracks.getByRole('list',{name:'Background music',exact:true})
+    .getByRole('button',{name:'Remove audio clip',exact:true});
   await remove.last().click();
   await remove.last().click();
 

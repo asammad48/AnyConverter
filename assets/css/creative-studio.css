@@ -1102,3 +1102,19 @@
 .cs-gallery-media .cs-gallery-field[hidden] {
   display: none;
 }
+
+.cs-audio-track-timing {
+  position: relative;
+  overflow: hidden;
+  block-size: .5rem;
+  margin-block: .35rem;
+  border-radius: .25rem;
+  background: rgb(128 128 128 / 35%);
+}
+
+.cs-audio-track-timing > span {
+  position: absolute;
+  inset-block: 0;
+  min-inline-size: 2px;
+  background: #65a9ee;
+}
