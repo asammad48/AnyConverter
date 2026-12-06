@@ -3,7 +3,7 @@
 bl_info = {
     "name": "AnyConverter Shot Plan",
     "blender": (4, 3, 0),
-    "version": (1, 2, 0),
+    "version": (1, 3, 0),
     "category": "Import-Export",
 }
 
@@ -41,19 +41,23 @@ def read_plan(path):
         raise ValueError("Shot plan exceeds 64 KiB.")
     plan = json.loads(raw, object_pairs_hook=unique_fields)
     keys = {"version", "template", "fps", "width", "height", "durationFrames", "shots"}
-    if type(plan) is dict and plan.get("version") == 3:
+    if type(plan) is dict and plan.get("version") in (3, 4):
         keys.add("propAssetId")
+        if plan.get("version") == 4:
+            keys.add("propPitch")
     if type(plan) is not dict or set(plan) != keys:
         raise ValueError("Unsupported shot plan fields.")
     for key in ("version", "fps", "width", "height", "durationFrames"):
         if type(plan[key]) is not int:
             raise ValueError(f"{key} must be an integer.")
     version = plan["version"]
-    template = "prop-stage" if version == 3 else "typography-stage"
-    if version not in (1, 2, 3) or (plan["template"], plan["fps"]) != (template, 30):
+    template = "prop-stage" if version in (3, 4) else "typography-stage"
+    if version not in (1, 2, 3, 4) or (plan["template"], plan["fps"]) != (template, 30):
         raise ValueError("Use a supported 30 fps stage.")
-    if version == 3 and (type(plan["propAssetId"]) is not str or not re.fullmatch(r"sha256:[0-9a-f]{64}", plan["propAssetId"])):
+    if version in (3, 4) and (type(plan["propAssetId"]) is not str or not re.fullmatch(r"sha256:[0-9a-f]{64}", plan["propAssetId"])):
         raise ValueError("Use a SHA-256 reference for the local GLB prop.")
+    if version == 4 and (type(plan["propPitch"]) is not int or not -180 <= plan["propPitch"] <= 180):
+        raise ValueError("Prop pitch must be an integer from -180 to 180 degrees.")
     if (plan["width"], plan["height"]) not in FORMATS:
         raise ValueError("Unsupported frame size.")
     shots = plan["shots"]
@@ -227,7 +231,7 @@ def build_scene(plan):
     return scene
 
 
-def stage_prop(scene, raw, duration):
+def stage_prop(scene, raw, duration, pitch=0):
     existing = set(scene.objects)
     with tempfile.TemporaryDirectory(prefix="anyconverter-prop-") as folder:
         path = Path(folder) / "verified-stage.glb"
@@ -250,7 +254,7 @@ def stage_prop(scene, raw, duration):
             matrix = obj.matrix_world.copy()
             obj.parent = parent
             obj.matrix_world = matrix
-    parent.matrix_world = (Matrix.Translation((0, -.12, 0)) @ Matrix.Rotation(-math.pi/2,4,"X")
+    parent.matrix_world = (Matrix.Translation((0, -.12, 0)) @ Matrix.Rotation(math.radians(pitch - 90),4,"X")
                            @ Matrix.Scale(2.9/extent,4) @ Matrix.Translation(-(high+low)/2))
     parent.keyframe_insert(data_path="rotation_euler", frame=1)
     parent.rotation_euler.y += .38
@@ -289,7 +293,7 @@ class ANYCONVERTER_OT_import_shot_plan(bpy.types.Operator, ImportHelper):
         context.window.scene = scene
         if prop is not None:
             try:
-                stage_prop(scene,prop,plan["durationFrames"])
+                stage_prop(scene,prop,plan["durationFrames"],plan.get("propPitch",0))
             except (OSError, ValueError, RuntimeError) as error:
                 context.window.scene = previous
                 bpy.data.scenes.remove(scene)

@@ -9,3 +9,5 @@ The typography stage supports 30 fps, three Studio frame shapes at standard or h
 The Studio Canvas compositions and Blender typography stage share shot order, timing, titles and captions. The Blender stage has its own layout. Browser diagrams, animations, audio, rigs and imported media do not transfer through this version.
 
 Version 3 can add a static local GLB prop from Studio’s collected assets. Record the asset’s publishing rights, select it in the Blender export controls and download both the plan and the verified GLB. Put both files in the same folder. The importer checks the GLB’s SHA-256 digest and file bounds, uses a verified temporary copy and creates an editable prop group with keyed rotation and two editable lights. The source GLB remains unchanged. Static untextured props are supported. External resources, rig skins, imported animations and custom extensions are rejected.
+
+Version 4 carries a prop pitch adjustment from −180° to 180°. Studio uses version 3 when the adjustment is zero. Existing plans continue to import with their original orientation.

@@ -253,11 +253,16 @@
       ]);
       transfer.append(this.label(this.t('Blender camera movement','Movimiento de cámara en Blender','Kamerabevægelse i Blender'),this.blenderCamera));
       this.blenderModel = this.options([]);
+      this.blenderPropPitch = make('input',null,'cs-input');
+      Object.assign(this.blenderPropPitch,{type:'number',min:'-180',max:'180',step:'1',value:'0',required:true,disabled:true});
+      this.blenderModel.addEventListener('change',()=>{this.blenderPropPitch.disabled = !this.blenderModel.value;});
       transfer.append(make('p',this.t(
         'Blender receives shot timing, cameras, titles and captions. Add audio separately in Blender.',
         'Blender recibe la duración de las tomas, las cámaras, los títulos y los subtítulos. Añade el audio por separado en Blender.',
         'Blender modtager scenetider, kameraer, titler og undertekster. Tilføj lyd separat i Blender.')));
       transfer.append(this.label(this.t('Local GLB prop for Blender','Accesorio GLB local para Blender','Lokal GLB-rekvisit til Blender'),this.blenderModel),
+        this.label(this.t('Prop pitch adjustment (degrees)','Ajuste de inclinación del accesorio (grados)',
+          'Justering af rekvishældning (grader)'),this.blenderPropPitch),
         this.button(this.t('Download verified GLB prop','Descargar accesorio GLB verificado','Download verificeret GLB-rekvisit'),
           ()=>this.perform(()=>this.downloadBlenderModel())));
 
@@ -1573,6 +1578,7 @@
       }
       this.blenderModel.replaceChildren(...active.map(([id,name])=>new Option(name,id)));
       if (active.some(([id])=>id===selected)) this.blenderModel.value = selected;
+      this.blenderPropPitch.disabled = !this.blenderModel.value;
     }
 
     downloadBlenderModel() {
@@ -1617,10 +1623,12 @@
       });
       const [width,height] = (recipe.resolution==='full-hd' ? api.fullSizes : api.sizes)[recipe.aspect];
       const propAssetId = this.blenderModel.value;
+      if (propAssetId && !this.blenderPropPitch.reportValidity()) return;
+      const propPitch = propAssetId ? this.blenderPropPitch.valueAsNumber : 0;
       const plan = {
-        version:propAssetId ? 3 : 2,template:propAssetId ? 'prop-stage' : 'typography-stage',fps:30,width,height,
+        version:propPitch ? 4 : propAssetId ? 3 : 2,template:propAssetId ? 'prop-stage' : 'typography-stage',fps:30,width,height,
         durationFrames:recipe.durationFrames,shots,
-        ...(propAssetId ? {propAssetId} : {})
+        ...(propAssetId ? {propAssetId} : {}),...(propPitch ? {propPitch} : {})
       };
       const url = URL.createObjectURL(new Blob([JSON.stringify(plan,null,2)+'\n'],{type:'application/json'}));
       this.app.downloadFile(url,'storyboard.blender-shot-plan.json');
