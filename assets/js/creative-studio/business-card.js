@@ -322,6 +322,9 @@ class BusinessCardEngine {
       return objCount;
     };
 
+    const winAnsi = {'€':128,'‚':130,'ƒ':131,'„':132,'…':133,'†':134,'‡':135,'ˆ':136,
+      '‰':137,'Š':138,'‹':139,'Œ':140,'Ž':142,'‘':145,'’':146,'“':147,'”':148,'•':149,
+      '–':150,'—':151,'˜':152,'™':153,'š':154,'›':155,'œ':156,'ž':158,'Ÿ':159};
     // Helper to format text stream
     const buildPageStream = (sideName) => {
       const side = this.sides[sideName];
@@ -351,11 +354,24 @@ class BusinessCardEngine {
       if (side && side.layers) {
         for (const layer of side.layers) {
           if (layer.visible === false) continue;
+          const point = 72/this.dpi;
+          const x = layer.transform?.x ?? layer.x ?? 20;
+          const y = layer.transform?.y ?? layer.y ?? 20;
+          const lx = x1 + (Number.isFinite(x) ? x : 20)*point;
+          const ly = y2 - (Number.isFinite(y) ? y : 20)*point;
+          const fill = /^#[a-f0-9]{6}$/i.test(layer.fill) ? layer.fill : '#19212a';
+          const rgb = [1,3,5].map(i=>(Number.parseInt(fill.slice(i,i+2),16)/255).toFixed(4)).join(' ');
           if (layer.type === 'text') {
-            const text = String(layer.content || '').replace(/[\(\)\\]/g, '\\$&');
-            const lx = x1 + (layer.x || 20) * 0.24;
-            const ly = y2 - (layer.y || 20) * 0.24 - 10;
-            stream += `BT /F1 10 Tf 0.1 0.1 0.15 rg 1 0 0 1 ${lx.toFixed(2)} ${ly.toFixed(2)} Tm (${text}) Tj ET\n`;
+            const text = Array.from(String(layer.content ?? ''),letter=>{
+              const code = letter.charCodeAt(0);
+              return (winAnsi[letter] ?? (code>=32 && code<=255 ? code : 0x3f)).toString(16).padStart(2,'0');
+            }).join('');
+            const size = Number.isFinite(layer.fontSize) && layer.fontSize>0 ? layer.fontSize*point : 10;
+            stream += `BT /F1 ${size.toFixed(2)} Tf ${rgb} rg 1 0 0 1 ${lx.toFixed(2)} ${(ly-size*.78).toFixed(2)} Tm <${text}> Tj ET\n`;
+          } else if (layer.type === 'shape' && layer.shapeType==='rect') {
+            const w = Number.isFinite(layer.width) ? Math.max(0,layer.width)*point : 0;
+            const h = Number.isFinite(layer.height) ? Math.max(0,layer.height)*point : 0;
+            stream += `${rgb} rg ${lx.toFixed(2)} ${(ly-h).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f\n`;
           } else if (layer.type === 'qr') {
             let qrEngine = null;
             if (typeof QrVcardEngine !== 'undefined') qrEngine = new QrVcardEngine();
@@ -372,11 +388,12 @@ class BusinessCardEngine {
               } catch(e) {}
             }
             if (matrix && matrix.length > 0) {
-              const qrx = x2 - 70; // Position on back card
-              const qry = y1 + 15;
-              const qrDimensionPt = 55; // 55 pt size
+              const size = layer.width ?? layer.size ?? 180;
+              const qrDimensionPt = Number.isFinite(size) ? Math.max(1,size)*point : 180*point;
+              const qrx = lx;
+              const qry = ly-qrDimensionPt;
               const modCount = matrix.length;
-              const modPt = qrDimensionPt / modCount;
+              const modPt = qrDimensionPt / (modCount+8);
               // White quiet zone background
               stream += `1 1 1 rg ${qrx.toFixed(2)} ${qry.toFixed(2)} ${qrDimensionPt.toFixed(2)} ${qrDimensionPt.toFixed(2)} re f\n`;
               // Black modules
@@ -391,10 +408,6 @@ class BusinessCardEngine {
                 }
               }
               stream += `f\n`;
-            } else {
-              const qrx = x2 - 40;
-              const qry = y1 + 10;
-              stream += `0 0 0 rg ${qrx.toFixed(2)} ${qry.toFixed(2)} 30 30 re f\n`;
             }
           }
         }
@@ -412,7 +425,7 @@ class BusinessCardEngine {
     // 2. Pages
     const pagesId = addObj(''); // Placeholder
     // 3. Font
-    const fontId = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+    const fontId = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
     // 4. Page 1 Content Stream
     const p1StreamId = addObj(`<< /Length ${frontStream.length} >>\nstream\n${frontStream}endstream`);
     // 5. Page 1 Object
@@ -426,7 +439,7 @@ class BusinessCardEngine {
     objects[1].content = `<< /Type /Pages /Kids [${p1Id} 0 R ${p2Id} 0 R] /Count 2 >>`;
 
     // Serialize PDF
-    let pdfStr = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';
+    let pdfStr = '%PDF-1.4\n';
     const offsets = [0];
     for (const obj of objects) {
       offsets.push(pdfStr.length);

@@ -1028,3 +1028,28 @@
 .cs-model-stage[hidden] {
   display: none;
 }
+
+.cs-storyboard-dialog .cs-gallery-field[hidden] {
+  display: none;
+}
+
+.cs-format-preview {
+  position: relative;
+}
+
+.cs-format-guide {
+  display: none;
+  position: absolute;
+  inset: 6% 5% 10%;
+  border: 1px dashed #fff;
+  outline: 1px dashed #17212e;
+  pointer-events: none;
+}
+
+.cs-format-guide[data-portrait="true"] {
+  inset: 8% 15% 18% 5%;
+}
+
+.cs-show-format-guides .cs-format-guide {
+  display: block;
+}

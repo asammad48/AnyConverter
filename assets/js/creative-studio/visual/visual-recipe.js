@@ -81,7 +81,13 @@
   }
 
   function brandPalette(brand) {
-    shape(brand,['background','accent'],['background','accent'],'brand');
+    shape(brand,['background','accent','logoAssetId','font'],['background','accent'],'brand');
+    if (brand.logoAssetId!==undefined && (typeof brand.logoAssetId!=='string' || !hashPattern.test(brand.logoAssetId))) {
+      fail('INVALID_LOGO_ASSET','brand.logoAssetId','local SHA-256 asset reference');
+    }
+    if (brand.font!==undefined && !['sans','display','serif'].includes(brand.font)) {
+      fail('INVALID_BRAND_FONT','brand.font','registered local font family');
+    }
     for (const key of ['background','accent']) {
       if (typeof brand[key]!=='string' || !/^#[0-9a-f]{6}$/i.test(brand[key])) {
         fail('INVALID_BRAND_COLOR','brand.'+key,'six-digit hex color');
@@ -244,7 +250,11 @@
     let total = 0;
     for (const clip of audio.clips) {
       const fields = ['id','assetId','startSample','trimSample','durationSamples','volume','fadeInSamples','fadeOutSamples'];
-      shape(clip,fields,fields,'audio.clips');
+      shape(clip,[...fields,'role','ducking'],fields,'audio.clips');
+      if ((clip.role!==undefined && !['narration','music','effect'].includes(clip.role)) ||
+        (clip.ducking!==undefined && (clip.role!=='music' || !Number.isFinite(clip.ducking) || clip.ducking<0 || clip.ducking>1))) {
+        fail('INVALID_AUDIO_MIX','audio.clips','a supported role and music ducking between 0 and 1');
+      }
       if (!idPattern.test(clip.id) || typeof clip.id !== 'string' || ids.has(clip.id) ||
           typeof clip.assetId !== 'string' || !hashPattern.test(clip.assetId)) {
         fail('INVALID_AUDIO_REFERENCE','audio.clips','unique clip ID and local SHA-256 asset reference');
@@ -289,8 +299,9 @@
   function restoreAudio(project, blobs) {
     const clips=(project.audioClips || []).filter(clip=>clip.assetId!==undefined);
     if (clips.length) {
-      validateAudio({version:1,clips:clips.map(({clipId,assetId,startSample,trimSample,durationSamples,volume,fadeInSamples,fadeOutSamples})=>
-        ({id:clipId,assetId,startSample,trimSample,durationSamples,volume,fadeInSamples,fadeOutSamples}))},project.totalFrames);
+      validateAudio({version:1,clips:clips.map(({clipId,assetId,startSample,trimSample,durationSamples,volume,fadeInSamples,fadeOutSamples,role,ducking})=>
+        ({id:clipId,assetId,startSample,trimSample,durationSamples,volume,fadeInSamples,fadeOutSamples,
+          ...(role!==undefined ? {role} : {}),...(ducking!==undefined ? {ducking} : {})}))},project.totalFrames);
     }
     for (const clip of clips) {
       const asset = project.assets?.find(item=>item.id===clip.assetId);
@@ -481,6 +492,15 @@
     const warnings = [];
     const [width,height] = sizes[value.aspect];
     const palette = value.brand ? brandPalette(value.brand) : {};
+    const logoId = value.brand?.logoAssetId;
+    if (logoId) {
+      const logo = resources.get(logoId);
+      if (logo?.id!==logoId || logo.mimeType!=='image/png' ||
+        root.StudioAssetRegistry?.rightsStatus(logo.rights)!=='recorded') {
+        fail('NEEDS_LOGO_ASSET','brand.logoAssetId','local PNG logo with recorded publishing rights');
+      }
+      assets.set(logo.id,logo);
+    }
     let start = 0;
     const shots = value.shots.map(shot => {
       const { id, purpose, componentId, payload, durationFrames, assetRefs } = shot;
@@ -507,6 +527,7 @@
       return {id,purpose,title:content.title,headline:content.title,subhead:content.caption||'',durationFrames,
         artDirection:'shot-gallery',customData:{ gallery,
           ...(value.brand ? {brandPalette:true} : {}),
+          ...(value.brand?.font ? {brandFont:value.brand.font} : {}),
           ...(beat!==undefined ? {titleBeatFrame:beat} : {}),
           ...(payload.variants?.[value.aspect] ? {aspectLayout:copy(payload.variants[value.aspect])} : {}),
           ...(payload.captionWindow ? {captionWindow:copy(payload.captionWindow)} : {}) }};
@@ -527,7 +548,8 @@
       title:value.topic,locale:value.locale,visualDirection:'shot-gallery',fps:30,shots,transitions,audioClips,assets:[...assets.values()],
       scenes:[{id:'scene-01',name:value.topic,startFrame:0,durationFrames:value.durationFrames,layers:[]}],
       canvas:{width,height,fpsNumerator:30,fpsDenominator:1,background:shots[0].customData.gallery.palette.background},
-      visualRecipe:{original:value,draftOnly:warnings.length>0} };
+      visualRecipe:{original:value,draftOnly:warnings.length>0},
+      ...(logoId ? {brandLogoAssetId:logoId} : {}) };
     root.StudioTransitionEngine.schedule(project);
     return { project,warnings };
   }
@@ -573,8 +595,9 @@
       if (project.audioClips.some(clip=>!clip.assetId || clip.shotId || clip.theme)) {
         fail('INCOMPATIBLE_TIMELINE','audio','use the editable archive for unsupported native audio configurations');
       }
-      recipe.audio={version:1,clips:project.audioClips.map(({clipId,assetId,startSample,trimSample,durationSamples,volume,fadeInSamples,fadeOutSamples})=>
-        ({id:clipId,assetId,startSample,trimSample,durationSamples,volume,fadeInSamples,fadeOutSamples}))};
+      recipe.audio={version:1,clips:project.audioClips.map(({clipId,assetId,startSample,trimSample,durationSamples,volume,fadeInSamples,fadeOutSamples,role,ducking})=>
+        ({id:clipId,assetId,startSample,trimSample,durationSamples,volume,fadeInSamples,fadeOutSamples,
+          ...(role!==undefined ? {role} : {}),...(ducking!==undefined ? {ducking} : {})}))};
     } else delete recipe.audio;
     return validate(recipe);
   }

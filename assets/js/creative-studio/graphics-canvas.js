@@ -236,6 +236,15 @@ class GraphicsCanvas {
           ctx.textAlign = 'center';
           ctx.fillText(layer.name || 'Image Layer', w / 2, h / 2);
         }
+      } else if (layer.type === 'qr' && Array.isArray(layer.matrix) && layer.matrix.length>0) {
+        const size = Math.min(layer.width || 180,layer.height || layer.width || 180);
+        const module = size/(layer.matrix.length+8);
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0,0,size,size);
+        ctx.fillStyle = '#000';
+        layer.matrix.forEach((row,y)=>row.forEach((on,x)=>{
+          if (on===1) ctx.fillRect((x+4)*module,(y+4)*module,module,module);
+        }));
       } else if (layer.type === 'background') {
         ctx.fillStyle = layer.fill || this.background;
         ctx.fillRect(0, 0, this.width, this.height);

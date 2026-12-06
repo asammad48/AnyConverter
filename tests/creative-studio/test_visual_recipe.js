@@ -219,3 +219,21 @@ test('a title beat follows its declared audio clip start and rejects a dangling 
   input.audio.clips[0].startSample=input.shots[0].durationFrames*1600;
   assert.throws(()=>api.compile(input,assets),{code:'INVALID_BEAT_LINK'});
 });
+
+test('music ducks at narration overlap and returns smoothly to the original gain',()=>{
+  const { NativeCanvasRenderAdapter } = require('../../assets/js/creative-studio/render-adapter');
+  const adapter = new NativeCanvasRenderAdapter();
+  const clips = [
+    {role:'music',ducking:.75,startSample:0,durationSamples:450,pcmData:new Float32Array(450).fill(.4)},
+    {role:'narration',startSample:100,durationSamples:100,pcmData:new Float32Array(100).fill(.1)}
+  ];
+  const left = new Float32Array(450), right = new Float32Array(450);
+  adapter._mixProjectAudio(clips,left,right,0,450,1000);
+  assert.deepEqual(left,right);
+  for (const [sample,amplitude] of [[0,.4],[60,.25],[120,.2],[290,.25],[400,.4]]) {
+    assert.ok(Math.abs(left[sample]-amplitude)<.00001);
+  }
+  const sliced = new Float32Array(80);
+  adapter._mixProjectAudio(clips,sliced,new Float32Array(80),80,80,1000);
+  assert.deepEqual(sliced,left.slice(80,160));
+});

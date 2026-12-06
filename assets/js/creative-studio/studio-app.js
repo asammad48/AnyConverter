@@ -450,8 +450,17 @@
       const updateSelected = (key, val) => {
         const layer = this.getSelectedLayer();
         if (!layer) return;
-        if (key === 'content') layer.content = val;
-        else if (key === 'fontSize') layer.fontSize = parseInt(val, 10) || 32;
+        if (key === 'content') {
+          if (layer.type==='qr') {
+            try {
+              layer.matrix = this.qrEngine.generateQrSvg(val,{size:180}).matrix;
+            } catch {
+              this.dom.propContent.value = layer.content ?? '';
+              return;
+            }
+          }
+          layer.content = val;
+        } else if (key === 'fontSize') layer.fontSize = parseInt(val, 10) || 32;
         else if (key === 'fill') layer.fill = val;
         else if (key === 'x') layer.transform.x = parseFloat(val) || 0;
         else if (key === 'y') layer.transform.y = parseFloat(val) || 0;
@@ -1051,7 +1060,7 @@
         const project = this.project;
         const frame = this.currentFrame;
         if (!this.renderAdapter.isRendering && !this.pendingMediaPreview) {
-          const media = window.StudioShotComposition?.frameTasks(project, frame, this.fps);
+          const media = window.StudioShotComposition?.frameTasks(project,frame,this.fps,Boolean(this.motionEditor?.reduced));
           if (media) {
             this.pendingMediaPreview = media;
             media.then(() => {
@@ -1276,21 +1285,21 @@
     }
 
     addQrLayer() {
-      const vcardText = this.qrEngine.formatVcard({
-        fullName: 'Alex Morgan',
-        organization: 'AnyConverter Studio',
-        email: 'studio@anyconverter.io',
-        url: 'https://anyconverter.io'
-      });
-      const qrRes = this.qrEngine.generateQrSvg(vcardText, { size: 180 });
+      const contact = this.currentMode==='business-card' ? {
+        fullName:document.getElementById('cs-vcard-name')?.value.trim(),
+        email:document.getElementById('cs-vcard-email')?.value.trim(),
+        phone:document.getElementById('cs-vcard-phone')?.value.trim()
+      } : {fullName:'Alex Morgan',organization:'AnyConverter Studio',email:'studio@anyconverter.io',
+        url:'https://anyconverter.io'};
+      if (!contact.fullName) {
+        document.getElementById('cs-vcard-name')?.focus();
+        return;
+      }
+      const vcardText = this.qrEngine.formatVcard(contact);
+      const qrRes = this.qrEngine.generateQrSvg(vcardText,{size:180});
       const layer = this.graphics.addLayer({
-        name: 'vCard QR Code',
-        type: 'qr',
-        content: vcardText,
-        svg: qrRes.svg,
-        width: 180,
-        height: 180,
-        transform: { x: 200, y: 200, scaleX: 1, scaleY: 1, rotationDeg: 0 }
+        name:'vCard QR Code',type:'qr',content:vcardText,matrix:qrRes.matrix,
+        width:180,height:180,transform:{x:200,y:200,scaleX:1,scaleY:1,rotationDeg:0}
       });
       this.selectLayer(layer.id);
     }
@@ -1305,6 +1314,10 @@
     applyPreset(presetKey) {
       if (GraphicsCanvas.PRESETS[presetKey]) {
         this.graphics.setPreset(presetKey);
+        if (presetKey==='card-standard-eu' || presetKey==='card-standard-us') {
+          this.cardPreset = presetKey;
+          this.cardEngine.setSize(presetKey==='card-standard-us'?'us-standard':'eu-standard');
+        }
         this.project.canvas.width = this.graphics.width;
         this.project.canvas.height = this.graphics.height;
         this.render();
@@ -1312,10 +1325,24 @@
     }
 
     switchMode(mode) {
+      const previous = this.currentMode;
+      if (previous==='business-card' && mode!=='business-card') {
+        this.cardEngine.sides[this.activeCardSide].layers = this.graphics.layers;
+        this.graphics.layers = this.nonCardLayers ?? [];
+        this.selectedLayerId = null;
+      }
       this.currentMode = mode;
       this.updateModeUI(mode);
       if (mode === 'business-card') {
-        this.applyPreset('card-standard-eu');
+        if (previous!=='business-card') {
+          this.nonCardLayers = this.graphics.layers;
+          this.graphics.layers = this.cardEngine.sides[this.activeCardSide].layers;
+          this.selectedLayerId = null;
+        }
+        const preset = this.cardPreset ?? 'card-standard-eu';
+        this.dom.presetSelect.value = preset;
+        this.applyPreset(preset);
+        this.updateLayersListUI();
       } else if (mode === 'thumbnail') {
         this.applyPreset('youtube-thumbnail');
       } else if (mode === 'video') {
@@ -1352,10 +1379,18 @@
     }
 
     switchCardSide(side) {
+      const current = this.cardEngine.sides[this.activeCardSide];
+      if (this.currentMode!=='business-card' || !this.cardEngine.sides[side]) return;
+      current.layers = this.graphics.layers;
+      this.graphics.layers = this.cardEngine.sides[side].layers;
+      if (side!==this.activeCardSide && window.CommandEngine) this.commands = new window.CommandEngine(this.project);
       this.activeCardSide = side;
+      this.selectedLayerId = null;
       if (this.dom.cardSideFront) this.dom.cardSideFront.classList.toggle('active', side === 'front');
       if (this.dom.cardSideBack) this.dom.cardSideBack.classList.toggle('active', side === 'back');
       this.cardEngine.setActiveSide(side);
+      this.selectLayer(null);
+      this.updateLayersListUI();
       this.render();
     }
 
@@ -1389,8 +1424,8 @@
 
     async exportPdf() {
       try {
-        // Transfer layers into card engine
-        this.cardEngine.sides.front.layers = this.graphics.layers;
+        const side = this.currentMode==='business-card' ? this.activeCardSide : 'front';
+        this.cardEngine.sides[side].layers = this.graphics.layers;
         const res = await this.cardEngine.exportPdf();
         if (res && res.blob) {
           const url = URL.createObjectURL(res.blob);
@@ -1687,7 +1722,8 @@
           offsetFrames: c.offsetFrames,
           durationSamples: c.durationSamples,
           volume: c.volume,
-          ...(c.assetId ? {assetId:c.assetId,trimSample:c.trimSample,fadeInSamples:c.fadeInSamples,fadeOutSamples:c.fadeOutSamples} : {
+          ...(c.assetId ? {assetId:c.assetId,trimSample:c.trimSample,fadeInSamples:c.fadeInSamples,fadeOutSamples:c.fadeOutSamples,
+            ...(c.role!==undefined ? {role:c.role} : {}),...(c.ducking!==undefined ? {ducking:c.ducking} : {})} : {
             theme: c.theme || (this.project.visualDirection === 'character-comedy' ? 'comedy' : (this.project.visualDirection === 'minimal-suspense' ? 'suspense' : 'saas')) })
         }));
         const projectToPackage = Object.assign({}, this.project, {
@@ -1695,6 +1731,15 @@
           shots: savedShots,
           audioClips: savedAudioClips
         });
+
+        if (this.currentMode==='business-card') {
+          this.cardEngine.sides[this.activeCardSide].layers = this.graphics.layers;
+          projectToPackage.cardDesign = {
+            version:1,preset:this.cardPreset ?? 'card-standard-eu',activeSide:this.activeCardSide,
+            front:this.cardEngine.sides.front.layers,back:this.cardEngine.sides.back.layers
+          };
+        } else delete projectToPackage.cardDesign;
+        projectToPackage.workspaceMode = this.currentMode;
 
         const binaryAssets = new Map(this.assetBlobs);
         if (this.hasParrotMotion()) {
@@ -1751,13 +1796,37 @@
           }
           this.project = res.project;
           this.assetBlobs = assets;
+          if (window.CommandEngine) this.commands = new window.CommandEngine(this.project);
           this.shotGallery?.host.replaceChildren();
           await this.transitionEditor?.restore({ revealMissing: true });
 
           if (this.dom.titleInput) this.dom.titleInput.value = this.project.title;
 
           // Restore Cinematic Sequence if present
-          if (this.project.visualDirection && window.CreativeDirector) {
+          const cardDesign = this.project.cardDesign;
+          if (cardDesign?.version===1 && ['card-standard-eu','card-standard-us'].includes(cardDesign.preset) &&
+              ['front','back'].includes(cardDesign.activeSide) && Array.isArray(cardDesign.front) && Array.isArray(cardDesign.back)) {
+            this.cardEngine.sides.front.layers = cardDesign.front;
+            this.cardEngine.sides.back.layers = cardDesign.back;
+            this.cardPreset = cardDesign.preset;
+            this.nonCardLayers = [];
+            this.activeCardSide = cardDesign.activeSide;
+            this.currentMode = 'business-card';
+            this.dom.modeSelect.value = 'business-card';
+            this.dom.presetSelect.value = cardDesign.preset;
+            this.updateModeUI('business-card');
+            this.applyPreset(cardDesign.preset);
+            this.graphics.layers = this.cardEngine.sides[this.activeCardSide].layers;
+            this.switchCardSide(this.activeCardSide);
+          } else if (this.project.workspaceMode==='thumbnail') {
+            this.currentMode = 'thumbnail';
+            this.dom.modeSelect.value = 'thumbnail';
+            this.updateModeUI('thumbnail');
+            this.graphics.width = this.project.canvas.width;
+            this.graphics.height = this.project.canvas.height;
+            this.graphics.layers = this.project.scenes?.[0]?.layers ?? [];
+            this.selectLayer(null);
+          } else if (this.project.visualDirection && window.CreativeDirector) {
             this.currentMode = 'video';
             this.updateModeUI('video');
             if (this.dom.modeSelect) this.dom.modeSelect.value = 'video';

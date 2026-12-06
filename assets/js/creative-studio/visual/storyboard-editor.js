@@ -143,7 +143,13 @@
       this.formatComparison.append(make('summary',this.t('Compare formats','Comparar formatos','Sammenlign formater')));
       comparisonPanel.append(this.formatComparison);
       this.comparisonFrames = make('div');
-      this.formatComparison.append(this.comparisonFrames);
+      this.formatGuide = make('input');
+      this.formatGuide.type = 'checkbox';
+      this.formatGuide.addEventListener('change',()=>{
+        this.comparisonFrames.classList.toggle('cs-show-format-guides',this.formatGuide.checked);
+      });
+      this.formatComparison.append(this.label(this.t('Show editor safe areas','Mostrar zonas seguras del editor',
+        'Vis sikre områder i editoren'),this.formatGuide),this.comparisonFrames);
       this.formatComparison.addEventListener('toggle',()=>this.perform(()=>this.renderFormatComparison()));
       this.rail = make('nav',null,'cs-storyboard-actions cs-storyboard-rail');
       this.rail.setAttribute('aria-label',this.t('Shot navigator','Navegador de tomas','Scenenavigation'));
@@ -176,6 +182,7 @@
       wav.type = 'file';
       wav.accept = '.wav,audio/wav';
       this.audioResources = new Map();
+      this.logoResources = new Map();
       wav.disabled = true;
       rights.addEventListener('change',()=>{wav.disabled = !rights.checked;});
       wav.addEventListener('change',()=>this.perform(async()=>{
@@ -204,6 +211,11 @@
         ['push',this.t('Slow camera push','Acercamiento lento','Langsom indkørsel')]
       ]);
       transfer.append(this.label(this.t('Blender camera movement','Movimiento de cámara en Blender','Kamerabevægelse i Blender'),this.blenderCamera));
+      this.blenderModel = this.options([]);
+      transfer.append(this.label(this.t('Local GLB prop for Blender','Accesorio GLB local para Blender','Lokal GLB-rekvisit til Blender'),this.blenderModel),
+        this.button(this.t('Download verified GLB prop','Descargar accesorio GLB verificado','Download verificeret GLB-rekvisit'),
+          ()=>this.perform(()=>this.downloadBlenderModel())));
+
       const footer = make('div',null,'cs-storyboard-actions');
       this.applyButton = this.button(this.t('Replace timeline with storyboard','Sustituir línea de tiempo','Erstat tidslinje med storyboard'),
         () => this.perform(async () => this.apply()));
@@ -248,11 +260,54 @@
       this.brandBackground.type = 'color';
       this.brandAccent = make('input');
       this.brandAccent.type = 'color';
+      this.brandLogo = this.options([]);
+      this.brandFont = this.options([
+        ['',this.t('Template font','Fuente de la plantilla','Skabelonens skrifttype')],
+        ['sans',this.t('Clean sans serif','Palo seco','Enkel sans serif')],
+        ['display',this.t('Display','De exhibición','Display')],
+        ['serif',this.t('Editorial serif','Serifa editorial','Redaktionel serif')]
+      ]);
+      const rights = make('input');
+      rights.type = 'checkbox';
+      const file = make('input');
+      file.type = 'file';
+      file.accept = '.png,image/png';
+      file.disabled = true;
+      rights.addEventListener('change',()=>{file.disabled = !rights.checked;});
+      file.addEventListener('change',()=>this.perform(async()=>{
+        const selected = file.files[0];
+        file.value = '';
+        if (!selected || !rights.checked) return;
+        if (selected.size>2*1024*1024 || this.logoResources.size>=3) {
+          throw new Error(this.t('Use up to three PNG logos under 2 MiB.', 'Usa hasta tres logos PNG de menos de 2 MiB.',
+            'Brug op til tre PNG-logoer på under 2 MiB.'));
+        }
+        const bytes = new Uint8Array(await selected.arrayBuffer());
+        const media = await root.StudioShotComposition.load(bytes,'image/png');
+        try {
+          if (media.bitmap.width>2048 || media.bitmap.height>2048) throw new Error('LOGO_SIZE_LIMIT');
+        } finally {
+          media.close();
+        }
+        const hash = new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+        const id = 'sha256:'+Array.from(hash,byte=>byte.toString(16).padStart(2,'0')).join('');
+        const asset = {id,mimeType:'image/png',originalFileName:selected.name,rights:{userOwned:true,confirmed:true}};
+        this.logoResources.set(id,{asset,bytes});
+        this.refreshLogo(id);
+      }));
       this.brandPanel.append(
         this.label(this.t('Background colour','Color de fondo','Baggrundsfarve'),this.brandBackground),
         this.label(this.t('Accent colour','Color de acento','Accentfarve'),this.brandAccent),
+        this.label(this.t('Logo','Logotipo','Logo'),this.brandLogo),
+        this.label(this.t('Heading font','Fuente de títulos','Skrifttype til overskrifter'),this.brandFont),
+        this.label(this.t('I own publishing rights to this logo','Tengo los derechos de publicación de este logotipo',
+          'Jeg har udgivelsesrettighederne til dette logo'),rights),
+        this.label(this.t('Upload PNG logo','Subir logotipo PNG','Upload PNG-logo'),file),
         this.button(this.t('Apply brand colours','Aplicar colores de marca','Anvend brandfarver'),()=>this.perform(()=>{
-          this.stage({...this.recipe,brand:{background:this.brandBackground.value,accent:this.brandAccent.value}});
+          const logoAssetId = this.brandLogo.value;
+          const font = this.brandFont.value;
+          this.stage({...this.recipe,brand:{background:this.brandBackground.value,accent:this.brandAccent.value,
+            ...(logoAssetId ? {logoAssetId} : {}),...(font ? {font} : {})}});
         })),
         this.button(this.t('Use template colours','Usar colores de la plantilla','Brug skabelonfarver'),()=>this.perform(()=>{
           const {brand,...original} = this.recipe;
@@ -261,6 +316,17 @@
       );
       container.append(this.brandPanel);
       return container;
+    }
+
+    refreshLogo(selected) {
+      const options = [['',this.t('No logo','Sin logotipo','Intet logo')]];
+      for (const [id,asset] of this.resources()) {
+        if (asset.mimeType==='image/png' && root.StudioAssetRegistry.rightsStatus(asset.rights)==='recorded') {
+          options.push([id,asset.originalFileName ?? id]);
+        }
+      }
+      this.brandLogo.replaceChildren(...options.map(([id,label])=>new Option(label,id)));
+      this.brandLogo.value = selected ?? this.recipe?.brand?.logoAssetId ?? '';
     }
 
     assistedDesign() {
@@ -314,6 +380,9 @@
       panel.append(make('summary',this.t('Template Remix','Remezcla de plantillas','Tilpas en skabelon')));
       const templates = this.options(remixTemplates.map((template,index)=>[String(index),template.brief[this.language][0]]));
       const description = make('p');
+      const keepBrand = make('input');
+      keepBrand.type = 'checkbox';
+      keepBrand.checked = true;
       const show = () => {
         const selected = remixTemplates[Number(templates.value)];
         description.textContent = `${selected.brief[this.language][1]} · ${selected.aspect} · 30 s`;
@@ -321,10 +390,13 @@
       templates.addEventListener('change',show);
       show();
       panel.append(this.label(this.t('Template','Plantilla','Skabelon'),templates),description,
+        this.label(this.t('Keep current brand','Conservar la marca actual','Behold det aktuelle brand'),keepBrand),
         this.button(this.t('Preview editable template','Ver plantilla editable','Se redigerbar skabelon'),()=>this.perform(()=>{
           const { intent,aspect,styleId,seed,brief } = remixTemplates[Number(templates.value)];
           const [topic,purpose,audience,...facts] = brief[this.language];
-          this.stage(api.generate({topic,purpose,audience,facts:facts.join('\n'),intent,aspect,styleId,seed,seconds:30,locale:this.locale}));
+          const candidate = api.generate({topic,purpose,audience,facts:facts.join('\n'),intent,aspect,styleId,seed,seconds:30,locale:this.locale});
+          const brand = this.recipe?.brand ?? this.app.project.visualRecipe?.original?.brand;
+          this.stage(keepBrand.checked && brand ? {...candidate,brand} : candidate);
           panel.open = false;
           this.rail.querySelector('button')?.focus();
         })));
@@ -337,12 +409,19 @@
       panel.append(make('legend',this.t('Place local audio','Colocar audio local','Placér lokal lyd')));
       this.audioAsset = this.options([]);
       panel.append(this.label(this.t('Audio file','Archivo de audio','Lydfil'),this.audioAsset));
+      const role = this.options([
+        ['effect',this.t('Sound effect','Efecto de sonido','Lydeffekt')],
+        ['narration',this.t('Narration','Narración','Fortællerstemme')],
+        ['music',this.t('Background music','Música de fondo','Baggrundsmusik')]
+      ]);
+      panel.append(this.label(this.t('Audio role','Función del audio','Lydrolle'),role));
       const fields = {};
       for (const [key,label,value,max] of [
         ['start',this.t('Start (seconds)','Inicio (segundos)','Start (sekunder)'),0,600],
         ['trim',this.t('Skip from source (seconds)','Omitir del original (segundos)','Spring over i kilden (sekunder)'),0,60],
         ['duration',this.t('Play length (seconds)','Duración (segundos)','Afspilningslængde (sekunder)'),1,60],
         ['gain',this.t('Volume (%)','Volumen (%)','Lydstyrke (%)'),80,100],
+        ['ducking',this.t('Lower music under narration (%)','Reducir música durante la narración (%)','Dæmp musik under tale (%)'),70,100],
         ['fadeIn',this.t('Fade in (seconds)','Entrada gradual (segundos)','Indtoning (sekunder)'),0,60],
         ['fadeOut',this.t('Fade out (seconds)','Salida gradual (segundos)','Udtoning (sekunder)'),0,60]
       ]) {
@@ -356,6 +435,12 @@
         fields[key] = input;
         panel.append(this.label(label,input));
       }
+      const syncDucking = () => {
+        fields.ducking.disabled = role.value!=='music';
+        fields.ducking.closest('label').hidden = fields.ducking.disabled;
+      };
+      role.addEventListener('change',syncDucking);
+      syncDucking();
       this.addAudio = this.button(this.t('Add audio clip','Añadir clip de audio','Tilføj lydklip'),()=>this.perform(()=>{
         for (const field of Object.values(fields)) if (!field.reportValidity()) return;
         const value = key => Number(fields[key].value);
@@ -368,7 +453,8 @@
         }
         const clip={id:'audio-'+crypto.randomUUID().replaceAll('-','').slice(0,30),assetId,startSample:samples('start'),
           trimSample:samples('trim'),durationSamples:samples('duration'),volume:value('gain')/100,
-          fadeInSamples:samples('fadeIn'),fadeOutSamples:samples('fadeOut')};
+          fadeInSamples:samples('fadeIn'),fadeOutSamples:samples('fadeOut'),role:role.value,
+          ...(role.value==='music' ? {ducking:value('ducking')/100} : {})};
         this.stage({...this.recipe,audio:{version:1,clips:[...(this.recipe.audio?.clips ?? []),clip]}});
       }));
       this.audioList = make('ul');
@@ -502,6 +588,7 @@
     t(...values) { return values[this.language]; }
     label(name,input) {
       const label = make('label',name,'cs-gallery-field');
+      if (input.tagName==='SELECT' && !input.hasAttribute('aria-label')) input.setAttribute('aria-label',name);
       label.append(input);
       return label;
     }
@@ -553,6 +640,7 @@
     resources() {
       const result=new Map((this.app.project.assets || []).filter(asset=>this.app.assetBlobs.has(asset.id)).map(asset=>[asset.id,asset]));
       for (const [id,{asset}] of this.audioResources) result.set(id,asset);
+      for (const [id,{asset}] of this.logoResources) result.set(id,asset);
       return result;
     }
     open() {
@@ -676,7 +764,12 @@
         const current = this.recipe.shots[0];
         canvas.setAttribute('role','img');
         canvas.setAttribute('aria-label',current.payload.content.title);
-        figure.append(canvas,make('figcaption',aspect));
+        const preview = make('div',null,'cs-format-preview');
+        const guide = make('div',null,'cs-format-guide');
+        guide.dataset.portrait = String(aspect==='9:16');
+        guide.setAttribute('aria-hidden','true');
+        preview.append(canvas,guide);
+        figure.append(preview,make('figcaption',aspect));
         this.comparisonFrames.append(figure);
         this.paintShotThumbnail(canvas,{ ...this.recipe,aspect },current);
       }
@@ -696,15 +789,18 @@
         { reducedMotionPreview:this.app.motionEditor?.reduced });
       paint();
       const media = root.StudioShotComposition.mediaNodes(project).filter(node=>node.assetId);
-      if (!media.length) return;
-      const blobs = this.app.assetBlobs;
+      if (!media.length && !project.brandLogoAssetId) return;
+      const blobs = new Map(this.app.assetBlobs);
+      if (project.brandLogoAssetId && this.logoResources.has(project.brandLogoAssetId)) {
+        blobs.set(project.brandLogoAssetId,this.logoResources.get(project.brandLogoAssetId).bytes);
+      }
       this.thumbnailQueue = (this.thumbnailQueue || Promise.resolve()).then(async ()=>{
         if (!canvas.isConnected || canvas.dataset.revision!==revision) return;
         try {
           await root.StudioShotComposition.restore(project,blobs);
           if (canvas.isConnected && canvas.dataset.revision===revision) paint();
         } finally {
-          media.forEach(node=>root.StudioShotComposition.clearImage(node));
+          root.StudioShotComposition.release(project);
         }
       }).catch(()=>{});
 
@@ -718,10 +814,13 @@
       this.updateDraftActions();
       this.refreshAudioEditor();
       this.brandPanel.hidden = !this.recipe;
+      this.refreshLogo();
+      this.refreshBlenderModels();
       if (this.recipe) {
         const palette = this.recipe.brand ?? registry.directionPalette(this.recipe.styleId);
         this.brandBackground.value = palette.background;
         this.brandAccent.value = palette.accent;
+        this.brandFont.value = this.recipe.brand?.font ?? '';
       }
       this.formatChooser.disabled = !this.recipe;
       this.formatComparison.hidden = !this.recipe;
@@ -979,7 +1078,7 @@
       this.busy = true;
       this.applyButton.disabled = true;
       try {
-        const selectedBlobs = new Map(project.assets.map(asset=>[asset.id,blobs.get(asset.id) || this.audioResources.get(asset.id)?.bytes]));
+        const selectedBlobs = new Map(project.assets.map(asset=>[asset.id,blobs.get(asset.id) || this.audioResources.get(asset.id)?.bytes || this.logoResources.get(asset.id)?.bytes]));
         api.restoreAudio(project,selectedBlobs);
         await root.StudioShotComposition.restore(project,selectedBlobs);
         if (!this.dialog.open || recipe !== this.recipe ||
@@ -1002,6 +1101,7 @@
         this.draftUndo.length = 0;
         this.draftRedo.length = 0;
         this.audioResources.clear();
+        this.logoResources.clear();
         this.dialog.close();
       } finally {
         if (!installed) root.StudioShotComposition.release(project);
@@ -1083,6 +1183,31 @@
       ].join('\n');
     }
 
+    refreshBlenderModels() {
+      const selected = this.blenderModel.value;
+      const active = [['',this.t('No prop','Sin accesorio','Ingen rekvisit')]];
+      for (const [id,asset] of this.resources()) {
+        if (asset.mimeType==='model/gltf-binary' && root.StudioAssetRegistry.rightsStatus(asset.rights)==='recorded') {
+          active.push([id,asset.originalFileName ?? id]);
+        }
+      }
+      this.blenderModel.replaceChildren(...active.map(([id,name])=>new Option(name,id)));
+      if (active.some(([id])=>id===selected)) this.blenderModel.value = selected;
+    }
+
+    downloadBlenderModel() {
+      const id = this.blenderModel.value;
+      const bytes = this.app.assetBlobs.get(id);
+      if (!bytes || this.resources().get(id)?.mimeType!=='model/gltf-binary') {
+        throw new Error(this.t('Select a local GLB with publishing rights recorded.',
+          'Selecciona un GLB local con derechos de publicación registrados.',
+          'Vælg en lokal GLB med registrerede udgivelsesrettigheder.'));
+      }
+      const url = URL.createObjectURL(new Blob([bytes],{type:'model/gltf-binary'}));
+      this.app.downloadFile(url,id.slice('sha256:'.length)+'.glb');
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }
+
     downloadBlenderPlan() {
       const recipe = api.validate(this.recipe);
       if (recipe.durationFrames > 1800) {
@@ -1111,9 +1236,11 @@
         };
       });
       const [width,height] = api.sizes[recipe.aspect];
+      const propAssetId = this.blenderModel.value;
       const plan = {
-        version:2,template:'typography-stage',fps:30,width,height,
-        durationFrames:recipe.durationFrames,shots
+        version:propAssetId ? 3 : 2,template:propAssetId ? 'prop-stage' : 'typography-stage',fps:30,width,height,
+        durationFrames:recipe.durationFrames,shots,
+        ...(propAssetId ? {propAssetId} : {})
       };
       const url = URL.createObjectURL(new Blob([JSON.stringify(plan,null,2)+'\n'],{type:'application/json'}));
       this.app.downloadFile(url,'storyboard.blender-shot-plan.json');

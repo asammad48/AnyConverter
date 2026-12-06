@@ -475,6 +475,7 @@
       if (composition) {
         const rendered = gallery.render(ctx, activeShot, composition, shotLocalFrame, width, height,
           { ...options, absoluteFrame: f, fps: project.fps, locale: project.locale });
+        gallery.drawBrandLogo(ctx,project,width,height);
         if (project.visualRecipe?.draftOnly) {
           const label = {en:'DRAFT',es:'BORRADOR',da:'KLADDE'}[project.locale] || 'DRAFT';
           const unit = Math.min(width,height);

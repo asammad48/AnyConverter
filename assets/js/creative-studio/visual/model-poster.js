@@ -79,18 +79,37 @@
   const stages = Object.freeze({
     studio:{ camera:[1,.58,1.18], ambient:.8, key:1.5, fill:.6 },
     frontal:{ camera:[0,.18,1.65], ambient:1, key:1.3, fill:.45 },
-    rim:{ camera:[-1.25,.38,1.15], ambient:.34, key:.8, fill:1.7 }
+    rim:{ camera:[-1.25,.38,1.15], ambient:.34, key:.8, fill:1.7 },
+    orbit:{ camera:[.85,.58,1.3], ambient:.65, key:1.6, fill:.8 }
   });
   const validStage = id => Object.hasOwn(stages,id);
+  let orbitContexts = 0;
 
   async function load(bytes, mime, stage = 'studio') {
-    if (!validStage(stage)) throw new Error('Unsupported static model stage');
+    if (!validStage(stage)) throw new Error('Unsupported model stage');
+    const dynamic = stage==='orbit';
+    if (dynamic && orbitContexts>=6) throw new Error('The orbit renderer has reached its context limit.');
     const settings = stages[stage];
     const source = unpack(bytes, mime);
     const three = root.THREE;
     if (!three?.GLTFLoader) throw new Error('3D renderer unavailable. Import pre-rendered PNG poses.');
     const adapter = new root.ThreeSceneAdapter({ width: 768, height: 768 });
     if (!adapter.renderer || adapter.contextState !== 'active') throw new Error('WebGL unavailable. Import pre-rendered PNG poses.');
+    if (dynamic) orbitContexts++;
+    let retained = false;
+    let released = false;
+    const dispose = () => {
+      if (released) return;
+      released = true;
+      if (dynamic) orbitContexts--;
+      adapter.characterGroup?.traverse(item => {
+        item.geometry?.dispose();
+        if (Array.isArray(item.material)) item.material.forEach(material => material.dispose());
+        else item.material?.dispose();
+      });
+      adapter.renderer.dispose();
+      adapter.renderer.forceContextLoss();
+    };
     const urls = new Map();
     const manager = new three.LoadingManager();
     manager.setURLModifier(url => {
@@ -120,21 +139,37 @@
       fill.intensity = settings.fill;
       adapter.camera.lookAt(0, 0, 0);
       adapter.camera.updateProjectionMatrix();
-      adapter.renderFrame(0);
       const canvas = document.createElement('canvas');
       canvas.width = 768;
       canvas.height = 768;
-      canvas.getContext('2d').drawImage(adapter.canvas, 0, 0);
-      return await createImageBitmap(canvas);
+      const ctx = canvas.getContext('2d');
+      const paint = () => {
+        adapter.renderFrame(0);
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(adapter.canvas,0,0);
+      };
+      paint();
+      if (!dynamic) {
+        const bitmap = await createImageBitmap(canvas);
+        return {bitmap,close:()=>bitmap.close()};
+      }
+      let lastAngle;
+      const seek = (seconds,{reducedMotionPreview=false,duration=15}={}) => {
+        if (released || adapter.renderer.getContext().isContextLost()) return;
+        const progress = reducedMotionPreview ? 0 : Math.max(0,Math.min(1,seconds/Math.max(duration,1/30)));
+        const angle = Math.atan2(settings.camera[0],settings.camera[2])+(1-Math.cos(Math.PI*progress))*.68;
+        if (angle===lastAngle) return;
+        lastAngle = angle;
+        const radius = Math.hypot(settings.camera[0],settings.camera[2])*extent;
+        adapter.camera.position.set(Math.sin(angle)*radius,settings.camera[1]*extent,Math.cos(angle)*radius);
+        adapter.camera.lookAt(0,0,0);
+        paint();
+      };
+      retained = true;
+      return {bitmap:canvas,seek,close:dispose,modelMotion:true};
     } finally {
       for (const url of urls.values()) URL.revokeObjectURL(url);
-      adapter.characterGroup?.traverse(item => {
-        item.geometry?.dispose();
-        if (Array.isArray(item.material)) item.material.forEach(material => material.dispose());
-        else item.material?.dispose();
-      });
-      adapter.renderer.dispose();
-      adapter.renderer.forceContextLoss();
+      if (!retained) dispose();
     }
   }
 

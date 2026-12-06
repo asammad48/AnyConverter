@@ -662,6 +662,12 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
    * Mix project audio clips into frame PCM buffers
    */
   _mixProjectAudio(clips, left, right, startSample, count, sampleRate) {
+    const attack = Math.max(1,Math.round(sampleRate*.08));
+    const release = Math.max(1,Math.round(sampleRate*.18));
+    const narration = clips.filter(clip=>clip.role==='narration' && clip.pcmData && clip.volume!==0 &&
+      Number.isFinite(clip.startSample) && clip.durationSamples>0).map(clip=>({
+        start:clip.startSample,end:clip.startSample+clip.durationSamples
+      })).filter(cue=>cue.start-attack<startSample+count && cue.end+release>startSample);
     for (const clip of clips) {
       const clipStart = Number.isFinite(clip.startSample) ? Math.round(clip.startSample) : 0;
       const clipDuration = Number.isFinite(clip.durationSamples) ? Math.max(0, Math.round(clip.durationSamples)) : 0;
@@ -682,7 +688,15 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
           if (clipSampleIdx < pcm.length) {
             const fadeIn = clip.fadeInSamples ? Math.min(1,clipSampleIdx/clip.fadeInSamples) : 1;
             const fadeOut = clip.fadeOutSamples ? Math.min(1,(clipDuration-1-clipSampleIdx)/clip.fadeOutSamples) : 1;
-            const val = pcm[clipSampleIdx] * volume * Math.min(fadeIn,fadeOut);
+            let duck = 0;
+            if (clip.role==='music' && clip.ducking>0) {
+              for (const cue of narration) {
+                const envelope = Math.max(0,Math.min(1,
+                  (globalSample-cue.start+attack)/attack,(cue.end+release-globalSample)/release));
+                duck = Math.max(duck,envelope);
+              }
+            }
+            const val = pcm[clipSampleIdx] * volume * Math.min(fadeIn,fadeOut) * (1-duck*(clip.ducking || 0));
             left[s] += val;
             right[s] += val;
           }

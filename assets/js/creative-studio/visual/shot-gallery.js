@@ -967,10 +967,11 @@
       const modelStages = {
         studio:['Three-quarter studio','Estudio de tres cuartos','Tre kvart profil'],
         frontal:['Front light','Luz frontal','Frontlys'],
-        rim:['Side silhouette','Silueta lateral','Silhuet fra siden']
+        rim:['Side silhouette','Silueta lateral','Silhuet fra siden'],
+        orbit:['Orbit camera','Cámara orbital','Kamera i bue']
       };
       for (const [id,labels] of Object.entries(modelStages)) modelStage.add(new Option(labels[this.locale],id));
-      const stageLabel = ['Static 3D framing','Encuadre 3D estático','Statisk 3D-indramning'][this.locale];
+      const stageLabel = ['3D framing and motion','Encuadre y movimiento 3D','3D-indramning og bevægelse'][this.locale];
       modelStage.setAttribute('aria-label',stageLabel);
       const stageControl = this.label(stageLabel,modelStage);
       stageControl.classList.add('cs-model-stage');
@@ -1117,7 +1118,11 @@
         } catch {
           if (attempt===revision) {
             refresh();
-            status.textContent = this.tr('modelError');
+            status.textContent = selected==='orbit'
+              ? ['The orbit could not start. Try a still 3D view or a PNG.',
+                 'No se pudo iniciar la órbita. Prueba una vista 3D fija o un PNG.',
+                 'Kamerabuen kunne ikke startes. Prøv en fast 3D-visning eller en PNG.'][this.locale]
+              : this.tr('modelError');
           }
         } finally {
           media?.close();

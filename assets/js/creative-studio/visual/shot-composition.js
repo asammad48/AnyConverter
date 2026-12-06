@@ -166,7 +166,7 @@
           }
           if (!type) Object.assign(cue, { size: Math.max(22, node.size) * 1.5, weight: node.size >= 45 ? 700 : 400, lineHeight: 1.12 });
           if (scene?.stageMode==='illustration'&&node.id==='title'&&!type) cue.size=Math.min(cue.size,52);
-          if (!type && direction && !isCaption) cue.family = direction.family;
+          if (!type && !isCaption) cue.family = shot.customData.brandFont ?? direction?.family ?? cue.family;
           if (options.reducedMotionPreview) cue.effect = 'none';
           const box = { x: x + 6 * unit, y, width: w - 12 * unit, height: h };
           const on = frame >= cue.startFrame && frame < cue.endFrame && node.value.trim();
@@ -359,14 +359,53 @@
   const decodedPixelBudget = 64000000;
 
   function canAttach(project, node, media) {
-    const pixels = mediaNodes(project).reduce((sum, candidate) => {
+    const nodes = mediaNodes(project);
+    if (media.modelMotion && nodes.filter(candidate=>candidate!==node && images.get(candidate)?.modelMotion).length>=2) {
+      return false;
+    }
+    const pixels = nodes.reduce((sum, candidate) => {
       const bitmap = images.get(candidate)?.bitmap;
       return candidate !== node && bitmap ? sum + bitmap.width * bitmap.height : sum;
     }, media.bitmap.width * media.bitmap.height);
     return pixels <= decodedPixelBudget;
   }
 
+  const brandLogos = new WeakMap();
+
+  function drawBrandLogo(ctx,project,width,height) {
+    const logo = brandLogos.get(project);
+    if (!logo || project.brandMode==='unbranded') return;
+    const unit = Math.min(width,height);
+    const scale = Math.min(unit*.13/logo.width,unit*.065/logo.height);
+    const logoWidth = logo.width*scale;
+    const logoHeight = logo.height*scale;
+    const inset = unit*.045;
+    const pad = unit*.009;
+    const x = width-inset-logoWidth;
+    ctx.save();
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(x-pad,inset-pad,logoWidth+pad*2,logoHeight+pad*2);
+    ctx.drawImage(logo,x,inset,logoWidth,logoHeight);
+    ctx.restore();
+  }
+
   async function restore(project, blobs) {
+    const logoId = project.brandLogoAssetId;
+    if (logoId) {
+      const asset = (project.assets || []).find(item=>item.id===logoId);
+      const source = blobs.get(logoId);
+      if (!source || source.byteLength>2*1024*1024 || asset?.mimeType!=='image/png' ||
+        root.StudioAssetRegistry?.rightsStatus(asset.rights)!=='recorded') {
+        throw new Error('NEEDS_LOGO_ASSET');
+      }
+      const bitmap = await decode(source,asset.mimeType);
+      if (bitmap.width>2048 || bitmap.height>2048) {
+        bitmap.close();
+        throw new Error('LOGO_SIZE_LIMIT');
+      }
+      brandLogos.get(project)?.close();
+      brandLogos.set(project,bitmap);
+    }
     const assets = new Map((project.assets || []).map(asset => [asset.id, asset]));
     for (const node of mediaNodes(project)) {
       const id = node.assetId;
@@ -394,11 +433,12 @@
       const { image, width, height } = await root.StudioLocalMedia.svgSource(bytes);
       return { bitmap: image, width, height, vector: true, close: () => image.removeAttribute('src') };
     }
-    const bitmap = await (mime.startsWith('model/') ? root.StudioModelPoster.load(bytes, mime, modelStage) : decode(bytes, mime));
+    if (mime.startsWith('model/')) return root.StudioModelPoster.load(bytes,mime,modelStage);
+    const bitmap = await decode(bytes,mime);
     return { bitmap, close: () => bitmap.close() };
   }
 
-  function frameTasks(project, frame, fps) {
+  function frameTasks(project,frame,fps,reducedMotionPreview=false) {
     const tasks = [];
     for (const shot of project.shots || []) {
       const local = frame - shot.startFrame;
@@ -406,7 +446,7 @@
       for (const node of dataFor(shot)?.children || []) {
         const media = images.get(node);
         if (media?.seek && media.id === node.assetId) {
-          const task = media.seek(local / fps);
+          const task = media.seek(local/fps,{reducedMotionPreview,duration:(shot.durationFrames-1)/fps});
           if (task) tasks.push(task);
         }
       }
@@ -425,8 +465,12 @@
     images.set(node, { ...source, id: node.assetId });
   }
 
-  root.StudioShotComposition = { dataFor, aspectFor, render, restore, decode, load, frameTasks, clearImage, setImage, canAttach, mediaNodes,
-    release: project => mediaNodes(project).forEach(clearImage),
+  root.StudioShotComposition = { dataFor, aspectFor, render, restore, decode, load, frameTasks, clearImage, setImage, canAttach, mediaNodes,drawBrandLogo,
+    release: project => {
+      mediaNodes(project).forEach(clearImage);
+      brandLogos.get(project)?.close();
+      brandLogos.delete(project);
+    },
     bitmapFor: node => images.get(node)?.bitmap,
     hasImage: node => images.get(node)?.id === node.assetId };
 })(window);

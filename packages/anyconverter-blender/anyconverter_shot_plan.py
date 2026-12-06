@@ -3,17 +3,22 @@
 bl_info = {
     "name": "AnyConverter Shot Plan",
     "blender": (4, 3, 0),
-    "version": (1, 1, 0),
+    "version": (1, 2, 0),
     "category": "Import-Export",
 }
 
+import hashlib
 import json
+import math
+import struct
+import tempfile
 import re
 import textwrap
 from pathlib import Path
 
 import bpy
 from bpy_extras.io_utils import ImportHelper
+from mathutils import Matrix, Vector
 
 MAX_BYTES = 64 * 1024
 FORMATS = {(1280, 720), (720, 1280), (960, 960)}
@@ -36,13 +41,19 @@ def read_plan(path):
         raise ValueError("Shot plan exceeds 64 KiB.")
     plan = json.loads(raw, object_pairs_hook=unique_fields)
     keys = {"version", "template", "fps", "width", "height", "durationFrames", "shots"}
+    if type(plan) is dict and plan.get("version") == 3:
+        keys.add("propAssetId")
     if type(plan) is not dict or set(plan) != keys:
         raise ValueError("Unsupported shot plan fields.")
     for key in ("version", "fps", "width", "height", "durationFrames"):
         if type(plan[key]) is not int:
             raise ValueError(f"{key} must be an integer.")
-    if plan["version"] not in (1, 2) or (plan["template"], plan["fps"]) != ("typography-stage", 30):
-        raise ValueError("This version supports the 30 fps typography stage.")
+    version = plan["version"]
+    template = "prop-stage" if version == 3 else "typography-stage"
+    if version not in (1, 2, 3) or (plan["template"], plan["fps"]) != (template, 30):
+        raise ValueError("Use a supported 30 fps stage.")
+    if version == 3 and (type(plan["propAssetId"]) is not str or not re.fullmatch(r"sha256:[0-9a-f]{64}", plan["propAssetId"])):
+        raise ValueError("Use a SHA-256 reference for the local GLB prop.")
     if (plan["width"], plan["height"]) not in FORMATS:
         raise ValueError("Unsupported frame size.")
     shots = plan["shots"]
@@ -52,7 +63,7 @@ def read_plan(path):
     frame = 0
     for shot in shots:
         fields = {"id", "startFrame", "durationFrames", "title", "caption", "framing", "assetIds"}
-        if plan["version"] == 2:
+        if version >= 2:
             fields |= {"captionWindow", "cameraMove"}
         if type(shot) is not dict or set(shot) != fields:
             raise ValueError("Unsupported shot fields.")
@@ -69,7 +80,7 @@ def read_plan(path):
         duration = shot["durationFrames"]
         if type(duration) is not int or not 30 <= duration <= 1800:
             raise ValueError(f"{name}: unsupported shot duration.")
-        if plan["version"] == 2:
+        if version >= 2:
             window = shot["captionWindow"]
             if type(window) is not dict or set(window) != {"startFrame", "endFrame"} or any(
                 type(value) is not int for value in window.values()
@@ -87,6 +98,53 @@ def read_plan(path):
     if frame != plan["durationFrames"] or frame > 1800:
         raise ValueError("The plan duration must match the shots and fit within 60 seconds.")
     return plan
+
+
+def verified_prop(plan, recipe_path):
+    asset_id = plan.get("propAssetId")
+    if asset_id is None:
+        return None
+    digest = asset_id.removeprefix("sha256:")
+    folder = Path(recipe_path).resolve().parent
+    expected = folder / (digest + ".glb")
+    source = expected.resolve(strict=True)
+    if source != expected or not source.is_file():
+        raise ValueError("Place the verified GLB beside the shot plan.")
+    with source.open("rb") as stream:
+        raw = stream.read(12 * 1024 * 1024 + 1)
+    if len(raw) > 12 * 1024 * 1024 or hashlib.sha256(raw).hexdigest() != digest:
+        raise ValueError("The local GLB does not match the plan hash or size limit.")
+    if len(raw) < 28:
+        raise ValueError("Invalid binary glTF.")
+    magic, version, count, json_length, chunk = struct.unpack_from("<4sIIII", raw)
+    end = 20 + json_length
+    if (magic, version, count, chunk) != (b"glTF", 2, len(raw), 0x4e4f534a) or end + 8 > len(raw):
+        raise ValueError("Invalid binary glTF header.")
+    binary_length, binary_type = struct.unpack_from("<II", raw, end)
+    if binary_type != 0x004e4942 or end + 8 + binary_length != len(raw):
+        raise ValueError("Use a self-contained binary glTF.")
+    doc = json.loads(raw[20:end], object_pairs_hook=unique_fields)
+    if type(doc) is not dict or any(doc.get(key) for key in
+          ("images", "animations", "skins", "extensionsUsed", "extensionsRequired", "cameras")):
+        raise ValueError("Use a static, untextured GLB prop.")
+    nodes, meshes, accessors = (doc.get(key) for key in ("nodes", "meshes", "accessors"))
+    if type(nodes) is not list or not 1 <= len(nodes) <= 240 or type(meshes) is not list or not 1 <= len(meshes) <= 200:
+        raise ValueError("The prop exceeds scene limits.")
+    if type(accessors) is not list or len(accessors) > 1800 or any(
+        type(item) is not dict or type(item.get("count")) is not int or item["count"] < 0
+        for item in accessors
+    ) or sum(item["count"] for item in accessors) > 2_500_000:
+        raise ValueError("The prop exceeds geometry limits.")
+    remaining = [doc]
+    while remaining:
+        node = remaining.pop()
+        if type(node) is dict:
+            if {"uri", "extensions", "sparse"} & node.keys():
+                raise ValueError("External resources and extended geometry are unsupported.")
+            remaining.extend(node.values())
+        elif type(node) is list:
+            remaining.extend(node)
+    return raw
 
 
 def reveal(obj, first, after):
@@ -154,10 +212,12 @@ def build_scene(plan):
             camera_data.keyframe_insert(data_path="ortho_scale", frame=stop - 1)
         marker = scene.timeline_markers.new(name, frame=start)
         marker.camera = camera
-        headline = text_object(scene, name + "-title", shot["title"], 0.46 if portrait else 0.59,
-                               0.45, 17 if portrait else 22, foreground)
+        prop_stage = plan.get("propAssetId") is not None
+        half_height = camera_data.ortho_scale * min(1, plan["height"]/plan["width"]) / 2
+        headline = text_object(scene, name + "-title", shot["title"], 0.36 if prop_stage else 0.46 if portrait else 0.59,
+                               half_height*.74 if prop_stage else 0.45, 17 if portrait else 22, foreground)
         subhead = text_object(scene, name + "-caption", shot["caption"], 0.22 if portrait else 0.28,
-                              -1.48, 34 if portrait else 48, accent)
+                              -half_height*.76 if prop_stage else -1.48, 34 if portrait else 48, accent)
         reveal(headline, start, stop)
         window = shot.get("captionWindow", {"startFrame": 0, "endFrame": shot["durationFrames"]})
         reveal(subhead, start + window["startFrame"], start + window["endFrame"])
@@ -165,6 +225,49 @@ def build_scene(plan):
             scene.camera = camera
     scene.frame_set(1)
     return scene
+
+
+def stage_prop(scene, raw, duration):
+    existing = set(scene.objects)
+    with tempfile.TemporaryDirectory(prefix="anyconverter-prop-") as folder:
+        path = Path(folder) / "verified-stage.glb"
+        path.write_bytes(raw)
+        bpy.ops.import_scene.gltf(filepath=str(path))
+    imported = [obj for obj in scene.objects if obj not in existing]
+    points = [obj.matrix_world @ Vector(corner) for obj in imported if obj.type == "MESH" for corner in obj.bound_box]
+    if not points or not all(math.isfinite(value) for point in points for value in point):
+        raise ValueError("The prop has no usable mesh geometry.")
+    low = Vector(min(point[axis] for point in points) for axis in range(3))
+    high = Vector(max(point[axis] for point in points) for axis in range(3))
+    extent = max(high-low)
+    if extent <= 0:
+        raise ValueError("The prop bounds are empty.")
+    parent = bpy.data.objects.new("Verified GLB prop", None)
+    scene.collection.objects.link(parent)
+    imported_set = set(imported)
+    for obj in imported:
+        if obj.parent not in imported_set:
+            matrix = obj.matrix_world.copy()
+            obj.parent = parent
+            obj.matrix_world = matrix
+    parent.matrix_world = (Matrix.Translation((0, -.12, 0)) @ Matrix.Rotation(-math.pi/2,4,"X")
+                           @ Matrix.Scale(2.9/extent,4) @ Matrix.Translation(-(high+low)/2))
+    parent.keyframe_insert(data_path="rotation_euler", frame=1)
+    parent.rotation_euler.y += .38
+    parent.keyframe_insert(data_path="rotation_euler", frame=duration)
+    for name, position, power, color in [
+        ("Warm key",(-3,3,6),620,(1,.82,.61)),("Cool fill",(3,1,5),330,(.52,.78,1))
+    ]:
+        light = bpy.data.lights.new(name, "AREA")
+        light.energy = power
+        light.color = color
+        light.shape = "DISK"
+        light.size = 4
+        lamp = bpy.data.objects.new(name,light)
+        scene.collection.objects.link(lamp)
+        lamp.location = position
+        lamp.rotation_euler = (-lamp.location).to_track_quat("-Z","Y").to_euler()
+    scene.frame_set(1)
 
 
 class ANYCONVERTER_OT_import_shot_plan(bpy.types.Operator, ImportHelper):
@@ -177,10 +280,21 @@ class ANYCONVERTER_OT_import_shot_plan(bpy.types.Operator, ImportHelper):
     def execute(self, context):
         try:
             plan = read_plan(self.filepath)
+            prop = verified_prop(plan,self.filepath)
         except (OSError, ValueError, RecursionError) as error:
             self.report({"ERROR"}, str(error))
             return {"CANCELLED"}
-        context.window.scene = build_scene(plan)
+        previous = context.window.scene
+        scene = build_scene(plan)
+        context.window.scene = scene
+        if prop is not None:
+            try:
+                stage_prop(scene,prop,plan["durationFrames"])
+            except (OSError, ValueError, RuntimeError) as error:
+                context.window.scene = previous
+                bpy.data.scenes.remove(scene)
+                self.report({"ERROR"},str(error))
+                return {"CANCELLED"}
         return {"FINISHED"}
 
 
