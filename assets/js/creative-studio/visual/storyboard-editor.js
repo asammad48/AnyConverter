@@ -89,6 +89,7 @@
       heading.id = 'cs-storyboard-heading';
       header.append(heading,this.button(this.t('Close','Cerrar','Luk'),() => this.dialog.close()));
       this.dialog.addEventListener('close',() => {
+        this.stopAudioPreview();
         (this.returnFocus ?? this.launcher).focus();
         this.returnFocus = null;
       });
@@ -155,9 +156,15 @@
       this.comparisonShot.addEventListener('change',()=>this.perform(()=>this.renderFormatComparison()));
       this.formatGuide = make('input');
       this.formatGuide.type = 'checkbox';
+      const guideLegend = make('p',this.t(
+        'Dashed white marks the safe area, gold marks subtitles, and blue marks a watermark. Shaded edges may be covered by the player.',
+        'La línea blanca marca la zona segura, la dorada los subtítulos y la azul la marca de agua. El reproductor puede cubrir los bordes sombreados.',
+        'Hvid stipling viser det sikre område, guld viser undertekster, og blå viser vandmærket. Afspilleren kan dække de skyggede kanter.'));
+      guideLegend.hidden = true;
       this.formatGuide.addEventListener('change',()=>{
         this.comparisonFrames.classList.toggle('cs-show-format-guides',this.formatGuide.checked);
         this.formatGuideProfile.disabled = !this.formatGuide.checked;
+        guideLegend.hidden = !this.formatGuide.checked;
       });
       this.formatGuideProfile = this.options([
         ['general',this.t('General','General','Generel')],
@@ -177,7 +184,7 @@
         make('p',this.t('Approximate guides. Overlay positions can vary by device and app.',
           'Guías aproximadas. Los controles superpuestos pueden variar según el dispositivo y la aplicación.',
           'Vejledende zoner. Placeringen af betjeningselementer kan variere mellem enheder og apps.')),
-        this.comparisonFrames
+        guideLegend,this.comparisonFrames
       );
       this.formatComparison.addEventListener('toggle',()=>this.perform(()=>this.renderFormatComparison()));
       this.rail = make('nav',null,'cs-storyboard-actions cs-storyboard-rail');
@@ -204,6 +211,8 @@
         this.button(this.t('Load current timeline','Cargar línea de tiempo actual','Indlæs aktuel tidslinje'),
           () => this.perform(() => this.stage(api.fromProject(this.app.project)))),
         this.button(this.t('Download recipe','Descargar receta','Download opskrift'),() => this.perform(() => this.download())),
+        this.button(this.t('Download captions (.vtt)','Descargar subtítulos (.vtt)','Download undertekster (.vtt)'),
+          ()=>this.perform(()=>this.downloadCaptions())),
         this.button(this.t('Download Blender shot plan','Descargar plan para Blender','Download sceneplan til Blender'),
           () => this.perform(() => this.downloadBlenderPlan()))
       );
@@ -330,6 +339,14 @@
         this.logoResources.set(id,{asset,bytes});
         this.refreshLogo(id);
       }));
+      const brandProject = make('input');
+      brandProject.type = 'file';
+      brandProject.accept = '.acstudio';
+      brandProject.addEventListener('change',()=>this.perform(async()=>{
+        const selected = brandProject.files[0];
+        brandProject.value = '';
+        if (selected) await this.importProjectBrand(selected);
+      }));
       this.brandPanel.append(
         this.label(this.t('Background colour','Color de fondo','Baggrundsfarve'),this.brandBackground),
         this.label(this.t('Accent colour','Color de acento','Accentfarve'),this.brandAccent),
@@ -338,6 +355,7 @@
         this.label(this.t('I own publishing rights to this logo','Tengo los derechos de publicación de este logotipo',
           'Jeg har udgivelsesrettighederne til dette logo'),rights),
         this.label(this.t('Upload PNG logo','Subir logotipo PNG','Upload PNG-logo'),file),
+        this.label(this.t('Import brand from .acstudio','Importar marca de .acstudio','Importér brand fra .acstudio'),brandProject),
         this.button(this.t('Apply brand colours','Aplicar colores de marca','Anvend brandfarver'),()=>this.perform(()=>{
           const logoAssetId = this.brandLogo.value;
           const font = this.brandFont.value;
@@ -351,6 +369,50 @@
       );
       container.append(this.brandPanel);
       return container;
+    }
+
+    async importProjectBrand(file) {
+      const draft = this.recipe;
+      if (!draft) return;
+      if (file.size>this.app.archive.maxTotalDecompressed) {
+        throw new Error(this.t('This project exceeds the archive size limit.','Este proyecto supera el tamaño máximo de archivo.',
+          'Projektet overskrider arkivets størrelsesgrænse.'));
+      }
+      const {project,assets} = this.app.archive.unpackage(new Uint8Array(await file.arrayBuffer()));
+      const brand = project.visualRecipe?.original?.brand;
+      if (!brand) throw new Error(this.t('This project has no saved brand.','Este proyecto no tiene una marca guardada.','Projektet har intet gemt brand.'));
+      const next = {...draft,brand};
+      api.validate(next);
+      const id = brand.logoAssetId;
+      if (!id) {
+        if (draft===this.recipe) this.stage(next);
+        return;
+      }
+      const asset = project.assets?.find(item=>item.id===id);
+      const bytes = assets.get(id);
+      if (asset?.mimeType!=='image/png' || !bytes || bytes.byteLength>2*1024*1024 ||
+          root.StudioAssetRegistry.rightsStatus(asset.rights)!=='recorded') {
+        throw new Error(this.t('The brand needs its embedded PNG logo and recorded rights.',
+          'La marca requiere el logotipo PNG incorporado y sus derechos registrados.',
+          'Brandet kræver sit indlejrede PNG-logo og registrerede rettigheder.'));
+      }
+      const media = await root.StudioShotComposition.load(bytes,'image/png');
+      try {
+        if (media.bitmap.width>2048 || media.bitmap.height>2048) throw new Error('LOGO_SIZE_LIMIT');
+      } finally {
+        media.close();
+      }
+      if (draft!==this.recipe) return;
+      const previous = this.logoResources.get(id);
+      if (!previous && this.logoResources.size>=3) throw new Error('LOGO_SIZE_LIMIT');
+      this.logoResources.set(id,{asset,bytes});
+      try {
+        this.stage(next);
+      } catch (error) {
+        if (previous) this.logoResources.set(id,previous);
+        else this.logoResources.delete(id);
+        throw error;
+      }
     }
 
     refreshLogo(selected) {
@@ -492,7 +554,7 @@
         input.type = 'number';
         input.min = '0';
         input.max = String(max);
-        input.step = key==='gain'?'1':'any';
+        input.step = 'any';
         input.value = String(value);
         input.required = true;
         fields[key] = input;
@@ -504,20 +566,65 @@
       };
       role.addEventListener('change',syncDucking);
       syncDucking();
-      this.addAudio = this.button(this.t('Add audio clip','Añadir clip de audio','Tilføj lydklip'),()=>this.perform(()=>{
+      const addLabel = this.t('Add audio clip','Añadir clip de audio','Tilføj lydklip');
+      const saveLabel = this.t('Save audio edits','Guardar cambios de audio','Gem lydændringer');
+      let addValues;
+      const finishEdit = () => {
+        if (addValues) {
+          this.audioAsset.value = addValues.assetId;
+          role.value = addValues.role;
+          for (const [key,value] of Object.entries(addValues.fields)) fields[key].value = value;
+          addValues = null;
+          syncDucking();
+        }
+        this.audioEdit = null;
+        this.addAudio.textContent = addLabel;
+        cancel.hidden = true;
+      };
+      const cancel = this.button(this.t('Cancel audio edits','Cancelar cambios de audio','Annullér lydændringer'),()=>{
+        const id = this.audioEdit?.id;
+        finishEdit();
+        this.refreshAudioEditor();
+        this.audioList.querySelector(`[data-restore-focus="${id}-edit"]`)?.focus();
+      });
+      cancel.hidden = true;
+      this.editAudio = clip => {
+        addValues ??= {assetId:this.audioAsset.value,role:role.value,
+          fields:Object.fromEntries(Object.entries(fields).map(([key,field])=>[key,field.value]))};
+        this.audioEdit = clip;
+        this.audioAsset.value = clip.assetId;
+        role.value = clip.role ?? 'effect';
+        syncDucking();
+        const values = {start:clip.startSample/48000,trim:clip.trimSample/48000,duration:clip.durationSamples/48000,
+          gain:clip.volume*100,ducking:(clip.ducking ?? .7)*100,fadeIn:clip.fadeInSamples/48000,fadeOut:clip.fadeOutSamples/48000};
+        for (const [key,value] of Object.entries(values)) fields[key].value = String(value);
+        this.addAudio.textContent = saveLabel;
+        this.addAudio.disabled = false;
+        cancel.hidden = false;
+        fields.start.focus();
+      };
+      this.resetAudioEdit = finishEdit;
+      this.addAudio = this.button(addLabel,()=>this.perform(()=>{
         for (const field of Object.values(fields)) if (!field.reportValidity()) return;
         const value = key => Number(fields[key].value);
         const samples = key => Math.round(value(key)*48000);
         const assetId = this.audioAsset.value;
         this.checkAudioRange(assetId,samples('trim')+samples('duration'));
-        const clip={id:'audio-'+crypto.randomUUID().replaceAll('-','').slice(0,30),assetId,startSample:samples('start'),
+        const editing = this.audioEdit;
+        const clip={id:editing?.id ?? 'audio-'+crypto.randomUUID().replaceAll('-','').slice(0,30),assetId,startSample:samples('start'),
           trimSample:samples('trim'),durationSamples:samples('duration'),volume:value('gain')/100,
           fadeInSamples:samples('fadeIn'),fadeOutSamples:samples('fadeOut'),role:role.value,
           ...(role.value==='music' ? {ducking:value('ducking')/100} : {})};
-        this.stage({...this.recipe,audio:{version:1,clips:[...(this.recipe.audio?.clips ?? []),clip]}});
+        const clips = this.recipe.audio?.clips ?? [];
+        const updated = editing ? clips.map(item=>item===editing ? clip : item) : [...clips,clip];
+        this.stage({...this.recipe,audio:{version:1,clips:updated}});
+        if (editing) this.audioList.querySelector(`[data-restore-focus="${clip.id}-edit"]`)?.focus();
       }));
       this.audioList = make('ul');
-      panel.append(this.addAudio,this.audioList);
+      this.stopAudio = this.button(this.t('Stop audio preview','Detener vista previa de audio','Stop lydeksempel'),
+        ()=>this.stopAudioPreview());
+      this.stopAudio.hidden = true;
+      panel.append(this.addAudio,cancel,this.stopAudio,this.audioList);
       return panel;
     }
 
@@ -535,13 +642,18 @@
       this.audioAsset.replaceChildren(...assets.map(([id,asset])=>new Option(asset.originalFileName || id,id)));
       if (assets.some(([id])=>id===selection)) this.audioAsset.value = selection;
       const clips = this.recipe?.audio?.clips ?? [];
-      this.addAudio.disabled = !this.recipe || !assets.length || clips.length>=4;
+      if (this.audioEdit && !clips.includes(this.audioEdit)) this.resetAudioEdit();
+      this.addAudio.disabled = !this.recipe || !assets.length || (clips.length>=4 && !this.audioEdit);
       const number = new Intl.NumberFormat(this.locale,{maximumFractionDigits:4});
       this.audioList.replaceChildren(...clips.map(clip=>{
         const asset = assets.find(([id])=>id===clip.assetId)?.[1];
         const start = number.format(clip.startSample/48000);
         const end = number.format((clip.startSample+clip.durationSamples)/48000);
         const row = make('li',`${asset?.originalFileName || clip.assetId} · ${start}–${end} s · ${number.format(clip.volume*100)}% `);
+        const edit = this.button(this.t('Edit audio clip','Editar clip de audio','Redigér lydklip'),()=>this.editAudio(clip));
+        edit.dataset.restoreFocus = clip.id+'-edit';
+        row.append(edit,this.button(this.t('Preview mix from here (10 s)','Escuchar la mezcla desde aquí (10 s)',
+          'Hør mikset herfra (10 s)'),()=>this.perform(()=>this.previewAudioFrom(clip.startSample))),this.audioWaveform(clip,number));
         if (assets.length>1) {
           const replacement = this.options(assets.map(([id,resource])=>[id,resource.originalFileName||id]),clip.assetId);
           replacement.dataset.restoreFocus = clip.id+'-source';
@@ -563,6 +675,75 @@
         })));
         return row;
       }));
+    }
+
+    async previewAudioFrom(startSample) {
+      this.stopAudioPreview();
+      const {project} = api.compile(this.recipe,this.resources());
+      const blobs = new Map(this.app.assetBlobs);
+      for (const [id,{bytes}] of this.audioResources) blobs.set(id,bytes);
+      api.restoreAudio(project,blobs);
+      const rate = 48000;
+      const count = Math.min(10*rate,project.totalFrames*1600-startSample);
+      const context = new AudioContext();
+      this.previewContext = context;
+      this.stopAudio.hidden = false;
+      try {
+        await context.resume();
+        if (context!==this.previewContext) return;
+        const mix = context.createBuffer(2,count,rate);
+        this.app.renderAdapter._mixProjectAudio(project.audioClips,mix.getChannelData(0),mix.getChannelData(1),startSample,count,rate);
+        const source = context.createBufferSource();
+        source.buffer = mix;
+        source.connect(context.destination);
+        source.onended = ()=>{
+          if (context===this.previewContext) this.stopAudioPreview();
+        };
+        source.start();
+      } catch (error) {
+        if (context===this.previewContext) {
+          this.stopAudioPreview();
+          throw error;
+        }
+      }
+    }
+
+    stopAudioPreview() {
+      const context = this.previewContext;
+      this.previewContext = null;
+      if (this.stopAudio) this.stopAudio.hidden = true;
+      if (context && context.state!=='closed') context.close().catch(()=>{});
+    }
+
+    audioWaveform(clip,number) {
+      const details = make('details');
+      details.append(make('summary',this.t('Clip waveform','Forma de onda del clip','Klippets bølgeform')));
+      const canvas = make('canvas',null,'cs-audio-waveform');
+      canvas.width = 288;
+      canvas.height = 54;
+      canvas.setAttribute('aria-hidden','true');
+      const summary = make('p');
+      details.append(canvas,summary);
+      details.addEventListener('toggle',()=>{
+        if (!details.open || summary.textContent) return;
+        this.perform(()=>{
+          const source = this.audioResources.get(clip.assetId)?.bytes ?? this.app.assetBlobs.get(clip.assetId);
+          const peaks = api.wavPeaks(source,clip);
+          const context = canvas.getContext('2d');
+          const mid = canvas.height/2;
+          const pitch = canvas.width/peaks.length;
+          context.fillStyle = '#617fa8';
+          for (const [index,peak] of peaks.entries()) {
+            const half = Math.max(1,peak*mid);
+            context.fillRect(index*pitch,mid-half,Math.max(1,pitch-1),half*2);
+          }
+          const peak = number.format(100*Math.max(...peaks));
+          summary.textContent = this.t(`Peak after volume and fades, before mixing: ${peak}%.`,
+            `Pico tras volumen y fundidos, antes de mezclar: ${peak}%.`,
+            `Spids efter lydstyrke og fades, før miksning: ${peak}%.`);
+        });
+      });
+      return details;
     }
 
     quickCreate() {
@@ -757,6 +938,7 @@
     }
 
     showDraft(recipe,editedIndex,warnings) {
+      this.stopAudioPreview();
       this.recipe = recipe;
       this.json.value = recipe ? JSON.stringify(recipe,null,2) : '';
       if (editedIndex === undefined) {
@@ -989,6 +1171,13 @@
         if (shotEnd-start>300) pacingNotes.push(this.t('Review visual changes during this hold of more than 10 seconds.',
           'Revisa los cambios visuales durante esta toma de más de 10 segundos.',
           'Gennemgå de visuelle skift i denne scene på over 10 sekunder.'));
+        if (caption) {
+          const window = shot.payload.captionWindow ?? {startFrame:0,endFrame:shot.durationFrames};
+          const rate = [...caption].length*30/(window.endFrame-window.startFrame);
+          if (rate>20) pacingNotes.push(this.t('Caption exceeds 20 characters per second.',
+            'El subtítulo supera los 20 caracteres por segundo.',
+            'Underteksten overstiger 20 tegn pr. sekund.'));
+        }
         if (caption && caption===previous?.payload.content.caption) pacingNotes.push(this.t(
           'The previous shot uses the same caption.','La toma anterior usa el mismo subtítulo.',
           'Den foregående scene bruger samme undertekst.'));
@@ -1340,6 +1529,25 @@
       this.app.downloadFile(url,'storyboard.visualrecipe.json');
       setTimeout(()=>URL.revokeObjectURL(url),1000);
     }
+    downloadCaptions() {
+      const {project} = api.compile(this.recipe,this.resources());
+      const track = new CaptionEditor({fps:project.fps});
+      for (const [index,shot] of this.recipe.shots.entries()) {
+        const text = shot.payload.content.caption;
+        if (!text) continue;
+        const window = shot.payload.captionWindow ?? {startFrame:0,endFrame:shot.durationFrames};
+        const start = project.shots[index].startFrame;
+        const cue = track.addCue({text,startMs:Math.round((start+window.startFrame)*1000/project.fps),
+          endMs:Math.round((start+window.endFrame)*1000/project.fps)});
+        cue.text = cue.text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+      }
+      if (!track.cues.length) throw new Error(this.t('Add a caption before downloading subtitles.',
+        'Añade un subtítulo antes de descargar los subtítulos.','Tilføj en undertekst før download.'));
+      const url = URL.createObjectURL(new Blob([track.exportVtt()],{type:'text/vtt;charset=utf-8'}));
+      this.app.downloadFile(url,'storyboard.vtt');
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }
+
     buildPrompt() {
       const example = api.generate({
         locale:'en',intent:'education',aspect:'9:16',styleId:'product',seconds:30,

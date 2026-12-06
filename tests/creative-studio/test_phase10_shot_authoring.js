@@ -242,7 +242,7 @@ async function testSplit(dialog,shots) {
   const previousCaption = await caption.inputValue();
   const start = first.getByLabel('Caption starts at frame');
   const end = first.getByLabel('Caption ends before frame');
-  await caption.fill('An apple ready to slice');
+  await caption.fill('An apple & a knife');
   await caption.press('Tab');
   await start.fill('90');
   await start.press('Tab');
@@ -257,6 +257,16 @@ async function testSplit(dialog,shots) {
   assert.equal(await end.inputValue(),'120');
   assert.equal(await shots.nth(1).getByLabel('Caption starts at frame').inputValue(),'0');
   assert.equal(await shots.nth(1).getByLabel('Caption ends before frame').inputValue(),'60');
+  const page = dialog.page();
+  const transfer = dialog.locator('details').filter({has:page.getByText('VisualRecipe JSON',{exact:true})});
+  if (await transfer.getAttribute('open')===null) await transfer.locator('summary').click();
+  const [captions] = await Promise.all([
+    page.waitForEvent('download'),transfer.getByRole('button',{name:'Download captions (.vtt)',exact:true}).click()
+  ]);
+  const subtitles = await fs.readFile(await captions.path(),'utf8');
+  assert.match(subtitles,/00:00:03\.000 --> 00:00:04\.000\nAn apple &amp; a knife/);
+  assert.match(subtitles,/00:00:04\.000 --> 00:00:06\.000\nAn apple &amp; a knife/);
+  if (output) await captions.saveAs(path.join(output,'storyboard.vtt'));
   const id = await shots.nth(1).getAttribute('data-shot');
   const undo = dialog.getByRole('button',{name:'Undo shot edit',exact:true});
   await undo.click();
@@ -284,6 +294,63 @@ function wav(samples,frequency) {
   file.writeUInt32LE(2*samples,40);
   for (let i=0;i<samples;i++) file.writeInt16LE(Math.round(6000*Math.sin(i*frequency*2*Math.PI/48000)),44+2*i);
   return file;
+}
+
+async function testBrandTransfer(browser, page) {
+  await page.locator('#cs-storyboard-open').click();
+  const source = page.locator('#cs-storyboard');
+  const brandPanel = source.locator('details').filter({has:page.getByText('Brand colours',{exact:true})});
+  if (await brandPanel.getAttribute('open')===null) await brandPanel.locator('summary').click();
+  await brandPanel.getByLabel('I own publishing rights to this logo').check();
+  const png = await page.evaluate(()=>{
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 16;
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#12668c';
+    context.fillRect(0,0,16,16);
+    return canvas.toDataURL().split(',')[1];
+  });
+  await brandPanel.getByLabel('Upload PNG logo').setInputFiles({
+    name:'brand-fixture.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')
+  });
+  await brandPanel.getByLabel('Logo',{exact:true}).locator('option').nth(1).waitFor({state:'attached'});
+  await brandPanel.getByLabel('Heading font').selectOption('serif');
+  await brandPanel.getByRole('button',{name:'Apply brand colours'}).click();
+  await source.getByRole('button',{name:'Replace timeline with storyboard',exact:true}).click();
+  await source.waitFor({state:'hidden'});
+  const expected = await page.evaluate(()=>app.project.visualRecipe.original.brand);
+  assert.match(expected.logoAssetId,/^sha256:/);
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),page.locator('#cs-btn-save-project').click()
+  ]);
+  const context = await browser.newContext({viewport:{width:1440,height:900}});
+  try {
+    const target = await context.newPage();
+    await target.goto(origin+'/creative-studio/');
+    await target.locator('#cs-storyboard-open').waitFor();
+    await context.setOffline(true);
+    await target.locator('#cs-storyboard-open').click();
+    const dialog = target.locator('#cs-storyboard');
+    await dialog.getByRole('button',{name:'Add shot',exact:true}).click();
+    const panel = dialog.locator('details').filter({has:target.getByText('Brand colours',{exact:true})});
+    await panel.locator('summary').click();
+    await panel.getByLabel('Import brand from .acstudio').setInputFiles({
+      name:'brand-source.acstudio',mimeType:'application/zip',buffer:await fs.readFile(await download.path())
+    });
+    await panel.getByLabel('Logo',{exact:true}).locator('option').nth(1).waitFor({state:'attached'});
+    await dialog.getByRole('button',{name:'Replace timeline with storyboard',exact:true}).click();
+    await dialog.waitFor({state:'hidden'});
+    const reopened = await target.evaluate(()=>({
+      brand:app.project.visualRecipe.original.brand,
+      shots:app.project.shots.length,
+      logoEmbedded:app.assetBlobs.has(app.project.brandLogoAssetId)
+    }));
+    assert.deepEqual(reopened,{brand:expected,shots:1,logoEmbedded:true});
+    if (output) await save(target,target.locator('#cs-btn-save-project'),'transferred-brand.acstudio');
+  } finally {
+    await context.close();
+  }
+  console.log('PASS brand, font and licensed PNG transfer into a different draft in a fresh offline session');
 }
 
 async function testAudioReplacement(page) {
@@ -315,10 +382,39 @@ async function testAudioReplacement(page) {
   assert.deepEqual(JSON.parse(await json.inputValue()),original);
   await source.selectOption({label:'replacement.wav'});
   await replace.click();
-  const revised = JSON.parse(await json.inputValue());
+  let revised = JSON.parse(await json.inputValue());
   assert.notEqual(revised.audio.clips[0].assetId,original.audio.clips[0].assetId);
   assert.deepEqual(revised.audio.clips[0],{...original.audio.clips[0],assetId:revised.audio.clips[0].assetId});
   assert.equal(revised.shots[0].payload.beatClipId,original.audio.clips[0].id);
+  await transfer.getByText('Clip waveform',{exact:true}).click();
+  assert.match(await transfer.getByText(/Peak after volume and fades/).textContent(),/14\.6484%/);
+  const edit = transfer.getByRole('button',{name:'Edit audio clip',exact:true});
+  const saveEdit = transfer.getByRole('button',{name:'Save audio edits',exact:true});
+  const startTime = transfer.getByRole('spinbutton',{name:'Start (seconds)',exact:true});
+  await edit.click();
+  assert.equal(await startTime.inputValue(),'1');
+  await startTime.fill('12');
+  await saveEdit.click();
+  assert.match(await dialog.getByRole('status').textContent(),/INVALID_BEAT_LINK/);
+  assert.deepEqual(JSON.parse(await json.inputValue()),revised);
+  await transfer.getByRole('button',{name:'Cancel audio edits',exact:true}).click();
+  assert.deepEqual(JSON.parse(await json.inputValue()),revised);
+  await edit.click();
+  assert.equal(await startTime.inputValue(),'1');
+  await transfer.getByRole('spinbutton',{name:'Volume (%)',exact:true}).fill('65');
+  await saveEdit.click();
+  const edited = JSON.parse(await json.inputValue());
+  assert.deepEqual(edited.audio.clips,[{...revised.audio.clips[0],volume:.65}]);
+  assert.equal(edited.shots[0].payload.beatClipId,revised.shots[0].payload.beatClipId);
+  const stop = transfer.getByRole('button',{name:'Stop audio preview',exact:true});
+  await transfer.getByRole('button',{name:'Preview mix from here (10 s)',exact:true}).click();
+  await stop.waitFor();
+  await page.waitForFunction(()=>app.storyboardEditor.previewContext?.state==='running');
+  await stop.click();
+  await stop.waitFor({state:'hidden'});
+
+  revised = edited;
+
   if (output) {
     await dialog.getByRole('button',{name:'Replace timeline with storyboard',exact:true}).click();
     await dialog.waitFor({state:'hidden'});
@@ -340,7 +436,7 @@ async function testAudioReplacement(page) {
       await context.close();
     }
   }
-  console.log('PASS atomic source replacement preserves a clip’s timing, fade and beat link');
+  console.log('PASS audio source replacement, waveform, clip edits, cue validation and mix playback controls');
 }
 
 async function run() {
@@ -453,6 +549,10 @@ async function run() {
       if (!route) {
         await testStoryboardHandoffs(page);
         await testAudioReplacement(page);
+        if (await page.locator('#cs-storyboard').isVisible()) {
+          await page.locator('#cs-storyboard').getByRole('button',{name:'Close',exact:true}).click();
+        }
+        await testBrandTransfer(browser,page);
       }
       await page.close();
     }

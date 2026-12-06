@@ -300,6 +300,24 @@
     return { view,start,samples:length/2 };
   }
 
+  function wavPeaks(bytes, clip) {
+    const { view,start,samples } = readWav(bytes);
+    const { trimSample,durationSamples,volume,fadeInSamples,fadeOutSamples } = clip;
+    if (trimSample+durationSamples>samples) {
+      fail('INVALID_AUDIO_WAV','audio','PCM WAV covering the requested trim');
+    }
+    const peaks = new Float32Array(Math.min(durationSamples,96));
+    for (let index=0;index<durationSamples;index++) {
+      const fadeIn = fadeInSamples ? index/fadeInSamples : 1;
+      const remaining = durationSamples-1-index;
+      const fadeOut = fadeOutSamples ? remaining/fadeOutSamples : 1;
+      const sample = Math.abs(view.getInt16(start+2*(trimSample+index),true))/32768;
+      const bin = Math.floor(index*peaks.length/durationSamples);
+      peaks[bin] = Math.max(peaks[bin],sample*volume*Math.min(1,fadeIn,fadeOut));
+    }
+    return peaks;
+  }
+
   function restoreAudio(project, blobs) {
     const clips=(project.audioClips || []).filter(clip=>clip.assetId!==undefined);
     if (clips.length) {
@@ -610,6 +628,6 @@
     return validate(recipe);
   }
 
-  root.StudioVisualRecipe = { sizes,fullSizes,capability,limits,intents:Object.keys(plans),parse,validate,generate,explain,compile,restoreAudio,wavSamples:bytes=>readWav(bytes).samples,regenerate,changeComponent,fromProject };
+  root.StudioVisualRecipe = { sizes,fullSizes,capability,limits,intents:Object.keys(plans),parse,validate,generate,explain,compile,restoreAudio,wavSamples:bytes=>readWav(bytes).samples,wavPeaks,regenerate,changeComponent,fromProject };
   if (typeof module !== 'undefined') module.exports = root.StudioVisualRecipe;
 })(typeof window === 'undefined' ? globalThis : window);

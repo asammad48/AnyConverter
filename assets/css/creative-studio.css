@@ -1036,6 +1036,7 @@
 
 .cs-format-preview {
   position: relative;
+  overflow: hidden;
 }
 
 .cs-format-guide {
@@ -1044,7 +1045,27 @@
   inset: 6% 5% 10%;
   border: 1px dashed #fff;
   outline: 1px dashed #17212e;
+  box-shadow: 0 0 0 16rem rgb(0 0 0 / 35%);
   pointer-events: none;
+}
+
+.cs-format-guide::before,
+.cs-format-guide::after {
+  content: '';
+  position: absolute;
+}
+
+.cs-format-guide::before {
+  inset: auto 10% 3%;
+  height: 16%;
+  border: 1px solid #ffc467;
+}
+
+.cs-format-guide::after {
+  inset: 4% 4% auto auto;
+  width: 20%;
+  height: 10%;
+  border: 1px solid #8dd9ff;
 }
 
 /* Editorial estimates for vertical player overlays. */
@@ -1066,4 +1087,14 @@
 
 .cs-show-format-guides .cs-format-guide {
   display: block;
+}
+
+.cs-audio-waveform {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+.cs-storyboard-dialog .cs-btn[hidden] {
+  display: none;
 }
