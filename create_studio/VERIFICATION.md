@@ -59,3 +59,11 @@ Local implementation `da0aa0c7252d180c2d0900c753f83950c9eb55ba` includes the aud
 Local implementation `0247c018ede1f2922ba33836e13358c8ff695ce8` adds a bounded prop pitch adjustment to the Blender handoff. Blender accepted versions 1 through 4 and rejected mistyped, missing and out-of-range pitch fields. Its 20-second pendant sequence used three Studio-authored shots, an owned embedded GLB, editable Blender cameras and timed captions. Blender rendered 600 frames. The Studio gallery imported the result with its rights record, reopened it offline and rendered a second 600-frame output. Independent FFmpeg decode verified frame counts and sampled frame parity within each rendering stage.
 
 In the native motion editor, Chromium attached the title to a group, authored a group transform and moved the second key from frame 60 to frame 59 with the keyboard. A fresh offline session recovered the exact motion graph. The full repository rerun retained the four known failures and the Phase 09 check retained 304 verified artifacts.
+
+## Motion, footage, and recovery verification
+
+Implementation `20234853cd7dd30cd49ebd87af71dc625963b969` passed the EN, ES and DA Studio browser workflow. The checks exercised motion graph undo and redo, an undoable 200-frame footage slip with an unchanged 300-frame shot, an offline material roughness override, standalone brand kit transfer, and detection of overlapping clips that exceed full scale.
+
+A 24-shot, 9,000-frame stress project cancelled before download, reopened in a fresh offline session and exported a 300-second retry. FFmpeg checked its frame count and sampled frames around cuts. The repository suite at this revision passed 54/58. The original inventory and 21 visual references continue to block four checks. All 304 Phase 09 manifest checks passed.
+
+The five-minute project is a technical recovery fixture. The backlog documents the outstanding engineering, creative and acceptance requirements.
