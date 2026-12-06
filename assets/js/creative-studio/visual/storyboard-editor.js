@@ -67,6 +67,18 @@
 
       this.status = make('p',null,'cs-gallery-status');
       this.status.setAttribute('role','status');
+      this.draftUndo = [];
+      this.draftRedo = [];
+      this.draftActions = make('div',null,'cs-storyboard-actions');
+      this.addShotButton = this.button(this.t('Add shot','Añadir toma','Tilføj scene'),
+        () => this.perform(() => this.addShot()));
+      this.draftUndoButton = this.button(this.t('Undo shot edit','Deshacer edición','Fortryd sceneskift'),
+        () => this.perform(() => this.restoreDraft(this.draftUndo,this.draftRedo)));
+      this.draftRedoButton = this.button(this.t('Redo shot edit','Rehacer edición','Gentag sceneskift'),
+        () => this.perform(() => this.restoreDraft(this.draftRedo,this.draftUndo)));
+      this.draftActions.append(this.addShotButton,this.draftUndoButton,this.draftRedoButton);
+      this.rail = make('nav',null,'cs-storyboard-actions cs-storyboard-rail');
+      this.rail.setAttribute('aria-label',this.t('Shot navigator','Navegador de tomas','Scenenavigation'));
       this.grid = make('ol',null,'cs-storyboard-shots');
       const transfer = make('details');
       transfer.append(make('summary',this.t('VisualRecipe JSON','JSON de VisualRecipe','VisualRecipe-JSON')));
@@ -74,6 +86,11 @@
       this.json.rows = 9;
       this.json.maxLength = api.limits.bytes;
       transfer.append(this.label(this.t('Recipe JSON','JSON de la receta','Opskriftens JSON'),this.json));
+      const promptDetails = make('details');
+      promptDetails.append(make('summary',this.t('Preview the design prompt','Ver las instrucciones de diseño','Se designprompten')));
+      this.designPrompt = this.buildPrompt();
+      promptDetails.append(make('pre',this.designPrompt,'cs-storyboard-prompt'));
+      transfer.append(promptDetails);
       const tools = make('div',null,'cs-storyboard-actions');
       tools.append(
         this.button(this.t('Validate and stage JSON','Validar y preparar JSON','Validér og klargør JSON'),
@@ -122,7 +139,7 @@
       footer.append(this.applyButton,this.undoButton);
       this.dialog.append(header,make('p', this.t('Rule-based planning uses the facts you supply. Enter at least three lines.',
         'La planificación usa los datos que aportas. Escribe al menos tres líneas.',
-        'Planlægningen bruger dine oplysninger. Skriv mindst tre linjer.')),this.form,this.status,this.grid,footer,transfer);
+        'Planlægningen bruger dine oplysninger. Skriv mindst tre linjer.')),this.form,this.status,this.draftActions,this.rail,this.grid,footer,transfer);
       document.body.append(this.dialog);
     }
 
@@ -186,33 +203,104 @@
       this.dialog.showModal();
       this.perform(() => {
         const saved = this.app.project.visualRecipe?.original;
-        if (!this.recipe || this.projectAtOpen !== this.app.project) {
+        if (!this.recipe || this.projectAtOpen !== this.app.project ||
+            (this.app.project === this.applied && !this.draftUndo.length && !this.draftRedo.length)) {
           this.recipe = undefined;
-          if (saved) this.stage(api.parse(JSON.stringify(saved)));
+          this.json.value = '';
+          this.draftUndo.length = 0;
+          this.draftRedo.length = 0;
+          this.status.textContent = '';
+          if (saved) {
+            try {
+              this.showDraft(api.fromProject(this.app.project));
+            } catch (error) {
+              this.render();
+              throw error;
+            }
+          }
         }
         this.projectAtOpen = this.app.project;
         this.render();
       });
     }
-    stage(value) {
-      this.recipe = api.validate(value);
-      this.json.value = JSON.stringify(this.recipe,null,2);
-      this.render();
+    stage(value, editedIndex) {
+      const checked = api.validate(value);
+      this.draftUndo.push(this.recipe);
+      if (this.draftUndo.length > 50) this.draftUndo.shift();
+      this.draftRedo.length = 0;
+      this.showDraft(checked, editedIndex);
     }
-    edit(id,change,rerender = true) {
-      const next = JSON.parse(JSON.stringify(this.recipe));
-      const index = next.shots.findIndex(shot=>shot.id===id);
-      change(next.shots[index],next,index);
-      next.durationFrames = next.shots.reduce((sum,shot)=>sum+shot.durationFrames-shot.transitionOut.overlap,0);
-      if (rerender) this.stage(next);
-      else {
-        this.recipe = api.validate(next);
-        this.json.value = JSON.stringify(this.recipe,null,2);
-        const canvas = this.grid.children[index]?.querySelector('canvas');
-        canvas?.setAttribute('aria-label',next.shots[index].payload.content.title);
-        this.renderThumbnail(index);
+
+    showDraft(recipe, editedIndex) {
+      this.recipe = recipe;
+      this.json.value = recipe ? JSON.stringify(recipe,null,2) : '';
+      if (editedIndex === undefined) {
+        this.render();
+      } else {
+        const canvas = this.grid.children[editedIndex]?.querySelector('canvas');
+        const title = recipe.shots[editedIndex].payload.content.title;
+        canvas?.setAttribute('aria-label',title);
+        this.rail.children[editedIndex]?.setAttribute('aria-label',`${editedIndex+1}. ${title}`);
+        this.updateDraftActions();
+        this.renderThumbnail(editedIndex);
       }
     }
+
+    restoreDraft(source,destination) {
+      if (!source.length) return;
+      destination.push(this.recipe);
+      this.showDraft(source.pop());
+    }
+
+    updateDraftActions() {
+      this.addShotButton.disabled = this.recipe?.shots.length >= api.limits.shots;
+      this.draftUndoButton.disabled = !this.draftUndo.length;
+      this.draftRedoButton.disabled = !this.draftRedo.length;
+    }
+
+    addShot() {
+      const title = this.t('New shot','Nueva toma','Ny scene');
+      const shot = {
+        id:'shot-'+crypto.randomUUID().replaceAll('-','').slice(0,31),
+        purpose:'introduction',componentId:'hero',
+        payload:{content:{eyebrow:'',title,caption:''}},
+        durationFrames:300,transitionOut:{type:'cut',overlap:0},assetRefs:{},alternative:0
+      };
+      const next = this.recipe ? structuredClone(this.recipe) : {
+        schemaVersion:1,plannerVersion:1,seed:0,intent:'launch',
+        topic:title,purpose:title,audience:this.t('General audience','Público general','Bredt publikum'),
+        locale:this.locale,aspect:this.fields.aspect.value,styleId:this.fields.styleId.value,shots:[]
+      };
+      next.shots.push(shot);
+      this.stageTimeline(next);
+      this.grid.lastElementChild?.querySelector('[data-restore-focus$="-title"]')?.focus();
+    }
+
+    stageTimeline(next, editedIndex) {
+      next.durationFrames = next.shots.reduce((sum,shot)=>sum+shot.durationFrames-shot.transitionOut.overlap,0);
+      this.stage(next, editedIndex);
+    }
+
+    edit(id,change,rerender = true) {
+      const next = structuredClone(this.recipe);
+      const index = next.shots.findIndex(shot=>shot.id===id);
+      if (index < 0) return;
+      change(next.shots[index],next,index);
+      this.stageTimeline(next, rerender ? undefined : index);
+    }
+
+    moveDraftShot(id,destination) {
+      this.edit(id,(shot,recipe,index) => {
+        if (destination === index) return;
+        // Cuts belong to the timeline boundaries. Preserve each boundary's
+        // settings when a different shot is moved next to it.
+        const transitions = recipe.shots.map(item=>item.transitionOut);
+        recipe.shots.splice(index,1);
+        recipe.shots.splice(destination,0,shot);
+        recipe.shots.forEach((item,i)=>{ item.transitionOut = transitions[i]; });
+      });
+    }
+
     renderThumbnail(index) {
       const shot = this.recipe.shots[index];
       const canvas = this.grid.children[index]?.querySelector('canvas');
@@ -242,7 +330,10 @@
     }
     render() {
       const focused = document.activeElement?.dataset.restoreFocus;
+      this.rail.replaceChildren();
       this.grid.replaceChildren();
+      this.updateDraftActions();
+      this.status.textContent = '';
       this.applyButton.disabled = !this.recipe || Boolean(this.busy);
       this.undoButton.disabled = !this.previous || this.app.project !== this.applied;
       if (!this.recipe) return;
@@ -250,17 +341,44 @@
       this.status.textContent = `${this.recipe.shots.length} · ${(this.recipe.durationFrames/30).toFixed(2)} s · ${this.recipe.aspect}` +
         (warnings.length ? ' · ' + this.t('Assets or observations required','Faltan recursos o datos','Der mangler medier eller data') : '');
       this.recipe.shots.forEach((shot,index) => {
-        this.grid.append(this.card(shot,index,warnings.filter(warning=>warning.id===shot.id)));
+        const card = this.card(shot,index,warnings.filter(warning=>warning.id===shot.id));
+        this.grid.append(card);
+        const jump = this.button(String(index+1),()=>card.querySelector('[data-restore-focus$="-title"]')?.focus());
+        jump.setAttribute('aria-label',`${index+1}. ${shot.payload.content.title}`);
+        jump.dataset.restoreFocus = `${shot.id}-jump`;
+        this.bindShotDrag(jump,shot.id,index);
+        this.rail.append(jump);
         this.renderThumbnail(index);
       });
-      if (focused) [...this.grid.querySelectorAll('[data-restore-focus]')].find(
+      if (focused) [...this.dialog.querySelectorAll('[data-restore-focus]')].find(
         element=>element.dataset.restoreFocus===focused)?.focus();
     }
+    bindShotDrag(handle,id,index,target = handle) {
+      handle.draggable = true;
+      handle.addEventListener('dragstart',event=>{
+        this.draggedShot = id;
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain',id);
+      });
+      handle.addEventListener('dragend',()=>{ this.draggedShot = null; });
+      target.addEventListener('dragover',event=>{
+        if (this.draggedShot && this.draggedShot !== id) event.preventDefault();
+      });
+      target.addEventListener('drop',event=>{
+        if (!this.draggedShot || this.draggedShot === id) return;
+        event.preventDefault();
+        const source = this.draggedShot;
+        this.draggedShot = null;
+        this.perform(()=>this.moveDraftShot(source,index));
+      });
+    }
+
     card(shot,index,warnings) {
       const card = make('li',null,'cs-storyboard-shot');
       const { id,purpose,componentId,payload } = shot;
       card.dataset.shot = id;
-      const heading = make('h3',`${index+1}. ${purposes[purpose][this.language]}`);
+      const heading = make('h3',`${index+1}. ${purposes[purpose][this.language]} · ${new Intl.NumberFormat(this.locale,{maximumFractionDigits:2}).format(shot.durationFrames/30)} s`);
+      this.bindShotDrag(heading,id,index,card);
       const canvas = make('canvas');
       const [w,h] = api.sizes[this.recipe.aspect];
       canvas.width = Math.round(288*w/Math.max(w,h));
@@ -275,19 +393,35 @@
         controls.append(this.label(name,input));
       };
       for (const [key,value] of Object.entries(payload.content)) {
-        if (!['title','caption','item0','item1','item2','action'].includes(key)) continue;
         const field = make('textarea',null,'cs-input');
         field.rows = key==='caption'?2:1;
         field.value = value;
         field.maxLength = registry.limit(key);
-        const labels = {title:this.t('Headline','Título','Overskrift'),caption:this.t('Caption','Subtítulo','Billedtekst'),
-          action:this.t('Action','Acción','Handling')};
-        on(field,key,labels[key] || `${this.t('Point','Punto','Punkt')} ${Number(key.at(-1))+1}`,
+        const labels = {
+          title:this.t('Headline','Título','Overskrift'),caption:this.t('Caption','Subtítulo','Billedtekst'),
+          eyebrow:this.t('Label above headline','Etiqueta sobre el título','Etiket over overskriften'),
+          action:this.t('Action','Acción','Handling'),source:this.t('Source','Fuente','Kilde'),
+          unit:this.t('Unit','Unidad','Enhed'),value:this.t('Value','Valor','Værdi')
+        };
+        if (key === 'value' && componentId === 'statistic') field.readOnly = true;
+        const number = Number(key.match(/\d+$/)?.[0]) + 1;
+        const label = labels[key] ?? (key.startsWith('marker') ?
+          this.t(`Marker ${number}`,`Marcador ${number}`,`Markør ${number}`) :
+          this.t(`Point ${number}`,`Punto ${number}`,`Punkt ${number}`));
+        on(field,key,label,
           next=>{ next.payload.content[key]=registry.clean(field.value,registry.limit(key)); },false);
       }
       const duration = make('input',null,'cs-input');
       duration.type = 'number'; duration.min = '30'; duration.max = String(api.limits.frames); duration.value = shot.durationFrames;
       on(duration,'frames',this.t('Duration in frames','Duración en fotogramas','Varighed i billeder'),next=>{next.durationFrames=Number(duration.value);});
+      const role = this.options(Object.entries(purposes).map(([key,names])=>[key,names[this.language]]),purpose);
+      on(role,'purpose',this.t('Purpose in the story','Función en la historia','Funktion i fortællingen'),
+        (next,recipe,i)=>{
+          next.purpose = role.value;
+          if (!api.capability[next.purpose].includes(next.componentId)) {
+            recipe.shots[i] = api.changeComponent(next,api.capability[next.purpose][0],recipe.aspect);
+          }
+        });
       const component = this.options(api.capability[purpose].map(key=>[key,registry.get(key).names[this.language]]),componentId);
       on(component,'component',this.t('Composition','Composición','Komposition'),
         (next,recipe,i)=>{recipe.shots[i]=api.changeComponent(next,component.value,recipe.aspect);});
@@ -313,15 +447,30 @@
       }
       const actions = make('div',null,'cs-storyboard-actions');
       for (const [offset,name] of [[-1,this.t('Move earlier','Mover antes','Flyt tidligere')],[1,this.t('Move later','Mover después','Flyt senere')]]) {
-        const button = this.button(name,()=>this.perform(()=>this.edit(id,(next,recipe,i)=>{
-          const j = i+offset;
-          [recipe.shots[i],recipe.shots[j]] = [recipe.shots[j],next];
-          recipe.shots.at(-1).transitionOut = {type:'cut',overlap:0};
-        })));
+        const button = this.button(name,()=>this.perform(()=>this.moveDraftShot(id,index+offset)));
         button.dataset.restoreFocus = `${id}-move-${offset}`;
         button.disabled = index+offset<0 || index+offset>=this.recipe.shots.length;
         actions.append(button);
       }
+      const duplicate = this.button(this.t('Duplicate shot','Duplicar toma','Duplikér scene'),
+        () => this.perform(()=>this.edit(id,(next,recipe,i)=>{
+          const copy = structuredClone(next);
+          copy.id = 'shot-'+crypto.randomUUID().replaceAll('-','').slice(0,31);
+          next.transitionOut = {type:'cut',overlap:0};
+          recipe.shots.splice(i+1,0,copy);
+        })));
+      duplicate.dataset.restoreFocus = `${id}-duplicate`;
+      duplicate.disabled = this.recipe.shots.length >= api.limits.shots;
+      const remove = this.button(this.t('Delete shot','Eliminar toma','Slet scene'),
+        () => this.perform(()=> {
+          this.edit(id,(_next,recipe,i)=>{
+            recipe.shots.splice(i,1);
+            recipe.shots.at(-1).transitionOut = {type:'cut',overlap:0};
+          });
+          this.grid.children[Math.min(index,this.grid.children.length-1)]?.querySelector('[data-restore-focus$="-title"]')?.focus();
+        }));
+      remove.disabled = this.recipe.shots.length <= 1;
+      actions.append(duplicate,remove);
       const regenerate = this.button(this.t('Try another treatment','Probar otro tratamiento','Prøv en anden behandling'),
         () => this.perform(()=>this.stage(api.regenerate(this.recipe,id))));
       regenerate.dataset.restoreFocus = `${id}-regenerate`;
@@ -358,6 +507,8 @@
         this.applied = project;
         this.install(project,'video',selectedBlobs);
         this.projectAtOpen = project;
+        this.draftUndo.length = 0;
+        this.draftRedo.length = 0;
         this.audioResources.clear();
         this.dialog.close();
       } finally {
@@ -401,16 +552,22 @@
       this.app.downloadFile(url,'storyboard.visualrecipe.json');
       setTimeout(()=>URL.revokeObjectURL(url),1000);
     }
-    async copyPrompt() {
-      const fields = Object.fromEntries(Object.entries(this.fields).map(([key,input])=>[key,input.value]));
-      const ids = [...this.resources().keys()];
-      const prompt = [
-        'Return only VisualRecipe v1 JSON. Use the six-shot structure and local capability choices shown below.',
-        'Never invent data or media. Use only the provided brief and permitted asset IDs.',
-        'Use 30fps. A fade subtracts its overlap from the sum of shot durations.',
-        JSON.stringify({ brief:fields,capabilities:api.capability,allowedAssetIds:ids,example:this.recipe||null },null,2)
+    buildPrompt() {
+      const example = api.generate({
+        locale:'en',intent:'education',aspect:'9:16',styleId:'product',seconds:30,
+        topic:'How a pencil works',purpose:'Explain an everyday tool',audience:'Students',
+        facts:'Wood protects the graphite core\nSharpening exposes the core\nGraphite leaves a mark on paper'
+      });
+      return [
+        'Return only validated VisualRecipe v1 JSON. Ask me for the brief and any local asset IDs I choose to share.',
+        'Use the field names and structure in the example. Never invent factual data or media.',
+        'Use 30 fps. Subtract each fade overlap from the sum of shot durations.',
+        JSON.stringify({ capabilities:api.capability,sizes:Object.keys(api.sizes),example },null,2)
       ].join('\n');
-      await navigator.clipboard.writeText(prompt);
+    }
+
+    async copyPrompt() {
+      await navigator.clipboard.writeText(this.designPrompt);
       this.status.textContent = this.t('Design prompt copied','Instrucciones copiadas','Designprompt kopieret');
     }
   }

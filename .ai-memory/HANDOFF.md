@@ -1,3 +1,9 @@
+# Visual quality Phase 10 checkpoint
+
+The local `feat/phase-10` branch derives from the owner-designated Phase 09 freeze `1c77fd07adf2f80d61658c4c8e2d994189ee5c70`. Guided Storyboard can author, reorder and revise validated drafts. The new browser proof covers 30-second native export and fresh offline edit/re-export. Phase 10 remains in progress. The six-mode workflow, advanced timeline, full production proofs and independent gate remain open. [Checkpoint](../reports/creative-studio/visual-quality/phase-10/PHASE_HANDOFF.md)
+
+---
+
 # Phase 06 enhanced correction
 
 The enhanced revision addresses the prior 86/100 assessment with a visible record conversion, a coherent shelf-identification story, consistent native parrot identity, shared motion groups, mobile toolbar and localized export recovery. The prior score is historical. Independent review of the enhanced evidence remains pending. Publication and Phase 07 require separate owner authorization. [Enhanced handoff](../reports/creative-studio/visual-quality/phase-06/enhanced/PHASE_HANDOFF.md)

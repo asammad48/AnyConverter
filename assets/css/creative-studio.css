@@ -975,3 +975,20 @@
 }
 
 #cs-btn-cancel-export[hidden] { display: none; }
+
+.cs-storyboard-shot h3[draggable] {
+  cursor: grab;
+}
+
+.cs-storyboard-prompt {
+  max-height: 18rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (pointer: coarse) {
+  .cs-storyboard-actions .cs-btn {
+    min-height: 44px;
+  }
+}

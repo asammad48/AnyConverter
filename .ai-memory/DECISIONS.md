@@ -2286,3 +2286,7 @@ The gallery determines responsive intent staging and maps stable child IDs to th
 ## Independent Creative Studio review
 
 ChatGPT independently audits each phase and the final release. AGY verification is supporting evidence. The owner retains final production acceptance and separate authorization for publication, PRs, merges, deployment and each subsequent START. [Governing policy](../Creative_studio_better_implementation/00_MASTER_RESEARCH_ARCHITECTURE_AND_STOP_RULES.md#independent-chatgpt-quality-approval)
+
+## Visual quality Phase 10 storyboard checkpoint
+
+The storyboard draft uses the existing VisualRecipe validator and compiler for editable shot operations. Thumbnails and exports continue through the native frame evaluator. Draft history is bounded and remains local to the dialog. Reverse interchange validates the active native project before reopening a saved storyboard, and direct use of the native archive remains necessary for advanced properties VisualRecipe cannot represent.
