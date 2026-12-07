@@ -75,3 +75,8 @@ This local continuation extends requirements 10.2, 11.1, 11.2, 13.2, 14.2 and 17
 ## Rigged production-control checkpoint
 
 Requirements 10.2, 11.2, 12.1 and 17.2 gained start trimming, timed word or phrase emphasis, editable material and camera controls, and plan-ordered reassembly. The verification ledger identifies exactly which editions were tested and which production and independent acceptance conditions remain.
+
+
+## Blender render bundle checkpoint
+
+Requirement 17.2 now has local Blender export-side tooling and hash verification in Studio. The [render bundle verification](VERIFICATION.md#blender-render-bundles) records the tested source, media evidence and remaining acceptance conditions.

@@ -2327,3 +2327,5 @@ Local narration uses explicit browser microphone capture and converts the result
 Gallery scenes keep media-local material indexes and normalized shot-relative camera paths. Rendered Blender clips are matched by shot ID against the staged storyboard, and a mismatch leaves the draft untouched. Start trims preserve source motion and footage time while reflowing captions and timeline audio.
 
 Gallery canvas positioning is opt-in from the media inspector. Pointer gestures and keyboard nudges use the existing native position fields and command stack.
+
+Blender renders each shot to a separate clip inside a newly created directory, then publishes the manifest after all clips succeed. Studio stages the clips atomically and checks the manifest's file lengths and SHA-256 hashes. Older approved plans retain filename-based import.

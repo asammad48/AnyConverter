@@ -156,3 +156,14 @@ At `b3b79e2b7c35cf7f29bc1f901ed5e23eea8ac866`, gallery media positioning is avai
 The repository-wide rerun at `d0b1f0a` passed 54 of 58 suites. Sitemap Integrity & Reciprocal Alternates, Sprint S29, Sprint S30 and Playwright Visual Regression remain visible. The original inventory and 21 reference PNGs are unavailable. Snapshot creation and comparison tolerances are unchanged.
 
 At the delivered source revision, the EN/ES/DA authoring workflow and the full trim and gallery scenario passed. The gallery test dragged media seven percentage points, nudged it one point with the keyboard, then restored the original pixels through undo. The offline start-trim export independently decoded to 550 frames at 30 fps, with its cue beginning at 9.338333 seconds in the saved project. The evidence bundle includes source and ledger SHAs, changed paths, reproducible scripts, logs, editable media, and a verified SHA-256 manifest.
+
+
+## Blender render bundles
+
+Tested source `462518be8d4d662b9761344d145a37717d8f5c41`. The changed paths are `packages/anyconverter-blender/anyconverter_shot_plan.py`, its sibling `README.md`, `assets/js/creative-studio/visual/storyboard-editor.js` and the English, Danish and Spanish Studio entry pages.
+
+Blender 4.3.2 rendered two shots from the original two-bone GLB plan at 320 × 180 for the CPU verification run. Independent decoding counted 300 H.264 frames in each clip. The generated manifest matched both file sizes and SHA-256 hashes. An invalid camera marker left the output directory untouched. A controlled cancellation at the second shot removed the partial bundle, preserved the earlier output and restored scene settings.
+
+Chromium rejected a one-byte alteration without changing the storyboard. The original clips staged in plan order after reverse-order selection. The storyboard retained both captions and the original audio cue. In a fresh offline browser context the editable archive recovered both clips. Editing the second caption, saving the archive again and re-exporting succeeded. FFmpeg decoded 600 VP8 frames at 1280 × 720 and 30 fps and a 48 kHz stereo Opus track. The recipe suite passed 32 checks and static locale checks passed. Both frozen report trees are unchanged, all 304 Phase 09 checksums passed and all 15 inherited obligations remain open. The previously recorded four regression failures remain open.
+
+Proof files are in `/workspace/studio-render-bundle-proof`, including the Blender and browser scripts, bundle, editable archives, decoded export and verification logs. Per-shot pose, action, prop and light cues, the optional provider, production art direction, independent review and owner acceptance remain open.
