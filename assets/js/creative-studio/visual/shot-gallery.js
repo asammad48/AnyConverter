@@ -285,7 +285,99 @@
         button.textContent = this.tr('open');
         button.addEventListener('click', () => this.open(button));
       }
+      this.canvas = app.dom.canvas;
+      this.canvas.addEventListener('pointerdown',event=>this.startMediaMove(event));
+      this.canvas.addEventListener('pointermove',event=>this.previewMediaMove(event));
+      this.canvas.addEventListener('pointerup',event=>this.finishMediaMove(event,true));
+      for (const type of ['pointercancel','lostpointercapture']) {
+        this.canvas.addEventListener(type,event=>this.finishMediaMove(event,false));
+      }
+      this.canvas.addEventListener('keydown',event=>this.keyMediaMove(event));
       this.thumbnails = new Map();
+    }
+
+    setMediaMoveTarget(target) {
+      const previous = this.mediaMove;
+      if (previous) {
+        if (this.mediaDrag) this.finishMediaMove({pointerId:this.mediaDrag.pointerId},false);
+        previous.button.setAttribute('aria-pressed','false');
+        previous.help.hidden = true;
+        if (previous.tabindex===null) this.canvas.removeAttribute('tabindex');
+        else this.canvas.setAttribute('tabindex',previous.tabindex);
+      }
+      this.mediaMove = target;
+      this.canvas.classList.toggle('cs-gallery-drag-active',Boolean(target));
+      if (!target) return;
+      target.tabindex = this.canvas.getAttribute('tabindex');
+      target.button.setAttribute('aria-pressed','true');
+      target.help.hidden = false;
+      this.canvas.tabIndex = 0;
+      this.canvas.focus();
+    }
+
+    startMediaMove(event) {
+      const target = this.mediaMove;
+      if (!target || event.button!==0 || this.mediaDrag || this.app.isPlaying) return;
+      const bounds = this.canvas.getBoundingClientRect();
+      this.mediaDrag = {target,pointerId:event.pointerId,bounds,startX:event.clientX,startY:event.clientY,
+        before:[target.node.x,target.node.y]};
+      this.canvas.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    }
+
+    boundedMediaPosition(value) {
+      return Math.max(-20,Math.min(20,Math.round(value*10)/10));
+    }
+
+    previewMediaMove(event) {
+      const drag = this.mediaDrag;
+      if (!drag || event.pointerId!==drag.pointerId) return;
+      const [x,y] = drag.before;
+      const {node} = drag.target;
+      node.x = this.boundedMediaPosition(x+100*(event.clientX-drag.startX)/drag.bounds.width);
+      node.y = this.boundedMediaPosition(y+100*(event.clientY-drag.startY)/drag.bounds.height);
+      this.app.render();
+    }
+
+    finishMediaMove(event,commit) {
+      const drag = this.mediaDrag;
+      if (!drag || event.pointerId!==drag.pointerId) return;
+      this.mediaDrag = null;
+      const {node} = drag.target;
+      const after = [node.x,node.y];
+      [node.x,node.y] = drag.before;
+      if (commit && drag.target.project===this.app.project) this.commitMediaPosition(drag.target,drag.before,after);
+      else this.app.render();
+    }
+
+    keyMediaMove(event) {
+      const target = this.mediaMove;
+      if (!target || this.mediaDrag || this.app.isPlaying) return;
+      if (event.key==='Escape') {
+        event.preventDefault();
+        this.setMediaMoveTarget(null);
+        target.button.focus();
+        return;
+      }
+      const delta = {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
+      if (!delta) return;
+      event.preventDefault();
+      const before = [target.node.x,target.node.y];
+      this.commitMediaPosition(target,before,before.map((value,index)=>this.boundedMediaPosition(value+delta[index])));
+    }
+
+    commitMediaPosition(target,before,after) {
+      if (after.every((value,index)=>value===before[index])) return;
+      const apply = ([x,y])=>{
+        target.node.x = x;
+        target.node.y = y;
+        target.updateControls();
+      };
+      if (this.app.commands) this.app.commands.execute({
+        name:'MOVE_GALLERY_MEDIA',execute:()=>apply(after),undo:()=>apply(before)
+      });
+      else apply(after);
+      this.app.render();
     }
 
     tr(key) {
@@ -742,6 +834,10 @@
       const { app } = this;
       const shot = app.project.shots?.[app.activeShotIndex];
       const data = composition.dataFor(shot);
+      if (this.mediaMove && (this.mediaMove.project!==app.project || this.mediaMove.data!==data)) {
+        this.setMediaMoveTarget(null);
+      }
+
       const previous = this.host.dataset.active;
       this.host.dataset.active = shot?.id || '';
       this.host.hidden = !shot?.customData?.gallery;
@@ -1374,12 +1470,32 @@
           return true;
         }
       }));
+      const positionInputs = new Map();
+      const moveButton = make('button','cs-btn',['Move media on canvas','Mover medio en el lienzo',
+        'Flyt medie på lærredet'][this.locale]);
+      moveButton.type = 'button';
+      moveButton.setAttribute('aria-pressed','false');
+      const help = make('p','',['Drag on the canvas or use arrow keys. Press Escape to finish.',
+        'Arrastra en el lienzo o usa las flechas. Pulsa Escape para terminar.',
+        'Træk på lærredet eller brug piletasterne. Tryk Escape for at afslutte.'][this.locale]);
+      help.hidden = true;
+      moveButton.addEventListener('click',()=>{
+        if (this.mediaMove?.node===node) {
+          this.setMediaMoveTarget(null);
+          return;
+        }
+        this.setMediaMoveTarget({project:app.project,data,node,button:moveButton,help,updateControls:()=>{
+          for (const [key,control] of positionInputs) control.value = node[key];
+        }});
+      });
+      group.append(moveButton,help);
       group.append(this.label(this.name(node.id), input), this.label(this.tr('privacyStrip'), stripMetadata), assets, restore, status, rights, treatment, stageControl, lightControl, materialControl, actionControl, editableMaterials, sceneControls, sourceControl, atlasHost);
       for (const [key, label, min, max, step] of [
         ['x', 'horizontal', -20, 20, 1], ['y', 'vertical', -20, 20, 1],
         ['scale', 'scale', .5, 1.5, .05], ['z', 'depth', 0, 8, 1]
       ]) {
         const control = make('input');
+        if (key==='x' || key==='y') positionInputs.set(key,control);
         Object.assign(control, { type: 'range', min, max, step, value: node[key] });
         control.dataset.blocking = key;
         control.addEventListener('input', () => {

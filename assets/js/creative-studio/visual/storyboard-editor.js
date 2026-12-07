@@ -381,8 +381,8 @@
         control.addEventListener('change',()=>this.clearBlenderReview());
       }
       transfer.append(review,this.blenderReview);
-      const rendered = make('details');
-      rendered.append(make('summary',this.t('Reassemble rendered shots','Montar tomas renderizadas','Saml renderede scener')));
+      const rendered = make('fieldset');
+      rendered.append(make('legend',this.t('Reassemble rendered shots','Montar tomas renderizadas','Saml renderede scener')));
       const planFile = make('input');
       planFile.type = 'file';
       planFile.accept = '.json,application/json';

@@ -1128,3 +1128,5 @@
   min-inline-size: 2px;
   background: #65a9ee;
 }
+
+.cs-gallery-drag-active { touch-action: none; cursor: move; }
