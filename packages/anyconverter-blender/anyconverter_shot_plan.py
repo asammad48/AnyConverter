@@ -3,13 +3,14 @@
 bl_info = {
     "name": "AnyConverter Shot Plan",
     "blender": (4, 3, 0),
-    "version": (1, 3, 0),
+    "version": (1, 4, 0),
     "category": "Import-Export",
 }
 
 import hashlib
 import json
 import math
+import shutil
 import struct
 import tempfile
 import re
@@ -17,7 +18,7 @@ import textwrap
 from pathlib import Path
 
 import bpy
-from bpy_extras.io_utils import ImportHelper
+from bpy_extras.io_utils import ExportHelper, ImportHelper
 from mathutils import Matrix, Vector
 
 MAX_BYTES = 64 * 1024
@@ -258,6 +259,11 @@ def build_scene(plan):
         reveal(subhead, start + window["startFrame"], start + window["endFrame"])
         if scene.camera is None:
             scene.camera = camera
+    scene["anyconverter_shot_layout"] = json.dumps({
+        "fps": plan["fps"], "width": plan["width"], "height": plan["height"],
+        "durationFrames": plan["durationFrames"],
+        "shots": [{key: shot[key] for key in ("id", "startFrame", "durationFrames")} for shot in plan["shots"]],
+    })
     scene.frame_set(1)
     return scene
 
@@ -351,6 +357,108 @@ class ANYCONVERTER_OT_import_shot_plan(bpy.types.Operator, ImportHelper):
         return {"FINISHED"}
 
 
+def render_shot_bundle(scene, parent):
+    layout = json.loads(scene.get("anyconverter_shot_layout", "{}"))
+    shots = layout.get("shots", [])
+    if not 1 <= len(shots) <= 24 or scene.render.fps != 30 or scene.render.fps_base != 1 or scene.frame_step != 1:
+        raise ValueError("Select an imported AnyConverter scene at 30 fps with a one-frame step.")
+    expected = 0
+    ids = set()
+    for shot in shots:
+        name = shot["id"]
+        duration = shot["durationFrames"]
+        marker = scene.timeline_markers.get(name)
+        if (not IDENTIFIER.fullmatch(name) or name in ids or shot["startFrame"] != expected or
+                type(duration) is not int or not 30 <= duration <= 1800 or
+                not marker or marker.frame != expected+1 or not marker.camera):
+            raise ValueError("The scene markers no longer match the imported shot layout.")
+        ids.add(name)
+        expected += duration
+    if expected != layout["durationFrames"] or expected > 1800:
+        raise ValueError("The imported shot layout exceeds its render limit.")
+    camera_markers = {marker.name for marker in scene.timeline_markers if marker.camera}
+    if camera_markers != ids:
+        raise ValueError("Remove additional camera cuts or import an updated plan.")
+
+    render = scene.render
+    dimensions = (render.resolution_x, render.resolution_y)
+    if dimensions not in FORMATS or dimensions != (layout["width"], layout["height"]):
+        raise ValueError("Restore the imported canvas dimensions before rendering.")
+    original_range = scene.frame_start, scene.frame_end
+    original_frame, original_camera = scene.frame_current, scene.camera
+    original_output = render.filepath, render.use_file_extension, render.image_settings.file_format
+    original_codecs = render.ffmpeg.format, render.ffmpeg.codec, render.ffmpeg.audio_codec
+    folder = Path(tempfile.mkdtemp(prefix="anyconverter-render-", dir=parent))
+    clips = []
+    try:
+        render.image_settings.file_format = "FFMPEG"
+        render.ffmpeg.format = "MPEG4"
+        render.ffmpeg.codec = "H264"
+        render.ffmpeg.audio_codec = "NONE"
+        render.use_file_extension = True
+        for shot in shots:
+            name = shot["id"]
+            first = shot["startFrame"]+1
+            last = first+shot["durationFrames"]-1
+            scene.frame_end = last
+            scene.frame_start = first
+            scene.frame_set(first)
+            render.filepath = str(folder / (name+"-"))
+            if bpy.ops.render.render(animation=True, scene=scene.name) != {"FINISHED"}:
+                raise RuntimeError("The shot render was interrupted.")
+            outputs = list(folder.glob(name+"-*.mp4"))
+            if len(outputs) != 1 or not 0 < outputs[0].stat().st_size <= 48*1024*1024:
+                raise ValueError("The shot did not produce a single Studio-compatible MP4 under 48 MiB.")
+            clip = folder / (name+".mp4")
+            outputs[0].rename(clip)
+            with clip.open("rb") as source:
+                digest = hashlib.file_digest(source, "sha256").hexdigest()
+            clips.append({**shot, "file": clip.name, "sha256": digest, "bytes": clip.stat().st_size})
+        if sum(clip["bytes"] for clip in clips) > 64*1024*1024:
+            raise ValueError("The rendered bundle exceeds Studio's 64 MiB import limit.")
+        manifest = {**layout, "manifestVersion": 1, "shots": clips}
+        path = folder / "anyconverter-render-manifest.json"
+        path.write_text(json.dumps(manifest, indent=2)+"\n", encoding="utf-8")
+        return path
+    except BaseException:
+        shutil.rmtree(folder)
+        raise
+    finally:
+        scene.frame_end = original_range[1]
+        scene.frame_start = original_range[0]
+        scene.frame_set(original_frame)
+        scene.camera = original_camera
+        render.filepath, render.use_file_extension = original_output[:2]
+        render.ffmpeg.format, render.ffmpeg.codec, render.ffmpeg.audio_codec = original_codecs
+        render.image_settings.file_format = original_output[2]
+
+
+class ANYCONVERTER_OT_render_shot_bundle(bpy.types.Operator, ExportHelper):
+    bl_idname = "export_scene.anyconverter_render_shots"
+    bl_label = "Render AnyConverter Shot Bundle"
+    filename_ext = ""
+    use_filter_folder: bpy.props.BoolProperty(default=True, options={"HIDDEN"})
+
+    @classmethod
+    def poll(cls, context):
+        return bool(context.scene and context.scene.get("anyconverter_shot_layout"))
+
+    def execute(self, context):
+        chosen = Path(self.filepath)
+        folder = chosen if chosen.is_dir() else chosen.parent
+        try:
+            manifest = render_shot_bundle(context.scene, folder)
+        except (OSError, ValueError, TypeError, KeyError, RuntimeError) as error:
+            self.report({"ERROR"}, str(error))
+            return {"CANCELLED"}
+        self.report({"INFO"}, f"Shot bundle saved in {manifest.parent}")
+        return {"FINISHED"}
+
+
+def render_menu(self, _context):
+    self.layout.operator(ANYCONVERTER_OT_render_shot_bundle.bl_idname)
+
+
 def menu(self, _context):
     self.layout.operator(ANYCONVERTER_OT_import_shot_plan.bl_idname, text="AnyConverter Shot Plan (.json)")
 
@@ -358,9 +466,13 @@ def menu(self, _context):
 def register():
     bpy.utils.register_class(ANYCONVERTER_OT_import_shot_plan)
     bpy.types.TOPBAR_MT_file_import.append(menu)
+    bpy.utils.register_class(ANYCONVERTER_OT_render_shot_bundle)
+    bpy.types.TOPBAR_MT_file_export.append(render_menu)
 
 
 def unregister():
+    bpy.types.TOPBAR_MT_file_export.remove(render_menu)
+    bpy.utils.unregister_class(ANYCONVERTER_OT_render_shot_bundle)
     bpy.types.TOPBAR_MT_file_import.remove(menu)
     bpy.utils.unregister_class(ANYCONVERTER_OT_import_shot_plan)
 

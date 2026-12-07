@@ -406,10 +406,10 @@
       for (const input of [planFile,clips,owned]) input.addEventListener('change',updateRenderedControls);
       updateRenderedControls();
       rendered.append(
-        make('p',this.t('Use the storyboard that produced the approved plan. Name each rendered clip with its shot ID and an .mp4 or .webm extension.',
-          'Usa el guion del plan aprobado. Nombra cada clip renderizado con el ID de la toma y la extensión .mp4 o .webm.',
-          'Brug storyboardet fra den godkendte plan. Navngiv hvert renderet klip med scene-id og filtypen .mp4 eller .webm.')),
-        this.label(this.t('Approved shot plan','Plan de tomas aprobado','Godkendt sceneplan'),planFile),
+        make('p',this.t('Use the matching storyboard. Select the manifest from Blender, or use the approved plan and name each clip with its shot ID.',
+          'Usa el guion correspondiente. Selecciona el manifiesto de Blender o usa el plan aprobado y nombra cada clip con el ID de la toma.',
+          'Brug det tilhørende storyboard. Vælg manifestet fra Blender, eller brug den godkendte plan med scene-id som klipnavn.')),
+        this.label(this.t('Shot plan or render manifest','Plan de tomas o manifiesto de renderizado','Sceneplan eller rendermanifest'),planFile),
         this.label(this.t('Rendered clips','Clips renderizados','Renderede klip'),clips),
         this.label(this.t('I own publishing rights to these clips','Tengo los derechos de publicación de estos clips',
           'Jeg har udgivelsesrettighederne til disse klip'),owned),stageRendered);
@@ -2344,7 +2344,8 @@
       if (planFile.size>65536 || files.length!==draft.shots.length ||
           files.reduce((total,file)=>total+file.size,0)>64*1024*1024) throw mismatch();
       const plan = JSON.parse(await planFile.text());
-      const planMatches = [2,3,4,5].includes(plan?.version) && plan.fps===30 &&
+      const manifest = plan?.manifestVersion===1;
+      const planMatches = (manifest || (plan?.manifestVersion===undefined && [2,3,4,5].includes(plan?.version))) && plan.fps===30 &&
         plan.durationFrames===draft.durationFrames && plan.width===project.canvas.width &&
         plan.height===project.canvas.height && Array.isArray(plan.shots) &&
         plan.shots.length===draft.shots.length && draft.shots.every((shot,index)=>
@@ -2354,13 +2355,23 @@
       if (!planMatches) throw mismatch();
       const incoming = new Map();
       const shots = [];
-      for (const shot of draft.shots) {
+      for (const [index,shot] of draft.shots.entries()) {
         if (stale()) return;
-        const matching = files.filter(file=>file.name===shot.id+'.mp4' || file.name===shot.id+'.webm');
+        const entry = plan.shots[index];
+        if (manifest && (entry.file!==shot.id+'.mp4' || !/^[0-9a-f]{64}$/.test(entry.sha256) ||
+            !Number.isSafeInteger(entry.bytes) || entry.bytes<=0)) throw mismatch();
+        const matching = files.filter(file=>manifest ? file.name===entry.file :
+          file.name===shot.id+'.mp4' || file.name===shot.id+'.webm');
         if (matching.length!==1 || matching[0].size>48*1024*1024) throw mismatch();
         const file = matching[0];
         const mimeType = file.name.endsWith('.mp4') ? 'video/mp4' : 'video/webm';
         const bytes = new Uint8Array(await file.arrayBuffer());
+        const digest = new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+        const hash = Array.from(digest,byte=>byte.toString(16).padStart(2,'0')).join('');
+        if (manifest && (hash!==entry.sha256 || bytes.length!==entry.bytes)) throw new Error(this.t(
+          'A clip differs from the Blender render manifest.',
+          'Un clip difiere del manifiesto de renderizado de Blender.',
+          'Et klip afviger fra Blenders rendermanifest.'));
         const media = await root.StudioShotComposition.load(bytes,mimeType);
         try {
           if (!Number.isFinite(media.duration) || Math.abs(media.duration*30-shot.durationFrames)>1) throw new Error(this.t(
@@ -2370,8 +2381,7 @@
         } finally {
           media.close();
         }
-        const digest = new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
-        const id = 'sha256:'+Array.from(digest,byte=>byte.toString(16).padStart(2,'0')).join('');
+        const id = 'sha256:'+hash;
         const asset = {id,mimeType,originalFileName:file.name,sizeBytes:bytes.length,rights:{userOwned:true,confirmed:true}};
         incoming.set(id,{asset,bytes});
         const next = api.changeComponent({...shot,purpose:'demonstration'},'feature',draft.aspect);
