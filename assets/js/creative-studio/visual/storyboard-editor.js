@@ -1399,6 +1399,16 @@
       this.stageTimeline(next, rerender ? undefined : index);
     }
 
+    readTimedCaptionLines(value,limit) {
+      return value.split(/\r?\n/).filter(line=>line.trim()).map(line=>{
+        const timing = /^\s*(\d{1,5})\s*[-–]\s*(\d{1,5})\s*\|\s*(.+)$/.exec(line);
+        if (!timing) throw new Error(this.t('Enter a start frame, end frame and caption on each line.',
+          'Introduce el fotograma inicial, el final y el subtítulo en cada línea.',
+          'Angiv startbillede, slutbillede og undertekst på hver linje.'));
+        return {startFrame:Number(timing[1]),endFrame:Number(timing[2]),text:registry.clean(timing[3],limit)};
+      });
+    }
+
     captionSegments(shot) {
       const {content,captionWindow,captionSegments} = shot.payload;
       return captionSegments ?? (content.caption ? [{
@@ -1407,6 +1417,14 @@
     }
 
     trimCaptions(payload,from,to) {
+      const slice = items=>items.filter(item=>item.startFrame<to && item.endFrame>from)
+        .map(item=>({...item,startFrame:Math.max(item.startFrame,from)-from,endFrame:Math.min(item.endFrame,to)-from}));
+      if (payload.captionEmphasis) {
+        const highlights = slice(payload.captionEmphasis);
+        if (highlights.length) payload.captionEmphasis = highlights;
+        else delete payload.captionEmphasis;
+      }
+
       const window = payload.captionWindow;
       if (window) {
         const startFrame = Math.max(window.startFrame,from)-from;
@@ -1418,10 +1436,7 @@
         }
       }
       if (!payload.captionSegments) return;
-      const segments = payload.captionSegments
-        .filter(segment=>segment.startFrame<to && segment.endFrame>from)
-        .map(segment=>({...segment,startFrame:Math.max(segment.startFrame,from)-from,
-          endFrame:Math.min(segment.endFrame,to)-from}));
+      const segments = slice(payload.captionSegments);
       if (segments.length) payload.captionSegments = segments;
       else {
         delete payload.captionSegments;
@@ -1862,16 +1877,28 @@
             'Usa una línea por segmento, por ejemplo «0–45 | Primera línea». El fotograma final se excluye. Borra las líneas para usar el subtítulo único.',
             'Brug én linje pr. del, f.eks. “0–45 | Første linje”. Slutbilledet er udeladt. Ryd linjerne for at bruge én undertekst.')),
           this.button(this.t('Apply caption segments','Aplicar segmentos de subtítulos','Anvend undertekstsegmenter'),()=>this.perform(()=>{
-            const segments = list.value.split(/\r?\n/).filter(line=>line.trim()).map(line=>{
-              const timing = /^\s*(\d{1,5})\s*[-–]\s*(\d{1,5})\s*\|\s*(.+)$/.exec(line);
-              if (!timing) throw new Error(this.t('Enter a start frame, end frame and caption on each line.',
-                'Introduce el fotograma inicial, el final y el subtítulo en cada línea.',
-                'Angiv startbillede, slutbillede og undertekst på hver linje.'));
-              return {startFrame:Number(timing[1]),endFrame:Number(timing[2]),text:registry.clean(timing[3],registry.limit('caption'))};
-            });
+            const segments = this.readTimedCaptionLines(list.value,registry.limit('caption'));
             this.edit(id,next=>{
               if (segments.length) next.payload.captionSegments = segments;
               else delete next.payload.captionSegments;
+            });
+            this.grid.querySelector(`[data-shot="${id}"] [data-caption-segments] summary`)?.focus();
+          })));
+        const emphasis = make('textarea',null,'cs-input');
+        emphasis.rows = 2;
+        emphasis.maxLength = 3000;
+        emphasis.value = (payload.captionEmphasis ?? []).map(item=>
+          `${item.startFrame}–${item.endFrame} | ${item.text}`).join('\n');
+        timed.append(this.label(this.t('Timed caption emphasis','Énfasis de subtítulos con tiempo','Tidsinddelt fremhævning'),emphasis),
+          make('p',this.t('Use the same frame format for an exact word or phrase in the active caption. Studio underlines it during that range.',
+            'Usa el mismo formato de fotogramas para una palabra o frase exacta del subtítulo activo. Studio la subraya en ese intervalo.',
+            'Brug samme billedformat for et præcist ord eller udtryk i den aktive undertekst. Studio understreger det i intervallet.')),
+          this.button(this.t('Apply timed emphasis','Aplicar énfasis con tiempo','Anvend tidsinddelt fremhævning'),
+          ()=>this.perform(()=>{
+            const values = this.readTimedCaptionLines(emphasis.value,48);
+            this.edit(id,next=>{
+              if (values.length) next.payload.captionEmphasis = values;
+              else delete next.payload.captionEmphasis;
             });
             this.grid.querySelector(`[data-shot="${id}"] [data-caption-segments] summary`)?.focus();
           })));

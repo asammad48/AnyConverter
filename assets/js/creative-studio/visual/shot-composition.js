@@ -189,6 +189,12 @@
             cue.startFrame = Math.max(0,Math.min(shot.durationFrames-1,authoredWindow.startFrame));
             cue.endFrame = Math.max(cue.startFrame+1,Math.min(shot.durationFrames,authoredWindow.endFrame));
           }
+          const emphasis = captionLocal && shot.customData.captionEmphasis?.find(item=>
+            localFrame>=item.startFrame && localFrame<item.endFrame);
+          if (emphasis) {
+            cue.phrase = emphasis.text;
+            cue.spanStyle = 'underline';
+          }
           if (captionLocal && shot.customData.captionStyle === 'outline') cue.contrast = 'outline';
           if (captionLocal && shot.customData.captionStyle === 'pattern') cue.backdrop = 'pattern';
           if (!type) Object.assign(cue, { size: Math.max(22, node.size) * 1.5, weight: node.size >= 45 ? 700 : 400, lineHeight: 1.12 });

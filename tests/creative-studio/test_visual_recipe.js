@@ -273,8 +273,14 @@ test('caption segments survive the native round trip and reject overlaps',()=>{
     {startFrame:1,endFrame:10,text:'First cue'},
     {startFrame:10,endFrame:20,text:'Second cue'}
   ];
+  input.shots[0].payload.captionEmphasis = [{startFrame:10,endFrame:15,text:'Second'}];
   const {project} = api.compile(input);
-  assert.deepEqual(api.fromProject(project).shots[0].payload.captionSegments,input.shots[0].payload.captionSegments);
+  const restored = api.fromProject(project).shots[0].payload;
+  assert.deepEqual(restored.captionSegments,input.shots[0].payload.captionSegments);
+  assert.deepEqual(restored.captionEmphasis,input.shots[0].payload.captionEmphasis);
+  input.shots[0].payload.captionEmphasis[0].text = 'missing';
+  assert.throws(()=>api.compile(input),{code:'INVALID_CAPTION_EMPHASIS'});
+  input.shots[0].payload.captionEmphasis[0].text = 'Second';
   input.shots[0].payload.captionSegments[1].startFrame = 9;
   assert.throws(()=>api.compile(input),{code:'INVALID_CAPTION_SEGMENTS'});
 });

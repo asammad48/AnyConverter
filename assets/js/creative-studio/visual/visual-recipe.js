@@ -160,7 +160,7 @@
       }
       duration += shot.durationFrames - overlap;
       previousOverlap = overlap;
-      shape(payload,['content','styleId','diagram','chart','sceneActions','motionWindow','captionStyle','captionSegments','captionWindow','storyBeat','continuityNote','variants','beatClipId'],['content'],path+'.payload',id);
+      shape(payload,['content','styleId','diagram','chart','sceneActions','motionWindow','captionStyle','captionSegments','captionEmphasis','captionWindow','storyBeat','continuityNote','variants','beatClipId'],['content'],path+'.payload',id);
       if (payload.styleId !== undefined && !validStyle(payload.styleId)) fail('UNKNOWN_STYLE',path+'.payload.styleId','registered style',id);
       const entry = root.StudioShotRegistry.get(componentId);
       shape(payload.content,Object.keys(entry.defaults),Object.keys(entry.defaults),path+'.payload.content',id);
@@ -213,6 +213,27 @@
         if (!has(entry.defaults,'caption') || !integer(window.startFrame,0,shot.durationFrames-1) ||
             !integer(window.endFrame,window.startFrame+1,shot.durationFrames)) {
           fail('INVALID_CAPTION_WINDOW',path+'.payload.captionWindow','caption range within the shot',id);
+        }
+      }
+      if (payload.captionEmphasis !== undefined) {
+        const emphasisPath = path+'.payload.captionEmphasis';
+        const emphasis = payload.captionEmphasis;
+        const segments = payload.captionSegments ?? [{
+          text:payload.content.caption,...(payload.captionWindow ?? {startFrame:0,endFrame:shot.durationFrames})
+        }];
+        if (!has(entry.defaults,'caption') || !Array.isArray(emphasis) || !emphasis.length || emphasis.length>48) {
+          fail('INVALID_CAPTION_EMPHASIS',emphasisPath,'one to 48 timed caption highlights',id);
+        }
+        let previousEnd = 0;
+        for (const item of emphasis) {
+          shape(item,['startFrame','endFrame','text'],['startFrame','endFrame','text'],emphasisPath,id);
+          const caption = segments.find(segment=>segment.startFrame<=item.startFrame && segment.endFrame>=item.endFrame);
+          if (!integer(item.startFrame,previousEnd,shot.durationFrames-1) ||
+              !integer(item.endFrame,item.startFrame+1,shot.durationFrames) || !text(item.text,48) ||
+              caption?.text?.split(item.text).length!==2) {
+            fail('INVALID_CAPTION_EMPHASIS',emphasisPath,'ordered highlight ranges and a phrase occurring once in the active caption',id);
+          }
+          previousEnd = item.endFrame;
         }
       }
       if (payload.variants !== undefined) {
@@ -432,6 +453,8 @@
     }
     if (existing?.captionStyle && has(content,'caption')) payload.captionStyle = existing.captionStyle;
     if (existing?.captionSegments && has(content,'caption')) payload.captionSegments = copy(existing.captionSegments);
+    if (existing?.captionEmphasis && has(content,'caption') &&
+        (existing.captionSegments || existing.content.caption===content.caption)) payload.captionEmphasis = copy(existing.captionEmphasis);
     if (existing?.captionWindow && has(content,'caption')) payload.captionWindow = copy(existing.captionWindow);
     return payload;
   }
@@ -623,6 +646,7 @@
           ...(payload.storyBeat ? {storyBeat:payload.storyBeat} : {}),
           ...(payload.continuityNote ? {continuityNote:payload.continuityNote} : {}),
           ...(payload.captionStyle ? {captionStyle:payload.captionStyle} : {}),
+          ...(payload.captionEmphasis ? {captionEmphasis:copy(payload.captionEmphasis)} : {}),
           ...(payload.captionSegments ? {captionSegments:copy(payload.captionSegments)} : {}),
           ...(payload.captionWindow ? {captionWindow:copy(payload.captionWindow)} : {}) }};
     });
@@ -677,6 +701,7 @@
       if (shot.customData.storyBeat) payload.storyBeat = shot.customData.storyBeat;
       if (shot.customData.continuityNote) payload.continuityNote = shot.customData.continuityNote;
       if (shot.customData.captionStyle) payload.captionStyle = shot.customData.captionStyle;
+      if (shot.customData.captionEmphasis) payload.captionEmphasis = copy(shot.customData.captionEmphasis);
       if (shot.customData.captionSegments) payload.captionSegments = copy(shot.customData.captionSegments);
       if (shot.customData.captionWindow) payload.captionWindow = copy(shot.customData.captionWindow);
       if (original.payload.variants) payload.variants = copy(original.payload.variants);

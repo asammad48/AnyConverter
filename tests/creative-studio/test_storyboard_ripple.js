@@ -261,6 +261,9 @@ async function run() {
     const segments = second.getByRole('textbox',{name:'Caption segments by frame'});
     await segments.fill('0-45 | Listen for the tone.\n45-100 | Now the title is visible.');
     await second.getByRole('button',{name:'Apply caption segments'}).click();
+    await second.getByText('Timed caption segments',{exact:true}).click();
+    await second.getByRole('textbox',{name:'Timed caption emphasis'}).fill('50-70 | title');
+    await second.getByRole('button',{name:'Apply timed emphasis'}).click();
     const beforeSplit = await draft();
     await second.getByText('Split shot',{exact:true}).click();
     await second.getByLabel('Cut after this many frames').fill('60');
@@ -273,6 +276,7 @@ async function run() {
     assert.deepEqual(authored.shots[2].payload.captionSegments,[
       {startFrame:0,endFrame:40,text:'Now the title is visible.'}
     ]);
+    assert.deepEqual(authored.shots[2].payload.captionEmphasis,[{startFrame:0,endFrame:10,text:'title'}]);
     const beforeAfter = await page.evaluate(([before,after])=>{
       const resources = app.storyboardEditor.resources();
       const canvas = document.createElement('canvas');
