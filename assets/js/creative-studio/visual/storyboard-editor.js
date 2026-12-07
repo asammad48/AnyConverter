@@ -233,6 +233,7 @@
       this.pacing.hidden = true;
       this.pacing.setAttribute('aria-label',this.t('Pacing review','Revisión del ritmo','Tempogennemgang'));
       this.grid = make('ol',null,'cs-storyboard-shots');
+      this.transcript = this.transcriptEditor();
       const transfer = make('details');
       transfer.append(make('summary',this.t('VisualRecipe JSON','JSON de VisualRecipe','VisualRecipe-JSON')));
       this.json = make('textarea',null,'cs-input');
@@ -470,7 +471,7 @@
       this.dialog.append(header,modeBar,quick,remix,this.brandEditor(),make('p', this.t('Rule-based planning uses the facts you supply. Enter at least three lines.',
         'La planificación usa los datos que aportas. Escribe al menos tres líneas.',
         'Planlægningen bruger dine oplysninger. Skriv mindst tre linjer.')),this.form,this.status,this.draftActions,comparisonPanel,
-        this.rail,this.chapters,this.pacing,this.grid,footer,assisted,transfer);
+        this.rail,this.chapters,this.pacing,this.transcript,this.grid,footer,assisted,transfer);
       document.body.append(this.dialog);
     }
 
@@ -1603,6 +1604,7 @@
         if (summary) summary.textContent = this.warningText(warnings.filter(warning=>warning.id===shot.id),shot.transitionOut.type);
         this.updateContentStatus(warnings);
         this.renderPacing(warnings);
+        this.refreshTranscript();
       }
     }
 
@@ -1649,13 +1651,126 @@
       this.stageTimeline(next, rerender ? undefined : index);
     }
 
-    readTimedCaptionLines(value,limit) {
+    transcriptEditor() {
+      const panel = make('details');
+      panel.hidden = true;
+      const summary = make('summary',this.t('Timeline transcript','Transcripción de la línea de tiempo','Transskription af tidslinjen'));
+      this.transcriptInput = make('textarea',null,'cs-input');
+      this.transcriptInput.rows = 7;
+      this.transcriptInput.maxLength = api.limits.bytes;
+      this.transcriptStatus = make('p',null,'cs-gallery-status');
+      this.transcriptStatus.setAttribute('role','status');
+      panel.append(summary,
+        make('p',this.t('Use one line per caption, such as “0–45 | First line”. Frames start at zero. End frames are exclusive. Captions that cross a cut are split between shots.',
+          'Usa una línea por subtítulo, por ejemplo «0–45 | Primera línea». Los fotogramas empiezan en cero. El final se excluye. Los subtítulos que cruzan un corte se dividen entre tomas.',
+          'Brug én linje pr. undertekst, f.eks. “0–45 | Første linje”. Billednumre starter ved nul. Slutbilledet er udeladt. Undertekster, der krydser et klip, deles mellem scenerne.')),
+        this.label(this.t('Transcript by timeline frame','Transcripción por fotograma','Transskription efter billednummer'),this.transcriptInput),
+        this.button(this.t('Reload from storyboard','Volver a cargar desde el guion','Genindlæs fra storyboard'),()=>this.refreshTranscript(true)),
+        this.button(this.t('Apply transcript','Aplicar transcripción','Anvend transskription'),()=>this.perform(()=>this.applyTranscript())),
+        this.button(this.t('Download transcript (.txt)','Descargar transcripción (.txt)','Download transskription (.txt)'),()=>this.perform(()=>{
+          const {text} = this.transcriptSnapshot();
+          if (!text) return;
+          const url = URL.createObjectURL(new Blob([text+'\n'],{type:'text/plain;charset=utf-8'}));
+          this.app.downloadFile(url,'storyboard-transcript.txt');
+          setTimeout(()=>URL.revokeObjectURL(url),1000);
+        })),this.transcriptStatus);
+      panel.addEventListener('toggle',()=>this.refreshTranscript());
+      return panel;
+    }
+
+    transcriptSnapshot() {
+      let start = 0;
+      const cues = [];
+      const windows = this.recipe.shots.map(shot=>{
+        for (const cue of this.captionSegments(shot)) {
+          cues.push({startFrame:start+cue.startFrame,endFrame:start+cue.endFrame,text:cue.text});
+        }
+        const window = {id:shot.id,start,end:start+shot.durationFrames-shot.transitionOut.overlap};
+        start = window.end;
+        return window;
+      });
+      cues.sort((a,b)=>a.startFrame-b.startFrame || a.endFrame-b.endFrame);
+      const text = cues.map(cue=>`${cue.startFrame}–${cue.endFrame} | ${cue.text}`).join('\n');
+      return {windows,text,version:JSON.stringify([windows,text])};
+    }
+
+    refreshTranscript(force = false) {
+      this.transcript.hidden = !this.recipe;
+      if (!this.recipe || !this.transcript.open) return;
+      const snapshot = this.transcriptSnapshot();
+      const previous = this.loadedTranscript;
+      if (!force && previous && this.transcriptInput.value!==previous.text) {
+        if (this.app.project!==previous.project || snapshot.version!==previous.version) {
+          this.transcriptStatus.textContent = this.t('The storyboard changed. Reload its transcript before applying edits.',
+            'El guion cambió. Vuelve a cargar su transcripción antes de aplicar cambios.',
+            'Storyboardet blev ændret. Genindlæs transskriptionen, før ændringer anvendes.');
+        }
+        return;
+      }
+      this.loadedTranscript = {...snapshot,project:this.app.project};
+      this.transcriptInput.value = snapshot.text;
+      this.transcriptStatus.textContent = '';
+    }
+
+    applyTranscript() {
+      const previous = this.loadedTranscript;
+      const current = this.transcriptSnapshot();
+      if (!previous || previous.project!==this.app.project || current.version!==previous.version) {
+        throw new Error(this.t('Reload the transcript after changing the storyboard.',
+          'Vuelve a cargar la transcripción tras cambiar el guion.','Genindlæs transskriptionen efter ændringer i storyboardet.'));
+      }
+      if (this.transcriptInput.value===current.text) return;
+      const cues = this.readTimedCaptionLines(this.transcriptInput.value,registry.limit('caption'),true);
+      if (cues.some(({startFrame,endFrame},index)=>endFrame<=startFrame || endFrame>this.recipe.durationFrames ||
+          (index>0 && startFrame<cues[index-1].endFrame))) {
+        throw new Error(this.t('Use ordered captions with no overlap inside the timeline.',
+          'Ordena los subtítulos y evita solapamientos dentro de la línea de tiempo.',
+          'Brug undertekster i rækkefølge uden overlap inden for tidslinjen.'));
+      }
+      const next = structuredClone(this.recipe);
+      next.shots.forEach((shot,index)=>{
+        const {start,end} = current.windows[index];
+        const segments = cues.filter(cue=>cue.startFrame<end && cue.endFrame>start).map(cue=>({
+          startFrame:Math.max(cue.startFrame,start)-start,endFrame:Math.min(cue.endFrame,end)-start,text:cue.text
+        }));
+        const payload = shot.payload;
+        const oldSegments = this.captionSegments(shot);
+        if (segments.length===oldSegments.length && segments.every((cue,i)=>cue.startFrame===oldSegments[i].startFrame &&
+            cue.endFrame===oldSegments[i].endFrame && cue.text===oldSegments[i].text)) return;
+        if (segments.length && !Object.hasOwn(payload.content,'caption')) {
+          throw new Error(this.t('One of the selected shots does not support captions.',
+            'Una de las tomas seleccionadas no admite subtítulos.','En af de valgte scener understøtter ikke undertekster.'));
+        }
+        delete payload.captionWindow;
+        if (segments.length) payload.captionSegments = segments;
+        else {
+          delete payload.captionSegments;
+          if (Object.hasOwn(payload.content,'caption')) payload.content.caption = '';
+        }
+        if (payload.captionEmphasis) {
+          const retained = payload.captionEmphasis.filter(item=>segments.some(segment=>segment.startFrame<=item.startFrame &&
+            segment.endFrame>=item.endFrame && segment.text.split(item.text).length===2));
+          if (retained.length) payload.captionEmphasis = retained;
+          else delete payload.captionEmphasis;
+        }
+      });
+      this.stage(next);
+      this.refreshTranscript(true);
+      this.transcriptStatus.textContent = this.t('Transcript applied to storyboard captions.',
+        'Transcripción aplicada a los subtítulos del guion.','Transskription anvendt på storyboardets undertekster.');
+    }
+
+    readTimedCaptionLines(value,limit,strict = false) {
       return value.split(/\r?\n/).filter(line=>line.trim()).map(line=>{
         const timing = /^\s*(\d{1,5})\s*[-–]\s*(\d{1,5})\s*\|\s*(.+)$/.exec(line);
         if (!timing) throw new Error(this.t('Enter a start frame, end frame and caption on each line.',
           'Introduce el fotograma inicial, el final y el subtítulo en cada línea.',
           'Angiv startbillede, slutbillede og undertekst på hver linje.'));
-        return {startFrame:Number(timing[1]),endFrame:Number(timing[2]),text:registry.clean(timing[3],limit)};
+        const text = timing[3].trim();
+        if (strict && (!text || registry.clean(text,limit)!==text)) throw new Error(this.t(
+          `Use plain captions of at most ${limit} characters.`,`Usa subtítulos de texto de hasta ${limit} caracteres.`,
+          `Brug undertekster i almindelig tekst på højst ${limit} tegn.`));
+        return {startFrame:Number(timing[1]),endFrame:Number(timing[2]),text:registry.clean(strict ? text : timing[3],limit)};
       });
     }
 
@@ -2085,6 +2200,7 @@
       this.renderFormatComparison();
       const warnings = checkedWarnings ?? (this.recipe ? api.compile(this.recipe,this.resources()).warnings : []);
       this.renderPacing(warnings);
+      this.refreshTranscript();
       this.status.textContent = '';
       this.applyButton.disabled = !this.recipe || Boolean(this.busy);
       this.undoButton.disabled = !this.previous || this.app.project !== this.applied;
