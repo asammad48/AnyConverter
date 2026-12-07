@@ -176,3 +176,14 @@ Tested source `8f6c396d6a31728e99111a0e73c696adc99cd872`. Changed paths include 
 Chromium opened the existing rigged archive, selected the named action, set soft and dramatic lighting on separate shots, and hid the prop on the second shot. Editing a cue invalidated approval. A newly reviewed download imported through Blender 4.3.2's native operator. A 600-frame fixture verified that light energies and mesh visibility switched at frame 301, held through the last frame and restored when seeking backward. Invalid cue names, types and non-boolean visibility were rejected. The recipe suite passed 32 checks. Both freeze trees and all 304 Phase 09 entries verified.
 
 The editable scene, exact paths, downloaded JSON, fixtures, scripts and logs are in `/workspace/studio-shot-cues-proof`. Cues are authoring-session settings and persist in the exported plan. The named GLB action still applies globally. Per-shot skeletal poses and action scheduling, production art direction, independent review and owner acceptance remain open. The four known regressions and 15 inherited obligations retain their previous status.
+
+
+## Blender action scheduling
+
+Tested source `d76d7b2cd5b46e7ab98f821152a61ab9df907ca3`. Changed paths are the Studio storyboard editor, the three localized entry pages, the Blender add-on and its README. The evidence directory contains the exact path list.
+
+Chromium opened the rigged archive, selected an explicit shot action and held pose, and downloaded a reviewed version 7 plan. Blender 4.3.2 imported the browser download. A separate 20-second GLB fixture derived from the original two-bone asset verified two distinct named actions, first and last pose holds, evaluated transforms at the cut and on backward seeks, and editable NLA tracks. An unknown action, malformed cues and a missing GLB were rejected.
+
+Blender rendered two 300-frame H.264 clips at 320 × 180 for CPU verification and wrote a hash-verified manifest. Chromium rejected a modified clip without changing the draft, staged the originals in shot order, retained both captions and the audio cue, and recovered the editable archive in a fresh offline browser context. Editing the second caption and re-exporting succeeded. FFmpeg independently decoded 600 VP8 frames at 1280 × 720 and 30 fps with 48 kHz stereo Opus. The 32 recipe checks, both report freeze comparisons and all 304 Phase 09 checksums passed. All 15 inherited obligations and the four known regressions remain visible.
+
+Scripts, plans, the editable Blender scene, renders, editable Studio archives, and proof logs are in `/workspace/studio-shot-action-proof`. Pose holds use action endpoints from the app-selected GLB. Optional provider integration, independent production art review, supported desktop acceptance and owner acceptance remain open.

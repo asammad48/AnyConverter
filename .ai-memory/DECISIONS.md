@@ -2331,3 +2331,5 @@ Gallery canvas positioning is opt-in from the media inspector. Pointer gestures 
 Blender renders each shot to a separate clip inside a newly created directory, then publishes the manifest after all clips succeed. Studio stages the clips atomically and checks the manifest's file lengths and SHA-256 hashes. Older approved plans retain filename-based import.
 
 Version 6 plans carry per-shot lighting and mesh visibility when a verified prop is selected. Cue changes invalidate the previous review. The exported plan stores the cues.
+
+Version 7 uses the verified asset's named actions with shot-scoped NLA strip timing. Playback spans the shot or holds the first or last pose. Versions 5 and 6 retain continuous playback.
