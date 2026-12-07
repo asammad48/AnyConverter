@@ -284,3 +284,14 @@ Chromium loaded existing captions into a timeline-frame transcript, rejected ove
 A fresh offline context at 390 px recovered the archive, changed only the second shot's caption using the transcript, and saved and re-exported. FFmpeg decoded all 600 VP8 frames at 720 × 1280 and 30 fps. All 35 recipe checks and 304 Phase 09 checksums passed. Both report freezes are intact, and the 15 inherited obligations and four known regressions remain visible.
 
 The scripts, exact paths, text and WebVTT files, archives and decoded export are in `/workspace/studio-transcript-proof`. The transcript is manually timed, with ordered non-overlapping cues. Speech alignment, device and assistive-technology verification remain open.
+
+
+## Word timing and emphasis
+
+Tested source `738f64dbfda378faf44f9e6f20c168b49e897eb9`. Changed paths include the storyboard editor, canonical shot composition, VisualRecipe validation and schema, the recipe regression suite and the three localized Studio entry pages.
+
+Chromium reopened a captioned archive, estimated durations for unique words, kept the draft unchanged until Apply, rejected an invalid style and recorded highlight and bold on separate ranges. A repeated-word test verified that ambiguous occurrences were skipped. A fresh offline context at 390 px recovered both styles, moved one emphasis start to frame 12 and left the second shot equal to its original. Comparing the canonical renderer at frame 20 with and without the active highlight changed 2,199 pixels.
+
+The edited archive saved and FFmpeg decoded the re-export to 600 VP8 frames at 720 × 1280 and 30 fps. All 36 recipe checks and 304 Phase 09 checksums passed. Both freezes, the 15 inherited obligations and four known regressions remain visible. The browser script, path list, estimates, archives, video and decode results are in `/workspace/studio-word-style-proof`.
+
+Timing estimates divide the caption display window among words. Verified speech alignment and selecting a single occurrence of a repeated word remain open.

@@ -205,3 +205,5 @@ Pacing Review includes missing content and resource warnings. See [Shot content 
 Storyboard audio has interactive shared-scale role lanes. See [Audio timeline](../create_studio/VERIFICATION.md#audio-timeline) for mouse, keyboard and offline touch-edit verification.
 
 Studio can author captions through a timeline transcript and export plain text or WebVTT. See [Timeline transcript](../create_studio/VERIFICATION.md#timeline-transcript) for the offline edit and export evidence.
+
+Word emphasis supports editing the style and estimating timings from caption duration. See [Word timing and emphasis](../create_studio/VERIFICATION.md#word-timing-and-emphasis) for renderer and offline export verification.
