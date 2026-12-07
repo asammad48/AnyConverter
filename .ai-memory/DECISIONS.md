@@ -2347,3 +2347,5 @@ Character continuity accepts the existing single-record object and an array for 
 Timeline pacing diagnoses authored clip coverage without treating a scheduled clip as proof of audible content. Repetition warnings use the authored framing and direction settings.
 
 The shot card and pacing list share compiler content warnings. Temporary titles and empty structured shots remain editable and exportable for review.
+
+The audio timeline uses role lanes with rows for overlapping clips. Pointer and keyboard gestures update the existing sample-time placement through draft history and cue validation.

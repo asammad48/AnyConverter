@@ -262,3 +262,14 @@ Tested source `7265810a24dce118ed8c99805ff635d0d8f2a462`. Changed paths are the 
 Chromium staged a four-shot draft with a temporary headline, a structured shot with no authored body and an unavailable product visual. The shot cards and Pacing Review showed compiler warnings. Selecting a timed warning focused its headline. Authoring the headline and caption cleared only their warnings. A fresh offline context at 390 px recovered the archive, attached an existing owned visual from the archive to the product shot and cleared the visual warning. The earlier three shots were unchanged. The edited archive saved and FFmpeg independently decoded its re-export to 1,200 VP8 frames at 720 × 1280 and 30 fps.
 
 All 35 recipe checks and 304 Phase 09 checksums passed. Both freezes remain intact and the 15 inherited obligations and four known regressions remain visible. The scripts, exact paths, warning text, archives and decoded export are in `/workspace/studio-content-review-proof`. The warnings use authored fields and resource availability. Production meaning and full five-minute editorial acceptance remain open.
+
+
+## Audio timeline
+
+Tested source `7293c288bb47f14ee4f451ca74a325c76aee25b0`. Changed paths are the storyboard editor, Studio stylesheet and three localized Studio entry pages.
+
+Chromium moved a clip by mouse from 2 to 6 seconds, verified separate rows for overlapping clips, nudged it by one frame with the keyboard, then undid the nudge. A cancelled drag left placement intact. Moving the clip beyond its linked shot was rejected without changing its cue or sample position. In a fresh offline context at 390 px, touch moved the same clip to sample 384000, exactly 8 seconds. The cue ID and other clips were unchanged.
+
+The editable archive saved and FFmpeg decoded the 40-second export to 1,200 portrait VP8 frames at 720 × 1280 and 30 fps plus 48 kHz stereo Opus. Sampled decoded audio contained the moved effect near 8 seconds and retained music near 12 seconds. Sampled unscheduled spans were silent. All 35 recipe checks and 304 Phase 09 checksums passed. Both freezes, the 15 inherited obligations and four known regressions remain intact.
+
+Scripts, exact paths, archives, export and decoded measurements are in `/workspace/studio-audio-lanes-proof`. The timeline uses the existing four-clip project limit. Touch was verified in Chromium emulation. Physical devices, assistive technology, transcript authoring and speech-aligned timing remain open.

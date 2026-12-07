@@ -201,3 +201,5 @@ A storyboard shot can now track up to eight recurring characters. See [Multi-cha
 Pacing review now highlights framing loops, repeated background and caption treatment, and audio scheduling gaps spanning cuts. See [Timeline pacing](../create_studio/VERIFICATION.md#timeline-pacing) for the 40-second decoded fixture.
 
 Pacing Review includes missing content and resource warnings. See [Shot content review](../create_studio/VERIFICATION.md#shot-content-review) for local media repair and export.
+
+Storyboard audio has interactive shared-scale role lanes. See [Audio timeline](../create_studio/VERIFICATION.md#audio-timeline) for mouse, keyboard and offline touch-edit verification.

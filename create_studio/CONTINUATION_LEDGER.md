@@ -35,7 +35,7 @@ The three requested historical evidence archives are still unavailable in the ch
 | 10.3 Direct manipulation and masks | Native canvas, motion editor and shot inspector | Legacy composition blocks now support touch drag and keyboard moves with undo, redo and offline archive recovery. Gallery rectangular and elliptical masks now use the shared renderer and can be undone and edited after archive recovery. Gallery canvas manipulation, adjustable mask geometry and tracked cues remain due. | Major / partial |
 | 10.4 Beginner and AI-assisted import | Quick Create, licensed asset tray and VisualRecipe transfer | Show useful suggestions, editable licensed media and safe localized fallback for invalid JSON, invalid cues and assets. | Major / partial |
 | 10.5 Production authoring evidence | Studio editor, preview and native export | Produce the 30-second Short with two pose changes and cue/camera/caption edits and the 45-second educational workflow. Decode cut-grid frames and cover the locale/device/accessibility matrix. | Major / open |
-| 11.1 Narration, effects and mix | Local audio panel and mixer | Verify explicit consent and local speech-model network behavior, owned voice fallback, deterministic cues, routing, fades, ducking, resampling, peak handling and silence. | Major / partial |
+| 11.1 Narration, effects and mix | Local audio panel and mixer | Aligned role lanes support pointer and keyboard movement and undo, with linked cue validation. Verify explicit consent and local speech-model network behavior, owned voice fallback, deterministic cues, routing, fades, ducking, resampling, peak handling and silence. | Major / partial |
 | 11.2 Multitrack captions and timing | Audio and caption editors | Storyboard clips are grouped by role with timing bars and undoable, frame-stepped placement alongside the sample-accurate seconds editor. Complete multitrack editing, timed words and segments, detailed styling beyond the three appearance presets and real assistive-technology verification. Distinguish estimated timings from verified alignment. | Major / partial |
 | 11.3 Production listening proofs | Parrot Short, suspense Short and Repair Café project | Independently decode 48 kHz output and inspect synchronized captions, restrained dynamics, narration intelligibility and original/owned sound. Obtain independent listening and creative review. | Major / open |
 | 12.1 Rigging and camera/light staging | Gallery GLB controls and canonical render path | License or author a character, use named actions and per-material settings, author camera choreography and recover exact archive state. | Major / partial |
@@ -125,3 +125,8 @@ Requirement 15.1 gained framing, background and caption repetition checks and cr
 ## Shot content review checkpoint
 
 Requirement 15.1 now surfaces content gaps in Pacing Review. See [Shot content review verification](VERIFICATION.md#shot-content-review) for the warnings, selective fixes and offline export.
+
+
+## Audio timeline checkpoint
+
+Requirement 11.1 gained interactive shared-scale role lanes. [Audio timeline verification](VERIFICATION.md#audio-timeline) records input coverage, linked cue behavior, and decoded offline export.
