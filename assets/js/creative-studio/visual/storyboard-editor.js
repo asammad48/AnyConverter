@@ -90,6 +90,7 @@
       header.append(heading,this.button(this.t('Close','Cerrar','Luk'),() => this.dialog.close()));
       this.dialog.addEventListener('close',() => {
         this.stopAudioPreview();
+        this.cancelRecording?.();
         (this.returnFocus ?? this.launcher).focus();
         this.returnFocus = null;
       });
@@ -242,29 +243,108 @@
       this.audioResources = new Map();
       this.logoResources = new Map();
       wav.disabled = true;
-      rights.addEventListener('change',()=>{wav.disabled = !rights.checked;});
-      wav.addEventListener('change',()=>this.perform(async()=>{
-        const file=wav.files[0];
-        if (!file || !rights.checked) return;
-        if (file.size > 5764096 || this.audioResources.size >= 4) {
-          throw new Error('AUDIO_LIMIT · 4 local WAV files, up to 5.5 MiB each');
+      const canRecord = Boolean(navigator.mediaDevices?.getUserMedia && root.MediaRecorder && root.AudioContext);
+      const record = this.button(this.t('Record local narration','Grabar narración local','Optag lokal fortællerstemme'),
+        ()=>this.perform(()=>beginRecording()));
+      const stop = this.button(this.t('Stop and keep recording','Detener y guardar la grabación','Stop og gem optagelsen'),
+        ()=>this.perform(()=>finishRecording(true)));
+      const cancel = this.button(this.t('Discard recording','Descartar grabación','Kassér optagelsen'),()=>finishRecording(false));
+      let recording;
+      let pending;
+      let processing = null;
+      const updateControls = ()=>{
+        wav.disabled = !rights.checked || Boolean(processing);
+        record.disabled = !canRecord || !rights.checked || Boolean(recording || pending || processing);
+        stop.hidden = !recording;
+        cancel.hidden = !recording && !pending;
+      };
+      const release = session => {
+        clearTimeout(session.timeout);
+        session.stream.getTracks().forEach(track=>track.stop());
+      };
+      const finishRecording = async keep=>{
+        pending = null;
+        if (!keep) processing = null;
+        const current = recording;
+        recording = null;
+        if (!current) {
+          updateControls();
+          return;
         }
-        const bytes=new Uint8Array(await file.arrayBuffer());
-        const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
-        const id='sha256:'+Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('');
-        const asset={id,mimeType:'audio/wav',originalFileName:file.name,rights:{userOwned:true,confirmed:true}};
-        api.wavSamples(bytes);
-        this.audioResources.set(id,{asset,bytes});
-        this.refreshAudioEditor();
-        this.status.textContent=this.t('Use this local audio ID in the recipe JSON: ','Usa este ID de audio local en el JSON: ',
-          'Brug dette lokale lyd-id i opskriftens JSON: ')+id;
-        wav.value='';
+        processing = keep ? current : null;
+        updateControls();
+        try {
+          if (current.recorder.state!=='inactive') current.recorder.stop();
+          release(current);
+          if (!keep) return;
+          const audio = await current.result;
+          const bytes = await this.recordingWav(audio);
+          if (processing===current && this.dialog.open && transfer.open && rights.checked) {
+            const id = await this.addLocalAudio(bytes,this.t('Recorded narration.wav','Narración grabada.wav','Optaget fortællerstemme.wav'));
+            if (!this.audioEdit) {
+              this.audioAsset.value = id;
+              this.audioRole.value = 'narration';
+              this.audioRole.dispatchEvent(new Event('change'));
+            }
+          }
+        } finally {
+          release(current);
+          if (processing===current) processing = null;
+          updateControls();
+        }
+      };
+      const beginRecording = async ()=>{
+        if (this.audioResources.size>=4) throw new Error('AUDIO_LIMIT · 4 local WAV files');
+        if (!canRecord || !rights.checked || pending || recording || processing) return;
+        const token = Symbol();
+        pending = token;
+        updateControls();
+        let stream;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({audio:{channelCount:1},video:false});
+          if (pending!==token || !rights.checked || !this.dialog.open || !transfer.open) return;
+          const recorder = new root.MediaRecorder(stream);
+          const parts = [];
+          const result = new Promise((resolve,reject)=>{
+            recorder.addEventListener('dataavailable',event=>{ if (event.data.size) parts.push(event.data); });
+            recorder.addEventListener('stop',()=>resolve(new Blob(parts,{type:recorder.mimeType})),{once:true});
+            recorder.addEventListener('error',event=>reject(event.error),{once:true});
+          });
+          result.catch(()=>{});
+          recorder.start(1000);
+          recording = {stream,recorder,result,timeout:setTimeout(()=>this.perform(()=>finishRecording(true)),60000)};
+          recorder.addEventListener('error',()=>this.perform(()=>finishRecording(true)),{once:true});
+          this.status.textContent = this.t('Recording locally…','Grabando en este dispositivo…','Optager lokalt…');
+        } finally {
+          if (pending===token) pending = null;
+          if (stream && recording?.stream!==stream) stream.getTracks().forEach(track=>track.stop());
+          updateControls();
+        }
+      };
+      this.cancelRecording = ()=>{void finishRecording(false);};
+      updateControls();
+      rights.addEventListener('change',()=>{
+        if (!rights.checked) this.cancelRecording();
+        updateControls();
+      });
+      wav.addEventListener('change',()=>this.perform(async()=>{
+        const file = wav.files[0];
+        wav.value = '';
+        if (!file || !rights.checked) return;
+        if (file.size>5764096) throw new Error('AUDIO_LIMIT · 4 local WAV files, up to 5.5 MiB each');
+        await this.addLocalAudio(new Uint8Array(await file.arrayBuffer()),file.name);
       }));
       transfer.append(this.label(this.t('I own the rights to the selected audio','Tengo los derechos del audio seleccionado',
         'Jeg ejer rettighederne til den valgte lyd'),rights),
-      this.label(this.t('Local 48 kHz PCM WAV','WAV PCM local de 48 kHz','Lokal 48 kHz PCM-WAV'),wav),tools);
-      transfer.append(this.audioEditor());
-      transfer.addEventListener('toggle',()=>{ if (!transfer.open) this.stopAudioPreview(); });
+      this.label(this.t('Local 48 kHz PCM WAV','WAV PCM local de 48 kHz','Lokal 48 kHz PCM-WAV'),wav));
+      if (canRecord) transfer.append(record,stop,cancel);
+      transfer.append(tools,this.audioEditor());
+      transfer.addEventListener('toggle',()=>{
+        if (!transfer.open) {
+          this.stopAudioPreview();
+          this.cancelRecording();
+        }
+      });
       this.blenderCamera = this.options([
         ['static',this.t('Static camera','Cámara fija','Fast kamera')],
         ['push',this.t('Slow camera push','Acercamiento lento','Langsom indkørsel')]
@@ -481,6 +561,50 @@
         `Studio renders the accent as ${palette.accent} to improve contrast.`,
         `Studio muestra el acento como ${palette.accent} para mejorar el contraste.`,
         `Studio viser accentfarven som ${palette.accent} for at øge kontrasten.`));
+    }
+
+    async addLocalAudio(bytes,name) {
+      api.wavSamples(bytes);
+      const digest = new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+      const id = 'sha256:'+Array.from(digest,byte=>byte.toString(16).padStart(2,'0')).join('');
+      if (this.audioResources.size>=4 && !this.audioResources.has(id)) throw new Error('AUDIO_LIMIT · 4 local WAV files');
+      const asset = {id,mimeType:'audio/wav',originalFileName:name,rights:{userOwned:true,confirmed:true}};
+      this.audioResources.set(id,{asset,bytes});
+      this.refreshAudioEditor();
+      this.status.textContent = this.t('Use this local audio ID in the recipe JSON: ','Usa este ID de audio local en el JSON: ',
+        'Brug dette lokale lyd-id i opskriftens JSON: ')+id;
+      return id;
+    }
+
+    async recordingWav(blob) {
+      const context = new root.AudioContext({sampleRate:48000});
+      try {
+        const audio = await context.decodeAudioData(await blob.arrayBuffer());
+        if (audio.sampleRate!==48000) throw new Error('AUDIO_SAMPLE_RATE');
+        const channels = Array.from({length:audio.numberOfChannels},(_,index)=>audio.getChannelData(index));
+        const length = Math.min(audio.length,60*48000);
+        const bytes = new Uint8Array(44+length*2);
+        const view = new DataView(bytes.buffer);
+        for (const [offset,value] of [[0,'RIFF'],[8,'WAVEfmt '],[36,'data']]) {
+          [...value].forEach((letter,index)=>{bytes[offset+index]=letter.charCodeAt(0);});
+        }
+        view.setUint32(4,bytes.length-8,true);
+        view.setUint32(16,16,true);
+        view.setUint16(20,1,true);
+        view.setUint16(22,1,true);
+        view.setUint32(24,48000,true);
+        view.setUint32(28,96000,true);
+        view.setUint16(32,2,true);
+        view.setUint16(34,16,true);
+        view.setUint32(40,length*2,true);
+        for (let index=0;index<length;index++) {
+          const sample = channels.reduce((sum,channel)=>sum+channel[index],0)/channels.length;
+          view.setInt16(44+index*2,Math.round(Math.min(1,Math.max(-1,sample))*32767),true);
+        }
+        return bytes;
+      } finally {
+        await context.close();
+      }
     }
 
     async brandStorage(mode,operation) {
@@ -715,6 +839,7 @@
         fields[key] = input;
         panel.append(this.label(label,input));
       }
+      this.audioRole = role;
       const syncDucking = () => {
         fields.ducking.disabled = role.value!=='music';
         fields.ducking.closest('label').hidden = fields.ducking.disabled;
