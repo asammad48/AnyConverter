@@ -169,3 +169,7 @@ The native composition editor records a drag as one undoable change and rolls ba
 ## Phases 01–17 publication handoff
 
 Resume from the verified remote HEAD of `feat/phase-10` using [the current continuation handoff](../create_studio/HANDOFF_PHASES_01_17.md). The tested implementation is `823d48b8031380055a6db2d5218f61772d882b17`, with a 54/58 regression result and 304 verified Phase 09 artifacts. The owner authorized publication of this checkpoint. Future remote actions require separate authorization.
+
+## Studio split motion and gallery actions
+
+Source revision `fe36b6811375e7fb850d17ea76f7193199f4307b` adds continuous unlinked storyboard splits, caption presets, named gallery GLB actions, sampled format warnings, and story beat and continuity annotations. The [verification ledger](../create_studio/VERIFICATION.md#split-motion-and-gallery-actions) records browser, archive and decoded media evidence and open requirements.

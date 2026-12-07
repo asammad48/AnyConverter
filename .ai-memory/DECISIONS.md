@@ -2313,3 +2313,7 @@ Blender plans use version 4 only for a nonzero prop pitch. Older plans retain th
 ## 2026-12-07 — Storyboard timing and Blender plan review
 
 Ripple duration edits preserve clip IDs and sample offsets. A cue tied to a downstream shot moves with that shot. A clip crossing a removed interval needs an explicit source edit. The existing compiler validates captions, transitions, timed actions and cue bounds before history changes. Gallery masks apply in the existing media presenter. Blender review remains editor state and approval exports the reviewed declarative plan in the existing interchange format.
+
+## 2026-12-07 — Studio motion ranges and asset actions
+
+Unlinked storyboard cuts retain the source motion duration and an offset for each segment. Caption visibility stays on the segment-local timeline. Named gallery actions are stored by index within the hash-verified model asset. Duplicating or splitting a draft preserves continuity notes. A split keeps the narrative beat on the original anchor.
