@@ -242,3 +242,14 @@ Chromium opened a prior single-character archive and added a second recurring ch
 All 34 recipe checks and 304 Phase 09 checksums passed. Both freezes are intact and the 15 inherited obligations and four known regressions remain visible. The script, warnings, archives, video and exact changed paths are in `/workspace/studio-multi-character-proof`.
 
 The editor supports up to eight named records per shot. Matching uses authored names, state and asset links. The full five-minute editorial review and independent device and owner acceptance remain open.
+
+
+## Timeline pacing
+
+Tested source `814e0e308a0144c1cb986b4db0626b099e17b7fe`. The changed paths are the Studio storyboard editor and the English, Spanish and Danish Studio entry pages.
+
+Chromium authored and staged four shots with alternating framing, a repeated background and adjacent caption segments. Two scheduled clips and one muted clip verified unscheduled spans at 3–12 seconds, crossing a cut, and 13–40 seconds. Selecting the warning navigated to the fourth shot. A fresh offline context opened the editable archive at 390 px. Changing only the final shot's framing cleared the framing warning and retained the background warning, earlier shots and audio.
+
+FFmpeg decoded the offline re-export to 1,200 VP8 frames at 720 × 1280 and 30 fps plus 48 kHz stereo Opus. Decoded mono RMS was 3108.78 and 3111.36 for the original tone fixtures and zero in both sampled gaps. All 34 recipe checks and 304 Phase 09 checksums passed. Both freezes remain intact and the 15 inherited obligations and four known regressions remain visible.
+
+The scripts, warning text, editable archives, decoded measurements and video are in `/workspace/studio-pacing-proof`. The audio diagnostic reads clip placement and volume settings. The fixture verifies the measured result separately. Empty-content heuristics, production audio and full five-minute editorial review remain open.

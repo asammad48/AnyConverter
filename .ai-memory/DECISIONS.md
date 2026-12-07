@@ -2343,3 +2343,5 @@ Video focus suggestions use a local match to the user-selected initial area. Stu
 Character continuity compares manually recorded fields and selected shot media to the last recorded value for the same name. An intentional change advances the record without a conflict warning. Reversal and payoff warnings are chapter-local and advisory.
 
 Character continuity accepts the existing single-record object and an array for multi-character shots. Names are unique per shot after case and whitespace normalization. Edits and removals use normal draft undo.
+
+Timeline pacing diagnoses authored clip coverage without treating a scheduled clip as proof of audible content. Repetition warnings use the authored framing and direction settings.
