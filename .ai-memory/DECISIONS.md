@@ -2353,3 +2353,5 @@ The audio timeline uses role lanes with rows for overlapping clips. Pointer and 
 Timeline transcripts compile into the existing shot-local caption segments. Cues crossing a cut are divided at the boundary. An in-progress edit must be reloaded if the underlying timeline or captions change.
 
 Timed caption emphasis accepts underline, bold and highlight for each phrase. Duration-based estimates populate the editor for review and require explicit application. Legacy emphasis continues to underline.
+
+Explicit caption emphasis uses a one-based occurrence of the exact text. The canonical renderer carries that span across line breaks. Older unique-phrase emphasis keeps its original behavior.

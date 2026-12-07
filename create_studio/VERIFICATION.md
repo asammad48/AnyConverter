@@ -295,3 +295,12 @@ Chromium reopened a captioned archive, estimated durations for unique words, kep
 The edited archive saved and FFmpeg decoded the re-export to 600 VP8 frames at 720 × 1280 and 30 fps. All 36 recipe checks and 304 Phase 09 checksums passed. Both freezes, the 15 inherited obligations and four known regressions remain visible. The browser script, path list, estimates, archives, video and decode results are in `/workspace/studio-word-style-proof`.
 
 Timing estimates divide the caption display window among words. Verified speech alignment and selecting a single occurrence of a repeated word remain open.
+
+
+## Repeated caption emphasis
+
+Tested source `6f9fcfcf9b9c68e12c52d18ac6cd566ad9bea63a`. The exact changed paths are in the proof directory. They cover storyboard authoring, VisualRecipe validation and schema, canonical composition and text layout, the localized entry pages and recipe tests.
+
+Chromium estimated separate timings for both occurrences of a repeated word, rejected an out-of-range occurrence and emphasized only the second instance on the next portrait line. The layout test also verified that the selected phrase retained its style through multiple line breaks, including a wrap within a word. A fresh offline context at 390 px recovered the occurrence and changed its start by keyboard, then saved the edit and re-exported. FFmpeg independently decoded 600 VP8 frames at 720 × 1280 and 30 fps.
+
+The Chromium typography regression passed, including motion, font fallback, archive recovery and export. Firefox and WebKit executables were unavailable in the test environment. All 37 recipe checks and 304 Phase 09 checksums passed. Both freezes are intact and the 15 inherited obligations and four known regressions remain visible. The scripts, layout evidence, archives and video are in `/workspace/studio-word-occurrence-proof`. Verified speech alignment and representative device and assistive-technology acceptance remain open.

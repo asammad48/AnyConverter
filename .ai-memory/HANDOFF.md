@@ -207,3 +207,5 @@ Storyboard audio has interactive shared-scale role lanes. See [Audio timeline](.
 Studio can author captions through a timeline transcript and export plain text or WebVTT. See [Timeline transcript](../create_studio/VERIFICATION.md#timeline-transcript) for the offline edit and export evidence.
 
 Word emphasis supports editing the style and estimating timings from caption duration. See [Word timing and emphasis](../create_studio/VERIFICATION.md#word-timing-and-emphasis) for renderer and offline export verification.
+
+Caption emphasis can distinguish repeated words and phrases. See [Repeated caption emphasis](../create_studio/VERIFICATION.md#repeated-caption-emphasis) for proof of line wrapping and the offline edit.
