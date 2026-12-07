@@ -1585,7 +1585,7 @@
         const originalDuration = left.durationFrames;
         const right = structuredClone(left);
         delete right.payload.storyBeat;
-        if (right.payload.characterContinuity) delete right.payload.characterContinuity.intentional;
+        for (const record of api.continuityRecords(right.payload.characterContinuity)) delete record.intentional;
         right.id = 'shot-'+crypto.randomUUID().replaceAll('-','').slice(0,31);
         right.durationFrames = originalDuration-frame;
         left.durationFrames = frame;
@@ -2036,7 +2036,9 @@
           'Revisa el desenlace antes de una preparación marcada en este capítulo.',
           'Gennemgå afslutningen før en markeret optakt i dette kapitel.'));
         if (continuityNote) pacingNotes.push(continuityNote);
-        pacingNotes.push(...this.characterContinuityNotes(shot,characterStates));
+        for (const record of api.continuityRecords(shot.payload.characterContinuity)) {
+          pacingNotes.push(...this.characterContinuityNotes(shot,record,characterStates));
+        }
         if (chapterTitle && chapterTitleCounts.get(chapterTitleKey(chapterTitle))>1) {
           pacingNotes.push(this.t('Another chapter uses this title.',
             'Otro capítulo usa este título.','Et andet kapitel bruger denne titel.'));
@@ -2115,11 +2117,9 @@
       };
     }
 
-    characterContinuityNotes(shot,states) {
-      const authored = shot.payload.characterContinuity;
-      if (!authored) return [];
-      const {character,sceneSecond,assetSlot,intentional,...next} = authored;
-      const normalized = text=>text.trim().normalize('NFC').replace(/\s+/g,' ').toLocaleLowerCase(this.locale);
+    characterContinuityNotes(shot,record,states) {
+      const {character,sceneSecond,assetSlot,intentional,...next} = record;
+      const normalized = api.continuityKey;
       const key = normalized(character);
       const previous = states.get(key) ?? {};
       const asset = assetSlot && shot.assetRefs[assetSlot];
@@ -2149,26 +2149,59 @@
       details.append(heading);
       const labels = this.characterLabels();
       const fields = {};
-      const saved = shot.payload.characterContinuity ?? {};
+      const records = api.continuityRecords(shot.payload.characterContinuity);
+      const options = records.map(({character},index)=>[String(index),character]);
+      if (options.length<api.maxContinuityCharacters) options.push(['new',this.t('Add character','Añadir personaje','Tilføj figur')]);
+      const selection = this.options(options);
+      selection.dataset.characterRecord = '';
+      details.append(this.label(this.t('Character to edit','Personaje para editar','Figur til redigering'),selection));
       for (const [field,maxLength] of Object.entries(api.continuityFields)) {
         const input = make('input',null,'cs-input');
-        Object.assign(input,{maxLength,value:saved[field] ?? ''});
+        input.maxLength = maxLength;
         details.append(this.label(labels[field],input));
         fields[field] = input;
       }
       const unmarked = this.t('Unmarked','Sin marcar','Ikke markeret');
       const look = this.options([['',unmarked],
         ['left',this.t('Left','Izquierda','Venstre')],['right',this.t('Right','Derecha','Højre')],
-        ['forward',this.t('Forward','Al frente','Fremad')]],saved.look ?? '');
+        ['forward',this.t('Forward','Al frente','Fremad')]]);
       const sceneSecond = make('input',null,'cs-input');
-      Object.assign(sceneSecond,{type:'number',min:'0',max:'86400',step:'1',value:saved.sceneSecond ?? ''});
+      Object.assign(sceneSecond,{type:'number',min:'0',max:'86400',step:'1'});
       const slots = registry.get(shot.componentId).assetSlots;
       const media = this.resources();
-      const assetSlot = this.options([['',unmarked],...slots.map(({id})=>[id,media.get(shot.assetRefs[id])?.originalFileName ?? id])],
-        saved.assetSlot ?? '');
+      const assetSlot = this.options([['',unmarked],...slots.map(({id})=>[id,media.get(shot.assetRefs[id])?.originalFileName ?? id])]);
       const intentional = make('input');
       intentional.type = 'checkbox';
-      intentional.checked = Boolean(saved.intentional);
+      const updateRecords = (nextRecords,selected)=>{
+        this.edit(shot.id,next=>{
+          if (nextRecords.length) next.payload.characterContinuity = nextRecords.length===1 ? nextRecords[0] : nextRecords;
+          else delete next.payload.characterContinuity;
+        });
+        const updated = this.grid.querySelector(`[data-restore-focus="${shot.id}-character-continuity"]`);
+        if (!updated) return;
+        updated.parentElement.open = true;
+        const nextSelection = updated.parentElement.querySelector('[data-character-record]');
+        if (nextSelection.options[selected]) {
+          nextSelection.selectedIndex = selected;
+          nextSelection.dispatchEvent(new Event('change'));
+        }
+        nextSelection.focus();
+      };
+      const remove = this.button(this.t('Remove character','Quitar personaje','Fjern figur'),()=>this.perform(()=>{
+        const index = Number(selection.value);
+        if (Number.isInteger(index)) updateRecords(records.filter((_,i)=>i!==index),Math.max(0,index-1));
+      }));
+      const showRecord = ()=>{
+        const saved = records[Number(selection.value)] ?? {};
+        for (const [field,input] of Object.entries(fields)) input.value = saved[field] ?? '';
+        look.value = saved.look ?? '';
+        assetSlot.value = saved.assetSlot ?? '';
+        sceneSecond.value = saved.sceneSecond ?? '';
+        intentional.checked = Boolean(saved.intentional);
+        remove.hidden = selection.value==='new';
+      };
+      selection.addEventListener('change',showRecord);
+      showRecord();
       details.append(this.label(labels.look,look),this.label(labels.sceneSecond,sceneSecond));
       if (slots.length) details.append(this.label(labels.asset,assetSlot));
       details.append(this.label(this.t('Changes are intentional','Los cambios son intencionales','Ændringerne er tilsigtede'),intentional),
@@ -2176,27 +2209,19 @@
           if (!sceneSecond.reportValidity()) return;
           const record = Object.fromEntries(Object.entries(fields).map(([key,input])=>[key,registry.clean(input.value.trim(),api.continuityFields[key])])
             .filter(([,value])=>value));
-          if (!record.character && (Object.keys(record).length || look.value || assetSlot.value || sceneSecond.value || intentional.checked)) {
+          if (!record.character) {
             fields.character.focus();
             throw new Error(this.t('Enter a character name.','Introduce el nombre del personaje.','Indtast figurens navn.'));
           }
-          this.edit(shot.id,next=>{
-            if (!record.character) {
-              delete next.payload.characterContinuity;
-              return;
-            }
-            if (look.value) record.look = look.value;
-            if (assetSlot.value) record.assetSlot = assetSlot.value;
-            if (sceneSecond.value) record.sceneSecond = sceneSecond.valueAsNumber;
-            if (intentional.checked) record.intentional = true;
-            next.payload.characterContinuity = record;
-          });
-          const updated = this.grid.querySelector(`[data-restore-focus="${shot.id}-character-continuity"]`);
-          if (updated) {
-            updated.parentElement.open = true;
-            updated.focus();
-          }
-        })));
+          if (look.value) record.look = look.value;
+          if (assetSlot.value) record.assetSlot = assetSlot.value;
+          if (sceneSecond.value) record.sceneSecond = sceneSecond.valueAsNumber;
+          if (intentional.checked) record.intentional = true;
+          const nextRecords = [...records];
+          const index = selection.value==='new' ? records.length : Number(selection.value);
+          nextRecords[index] = record;
+          updateRecords(nextRecords,index);
+        })),remove);
       return details;
     }
 

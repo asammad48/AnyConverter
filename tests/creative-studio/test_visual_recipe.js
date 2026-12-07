@@ -313,3 +313,17 @@ test('character continuity and expanded beats round-trip through native shots',(
     assert.throws(()=>api.validate(value),error=>error.code==='INVALID_CHARACTER_CONTINUITY');
   }
 });
+
+test('multiple character records preserve legacy shots and reject duplicate normalized names',()=>{
+  const value = recipe();
+  const single = {character:'Ada',role:'Guide'};
+  const multiple = [{character:'Ada',look:'left'}, {character:'Bo',prop:'Closed box'}];
+  value.shots[0].payload.characterContinuity = single;
+  value.shots[1].payload.characterContinuity = multiple;
+  const project = api.compile(api.parse(JSON.stringify(value))).project;
+  assert.deepEqual(api.fromProject(project),value);
+  for (const bad of [[],[{...single},{character:'  aDA '}],Array.from({length:9},(_,i)=>({character:'Person '+i}))]) {
+    value.shots[1].payload.characterContinuity = bad;
+    assert.throws(()=>api.validate(value),error=>error.code==='INVALID_CHARACTER_CONTINUITY');
+  }
+});

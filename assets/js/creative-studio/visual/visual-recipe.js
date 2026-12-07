@@ -123,6 +123,10 @@
   const storyBeats = Object.freeze(['hook','setup','tension','escalation','development','reversal','payoff','recap']);
   const lookDirections = Object.freeze(['left','right','forward']);
 
+  const maxContinuityCharacters = 8;
+  const continuityRecords = value => Array.isArray(value) ? value : value ? [value] : [];
+  const continuityKey = value => value.trim().normalize('NFC').replace(/\s+/g,' ').toLowerCase();
+
   function validateContinuity(value,path,id,slots) {
     shape(value,[...Object.keys(continuityFields),'look','sceneSecond','assetSlot','intentional'],['character'],path,id);
     for (const [field,max] of Object.entries(continuityFields)) {
@@ -209,7 +213,20 @@
         fail('INVALID_CONTINUITY_NOTE',path+'.payload.continuityNote','plain text up to 160 characters',id);
       }
       if (payload.characterContinuity !== undefined) {
-        validateContinuity(payload.characterContinuity,path+'.payload.characterContinuity',id,entry.assetSlots.map(slot=>slot.id));
+        const statePath = path+'.payload.characterContinuity';
+        const records = continuityRecords(payload.characterContinuity);
+        if (!records.length || records.length>maxContinuityCharacters) {
+          fail('INVALID_CHARACTER_CONTINUITY',statePath,'one to eight character records',id);
+        }
+        const names = new Set();
+        const slots = entry.assetSlots.map(slot=>slot.id);
+        records.forEach((record,i)=>{
+          const recordPath = Array.isArray(payload.characterContinuity) ? statePath+'.'+i : statePath;
+          validateContinuity(record,recordPath,id,slots);
+          const key = continuityKey(record.character);
+          if (names.has(key)) fail('INVALID_CHARACTER_CONTINUITY',recordPath+'.character','unique character name per shot',id);
+          names.add(key);
+        });
       }
       if (payload.captionSegments !== undefined) {
         const segmentPath = path+'.payload.captionSegments';
@@ -469,7 +486,9 @@
     if (existing?.continuityNote) payload.continuityNote = existing.continuityNote;
     if (existing?.characterContinuity) {
       payload.characterContinuity = copy(existing.characterContinuity);
-      if (!entry.assetSlots.some(slot=>slot.id===payload.characterContinuity.assetSlot)) delete payload.characterContinuity.assetSlot;
+      for (const record of continuityRecords(payload.characterContinuity)) {
+        if (!entry.assetSlots.some(slot=>slot.id===record.assetSlot)) delete record.assetSlot;
+      }
     }
     if (existing?.variants) {
       payload.variants = copy(existing.variants);
@@ -758,6 +777,6 @@
     return validate(recipe);
   }
 
-  root.StudioVisualRecipe = { continuityFields,sizes,fullSizes,capability,limits,intents:Object.keys(plans),parse,validate,generate,explain,compile,restoreAudio,wavSamples:bytes=>readWav(bytes).samples,wavPeaks,regenerate,changeComponent,fromProject,brandPalette };
+  root.StudioVisualRecipe = { continuityFields,continuityRecords,continuityKey,maxContinuityCharacters,sizes,fullSizes,capability,limits,intents:Object.keys(plans),parse,validate,generate,explain,compile,restoreAudio,wavSamples:bytes=>readWav(bytes).samples,wavPeaks,regenerate,changeComponent,fromProject,brandPalette };
   if (typeof module !== 'undefined') module.exports = root.StudioVisualRecipe;
 })(typeof window === 'undefined' ? globalThis : window);
