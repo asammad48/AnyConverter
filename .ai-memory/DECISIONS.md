@@ -2337,3 +2337,5 @@ Version 7 uses the verified asset's named actions with shot-scoped NLA strip tim
 Gemini drafts only the four existing brief fields after a user sends a single request. Studio keeps format and duration selection, verification, generation and staging in the local planner. Credentials are request-header only and are cleared from the field when sent or dismissed.
 
 Storyboard guide review uses the current CSS overlay bounds and sampled renderer text metrics. The sample set includes caption and emphasis windows. Review results are editor-session feedback.
+
+Video focus suggestions use a local match to the user-selected initial area. Studio writes nothing to the draft until the points are applied, then persists them through the existing format-specific focal track.

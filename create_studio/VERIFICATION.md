@@ -209,3 +209,14 @@ Chromium checked a two-shot portrait draft across all three formats using a cust
 The 32 recipe checks and all 304 Phase 09 checksums passed. Both freeze trees are intact. The four known regressions and 15 inherited obligations remain visible. The script, exact changed paths, geometry, timestamped warnings, archive and export are in `/workspace/studio-guide-review-proof`.
 
 Review samples isolated shot frames and authored caption and emphasis windows. Platform guide positions are approximate. Dense-diagram and difficult-media review, automatic subject tracking, broader device validation and independent acceptance remain open.
+
+
+## Video subject tracking
+
+Tested source `79156f726d0f11ac6d8f89233272c21374b94497`. Changed paths include the Studio storyboard editor, the local subject focus script and the English, Spanish and Danish Studio entry pages. The proof directory lists exact paths.
+
+Chromium staged an original moving-subject clip and a textureless control. Starting at a user-set focus near 30% of frame width, Studio proposed 12 source-frame points ending near 73%. The draft changed only after applying the suggestion. The textureless clip kept the manual focus path available. A fresh offline context at 390 px recovered the editable archive, edited the last point by keyboard, saved the archive again and re-exported. FFmpeg independently decoded 600 VP8 frames at 720 × 1280 and 30 fps. Four sampled frames placed the independently detected subject between 44.45% and 49.97% of the decoded frame width.
+
+The 32 recipe checks and all 304 Phase 09 checksums passed. Both freezes are intact and the four known regressions and 15 inherited obligations remain visible. Fixtures, scripts, generated points, editable archives, decoded measurements and media are in `/workspace/studio-subject-focus-proof`.
+
+Tracking uses local visual matching on one video and needs an initial focus on a textured region. Occlusions, rapid movement, ambiguous textures, complex production footage and independent device acceptance require further testing.

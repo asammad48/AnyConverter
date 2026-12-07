@@ -44,7 +44,7 @@ The three requested historical evidence archives are still unavailable in the ch
 | 13.2 Brand transfer and content fit | Brand colors, local assets and portable kits | Keep the contrast readout tied to renderer colors. Verify long copy across light/dark palettes and three locales. Manage reusable local kits, replace media and preserve credit/rights records offline. | Major / partial |
 | 13.3 Representative creative review | Three independently reviewed templates | Compare intentional style, art direction and editable content after applying the same kit. Score actual exported templates. | Major / independent gate |
 | 14.1 Editor guide configuration | Format Comparison and platform guides | Configure obstruction margins in preview and preserve render pixels. Sample subtitle and watermark collisions across all shots and formats. Verify platform heuristics and difficult media under independent device and accessibility review. | Major / partial |
-| 14.2 Aspect-specific subject and copy fidelity | VisualRecipe overrides and canonical composition | Recompose actual difficult subjects, dense diagrams and caption/CTA text in required aspects. Preserve overrides through archive recovery and produce randomized parity samples. | Major / partial |
+| 14.2 Aspect-specific subject and copy fidelity | VisualRecipe overrides and canonical composition | Local video tracking suggests format-scoped focus keyframes. Verify difficult subjects, dense diagrams and caption and CTA text in the required aspects. Preserve overrides through archive recovery and produce randomized parity samples. | Major / partial |
 | 15.1 Continuity and shot pacing | Chapter controls and Pacing Review | Keep timing and caption/narration diagnostics advisory. Chapter titles, optional story beats and continuity notes now participate in the pacing review. Complete recurring subject state and the remaining timing warnings. Verify a selective chapter edit. | Major / partial |
 | 15.2 Sustained export and real episode | Canonical renderer and long-form export queue | Export an authored five-minute, five-chapter episode with at least 24 varied shots. Verify 9,000 frames, chapter-cut parity, recovery, cancellation and representative device performance. Obtain a full-speed editorial watch-through. | Major / partial |
 | 16.1 Release proof library and regression | Real Studio authoring/export paths and repository test runners | Produce all promised artifacts, keep the four missing-input failures visible, use original snapshots and tolerances, decode outputs and audit provenance and privacy. Close critical and major defects. | Release blocker |
@@ -100,3 +100,8 @@ Requirement 17.1 now supports a single explicitly initiated Gemini brief request
 ## Storyboard guide review checkpoint
 
 Requirement 14.1 now reports sampled collisions across the storyboard. [Guide review verification](VERIFICATION.md#storyboard-guide-review) records the exact source and browser-to-export proof.
+
+
+## Local video subject tracking checkpoint
+
+Requirement 14.2 gained locally suggested editable focus paths. See [Video subject tracking verification](VERIFICATION.md#video-subject-tracking) for the source, offline workflow and fixture limits.
