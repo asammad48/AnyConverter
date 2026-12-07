@@ -165,7 +165,10 @@
           const captionLocal = isCaption && !type;
           const textFrame = captionLocal ? localFrame : frame;
           const cue = { ...root.StudioKineticType.cue(type, track, captionLocal ? shot.durationFrames : duration, 310), content: node.value, singleLine: node.id === 'value', preserveWords: aspect === '9:16' && node.id === 'title' };
-          const authoredWindow = isCaption && !type ? shot.customData.captionWindow : null;
+          const segments = captionLocal ? shot.customData.captionSegments : null;
+          const segment = segments?.find(item=>localFrame>=item.startFrame && localFrame<item.endFrame);
+          if (segments) cue.content = segment?.text ?? '';
+          const authoredWindow = captionLocal ? segment ?? shot.customData.captionWindow : null;
           if (Number.isInteger(authoredWindow?.startFrame) && Number.isInteger(authoredWindow?.endFrame)) {
             cue.startFrame = Math.max(0,Math.min(shot.durationFrames-1,authoredWindow.startFrame));
             cue.endFrame = Math.max(cue.startFrame+1,Math.min(shot.durationFrames,authoredWindow.endFrame));
@@ -177,7 +180,7 @@
           if (!type && !isCaption) cue.family = shot.customData.brandFont ?? direction?.family ?? cue.family;
           if (options.reducedMotionPreview) cue.effect = 'none';
           const box = { x: x + 6 * unit, y, width: w - 12 * unit, height: h };
-          const on = textFrame >= cue.startFrame && textFrame < cue.endFrame && node.value.trim();
+          const on = textFrame >= cue.startFrame && textFrame < cue.endFrame && cue.content.trim();
           const dark = lightDirection ? palette.surface : '#0d1918';
           if (isCaption && on && cue.contrast === 'panel') {
             if (cue.backdrop === 'pattern') root.StudioLayoutComposition.drawCaptionPattern(ctx, bounds, lightDirection ? [dark, palette.shade, palette.background] : [dark, '#172c29', '#203b37'], unit);
@@ -189,7 +192,7 @@
             }
           }
           const geometry = root.StudioTextLayout.layout(ctx, cue, box, typeScale, node.align);
-          if (node.value.trim()) {
+          if (cue.content.trim()) {
             resolved.textMetrics.push({
               id: node.id, size: geometry.size, truncated: geometry.truncated, active: Boolean(on),
               rows: geometry.rows.map(row => ({
@@ -200,7 +203,7 @@
             if (geometry.truncated) resolved.warnings.push({ type: 'text', roles: [node.id] });
           }
           if (isCaption) {
-            const timing = root.StudioLayoutComposition.captionTiming(node.value, cue.endFrame - cue.startFrame, options.fps || 30, options.locale || 'en');
+            const timing = root.StudioLayoutComposition.captionTiming(cue.content, cue.endFrame - cue.startFrame, options.fps || 30, options.locale || 'en');
             if (timing.available < timing.recommended) resolved.warnings.push({ type: 'timing', roles: [node.id], ...timing });
           }
           root.StudioTextLayout.draw(ctx, cue, box, typeScale, node.align, textFrame,

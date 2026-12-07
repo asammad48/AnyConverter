@@ -250,6 +250,40 @@ async function run() {
     assert.deepEqual((await draft()).audio.clips,[{...trimmed.audio.clips[0],startSample:435200}]);
     await buttons('Undo shot edit').click();
     assert.deepEqual(await draft(),trimmed);
+    await second.getByText('Timed caption segments',{exact:true}).click();
+    const segments = second.getByRole('textbox',{name:'Caption segments by frame'});
+    await segments.fill('0-45 | Listen for the tone.\n45-100 | Now the title is visible.');
+    await second.getByRole('button',{name:'Apply caption segments'}).click();
+    const beforeSplit = await draft();
+    await second.getByText('Split shot',{exact:true}).click();
+    await second.getByLabel('Cut after this many frames').fill('60');
+    await second.getByRole('button',{name:'Create cut',exact:true}).click();
+    const authored = await draft();
+    assert.equal(authored.durationFrames,trimmed.durationFrames);
+    assert.deepEqual(authored.audio,trimmed.audio);
+    assert.deepEqual(authored.shots.slice(1).map(shot=>shot.payload.beatClipId),
+      Array(2).fill(trimmed.shots[1].payload.beatClipId));
+    assert.deepEqual(authored.shots[2].payload.captionSegments,[
+      {startFrame:0,endFrame:40,text:'Now the title is visible.'}
+    ]);
+    const beforeAfter = await page.evaluate(([before,after])=>{
+      const resources = app.storyboardEditor.resources();
+      const canvas = document.createElement('canvas');
+      canvas.width = 640;
+      canvas.height = 360;
+      return [before,after].map(recipe=>{
+        const {project} = StudioVisualRecipe.compile(recipe,resources);
+        return [269,270,271,284,299,300,339,340].map(frame=>{
+          CreativeDirector.renderFrame(canvas.getContext('2d'),project,frame,project.totalFrames,640,360);
+          return canvas.toDataURL();
+        });
+      });
+    },[beforeSplit,authored]);
+    assert.deepEqual(beforeAfter[0],beforeAfter[1]);
+    const [vtt] = await Promise.all([page.waitForEvent('download'),buttons('Download captions (.vtt)').click()]);
+    await vtt.saveAs(path.join(output,'linked-split.vtt'));
+    assert.match(await fs.readFile(path.join(output,'linked-split.vtt'),'utf8'),
+      /00:00:10\.000 --> 00:00:11\.333\nNow the title is visible/);
     await buttons('Replace timeline with storyboard').click();
     await dialog.waitFor({state:'hidden'});
     const archive = path.join(output,'trimmed.acstudio');
@@ -267,7 +301,7 @@ async function run() {
     await recovered.setOffline(true);
     await reopened.locator('#cs-file-input').setInputFiles(archive);
     await reopened.waitForFunction(()=>window.app?.lastOpenedUnpack && app.project.audioClips?.length===1);
-    assert.deepEqual(await reopened.evaluate(()=>StudioVisualRecipe.fromProject(app.project)),trimmed);
+    assert.deepEqual(await reopened.evaluate(()=>StudioVisualRecipe.fromProject(app.project)),authored);
     await reopened.locator('#cs-storyboard-open').click();
     const reopenedDialog = reopened.locator('#cs-storyboard');
     const edit = reopenedDialog.locator('.cs-storyboard-shot').first();
@@ -279,7 +313,7 @@ async function run() {
     const changed = await reopened.evaluate(()=>StudioVisualRecipe.fromProject(app.project));
     assert.equal(changed.durationFrames,570);
     assert.equal(changed.shots[0].durationFrames,270);
-    assert.deepEqual(changed.shots[1],trimmed.shots[1]);
+    assert.deepEqual(changed.shots.slice(1),authored.shots.slice(1));
     assert.deepEqual(changed.audio.clips,[{...trimmed.audio.clips[0],startSample:480240}]);
     await save(reopened,'#cs-btn-save-project',path.join(output,'extended-offline.acstudio'));
     await captureBoundary(reopened,output,'extended-offline',269);

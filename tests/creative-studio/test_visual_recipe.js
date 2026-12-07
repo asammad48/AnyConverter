@@ -266,3 +266,15 @@ test('motion windows and caption appearance survive native recipe round trips',(
   shot.payload.captionStyle = 'arbitrary';
   assert.throws(()=>api.compile(original),{code:'INVALID_CAPTION_STYLE'});
 });
+
+test('caption segments survive the native round trip and reject overlaps',()=>{
+  const input = recipe();
+  input.shots[0].payload.captionSegments = [
+    {startFrame:1,endFrame:10,text:'First cue'},
+    {startFrame:10,endFrame:20,text:'Second cue'}
+  ];
+  const {project} = api.compile(input);
+  assert.deepEqual(api.fromProject(project).shots[0].payload.captionSegments,input.shots[0].payload.captionSegments);
+  input.shots[0].payload.captionSegments[1].startFrame = 9;
+  assert.throws(()=>api.compile(input),{code:'INVALID_CAPTION_SEGMENTS'});
+});

@@ -362,7 +362,7 @@ async function testBrandTransfer(browser, page) {
   await page.locator('#cs-storyboard-open').click();
   const source = page.locator('#cs-storyboard');
   const brandPanel = source.locator('details').filter({has:page.getByText('Brand colours',{exact:true})});
-  if (await brandPanel.getAttribute('open')===null) await brandPanel.locator('summary').click();
+  if (await brandPanel.getAttribute('open')===null) await brandPanel.locator(':scope > summary').click();
   const contrast = brandPanel.getByRole('status',{name:'Brand contrast'});
   for (const shade of ['#111111','#eeeeee']) {
     await brandPanel.getByLabel('Background colour').fill(shade);
@@ -410,7 +410,7 @@ async function testBrandTransfer(browser, page) {
     const dialog = target.locator('#cs-storyboard');
     await dialog.getByRole('button',{name:'Add shot',exact:true}).click();
     const panel = dialog.locator('details').filter({has:target.getByText('Brand colours',{exact:true})});
-    await panel.locator('summary').click();
+    await panel.locator(':scope > summary').click();
     await panel.getByLabel('Import brand kit or project').setInputFiles({
       name:'brand-source.acstudio',mimeType:'application/zip',buffer:await fs.readFile(await download.path())
     });
@@ -430,6 +430,28 @@ async function testBrandTransfer(browser, page) {
     }));
     assert.deepEqual(reopened,{brand:expected,shots:1,logoEmbedded:true});
     if (output) await save(target,target.locator('#cs-btn-save-project'),'transferred-brand.acstudio');
+    await target.locator('#cs-storyboard-open').click();
+    await panel.getByText('Local brand library',{exact:true}).click();
+    const saved = panel.getByRole('combobox',{name:'Saved brand kits'});
+    await panel.getByRole('textbox',{name:'Kit name'}).fill('Offline fixture');
+    await panel.getByRole('button',{name:'Save or replace local kit'}).click();
+    await saved.getByRole('option',{name:'Offline fixture'}).waitFor({state:'attached'});
+    await context.setOffline(false);
+    const libraryPage = await context.newPage();
+    await libraryPage.goto(origin+'/creative-studio/');
+    await libraryPage.locator('#cs-storyboard-open').waitFor();
+    await context.setOffline(true);
+    await libraryPage.locator('#cs-storyboard-open').click();
+    await libraryPage.getByRole('button',{name:'Add shot',exact:true}).click();
+    await libraryPage.getByText('Brand colours',{exact:true}).click();
+    await libraryPage.getByText('Local brand library',{exact:true}).click();
+    const library = libraryPage.getByRole('combobox',{name:'Saved brand kits'});
+    await library.selectOption({label:'Offline fixture'});
+    await libraryPage.getByRole('button',{name:'Apply saved kit'}).click();
+    await libraryPage.waitForFunction(brand=>app.storyboardEditor.recipe.brand?.logoAssetId===brand.logoAssetId,expected);
+    await libraryPage.getByRole('button',{name:'Remove saved kit'}).click();
+    await library.getByRole('option',{name:'Offline fixture'}).waitFor({state:'detached'});
+
   } finally {
     await context.close();
   }

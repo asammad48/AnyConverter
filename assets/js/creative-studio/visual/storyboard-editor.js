@@ -414,6 +414,49 @@
           if (brand) this.stage(original);
         }))
       );
+      this.brandLibrary = make('details');
+      this.brandLibrary.append(make('summary',this.t('Local brand library','Biblioteca local de marcas','Lokalt brandbibliotek')));
+      const kitName = make('input',null,'cs-input');
+      kitName.maxLength = 64;
+      const savedKits = this.options([['','']]);
+      const refresh = async selected=>{
+        const names = await this.brandStorage('readonly',store=>store.getAllKeys());
+        savedKits.replaceChildren(new Option(this.t('Choose a saved kit','Elige un kit guardado','Vælg en gemt pakke'),''),
+          ...names.map(name=>new Option(name,name)));
+        savedKits.value = names.includes(selected) ? selected : '';
+      };
+      this.brandLibrary.addEventListener('toggle',()=>{
+        if (this.brandLibrary.open) this.perform(()=>refresh(savedKits.value));
+      });
+      savedKits.addEventListener('change',()=>{kitName.value = savedKits.value;});
+      this.brandLibrary.append(
+        this.label(this.t('Saved brand kits','Kits de marca guardados','Gemte brandpakker'),savedKits),
+        this.label(this.t('Kit name','Nombre del kit','Pakkens navn'),kitName),
+        this.button(this.t('Save or replace local kit','Guardar o reemplazar kit local','Gem eller erstat lokal pakke'),()=>this.perform(async()=>{
+          const name = registry.clean(kitName.value,64).trim();
+          if (!name) throw new Error(this.t('Give the kit a name.','Ponle un nombre al kit.','Giv pakken et navn.'));
+          const archive = this.packageBrandKit();
+          const names = await this.brandStorage('readonly',store=>store.getAllKeys());
+          if (names.length>=12 && !names.includes(name)) throw new Error(this.t(
+            'Remove a kit before saving another.','Elimina un kit antes de guardar otro.','Fjern en pakke, før du gemmer en ny.'));
+          await this.brandStorage('readwrite',store=>store.put(archive,name));
+          await refresh(name);
+        })),
+        this.button(this.t('Apply saved kit','Aplicar kit guardado','Anvend gemt pakke'),()=>this.perform(async()=>{
+          const selected = savedKits.value;
+          const draft = this.recipe;
+          if (!selected) return;
+          const archive = await this.brandStorage('readonly',store=>store.get(selected));
+          if (archive && this.recipe===draft) await this.importProjectBrand(new Blob([archive]));
+        })),
+        this.button(this.t('Remove saved kit','Eliminar kit guardado','Fjern gemt pakke'),()=>this.perform(async()=>{
+          if (!savedKits.value) return;
+          await this.brandStorage('readwrite',store=>store.delete(savedKits.value));
+          kitName.value = '';
+          await refresh('');
+        }))
+      );
+      this.brandPanel.append(this.brandLibrary);
       container.append(this.brandPanel);
       return container;
     }
@@ -438,7 +481,26 @@
         `Studio viser accentfarven som ${palette.accent} for at øge kontrasten.`));
     }
 
-    downloadBrandKit() {
+    async brandStorage(mode,operation) {
+      const db = await new Promise((resolve,reject)=>{
+        const request = indexedDB.open('anyconverter-studio-brand-library',1);
+        request.onupgradeneeded = ()=>request.result.createObjectStore('kits');
+        request.onsuccess = ()=>resolve(request.result);
+        request.onerror = ()=>reject(request.error);
+      });
+      try {
+        return await new Promise((resolve,reject)=>{
+          const transaction = db.transaction('kits',mode);
+          const request = operation(transaction.objectStore('kits'));
+          transaction.oncomplete = ()=>resolve(request.result);
+          transaction.onabort = ()=>reject(transaction.error ?? request.error);
+        });
+      } finally {
+        db.close();
+      }
+    }
+
+    packageBrandKit() {
       const brand = this.recipe?.brand;
       if (!brand) throw new Error(this.t('Apply a brand before downloading the kit.',
         'Aplica una marca antes de descargar el kit.','Anvend et brand, før du downloader pakken.'));
@@ -452,7 +514,11 @@
       }
       const kit = {brandKitVersion:1,brand,projectId:crypto.randomUUID(),revisionId:crypto.randomUUID(),
         title:'AnyConverter Brand Kit',kind:'brand-kit',assets:asset ? [asset] : []};
-      const archive = this.app.archive.package(kit,id ? new Map([[id,bytes]]) : new Map());
+      return this.app.archive.package(kit,id ? new Map([[id,bytes]]) : new Map());
+    }
+
+    downloadBrandKit() {
+      const archive = this.packageBrandKit();
       const url = URL.createObjectURL(new Blob([archive],{type:'application/zip'}));
       this.app.downloadFile(url,'brand-kit.acbrand');
       setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -1169,6 +1235,26 @@
       this.stageTimeline(next, rerender ? undefined : index);
     }
 
+    captionSegments(shot) {
+      const {content,captionWindow,captionSegments} = shot.payload;
+      return captionSegments ?? (content.caption ? [{
+        text:content.caption,...(captionWindow ?? {startFrame:0,endFrame:shot.durationFrames})
+      }] : []);
+    }
+
+    trimCaptionSegments(payload,from,to) {
+      if (!payload.captionSegments) return;
+      const segments = payload.captionSegments
+        .filter(segment=>segment.startFrame<to && segment.endFrame>from)
+        .map(segment=>({...segment,startFrame:Math.max(segment.startFrame,from)-from,
+          endFrame:Math.min(segment.endFrame,to)-from}));
+      if (segments.length) payload.captionSegments = segments;
+      else {
+        delete payload.captionSegments;
+        payload.content.caption = '';
+      }
+    }
+
     splitDraftShot(id,frame) {
       this.edit(id,(left,recipe,index)=>{
         const originalDuration = left.durationFrames;
@@ -1179,11 +1265,9 @@
         left.durationFrames = frame;
         left.transitionOut = {type:'cut',overlap:0};
 
-        if (!left.payload.beatClipId) {
-          const motion = left.payload.motionWindow ?? {offset:0,duration:originalDuration};
-          left.payload.motionWindow = motion;
-          right.payload.motionWindow = {...motion,offset:motion.offset+frame};
-        }
+        const motion = left.payload.motionWindow ?? {offset:0,duration:originalDuration};
+        left.payload.motionWindow = motion;
+        right.payload.motionWindow = {...motion,offset:motion.offset+frame};
         const window = left.payload.captionWindow;
         if (window) {
           for (const [shot,from,to] of [[left,0,frame],[right,frame,originalDuration]]) {
@@ -1196,12 +1280,8 @@
             }
           }
         }
-        const cue = recipe.audio?.clips.find(clip=>clip.id===left.payload.beatClipId);
-        if (cue) {
-          const start = recipe.shots.slice(0,index).reduce((sum,shot)=>sum+shot.durationFrames-shot.transitionOut.overlap,0);
-          const cueFrame = Math.ceil(cue.startSample/1600);
-          delete (cueFrame<start+frame ? right : left).payload.beatClipId;
-        }
+        this.trimCaptionSegments(left.payload,0,frame);
+        this.trimCaptionSegments(right.payload,frame,originalDuration);
         recipe.shots.splice(index+1,0,right);
       });
     }
@@ -1238,6 +1318,7 @@
         } else if (caption?.endFrame>duration) {
           caption.endFrame = duration;
         }
+        this.trimCaptionSegments(shot.payload,0,duration);
         shot.durationFrames = duration;
       });
     }
@@ -1349,7 +1430,7 @@
       one.shots[0].payload = {...one.shots[0].payload};
       delete one.shots[0].payload.beatClipId;
       const { project } = api.compile(one,this.resources());
-      const caption = reportMetrics ? shot.payload.captionWindow : null;
+      const caption = reportMetrics ? shot.payload.captionSegments?.[0] ?? shot.payload.captionWindow : null;
       const frame = caption ? Math.floor((caption.startFrame+caption.endFrame-1)/2) : Math.floor(shot.durationFrames*.75);
       const paint = () => {
         const rendered = root.CreativeDirector.renderFrame(canvas.getContext('2d'),project,frame,shot.durationFrames,canvas.width,canvas.height,
@@ -1475,10 +1556,9 @@
         if (shotEnd-start>300) pacingNotes.push(this.t('Review visual changes during this hold of more than 10 seconds.',
           'Revisa los cambios visuales durante esta toma de más de 10 segundos.',
           'Gennemgå de visuelle skift i denne scene på over 10 sekunder.'));
-        if (caption) {
-          const window = shot.payload.captionWindow ?? {startFrame:0,endFrame:shot.durationFrames};
-          const rate = [...caption].length*30/(window.endFrame-window.startFrame);
-          if (rate>20) pacingNotes.push(this.t('Caption exceeds 20 characters per second.',
+        const segments = this.captionSegments(shot);
+        if (segments.some(segment=>[...segment.text].length*30/(segment.endFrame-segment.startFrame)>20)) {
+          pacingNotes.push(this.t('Caption exceeds 20 characters per second.',
             'El subtítulo supera los 20 caracteres por segundo.',
             'Underteksten overstiger 20 tegn pr. sekund.'));
         }
@@ -1489,10 +1569,9 @@
           const firstSample = start*samplesPerFrame;
           const lastSample = shotEnd*samplesPerFrame;
           const coverage = narration.filter(([from,to])=>from<lastSample && to>firstSample);
-          if (caption) {
-            const window = shot.payload.captionWindow ?? {startFrame:0,endFrame:shot.durationFrames};
-            const from = (start+window.startFrame)*samplesPerFrame;
-            if (from<lastSample) coverage.push([from,(start+window.endFrame)*samplesPerFrame]);
+          for (const segment of segments) {
+            const from = (start+segment.startFrame)*samplesPerFrame;
+            if (from<lastSample) coverage.push([from,(start+segment.endFrame)*samplesPerFrame]);
           }
           if (!coverage.length) {
             pacingNotes.push(this.t('No narration clip or caption covers this shot.',
@@ -1591,6 +1670,33 @@
       duration.type = 'number'; duration.min = '30'; duration.max = String(api.limits.frames); duration.value = shot.durationFrames;
       on(duration,'frames',this.t('Duration in frames','Duración en fotogramas','Varighed i billeder'),next=>{next.durationFrames=Number(duration.value);});
       if (Object.hasOwn(payload.content,'caption')) {
+        const timed = make('details');
+        timed.append(make('summary',this.t('Timed caption segments','Segmentos de subtítulos','Tidsinddelte undertekster')));
+        const list = make('textarea',null,'cs-input');
+        list.rows = 3;
+        list.maxLength = 4000;
+        list.value = (payload.captionSegments ?? []).map(segment=>
+          `${segment.startFrame}–${segment.endFrame} | ${segment.text}`).join('\n');
+        timed.append(this.label(this.t('Caption segments by frame','Segmentos por fotograma','Undertekster efter billednummer'),list),
+          make('p',this.t('Use one line per segment, such as “0–45 | First line”. The end frame is exclusive. Clear all lines to use the single caption.',
+            'Usa una línea por segmento, por ejemplo «0–45 | Primera línea». El fotograma final se excluye. Borra las líneas para usar el subtítulo único.',
+            'Brug én linje pr. del, f.eks. “0–45 | Første linje”. Slutbilledet er udeladt. Ryd linjerne for at bruge én undertekst.')),
+          this.button(this.t('Apply caption segments','Aplicar segmentos de subtítulos','Anvend undertekstsegmenter'),()=>this.perform(()=>{
+            const segments = list.value.split(/\r?\n/).filter(line=>line.trim()).map(line=>{
+              const timing = /^\s*(\d{1,5})\s*[-–]\s*(\d{1,5})\s*\|\s*(.+)$/.exec(line);
+              if (!timing) throw new Error(this.t('Enter a start frame, end frame and caption on each line.',
+                'Introduce el fotograma inicial, el final y el subtítulo en cada línea.',
+                'Angiv startbillede, slutbillede og undertekst på hver linje.'));
+              return {startFrame:Number(timing[1]),endFrame:Number(timing[2]),text:registry.clean(timing[3],registry.limit('caption'))};
+            });
+            this.edit(id,next=>{
+              if (segments.length) next.payload.captionSegments = segments;
+              else delete next.payload.captionSegments;
+            });
+            this.grid.querySelector(`[data-shot="${id}"] [data-caption-segments] summary`)?.focus();
+          })));
+        timed.dataset.captionSegments = '';
+        controls.append(timed);
         const appearance = this.options([
           ['',this.t('Default panel','Panel predeterminado','Standardpanel')],
           ['outline',this.t('Outlined text','Texto con contorno','Tekst med kontur')],
@@ -1621,7 +1727,7 @@
       const start = this.recipe.shots.slice(0,index).reduce((frame,item)=>frame+item.durationFrames-item.transitionOut.overlap,0);
       const cues = (this.recipe.audio?.clips ?? []).filter(clip=>{
         const frame = Math.ceil(clip.startSample/1600);
-        return frame>=start && frame<start+shot.durationFrames;
+        return clip.id===payload.beatClipId || (frame>=start && frame<start+shot.durationFrames);
       });
       if (cues.length) {
         const resources = this.resources();
@@ -1730,18 +1836,16 @@
       }
       const minSplit = Math.max(30,(this.recipe.shots[index-1]?.transitionOut.overlap ?? 0)+1);
       const maxSplit = shot.durationFrames-Math.max(30,shot.transitionOut.overlap+1);
-      if (minSplit<=maxSplit && !(payload.beatClipId && (payload.sceneActions || payload.motionWindow)) && this.recipe.shots.length<api.limits.shots) {
+      if (minSplit<=maxSplit && this.recipe.shots.length<api.limits.shots) {
         const split = make('details');
         const frame = make('input',null,'cs-input');
         Object.assign(frame,{type:'number',min:String(minSplit),max:String(maxSplit),step:'1',required:true,
           value:String(Math.max(minSplit,Math.min(maxSplit,Math.floor(shot.durationFrames/2))))});
         split.append(make('summary',this.t('Split shot','Dividir toma','Del scene')),
           this.label(this.t('Cut after this many frames','Cortar después de estos fotogramas','Klip efter dette antal billeder'),frame),
-          make('p',payload.beatClipId
-            ? this.t('The cut assigns the linked cue to one shot.','El corte asigna la señal vinculada a una toma.',
-              'Klippet knytter lydsignalet til én scene.')
-            : this.t('Both shots keep the original motion timing.','Ambas tomas conservan el ritmo del movimiento original.',
-              'Begge scener bevarer bevægelsens oprindelige timing.')),
+          make('p',this.t('Both shots keep the original motion and cue timing.',
+            'Ambas tomas conservan la sincronización original del movimiento y de la señal.',
+            'Begge scener bevarer den oprindelige timing for bevægelse og lydsignal.')),
           this.button(this.t('Create cut','Crear corte','Opret klip'),()=>this.perform(()=>{
             if (!frame.reportValidity()) return;
             this.splitDraftShot(id,Number(frame.value));
@@ -1908,13 +2012,12 @@
       const {project} = api.compile(this.recipe,this.resources());
       const track = new CaptionEditor({fps:project.fps});
       for (const [index,shot] of this.recipe.shots.entries()) {
-        const text = shot.payload.content.caption;
-        if (!text) continue;
-        const window = shot.payload.captionWindow ?? {startFrame:0,endFrame:shot.durationFrames};
         const start = project.shots[index].startFrame;
-        const cue = track.addCue({text,startMs:Math.round((start+window.startFrame)*1000/project.fps),
-          endMs:Math.round((start+window.endFrame)*1000/project.fps)});
-        cue.text = cue.text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+        for (const {text,startFrame,endFrame} of this.captionSegments(shot)) {
+          const cue = track.addCue({text,startMs:Math.round((start+startFrame)*1000/project.fps),
+            endMs:Math.round((start+endFrame)*1000/project.fps)});
+          cue.text = cue.text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+        }
       }
       if (!track.cues.length) throw new Error(this.t('Add a caption before downloading subtitles.',
         'Añade un subtítulo antes de descargar los subtítulos.','Tilføj en undertekst før download.'));
@@ -1970,6 +2073,11 @@
         throw new Error(this.t('Use a storyboard of 60 seconds or less for the Blender shot plan.',
           'Usa un guion de 60 segundos o menos para el plan de Blender.',
           'Brug et storyboard på højst 60 sekunder til Blender-planen.'));
+      }
+      if (recipe.shots.some(shot=>shot.payload.captionSegments)) {
+        throw new Error(this.t('Export timed caption segments separately as WebVTT for the Blender workflow.',
+          'Exporta los segmentos de subtítulos por separado como WebVTT para Blender.',
+          'Eksportér tidsinddelte undertekster separat som WebVTT til Blender.'));
       }
       const unsupported = recipe.shots.find(shot=>shot.transitionOut.overlap || Object.keys(shot.assetRefs).length);
       if (unsupported) {

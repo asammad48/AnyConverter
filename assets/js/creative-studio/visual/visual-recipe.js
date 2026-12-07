@@ -160,7 +160,7 @@
       }
       duration += shot.durationFrames - overlap;
       previousOverlap = overlap;
-      shape(payload,['content','styleId','diagram','chart','sceneActions','motionWindow','captionStyle','captionWindow','storyBeat','continuityNote','variants','beatClipId'],['content'],path+'.payload',id);
+      shape(payload,['content','styleId','diagram','chart','sceneActions','motionWindow','captionStyle','captionSegments','captionWindow','storyBeat','continuityNote','variants','beatClipId'],['content'],path+'.payload',id);
       if (payload.styleId !== undefined && !validStyle(payload.styleId)) fail('UNKNOWN_STYLE',path+'.payload.styleId','registered style',id);
       const entry = root.StudioShotRegistry.get(componentId);
       shape(payload.content,Object.keys(entry.defaults),Object.keys(entry.defaults),path+'.payload.content',id);
@@ -188,6 +188,24 @@
       }
       if (payload.continuityNote !== undefined && !text(payload.continuityNote,160)) {
         fail('INVALID_CONTINUITY_NOTE',path+'.payload.continuityNote','plain text up to 160 characters',id);
+      }
+      if (payload.captionSegments !== undefined) {
+        const segmentPath = path+'.payload.captionSegments';
+        const segments = payload.captionSegments;
+        if (!has(entry.defaults,'caption') || !Array.isArray(segments) || !segments.length || segments.length>24) {
+          fail('INVALID_CAPTION_SEGMENTS',segmentPath,'one to 24 captions on a supported shot',id);
+        }
+        let previousEnd = 0;
+        for (const segment of segments) {
+          shape(segment,['startFrame','endFrame','text'],['startFrame','endFrame','text'],segmentPath,id);
+          const limit = root.StudioShotRegistry.limit('caption');
+          if (!integer(segment.startFrame,previousEnd,shot.durationFrames-1) ||
+              !integer(segment.endFrame,segment.startFrame+1,shot.durationFrames) ||
+              !text(segment.text,limit) || root.StudioShotRegistry.clean(segment.text,limit)!==segment.text) {
+            fail('INVALID_CAPTION_SEGMENTS',segmentPath,'ordered non-overlapping captions within the shot',id);
+          }
+          previousEnd = segment.endFrame;
+        }
       }
       if (payload.captionWindow !== undefined) {
         const window = payload.captionWindow;
@@ -242,8 +260,11 @@
       if (id!==undefined) {
         const clip = recipe.audio?.clips.find(item=>item.id===id);
         const frame = clip ? Math.ceil(clip.startSample/1600) : -1;
-        if (typeof id!=='string' || frame<start || frame>=start+shot.durationFrames) {
-          fail('INVALID_BEAT_LINK','shots.payload.beatClipId','audio clip start inside the selected shot',shot.id);
+        const motion = shot.payload.motionWindow;
+        const sourceStart = start-(motion?.offset ?? 0);
+        const sourceEnd = sourceStart+(motion?.duration ?? shot.durationFrames);
+        if (!clip || frame<sourceStart || frame>=sourceEnd) {
+          fail('INVALID_BEAT_LINK','shots.payload.beatClipId','audio clip start inside the original motion range',shot.id);
         }
       }
       start += shot.durationFrames-shot.transitionOut.overlap;
@@ -388,6 +409,7 @@
     if (existing?.continuityNote) payload.continuityNote = existing.continuityNote;
     if (existing?.variants) payload.variants = copy(existing.variants);
     if (existing?.captionStyle && has(content,'caption')) payload.captionStyle = existing.captionStyle;
+    if (existing?.captionSegments && has(content,'caption')) payload.captionSegments = copy(existing.captionSegments);
     if (existing?.captionWindow && has(content,'caption')) payload.captionWindow = copy(existing.captionWindow);
     return payload;
   }
@@ -579,6 +601,7 @@
           ...(payload.storyBeat ? {storyBeat:payload.storyBeat} : {}),
           ...(payload.continuityNote ? {continuityNote:payload.continuityNote} : {}),
           ...(payload.captionStyle ? {captionStyle:payload.captionStyle} : {}),
+          ...(payload.captionSegments ? {captionSegments:copy(payload.captionSegments)} : {}),
           ...(payload.captionWindow ? {captionWindow:copy(payload.captionWindow)} : {}) }};
     });
     const audioClips=(value.audio?.clips || []).map(({id,...clip})=>{
@@ -632,6 +655,7 @@
       if (shot.customData.storyBeat) payload.storyBeat = shot.customData.storyBeat;
       if (shot.customData.continuityNote) payload.continuityNote = shot.customData.continuityNote;
       if (shot.customData.captionStyle) payload.captionStyle = shot.customData.captionStyle;
+      if (shot.customData.captionSegments) payload.captionSegments = copy(shot.customData.captionSegments);
       if (shot.customData.captionWindow) payload.captionWindow = copy(shot.customData.captionWindow);
       if (original.payload.variants) payload.variants = copy(original.payload.variants);
       if (original.payload.beatClipId) payload.beatClipId = original.payload.beatClipId;
