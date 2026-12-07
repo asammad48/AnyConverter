@@ -160,7 +160,7 @@
       }
       duration += shot.durationFrames - overlap;
       previousOverlap = overlap;
-      shape(payload,['content','styleId','diagram','chart','sceneActions','captionWindow','variants','beatClipId'],['content'],path+'.payload',id);
+      shape(payload,['content','styleId','diagram','chart','sceneActions','motionWindow','captionStyle','captionWindow','storyBeat','continuityNote','variants','beatClipId'],['content'],path+'.payload',id);
       if (payload.styleId !== undefined && !validStyle(payload.styleId)) fail('UNKNOWN_STYLE',path+'.payload.styleId','registered style',id);
       const entry = root.StudioShotRegistry.get(componentId);
       shape(payload.content,Object.keys(entry.defaults),Object.keys(entry.defaults),path+'.payload.content',id);
@@ -170,6 +170,25 @@
         }
       }
       if (!text(payload.content.title,120)) fail('INVALID_COPY',path+'.payload.content.title','nonempty title',id);
+      if (payload.motionWindow !== undefined) {
+        const { motionWindow } = payload;
+        const motionPath = path+'.payload.motionWindow';
+        shape(motionWindow,['offset','duration'],['offset','duration'],motionPath,id);
+        if (!integer(motionWindow.duration,30,limits.frames) ||
+            !integer(motionWindow.offset,0,motionWindow.duration-shot.durationFrames)) {
+          fail('INVALID_MOTION_WINDOW',motionPath,'shot range within the original animation',id);
+        }
+      }
+      if (payload.captionStyle !== undefined &&
+          (!has(entry.defaults,'caption') || !['panel','outline','pattern'].includes(payload.captionStyle))) {
+        fail('INVALID_CAPTION_STYLE',path+'.payload.captionStyle','supported caption appearance',id);
+      }
+      if (payload.storyBeat !== undefined && !['hook','setup','development','payoff','recap'].includes(payload.storyBeat)) {
+        fail('INVALID_STORY_BEAT',path+'.payload.storyBeat','supported narrative beat',id);
+      }
+      if (payload.continuityNote !== undefined && !text(payload.continuityNote,160)) {
+        fail('INVALID_CONTINUITY_NOTE',path+'.payload.continuityNote','plain text up to 160 characters',id);
+      }
       if (payload.captionWindow !== undefined) {
         const window = payload.captionWindow;
         shape(window,['startFrame','endFrame'],['startFrame','endFrame'],path+'.payload.captionWindow',id);
@@ -207,7 +226,7 @@
       }
       try {
         root.StudioShotRegistry.create({ intent:componentId, content:payload.content, direction:payload.styleId ?? recipe.styleId,
-          aspect:recipe.aspect, durationFrames:shot.durationFrames, assets:assetRefs,
+          aspect:recipe.aspect, durationFrames:payload.motionWindow?.duration ?? shot.durationFrames, assets:assetRefs,
           diagram:payload.diagram, chart:payload.chart, sceneActions:payload.sceneActions });
       } catch {
         fail('INVALID_NATIVE_PAYLOAD',path+'.payload','valid native diagram, chart or scene-action parameters',id);
@@ -364,7 +383,11 @@
     }
     if (existing?.styleId) payload.styleId = existing.styleId;
     if (existing?.beatClipId) payload.beatClipId = existing.beatClipId;
+    if (existing?.motionWindow) payload.motionWindow = copy(existing.motionWindow);
+    if (existing?.storyBeat) payload.storyBeat = existing.storyBeat;
+    if (existing?.continuityNote) payload.continuityNote = existing.continuityNote;
     if (existing?.variants) payload.variants = copy(existing.variants);
+    if (existing?.captionStyle && has(content,'caption')) payload.captionStyle = existing.captionStyle;
     if (existing?.captionWindow && has(content,'caption')) payload.captionWindow = copy(existing.captionWindow);
     return payload;
   }
@@ -544,14 +567,18 @@
       if (componentId === 'product' && !bound.visual) warnings.push({id,code:'NEEDS_SCREENSHOT'});
       if (componentId === 'statistic' && !chart) warnings.push({id,code:'NEEDS_OBSERVATIONS'});
       if (['network','hierarchy'].includes(purpose) && !diagram) warnings.push({id,code:'NEEDS_RELATIONSHIPS'});
-      const gallery = root.StudioShotRegistry.create({ intent:componentId, content, aspect:value.aspect,durationFrames,
+      const gallery = root.StudioShotRegistry.create({ intent:componentId, content, aspect:value.aspect,durationFrames:payload.motionWindow?.duration ?? durationFrames,
         direction:payload.styleId??value.styleId, palette, diagram, chart, sceneActions, assets:bound });
       return {id,purpose,title:content.title,headline:content.title,subhead:content.caption||'',durationFrames,
         artDirection:'shot-gallery',customData:{ gallery,
           ...(value.brand ? {brandPalette:true} : {}),
           ...(value.brand?.font ? {brandFont:value.brand.font} : {}),
+          ...(payload.motionWindow ? {motionWindow:copy(payload.motionWindow)} : {}),
           ...(beat!==undefined ? {titleBeatFrame:beat} : {}),
           ...(payload.variants?.[value.aspect] ? {aspectLayout:copy(payload.variants[value.aspect])} : {}),
+          ...(payload.storyBeat ? {storyBeat:payload.storyBeat} : {}),
+          ...(payload.continuityNote ? {continuityNote:payload.continuityNote} : {}),
+          ...(payload.captionStyle ? {captionStyle:payload.captionStyle} : {}),
           ...(payload.captionWindow ? {captionWindow:copy(payload.captionWindow)} : {}) }};
     });
     const audioClips=(value.audio?.clips || []).map(({id,...clip})=>{
@@ -601,6 +628,10 @@
       }
       const payload = { content:Object.fromEntries(gallery.children.filter(node=>node.type==='text').map(node=>[node.id,node.value])) };
       for (const key of ['diagram','chart','sceneActions']) if (gallery[key]) payload[key]=copy(gallery[key]);
+      if (shot.customData.motionWindow) payload.motionWindow = copy(shot.customData.motionWindow);
+      if (shot.customData.storyBeat) payload.storyBeat = shot.customData.storyBeat;
+      if (shot.customData.continuityNote) payload.continuityNote = shot.customData.continuityNote;
+      if (shot.customData.captionStyle) payload.captionStyle = shot.customData.captionStyle;
       if (shot.customData.captionWindow) payload.captionWindow = copy(shot.customData.captionWindow);
       if (original.payload.variants) payload.variants = copy(original.payload.variants);
       if (original.payload.beatClipId) payload.beatClipId = original.payload.beatClipId;
@@ -609,7 +640,7 @@
       }
       const assetRefs = Object.fromEntries(gallery.children.filter(node=>node.type==='media'&&node.assetId).map(node=>[node.id,node.assetId]));
       if (shot.customData.motion || shot.customData.typography ||
-          gallery.children.some(node=>node.fill || node.treatment || node.atlas || node.visual || node.modelStage || node.modelLight || node.modelRoughness!==undefined || node.sourceStartFrame ||
+          gallery.children.some(node=>node.fill || node.treatment || node.atlas || node.visual || node.modelStage || node.modelLight || node.modelRoughness!==undefined || node.modelAction!==undefined || node.sourceStartFrame ||
             (node.type==='media'&&(node.x || node.y || node.scale!==1)))) {
         fail('INCOMPATIBLE_TIMELINE',`shots.${index}.payload`,'save advanced native edits in the editable archive',shot.id);
       }

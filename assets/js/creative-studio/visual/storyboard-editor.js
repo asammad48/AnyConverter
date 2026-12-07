@@ -152,6 +152,7 @@
       this.formatComparison.append(make('summary',this.t('Compare formats','Comparar formatos','Sammenlign formater')));
       comparisonPanel.append(this.formatComparison);
       this.comparisonFrames = make('div');
+      this.comparisonMetrics = new WeakMap();
       this.comparisonShot = this.options([]);
       this.comparisonShot.addEventListener('change',()=>this.perform(()=>this.renderFormatComparison()));
       this.formatGuide = make('input');
@@ -1172,11 +1173,17 @@
       this.edit(id,(left,recipe,index)=>{
         const originalDuration = left.durationFrames;
         const right = structuredClone(left);
+        delete right.payload.storyBeat;
         right.id = 'shot-'+crypto.randomUUID().replaceAll('-','').slice(0,31);
         right.durationFrames = originalDuration-frame;
         left.durationFrames = frame;
         left.transitionOut = {type:'cut',overlap:0};
 
+        if (!left.payload.beatClipId) {
+          const motion = left.payload.motionWindow ?? {offset:0,duration:originalDuration};
+          left.payload.motionWindow = motion;
+          right.payload.motionWindow = {...motion,offset:motion.offset+frame};
+        }
         const window = left.payload.captionWindow;
         if (window) {
           for (const [shot,from,to] of [[left,0,frame],[right,frame,originalDuration]]) {
@@ -1256,10 +1263,44 @@
       const profile = this.formatGuideProfile.value;
       this.customFormatGuide.hidden = !this.formatGuide.checked || profile!=='custom';
       const guide = this.comparisonFrames.querySelector('[data-profile]');
-      if (!guide) return;
-      guide.dataset.profile = profile;
-      const margins = [...this.customFormatGuide.querySelectorAll('input')].map(input=>`${input.value}%`);
-      guide.style.inset = profile==='custom' ? margins.join(' ') : '';
+      if (guide) {
+        guide.dataset.profile = profile;
+        const margins = [...this.customFormatGuide.querySelectorAll('input')].map(input=>`${input.value}%`);
+        guide.style.inset = profile==='custom' ? margins.join(' ') : '';
+      }
+      for (const figure of this.comparisonFrames.children) this.updateGuideWarnings(figure);
+    }
+
+    updateGuideWarnings(figure) {
+      const status = figure.querySelector('.cs-format-warning');
+      const canvas = figure.querySelector('canvas');
+      const metrics = this.comparisonMetrics.get(canvas);
+      if (!metrics || !this.formatGuide.checked || !figure.isConnected) {
+        status.hidden = true;
+        return;
+      }
+      const display = canvas.getBoundingClientRect();
+      const scaleX = display.width/canvas.width, scaleY = display.height/canvas.height;
+      const rows = metrics.filter(item=>item.active).flatMap(item=>item.rows.map(row=>({
+        left:display.left+row.x*scaleX, top:display.top+row.y*scaleY,
+        right:display.left+(row.x+row.width)*scaleX, bottom:display.top+(row.y+row.height)*scaleY
+      })));
+      const guide = figure.querySelector('.cs-format-guide');
+      const safe = guide.getBoundingClientRect();
+      const overlaps = zone => rows.some(row=>row.left<zone.right && row.right>zone.left &&
+        row.top<zone.bottom && row.bottom>zone.top);
+      const notes = [];
+      if (rows.some(row=>row.left<safe.left || row.right>safe.right || row.top<safe.top || row.bottom>safe.bottom)) {
+        notes.push(this.t('Text crosses the safe area.','El texto cruza la zona segura.','Tekst går uden for det sikre område.'));
+      }
+      if (overlaps(guide.querySelector('.cs-format-subtitle').getBoundingClientRect())) {
+        notes.push(this.t('Text overlaps the subtitle area.','El texto invade la zona de subtítulos.','Tekst overlapper undertekstområdet.'));
+      }
+      if (overlaps(guide.querySelector('.cs-format-watermark').getBoundingClientRect())) {
+        notes.push(this.t('Text overlaps the watermark area.','El texto invade la zona de marca de agua.','Tekst overlapper vandmærkeområdet.'));
+      }
+      status.textContent = notes.join(' ');
+      status.hidden = !notes.length;
     }
 
     renderFormatComparison() {
@@ -1277,21 +1318,29 @@
         const scale = 240 / Math.max(width,height);
         canvas.width = Math.round(width * scale);
         canvas.height = Math.round(height * scale);
+        figure.style.inlineSize = `${canvas.width}px`;
         canvas.setAttribute('role','img');
         canvas.setAttribute('aria-label',current.payload.content.title);
         const preview = make('div',null,'cs-format-preview');
         const guide = make('div',null,'cs-format-guide');
         if (aspect==='9:16') guide.dataset.profile = this.formatGuideProfile.value;
         guide.setAttribute('aria-hidden','true');
+        guide.append(make('span',null,'cs-format-subtitle'),make('span',null,'cs-format-watermark'));
         preview.append(canvas,guide);
-        figure.append(preview,make('figcaption',aspect));
+        const warning = make('p',null,'cs-format-warning');
+        warning.hidden = true;
+        warning.setAttribute('role','status');
+        figure.append(preview,make('figcaption',aspect),warning);
         this.comparisonFrames.append(figure);
-        this.paintShotThumbnail(canvas,{ ...this.recipe,aspect },current);
+        this.paintShotThumbnail(canvas,{ ...this.recipe,aspect },current,metrics=>{
+          this.comparisonMetrics.set(canvas,metrics);
+          this.updateGuideWarnings(figure);
+        });
       }
       this.updateVerticalGuide();
     }
 
-    paintShotThumbnail(canvas,recipe,shot) {
+    paintShotThumbnail(canvas,recipe,shot,reportMetrics) {
       const revision = String(Number(canvas.dataset.revision || 0)+1);
       canvas.dataset.revision = revision;
       const one = { ...recipe,durationFrames:shot.durationFrames,shots:[{...shot,transitionOut:{type:'cut',overlap:0}}] };
@@ -1300,9 +1349,13 @@
       one.shots[0].payload = {...one.shots[0].payload};
       delete one.shots[0].payload.beatClipId;
       const { project } = api.compile(one,this.resources());
-      const frame = Math.floor(shot.durationFrames*.75);
-      const paint = () => root.CreativeDirector.renderFrame(canvas.getContext('2d'),project,frame,shot.durationFrames,canvas.width,canvas.height,
-        { reducedMotionPreview:this.app.motionEditor?.reduced });
+      const caption = reportMetrics ? shot.payload.captionWindow : null;
+      const frame = caption ? Math.floor((caption.startFrame+caption.endFrame-1)/2) : Math.floor(shot.durationFrames*.75);
+      const paint = () => {
+        const rendered = root.CreativeDirector.renderFrame(canvas.getContext('2d'),project,frame,shot.durationFrames,canvas.width,canvas.height,
+          { reducedMotionPreview:this.app.motionEditor?.reduced });
+        reportMetrics?.(rendered?.textMetrics ?? []);
+      };
       paint();
       const media = root.StudioShotComposition.mediaNodes(project).filter(node=>node.assetId);
       if (!media.length && !project.brandLogoAssetId) return;
@@ -1392,6 +1445,7 @@
       const time = frame => timeFormat.format(frame/30) + ' s';
       let start = 0;
       let previousVisual;
+      let preparedBeat = false;
       this.recipe.shots.forEach((shot,index)=>{
         const shotEnd = start+shot.durationFrames-shot.transitionOut.overlap;
         const {caption,...visibleCopy} = shot.payload.content;
@@ -1401,6 +1455,14 @@
         const previous = this.recipe.shots[index-1];
         const pacingNotes = [];
         const chapterTitle = chapters.get(shot.id);
+        if (chapterTitle) preparedBeat = false;
+        const {storyBeat,continuityNote} = shot.payload;
+        if (storyBeat === 'hook' || storyBeat === 'setup' || storyBeat === 'development') preparedBeat = true;
+        if (storyBeat === 'payoff' && !preparedBeat) pacingNotes.push(this.t(
+          'Review the payoff before an annotated setup in this chapter.',
+          'Revisa el desenlace antes de una preparación marcada en este capítulo.',
+          'Gennemgå afslutningen før en markeret optakt i dette kapitel.'));
+        if (continuityNote) pacingNotes.push(continuityNote);
         if (chapterTitle && chapterTitleCounts.get(chapterTitleKey(chapterTitle))>1) {
           pacingNotes.push(this.t('Another chapter uses this title.',
             'Otro capítulo usa este título.','Et andet kapitel bruger denne titel.'));
@@ -1529,6 +1591,15 @@
       duration.type = 'number'; duration.min = '30'; duration.max = String(api.limits.frames); duration.value = shot.durationFrames;
       on(duration,'frames',this.t('Duration in frames','Duración en fotogramas','Varighed i billeder'),next=>{next.durationFrames=Number(duration.value);});
       if (Object.hasOwn(payload.content,'caption')) {
+        const appearance = this.options([
+          ['',this.t('Default panel','Panel predeterminado','Standardpanel')],
+          ['outline',this.t('Outlined text','Texto con contorno','Tekst med kontur')],
+          ['pattern',this.t('Patterned panel','Panel con trama','Panel med mønster')]
+        ],payload.captionStyle === 'panel' ? '' : payload.captionStyle ?? '');
+        on(appearance,'caption-style',this.t('Caption appearance','Aspecto del subtítulo','Undertekstens udseende'),next=>{
+          if (appearance.value) next.payload.captionStyle = appearance.value;
+          else delete next.payload.captionStyle;
+        });
         for (const [key,label] of [
           ['startFrame',this.t('Caption starts at frame','El subtítulo empieza en el fotograma','Undertekst starter ved billede')],
           ['endFrame',this.t('Caption ends before frame','El subtítulo termina antes del fotograma','Undertekst slutter før billede')]
@@ -1602,6 +1673,23 @@
           if (title) chapters.push({shotId:id,title});
           recipe.chapters = chapters;
         });
+      const beat = this.options([
+        ['',this.t('Unmarked','Sin marcar','Ikke markeret')],['hook',this.t('Hook','Gancho','Anslag')],
+        ['setup',this.t('Setup','Planteamiento','Optakt')],['development',this.t('Development','Desarrollo','Udvikling')],
+        ['payoff',this.t('Payoff','Desenlace','Afslutning')],['recap',this.t('Recap','Resumen','Opsamling')]
+      ],payload.storyBeat ?? '');
+      on(beat,'story-beat',this.t('Story beat','Momento narrativo','Fortællepunkt'),next=>{
+        if (beat.value) next.payload.storyBeat = beat.value;
+        else delete next.payload.storyBeat;
+      });
+      const continuity = make('input',null,'cs-input');
+      continuity.maxLength = 160;
+      continuity.value = payload.continuityNote ?? '';
+      on(continuity,'continuity-note',this.t('Continuity note','Nota de continuidad','Kontinuitetsnote'),next=>{
+        const note = registry.clean(continuity.value,160);
+        if (note) next.payload.continuityNote = note;
+        else delete next.payload.continuityNote;
+      });
       const role = this.options(Object.entries(purposes).map(([key,names])=>[key,names[this.language]]),purpose);
       on(role,'purpose',this.t('Purpose in the story','Función en la historia','Funktion i fortællingen'),
         (next,recipe,i)=>{
@@ -1642,15 +1730,18 @@
       }
       const minSplit = Math.max(30,(this.recipe.shots[index-1]?.transitionOut.overlap ?? 0)+1);
       const maxSplit = shot.durationFrames-Math.max(30,shot.transitionOut.overlap+1);
-      if (minSplit<=maxSplit && !payload.sceneActions && this.recipe.shots.length<api.limits.shots) {
+      if (minSplit<=maxSplit && !(payload.beatClipId && (payload.sceneActions || payload.motionWindow)) && this.recipe.shots.length<api.limits.shots) {
         const split = make('details');
         const frame = make('input',null,'cs-input');
         Object.assign(frame,{type:'number',min:String(minSplit),max:String(maxSplit),step:'1',required:true,
           value:String(Math.max(minSplit,Math.min(maxSplit,Math.floor(shot.durationFrames/2))))});
         split.append(make('summary',this.t('Split shot','Dividir toma','Del scene')),
           this.label(this.t('Cut after this many frames','Cortar después de estos fotogramas','Klip efter dette antal billeder'),frame),
-          make('p',this.t('The new shot starts its own entrance animation.','La nueva toma inicia su propia animación de entrada.',
-            'Den nye scene starter sin egen indgangsanimation.')),
+          make('p',payload.beatClipId
+            ? this.t('The cut assigns the linked cue to one shot.','El corte asigna la señal vinculada a una toma.',
+              'Klippet knytter lydsignalet til én scene.')
+            : this.t('Both shots keep the original motion timing.','Ambas tomas conservan el ritmo del movimiento original.',
+              'Begge scener bevarer bevægelsens oprindelige timing.')),
           this.button(this.t('Create cut','Crear corte','Opret klip'),()=>this.perform(()=>{
             if (!frame.reportValidity()) return;
             this.splitDraftShot(id,Number(frame.value));

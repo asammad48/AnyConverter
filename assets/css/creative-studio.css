@@ -1016,6 +1016,7 @@
 
 .cs-format-comparison figure {
   min-inline-size: 0;
+  max-inline-size: 100%;
   margin: .5rem 0;
 }
 
@@ -1049,19 +1050,18 @@
   pointer-events: none;
 }
 
-.cs-format-guide::before,
-.cs-format-guide::after {
-  content: '';
+.cs-format-subtitle,
+.cs-format-watermark {
   position: absolute;
 }
 
-.cs-format-guide::before {
+.cs-format-subtitle {
   inset: auto 10% 3%;
   height: 16%;
   border: 1px solid #ffc467;
 }
 
-.cs-format-guide::after {
+.cs-format-watermark {
   inset: 4% 4% auto auto;
   width: 20%;
   height: 10%;

@@ -148,7 +148,7 @@
     scale: ['Scale', 'Escala', 'Størrelse'],
     depth: ['Layer depth', 'Profundidad', 'Lagdybde'],
     fallback: ['Use illustration', 'Usar ilustración', 'Brug illustration'],
-    modelError: ['Use a self-contained, static untextured glTF or GLB under 12 MiB, or import pre-rendered PNG poses.', 'Usa glTF o GLB autónomo, estático y sin textura de menos de 12 MiB, o importa poses PNG prerenderizadas.', 'Brug en selvstændig, statisk glTF eller GLB uden tekstur under 12 MiB, eller importer forhåndsgengivne PNG-poser.'],
+    modelError: ['Use a self-contained, untextured glTF or GLB under 12 MiB, or import pre-rendered PNG poses.', 'Usa glTF o GLB autónomo y sin textura de menos de 12 MiB, o importa poses PNG prerenderizadas.', 'Brug en selvstændig glTF eller GLB uden tekstur under 12 MiB, eller importer forhåndsgengivne PNG-poser.'],
     fileError: ['Choose a PNG, JPEG or WebP (up to 15 MiB), a safe SVG (up to 1 MiB), or footage encoded as H.264 MP4 or VP8 WebM (up to 48 MiB).', 'Elige PNG, JPEG o WebP (hasta 15 MiB), SVG seguro (hasta 1 MiB) o vídeo codificado como MP4 H.264 o WebM VP8 (hasta 48 MiB).', 'Vælg PNG, JPEG eller WebP (op til 15 MiB), sikker SVG (op til 1 MiB) eller video kodet som H.264 MP4 eller VP8 WebM (op til 48 MiB).'],
     remove: ['Remove this shot', 'Eliminar este plano', 'Fjern dette klip'],
     chirp: ['Reaction chirp', 'Gorjeo de reacción', 'Reaktionskvidder'],
@@ -991,6 +991,8 @@
       modelLight.setAttribute('aria-label',lightLabel);
       const lightControl = this.label(lightLabel,modelLight);
       lightControl.classList.add('cs-model-stage');
+      const modelAction = make('select','cs-input');
+      const actionControl = this.label(['Model action','Acción del modelo','Modelhandling'][this.locale],modelAction);
       const roughness = make('input','cs-input');
       Object.assign(roughness,{type:'number',min:'0',max:'1',step:'any'});
       const materialControl = this.label(['3D roughness (blank uses model)','Rugosidad 3D (vacío usa el modelo)',
@@ -1042,6 +1044,11 @@
         roughness.value = node.modelRoughness ?? '';
         modelStage.value = node.modelStage || 'studio';
         modelLight.value = node.modelLight || '';
+        const actions = composition.modelActions(node);
+        actionControl.hidden = stageControl.hidden || !actions.length;
+        modelAction.replaceChildren(new Option(['Still pose','Pose fija','Stillestående positur'][this.locale],''),
+          ...actions.map(({name},index)=>new Option(name || String(index+1),String(index))));
+        modelAction.value = node.modelAction ?? '';
         status.textContent = node.assetId && composition.hasImage(node) ? asset?.originalFileName || this.name(node.id)
           : node.assetId || node.requiredMedia ? this.tr('missing') : '';
         if (asset?.width && asset.height && composition.hasImage(node)) {
@@ -1144,6 +1151,7 @@
           delete node.modelStage;
           delete node.modelLight;
           delete node.modelRoughness;
+          delete node.modelAction;
           node.assetId = id;
           delete node.visual;
           node.requiredMedia = true;
@@ -1171,12 +1179,13 @@
         if (!bytes || !asset?.mimeType?.startsWith('model/')) return;
         const selected = modelStage.value;
         const light = modelLight.value || undefined;
+        const action = modelAction.value === '' ? undefined : Number(modelAction.value);
         if (!roughness.reportValidity()) return;
         const finish = roughness.value === '' ? undefined : roughness.valueAsNumber;
         const attempt = ++revision;
         let media;
         try {
-          media = await composition.load(bytes,asset.mimeType,selected,light,finish);
+          media = await composition.load(bytes,asset.mimeType,selected,light,finish,action);
           if (attempt!==revision || app.project!==project || node.assetId!==asset.id ||
               !project.shots.some(shot=>composition.dataFor(shot)===data)) return;
           if (!composition.canAttach(project,node,media)) throw new Error('Model exceeds decoded media budget');
@@ -1185,6 +1194,8 @@
           else delete node.modelLight;
           if (finish===undefined) delete node.modelRoughness;
           else node.modelRoughness = finish;
+          if (action===undefined) delete node.modelAction;
+          else node.modelAction = action;
           composition.setImage(node,media);
           media = null;
           refresh();
@@ -1204,6 +1215,7 @@
       };
       modelStage.addEventListener('change',restageModel);
       modelLight.addEventListener('change',restageModel);
+      modelAction.addEventListener('change',restageModel);
       roughness.addEventListener('change',restageModel);
       input.addEventListener('change', () => replace(input.files[0]));
       group.addEventListener('dragover', event => {
@@ -1221,6 +1233,7 @@
         delete node.modelStage;
         delete node.modelLight;
         delete node.modelRoughness;
+        delete node.modelAction;
         delete node.visual;
         delete node.atlas;
         delete node.requiredMedia;
@@ -1244,6 +1257,7 @@
           delete node.modelStage;
           delete node.modelLight;
           delete node.modelRoughness;
+          delete node.modelAction;
           delete node.atlas;
           delete node.requiredMedia;
           if (choice.unresolved) {
@@ -1255,7 +1269,7 @@
           return true;
         }
       }));
-      group.append(this.label(this.name(node.id), input), this.label(this.tr('privacyStrip'), stripMetadata), assets, restore, status, rights, treatment, stageControl, lightControl, materialControl, sourceControl, atlasHost);
+      group.append(this.label(this.name(node.id), input), this.label(this.tr('privacyStrip'), stripMetadata), assets, restore, status, rights, treatment, stageControl, lightControl, materialControl, actionControl, sourceControl, atlasHost);
       for (const [key, label, min, max, step] of [
         ['x', 'horizontal', -20, 20, 1], ['y', 'vertical', -20, 20, 1],
         ['scale', 'scale', .5, 1.5, .05], ['z', 'depth', 0, 8, 1]

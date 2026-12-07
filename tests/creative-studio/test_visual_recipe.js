@@ -249,3 +249,20 @@ test('high-resolution layouts round-trip all three canvas sizes and preserve leg
   }
   assert.throws(()=>api.compile({...recipe(),resolution:'4k'}),/UNSUPPORTED_OPTION/);
 });
+
+test('motion windows and caption appearance survive native recipe round trips',()=>{
+  const original = recipe();
+  const shot = original.shots[0];
+  shot.payload.motionWindow = {offset:90,duration:350};
+  shot.payload.captionStyle = 'pattern';
+  shot.payload.storyBeat = 'setup';
+  shot.payload.continuityNote = 'Keep the same apron.';
+  const { project } = api.compile(original);
+  assert.equal(project.shots[0].customData.gallery.durationFrames,350);
+  assert.deepEqual(api.fromProject(project).shots[0].payload,shot.payload);
+  shot.payload.motionWindow.offset = 126;
+  assert.throws(()=>api.compile(original),{code:'INVALID_MOTION_WINDOW'});
+  shot.payload.motionWindow.offset = 90;
+  shot.payload.captionStyle = 'arbitrary';
+  assert.throws(()=>api.compile(original),{code:'INVALID_CAPTION_STYLE'});
+});

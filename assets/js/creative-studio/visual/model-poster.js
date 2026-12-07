@@ -20,11 +20,10 @@
     const text = new TextDecoder('utf-8', { fatal: true }).decode(json);
     const model = JSON.parse(text);
     if (model?.asset?.version !== '2.0' || !Array.isArray(model.scenes) || !Array.isArray(model.meshes) ||
-      model.extensionsUsed?.length || model.extensionsRequired?.length || model.images?.length ||
-      model.skins?.length || model.animations?.length) {
-      throw new Error('Choose a static untextured glTF 2.0 model or pre-rendered PNG poses');
+      [...(model.extensionsUsed || []),...(model.extensionsRequired || [])].some(key=>key!=='KHR_materials_unlit') || model.images?.length) {
+      throw new Error('Choose an untextured glTF 2.0 model or pre-rendered PNG poses');
     }
-    const sections = { accessors: 1800, bufferViews: 1800, buffers: 8, meshes: 200, materials: 100, nodes: 240, scenes: 12 };
+    const sections = { accessors: 1800, bufferViews: 1800, buffers: 8, meshes: 200, materials: 100, nodes: 240, scenes: 12, animations: 16, skins: 8 };
     for (const [key, limit] of Object.entries(sections)) {
       if (model[key] !== undefined && (!Array.isArray(model[key]) || model[key].length > limit)) throw new Error('Model complexity exceeds limits');
     }
@@ -33,7 +32,12 @@
     while (todo.length) {
       const value = todo.pop();
       for (const [key, child] of Object.entries(value)) {
-        if (++properties > 65000 || ['__proto__', 'constructor', 'prototype', 'extensions'].includes(key)) throw new Error('Unsupported model structure');
+        if (++properties > 65000 || ['__proto__', 'constructor', 'prototype'].includes(key)) throw new Error('Unsupported model structure');
+        if (key === 'extensions' && (!child || typeof child!=='object' ||
+            Object.entries(child).some(([name, value])=>name!=='KHR_materials_unlit' ||
+              !value || typeof value!=='object' || Array.isArray(value) || Object.keys(value).length))) {
+          throw new Error('Unsupported model extension');
+        }
         if (key === 'uri' && (binary || typeof child !== 'string' || !/^data:application\/(?:octet-stream|gltf-buffer);base64,[A-Za-z0-9+/]+={0,2}$/.test(child))) {
           throw new Error('Model must include embedded buffers');
         }
@@ -62,6 +66,20 @@
     if (seen.size !== nodes.length || model.scenes.some(scene => !indexes(scene.nodes || []) ||
       new Set(scene.nodes || []).size !== (scene.nodes || []).length || scene.nodes?.some(index => incoming.has(index)))) {
       throw new Error('Invalid model hierarchy');
+    }
+    for (const skin of model.skins || []) {
+      if (!indexes(skin.joints) || !skin.joints.length || skin.joints.length > 64 ||
+          new Set(skin.joints).size !== skin.joints.length) throw new Error('Unsupported skin joints');
+    }
+    for (const animation of model.animations || []) {
+      const {channels,samplers} = animation;
+      if (!Array.isArray(channels) || !Array.isArray(samplers) || channels.length > 96 || samplers.length > 96 ||
+          !channels.every(({sampler,target})=>Number.isInteger(sampler) && sampler>=0 && sampler<samplers.length &&
+            indexes([target?.node]) && ['translation','rotation','scale'].includes(target.path)) ||
+          !samplers.every(({input,output,interpolation})=>[input,output].every(i=>Number.isInteger(i) &&
+            i>=0 && i<(model.accessors?.length ?? 0)) && [undefined,'LINEAR','STEP','CUBICSPLINE'].includes(interpolation))) {
+        throw new Error('Unsupported animation tracks');
+      }
     }
     let scalars = 0;
     const accessorWidths = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT2: 4, MAT3: 9, MAT4: 16 };
@@ -93,12 +111,15 @@
 
   const validRoughness = value => Number.isFinite(value) && value >= 0 && value <= 1;
 
-  async function load(bytes, mime, stage = 'studio', light, roughness) {
+  const validAction = value => Number.isInteger(value) && value >= 0 && value < 16;
+
+  async function load(bytes, mime, stage = 'studio', light, roughness, action) {
     if (!validStage(stage) || (light!==undefined && !validLighting(light))) throw new Error('Unsupported model stage');
     if (roughness!==undefined && !validRoughness(roughness)) throw new Error('Unsupported material roughness');
     const settings = stages[stage];
     const lights = light===undefined ? settings : lighting[light];
-    const dynamic = Boolean(settings.orbit || settings.push);
+    const dynamic = Boolean(settings.orbit || settings.push || action!==undefined);
+    if (action!==undefined && !validAction(action)) throw new Error('Unsupported model action');
     if (dynamic && motionContexts>=6) throw new Error('The motion renderer has reached its context limit.');
     const source = unpack(bytes, mime);
     const three = root.THREE;
@@ -113,6 +134,7 @@
       released = true;
       if (dynamic) motionContexts--;
       adapter.characterGroup?.traverse(item => {
+        item.skeleton?.dispose();
         item.geometry?.dispose();
         if (Array.isArray(item.material)) item.material.forEach(material => material.dispose());
         else item.material?.dispose();
@@ -133,7 +155,19 @@
       return urls.get(url);
     });
     try {
-      await adapter.loadGltfFromArrayBuffer(source, 'media-poster', manager);
+      const record = await adapter.loadGltfFromArrayBuffer(source, 'media-poster', manager);
+      adapter.mixer?.stopAllAction();
+      let animation;
+      if (action!==undefined) {
+        const clip = adapter.animationClips?.[action];
+        if (!clip || !Number.isFinite(clip.duration) || clip.duration<=0 || clip.duration>300) {
+          throw new Error('Model action unavailable');
+        }
+        animation = adapter.mixer.clipAction(clip);
+        animation.setLoop(three.LoopOnce,1);
+        animation.clampWhenFinished = true;
+        animation.play();
+      }
       if (roughness!==undefined) {
         adapter.characterGroup.traverse(item=>{
           const materials = Array.isArray(item.material) ? item.material : [item.material];
@@ -162,21 +196,28 @@
       canvas.height = 768;
       const ctx = canvas.getContext('2d');
       const paint = () => {
-        adapter.renderFrame(0);
+        adapter.renderer.render(adapter.scene,adapter.camera);
         ctx.clearRect(0,0,canvas.width,canvas.height);
         ctx.drawImage(adapter.canvas,0,0);
       };
       paint();
       if (!dynamic) {
         const bitmap = await createImageBitmap(canvas);
-        return {bitmap,close:()=>bitmap.close()};
+        return {bitmap,actions:record.animations,close:()=>bitmap.close()};
       }
       let lastProgress;
+      let lastTime;
       const seek = (seconds,{reducedMotionPreview=false,duration=15}={}) => {
         if (released || adapter.renderer.getContext().isContextLost()) return;
         const progress = reducedMotionPreview ? 0 : Math.max(0,Math.min(1,seconds/Math.max(duration,1/30)));
-        if (progress===lastProgress) return;
+        const time = animation && !reducedMotionPreview ? Math.max(0,Math.min(seconds,animation.getClip().duration)) : 0;
+        if (progress===lastProgress && time===lastTime) return;
         lastProgress = progress;
+        lastTime = time;
+        if (animation) {
+          animation.reset().play();
+          adapter.mixer.setTime(time);
+        }
         const eased = (1-Math.cos(Math.PI*progress))/2;
         const angle = Math.atan2(settings.camera[0],settings.camera[2])+eased*(settings.orbit ?? 0);
         const distance = extent*(1-eased*(settings.push ?? 0));
@@ -186,12 +227,12 @@
         paint();
       };
       retained = true;
-      return {bitmap:canvas,seek,close:dispose,modelMotion:true};
+      return {bitmap:canvas,seek,actions:record.animations,close:dispose,modelMotion:true};
     } finally {
       for (const url of urls.values()) URL.revokeObjectURL(url);
       if (!retained) dispose();
     }
   }
 
-  root.StudioModelPoster = { load,validStage,validLighting,validRoughness };
+  root.StudioModelPoster = { load,validStage,validLighting,validRoughness,validAction };
 })(window);

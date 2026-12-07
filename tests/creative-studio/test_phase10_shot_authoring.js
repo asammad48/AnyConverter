@@ -222,6 +222,15 @@ async function testFormatAndPacing(page, dialog, shots, route) {
   await bottom.fill('32');
   await bottom.press('Tab');
   assert.equal(await guide.evaluate(node=>node.style.bottom),'32%');
+  assert.equal(await guide.locator('.cs-format-subtitle').isVisible(),true);
+  assert.equal(await guide.locator('.cs-format-watermark').isVisible(),true);
+  const top = comparison.getByRole('spinbutton',{name:/Top obstruction|Obstrucción superior|Dækning øverst/});
+  await top.fill('40');
+  await top.press('Tab');
+  await guide.locator('xpath=../..').locator('.cs-format-warning').waitFor();
+  await comparison.getByRole('checkbox').uncheck();
+  assert.equal(await guide.locator('xpath=../..').locator('.cs-format-warning').isVisible(),false);
+  await comparison.getByRole('checkbox').check();
   assert.deepEqual(await pixels(),before);
   await comparison.locator('select').last().selectOption('reels');
   assert.equal(await guide.evaluate(node=>node.style.bottom),'');
@@ -250,6 +259,19 @@ async function testFormatAndPacing(page, dialog, shots, route) {
   await firstChapter.fill('');
   await firstChapter.press('Tab');
   assert.equal(await pacing.isVisible(),false);
+  if (!route) {
+    const beat = shots.nth(1).getByRole('combobox',{name:'Story beat'});
+    await beat.selectOption('payoff');
+    await pacing.getByText(/Review the payoff/).waitFor();
+    const note = shots.nth(1).getByRole('textbox',{name:'Continuity note'});
+    await note.fill('Keep the same apron.');
+    await note.press('Tab');
+    await pacing.getByText(/Keep the same apron/).waitFor();
+    await beat.selectOption('');
+    await note.fill('');
+    await note.press('Tab');
+    assert.equal(await pacing.isVisible(),false);
+  }
 }
 
 async function testSplit(dialog,shots) {
@@ -264,6 +286,28 @@ async function testSplit(dialog,shots) {
   await start.press('Tab');
   await end.fill('180');
   await end.press('Tab');
+  const page = dialog.page();
+  const transfer = dialog.locator('details').filter({has:page.getByText('VisualRecipe JSON',{exact:true})});
+  const renderCutFrames = async () => {
+    const recipe = JSON.parse(await transfer.locator('textarea').inputValue());
+    return page.evaluate(value=>{
+      const {project} = window.StudioVisualRecipe.compile(value);
+      const canvas = document.createElement('canvas');
+      canvas.width = 640;
+      canvas.height = 360;
+      const ctx = canvas.getContext('2d');
+      return [0,29,89,119,120,130,179,180,200].map(frame=>{
+        window.CreativeDirector.renderFrame(ctx,project,frame,project.totalFrames,640,360);
+        return canvas.toDataURL();
+      });
+    },recipe);
+  };
+  const before = await renderCutFrames();
+  const captionStyle = first.getByRole('combobox',{name:'Caption appearance'});
+  await captionStyle.selectOption('outline');
+  assert.notEqual((await renderCutFrames())[3],before[3]);
+  await dialog.getByRole('button',{name:'Undo shot edit',exact:true}).click();
+  assert.equal(await captionStyle.inputValue(),'');
   const split = first.getByText('Split shot',{exact:true});
   await split.click();
   await first.getByLabel('Cut after this many frames').fill('120');
@@ -273,8 +317,7 @@ async function testSplit(dialog,shots) {
   assert.equal(await end.inputValue(),'120');
   assert.equal(await shots.nth(1).getByLabel('Caption starts at frame').inputValue(),'0');
   assert.equal(await shots.nth(1).getByLabel('Caption ends before frame').inputValue(),'60');
-  const page = dialog.page();
-  const transfer = dialog.locator('details').filter({has:page.getByText('VisualRecipe JSON',{exact:true})});
+  assert.deepEqual(await renderCutFrames(),before);
   if (await transfer.getAttribute('open')===null) await transfer.locator('summary').click();
   const [captions] = await Promise.all([
     page.waitForEvent('download'),transfer.getByRole('button',{name:'Download captions (.vtt)',exact:true}).click()

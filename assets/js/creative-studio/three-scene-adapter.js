@@ -104,6 +104,7 @@ class ThreeSceneAdapter {
 
           // Setup animation mixer
           if (gltf.animations && gltf.animations.length > 0) {
+            this.animationClips = gltf.animations;
             this.mixer = new THREE.AnimationMixer(this.characterGroup);
             this.activeClip = gltf.animations[0];
             this.activeAction = this.mixer.clipAction(this.activeClip);

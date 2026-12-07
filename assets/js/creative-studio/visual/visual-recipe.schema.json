@@ -2897,6 +2897,18 @@
             }
           }
         },
+        "motionWindow": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["offset", "duration"],
+          "properties": {
+            "offset": { "type": "integer", "minimum": 0, "maximum": 17970 },
+            "duration": { "type": "integer", "minimum": 30, "maximum": 18000 }
+          }
+        },
+        "storyBeat": { "enum": ["hook", "setup", "development", "payoff", "recap"] },
+        "continuityNote": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "captionStyle": { "enum": ["panel", "outline", "pattern"] },
         "captionWindow": {
           "type": "object",
           "additionalProperties": false,

@@ -48,7 +48,11 @@
     ctx.restore();
   }
 
-  function render(ctx, shot, data, frame, width, height, options = {}) {
+  function render(ctx, shot, data, localFrame, width, height, options = {}) {
+    const window = shot.customData.motionWindow;
+    const duration = window?.duration ?? shot.durationFrames;
+    const offset = window?.offset ?? 0;
+    const frame = localFrame + offset;
     const aspect = aspectFor(width, height);
     const key = data.intent + ':' + aspect;
     if (!layouts.has(key)) layouts.set(key, registry.layout(data.intent, aspect));
@@ -68,10 +72,10 @@
       direction && ['explain','corporate','editorial'].includes(data.direction);
     const palette = { ...data.palette, dark: lightDirection ? '#ffffff' : '#101c17' };
     const unit = aspect === '9:16' ? width / 870 : Math.min(width / 1280, height / 720);
-    const actual = frame / Math.max(1, shot.durationFrames - 1);
+    const actual = frame / Math.max(1, duration - 1);
     const resolved = { ...root.StudioLayoutSolver.geometry(width, height), warnings: [], textMetrics: [] };
     if (registry.formatMismatch(data)) resolved.warnings.push({ type: 'formatMismatch', roles: ['title'] });
-    const states = root.StudioMotionGraph.evaluate(shot.customData.motion, frame, shot.durationFrames, {
+    const states = root.StudioMotionGraph.evaluate(shot.customData.motion, localFrame, shot.durationFrames, {
       reduced: options.reducedMotionPreview, absoluteFrame: options.absoluteFrame
     });
     const compositionClip = { x: 0, y: 0, width, height: height * .85 };
@@ -82,7 +86,7 @@
     ctx.fillStyle = palette.background;
     ctx.fillRect(0, 0, width, height);
     if (direction) drawDirection(ctx, direction, palette, width, height);
-    const generatedDiagram = data.diagram ? root.StudioDiagramLayout?.toScene(data.diagram, width / height, shot.durationFrames) : null;
+    const generatedDiagram = data.diagram ? root.StudioDiagramLayout?.toScene(data.diagram, width / height, duration) : null;
     if (generatedDiagram && !generatedDiagram.ok) resolved.warnings.push(...generatedDiagram.errors.map(type=>({type,roles:['diagram']})));
     const scene = generatedDiagram?.scene || data.sceneActions;
     if (scene) {
@@ -97,14 +101,14 @@
           resolved.warnings.push({ type:'missing', roles:[slot] });
           return;
         }
-        if (media.image.ready && !media.image.ready(frame/(options.fps||30))) return;
+        if (media.image.ready && !media.image.ready(localFrame/(options.fps||30))) return;
         root.StudioMediaPresenter.draw(surface,media.image.bitmap,box,
           { ...media.treatment, device:'none' },actual,options.reducedMotionPreview,undefined,Boolean(media.image.seek),media.image.vector);
       },options.reducedMotionPreview);
     }
     if (data.chart) {
       const stage = root.StudioSceneActions.stageBox(width,height,data.chart);
-      const progress = Math.max(0,Math.min(1,frame/Math.max(1,shot.durationFrames*.72)));
+      const progress = Math.max(0,Math.min(1,frame/Math.max(1,duration*.72)));
       const result = root.StudioChartComponents?.paint(ctx,data.chart,stage,progress,palette,options.reducedMotionPreview,options.locale);
       if (result && !result.ok) resolved.warnings.push(...result.errors.map(type=>({type,roles:['chart']})));
     }
@@ -114,8 +118,8 @@
     for (const node of nodes) {
       const isCaption = node.id === 'caption';
       const beat = node.id==='title' && Number.isInteger(shot.customData.titleBeatFrame) ? shot.customData.titleBeatFrame : null;
-      if (beat!==null && frame<beat) continue;
-      const progress = beat===null ? actual : (frame-beat)/Math.max(1,shot.durationFrames-1);
+      if (beat!==null && localFrame<beat) continue;
+      const progress = beat===null ? actual : (localFrame-beat)/Math.max(1,duration-1);
       if (replacesVisual && node.id !== 'title' && !isCaption) continue;
       if (replacesVisual && node.id === 'title') node.box = [6,5,88,15];
       if (node.id === 'prop' && !node.assetId && node.visual === undefined && root.StudioChoreography.replacesProp(shot)) continue;
@@ -158,18 +162,22 @@
           const track = isCaption ? 'caption' : node.id === 'action' ? 'cta' : 'title';
           const type = shot.customData.typography?.[node.id] || (track === 'cta' ? shot.customData.typography?.cta : undefined);
           const typeScale = unit * 720 / 1080 * (direction && aspect === '9:16' ? 1.14 : 1);
-          const cue = { ...root.StudioKineticType.cue(type, track, shot.durationFrames, 310), content: node.value, singleLine: node.id === 'value', preserveWords: aspect === '9:16' && node.id === 'title' };
+          const captionLocal = isCaption && !type;
+          const textFrame = captionLocal ? localFrame : frame;
+          const cue = { ...root.StudioKineticType.cue(type, track, captionLocal ? shot.durationFrames : duration, 310), content: node.value, singleLine: node.id === 'value', preserveWords: aspect === '9:16' && node.id === 'title' };
           const authoredWindow = isCaption && !type ? shot.customData.captionWindow : null;
           if (Number.isInteger(authoredWindow?.startFrame) && Number.isInteger(authoredWindow?.endFrame)) {
             cue.startFrame = Math.max(0,Math.min(shot.durationFrames-1,authoredWindow.startFrame));
             cue.endFrame = Math.max(cue.startFrame+1,Math.min(shot.durationFrames,authoredWindow.endFrame));
           }
+          if (captionLocal && shot.customData.captionStyle === 'outline') cue.contrast = 'outline';
+          if (captionLocal && shot.customData.captionStyle === 'pattern') cue.backdrop = 'pattern';
           if (!type) Object.assign(cue, { size: Math.max(22, node.size) * 1.5, weight: node.size >= 45 ? 700 : 400, lineHeight: 1.12 });
           if (scene?.stageMode==='illustration'&&node.id==='title'&&!type) cue.size=Math.min(cue.size,52);
           if (!type && !isCaption) cue.family = shot.customData.brandFont ?? direction?.family ?? cue.family;
           if (options.reducedMotionPreview) cue.effect = 'none';
           const box = { x: x + 6 * unit, y, width: w - 12 * unit, height: h };
-          const on = frame >= cue.startFrame && frame < cue.endFrame && node.value.trim();
+          const on = textFrame >= cue.startFrame && textFrame < cue.endFrame && node.value.trim();
           const dark = lightDirection ? palette.surface : '#0d1918';
           if (isCaption && on && cue.contrast === 'panel') {
             if (cue.backdrop === 'pattern') root.StudioLayoutComposition.drawCaptionPattern(ctx, bounds, lightDirection ? [dark, palette.shade, palette.background] : [dark, '#172c29', '#203b37'], unit);
@@ -195,7 +203,7 @@
             const timing = root.StudioLayoutComposition.captionTiming(node.value, cue.endFrame - cue.startFrame, options.fps || 30, options.locale || 'en');
             if (timing.available < timing.recommended) resolved.warnings.push({ type: 'timing', roles: [node.id], ...timing });
           }
-          root.StudioTextLayout.draw(ctx, cue, box, typeScale, node.align, frame,
+          root.StudioTextLayout.draw(ctx, cue, box, typeScale, node.align, textFrame,
             { ink: color, accent: palette.accent, background: dark, inheritOpacity: true }, options.locale || 'en');
         } else if (node.type === 'media') {
           const scale = node.scale * (1 + travel * .1)
@@ -239,7 +247,7 @@
             } else if (node.visual) resolved.warnings.push({ type:'missing', roles:[node.id] });
             return;
           }
-          if (image?.ready && !image.ready(frame / (options.fps || 30))) {
+          if (image?.ready && !image.ready(localFrame/ (options.fps || 30))) {
             resolved.warnings.push({ type: 'preparingMedia', roles: [node.id] });
             return;
           }
@@ -413,7 +421,7 @@
       const asset = assets.get(id);
       if (!bytes || !root.StudioLocalMedia.types.test(asset?.mimeType)) continue;
       try {
-        const media = await load(bytes, asset.mimeType, node.modelStage, node.modelLight, node.modelRoughness);
+        const media = await load(bytes, asset.mimeType, node.modelStage, node.modelLight, node.modelRoughness, node.modelAction);
         if (node.assetId === id && canAttach(project, node, media)) setImage(node, media);
         else media.close();
       } catch {
@@ -422,7 +430,7 @@
     }
   }
 
-  async function load(bytes, mime, modelStage, modelLight, modelRoughness) {
+  async function load(bytes, mime, modelStage, modelLight, modelRoughness, modelAction) {
     const video = mime.startsWith('video/');
     if (bytes.length > (video ? 48 : 15) * 1024 * 1024) throw new Error('Media exceeds its size limit');
     if (video) {
@@ -433,7 +441,7 @@
       const { image, width, height } = await root.StudioLocalMedia.svgSource(bytes);
       return { bitmap: image, width, height, vector: true, close: () => image.removeAttribute('src') };
     }
-    if (mime.startsWith('model/')) return root.StudioModelPoster.load(bytes,mime,modelStage,modelLight,modelRoughness);
+    if (mime.startsWith('model/')) return root.StudioModelPoster.load(bytes,mime,modelStage,modelLight,modelRoughness,modelAction);
     const bitmap = await decode(bytes,mime);
     return { bitmap, close: () => bitmap.close() };
   }
@@ -473,6 +481,7 @@
       brandLogos.delete(project);
     },
     bitmapFor: node => images.get(node)?.bitmap,
+    modelActions: node => images.get(node)?.actions ?? [],
     footageDuration: node => images.get(node)?.duration,
     hasImage: node => images.get(node)?.id === node.assetId };
 })(window);
