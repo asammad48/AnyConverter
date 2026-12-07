@@ -966,6 +966,16 @@
 .cs-storyboard-shot h3 { margin: 0 0 .65rem; }
 .cs-storyboard-shot canvas { max-width: 100%; height: auto; border-radius: 4px; }
 .cs-storyboard-actions { display: flex; flex-wrap: wrap; gap: .45rem; margin: .7rem 0; }
+.cs-storyboard-resize {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+.cs-storyboard-resize :is(input,button) {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  white-space: normal;
+}
 .cs-storyboard-dialog textarea { resize: vertical; }
 .cs-storyboard-dialog :is(button,input,select,textarea,summary):focus-visible {
   outline: 2px solid #d1ec9c;

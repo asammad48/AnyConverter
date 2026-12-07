@@ -78,7 +78,9 @@ async function checkViewports(browser) {
         await page.setViewportSize({width,height});
         await input.scrollIntoViewIfNeeded();
         const [fieldBox,buttonBox,dialogBox] = await Promise.all([input.boundingBox(),button.boundingBox(),dialog.boundingBox()]);
-        for (const box of [fieldBox,buttonBox]) {
+        const headBoxes = await dialog.locator('.cs-storyboard-resize :is(input,button)').evaluateAll(items=>
+          items.map(item=>({x:item.getBoundingClientRect().x,width:item.getBoundingClientRect().width})));
+        for (const box of [fieldBox,buttonBox,...headBoxes]) {
           assert.ok(box.x>=dialogBox.x-1 && box.x+box.width<=dialogBox.x+dialogBox.width+1,`${route} ${width}px`);
         }
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
@@ -163,6 +165,11 @@ async function run() {
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',args:['--no-sandbox']});
   const errors = [];
   try {
+    if (process.env.STUDIO_TRIM_VIEWPORT_ONLY==='1') {
+      await checkViewports(browser);
+      console.log('PASS localized trim controls at seven viewport sizes');
+      return;
+    }
     const context = await browser.newContext({viewport:{width:1440,height:900}});
     await context.tracing.start({screenshots:true,snapshots:true});
     const page = await context.newPage();

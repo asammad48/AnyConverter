@@ -2025,7 +2025,7 @@
           })));
         actions.append(split);
       }
-      const resize = make('details');
+      const resize = make('details',null,'cs-storyboard-resize');
       const length = make('input',null,'cs-input');
       Object.assign(length,{type:'number',min:'30',max:String(api.limits.frames),step:'1',required:true,
         value:String(shot.durationFrames)});
