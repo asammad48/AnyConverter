@@ -1585,6 +1585,7 @@
         const originalDuration = left.durationFrames;
         const right = structuredClone(left);
         delete right.payload.storyBeat;
+        if (right.payload.characterContinuity) delete right.payload.characterContinuity.intentional;
         right.id = 'shot-'+crypto.randomUUID().replaceAll('-','').slice(0,31);
         right.durationFrames = originalDuration-frame;
         left.durationFrames = frame;
@@ -2011,6 +2012,8 @@
       let start = 0;
       let previousVisual;
       let preparedBeat = false;
+      let raisedStakes = false;
+      const characterStates = new Map();
       this.recipe.shots.forEach((shot,index)=>{
         const shotEnd = start+shot.durationFrames-shot.transitionOut.overlap;
         const {caption,...visibleCopy} = shot.payload.content;
@@ -2020,14 +2023,20 @@
         const previous = this.recipe.shots[index-1];
         const pacingNotes = [];
         const chapterTitle = chapters.get(shot.id);
-        if (chapterTitle) preparedBeat = false;
+        if (chapterTitle) preparedBeat = raisedStakes = false;
         const {storyBeat,continuityNote} = shot.payload;
         if (storyBeat === 'hook' || storyBeat === 'setup' || storyBeat === 'development') preparedBeat = true;
+        if (storyBeat === 'tension' || storyBeat === 'escalation') raisedStakes = true;
+        if (storyBeat === 'reversal' && !raisedStakes) pacingNotes.push(this.t(
+          'Review the reversal before annotated tension or escalation in this chapter.',
+          'Revisa el giro antes de un momento de tensión o escalada marcado en este capítulo.',
+          'Gennemgå vendingen før markeret spænding eller optrapning i dette kapitel.'));
         if (storyBeat === 'payoff' && !preparedBeat) pacingNotes.push(this.t(
           'Review the payoff before an annotated setup in this chapter.',
           'Revisa el desenlace antes de una preparación marcada en este capítulo.',
           'Gennemgå afslutningen før en markeret optakt i dette kapitel.'));
         if (continuityNote) pacingNotes.push(continuityNote);
+        pacingNotes.push(...this.characterContinuityNotes(shot,characterStates));
         if (chapterTitle && chapterTitleCounts.get(chapterTitleKey(chapterTitle))>1) {
           pacingNotes.push(this.t('Another chapter uses this title.',
             'Otro capítulo usa este título.','Et andet kapitel bruger denne titel.'));
@@ -2090,6 +2099,105 @@
         }
         start = shotEnd;
       });
+    }
+
+    characterLabels() {
+      return {
+        character:this.t('Character name','Nombre del personaje','Figurens navn'),
+        role:this.t('Role','Papel','Rolle'),appearance:this.t('Appearance','Apariencia','Udseende'),
+        voice:this.t('Voice','Voz','Stemme'),pose:this.t('Pose or expression','Postura o expresión','Positur eller udtryk'),
+        costume:this.t('Costume or colour','Vestuario o color','Kostume eller farve'),
+        prop:this.t('Prop state','Estado del accesorio','Rekvissens tilstand'),
+        position:this.t('Position relative to others','Posición relativa a otros','Placering i forhold til andre'),
+        look:this.t('Look direction','Dirección de la mirada','Blikretning'),
+        asset:this.t('Linked media','Medio vinculado','Tilknyttet medie'),
+        sceneSecond:this.t('Story time (seconds)','Tiempo narrativo (segundos)','Fortælletid (sekunder)')
+      };
+    }
+
+    characterContinuityNotes(shot,states) {
+      const authored = shot.payload.characterContinuity;
+      if (!authored) return [];
+      const {character,sceneSecond,assetSlot,intentional,...next} = authored;
+      const normalized = text=>text.trim().normalize('NFC').replace(/\s+/g,' ').toLocaleLowerCase(this.locale);
+      const key = normalized(character);
+      const previous = states.get(key) ?? {};
+      const asset = assetSlot && shot.assetRefs[assetSlot];
+      if (asset) next.asset = asset;
+      const labels = this.characterLabels();
+      const changed = Object.keys(next).filter(field=>previous[field]!==undefined && normalized(previous[field])!==normalized(next[field]));
+      if (sceneSecond!==undefined && previous.sceneSecond!==undefined && sceneSecond<previous.sceneSecond) changed.push('sceneSecond');
+      states.set(key,{...previous,...next,...(sceneSecond!==undefined ? {sceneSecond} : {})});
+      const issues = [];
+      if (assetSlot && !asset) issues.push(this.t(
+        `${character}: the continuity media slot has no linked asset.`,
+        `${character}: la ranura de continuidad no tiene un archivo vinculado.`,
+        `${character}: mediepladsen til kontinuitet har intet tilknyttet medie.`));
+      if (!intentional && changed.length) {
+        const fields = changed.map(field=>labels[field]).join(', ');
+        issues.push(this.t(`${character}: review continuity changes in ${fields}.`,
+          `${character}: revisa los cambios de continuidad en ${fields}.`,
+          `${character}: gennemgå kontinuitetsændringer i ${fields}.`));
+      }
+      return issues;
+    }
+
+    characterContinuityEditor(shot) {
+      const details = make('details');
+      const heading = make('summary',this.t('Character continuity','Continuidad del personaje','Figurkontinuitet'));
+      heading.dataset.restoreFocus = shot.id+'-character-continuity';
+      details.append(heading);
+      const labels = this.characterLabels();
+      const fields = {};
+      const saved = shot.payload.characterContinuity ?? {};
+      for (const [field,maxLength] of Object.entries(api.continuityFields)) {
+        const input = make('input',null,'cs-input');
+        Object.assign(input,{maxLength,value:saved[field] ?? ''});
+        details.append(this.label(labels[field],input));
+        fields[field] = input;
+      }
+      const unmarked = this.t('Unmarked','Sin marcar','Ikke markeret');
+      const look = this.options([['',unmarked],
+        ['left',this.t('Left','Izquierda','Venstre')],['right',this.t('Right','Derecha','Højre')],
+        ['forward',this.t('Forward','Al frente','Fremad')]],saved.look ?? '');
+      const sceneSecond = make('input',null,'cs-input');
+      Object.assign(sceneSecond,{type:'number',min:'0',max:'86400',step:'1',value:saved.sceneSecond ?? ''});
+      const slots = registry.get(shot.componentId).assetSlots;
+      const media = this.resources();
+      const assetSlot = this.options([['',unmarked],...slots.map(({id})=>[id,media.get(shot.assetRefs[id])?.originalFileName ?? id])],
+        saved.assetSlot ?? '');
+      const intentional = make('input');
+      intentional.type = 'checkbox';
+      intentional.checked = Boolean(saved.intentional);
+      details.append(this.label(labels.look,look),this.label(labels.sceneSecond,sceneSecond));
+      if (slots.length) details.append(this.label(labels.asset,assetSlot));
+      details.append(this.label(this.t('Changes are intentional','Los cambios son intencionales','Ændringerne er tilsigtede'),intentional),
+        this.button(this.t('Save character continuity','Guardar continuidad del personaje','Gem figurkontinuitet'),()=>this.perform(()=>{
+          if (!sceneSecond.reportValidity()) return;
+          const record = Object.fromEntries(Object.entries(fields).map(([key,input])=>[key,registry.clean(input.value.trim(),api.continuityFields[key])])
+            .filter(([,value])=>value));
+          if (!record.character && (Object.keys(record).length || look.value || assetSlot.value || sceneSecond.value || intentional.checked)) {
+            fields.character.focus();
+            throw new Error(this.t('Enter a character name.','Introduce el nombre del personaje.','Indtast figurens navn.'));
+          }
+          this.edit(shot.id,next=>{
+            if (!record.character) {
+              delete next.payload.characterContinuity;
+              return;
+            }
+            if (look.value) record.look = look.value;
+            if (assetSlot.value) record.assetSlot = assetSlot.value;
+            if (sceneSecond.value) record.sceneSecond = sceneSecond.valueAsNumber;
+            if (intentional.checked) record.intentional = true;
+            next.payload.characterContinuity = record;
+          });
+          const updated = this.grid.querySelector(`[data-restore-focus="${shot.id}-character-continuity"]`);
+          if (updated) {
+            updated.parentElement.open = true;
+            updated.focus();
+          }
+        })));
+      return details;
     }
 
     bindShotDrag(handle,id,index,target = handle) {
@@ -2310,6 +2418,8 @@
       const beat = this.options([
         ['',this.t('Unmarked','Sin marcar','Ikke markeret')],['hook',this.t('Hook','Gancho','Anslag')],
         ['setup',this.t('Setup','Planteamiento','Optakt')],['development',this.t('Development','Desarrollo','Udvikling')],
+        ['tension',this.t('Tension','Tensión','Spænding')],['escalation',this.t('Escalation','Escalada','Optrapning')],
+        ['reversal',this.t('Reversal','Giro','Vending')],
         ['payoff',this.t('Payoff','Desenlace','Afslutning')],['recap',this.t('Recap','Resumen','Opsamling')]
       ],payload.storyBeat ?? '');
       on(beat,'story-beat',this.t('Story beat','Momento narrativo','Fortællepunkt'),next=>{
@@ -2324,6 +2434,7 @@
         if (note) next.payload.continuityNote = note;
         else delete next.payload.continuityNote;
       });
+      controls.append(this.characterContinuityEditor(shot));
       const role = this.options(Object.entries(purposes).map(([key,names])=>[key,names[this.language]]),purpose);
       on(role,'purpose',this.t('Purpose in the story','Función en la historia','Funktion i fortællingen'),
         (next,recipe,i)=>{

@@ -2918,8 +2918,25 @@
             "duration": { "type": "integer", "minimum": 30, "maximum": 18000 }
           }
         },
-        "storyBeat": { "enum": ["hook", "setup", "development", "payoff", "recap"] },
+        "storyBeat": { "enum": ["hook", "setup", "tension", "escalation", "development", "reversal", "payoff", "recap"] },
         "continuityNote": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "characterContinuity": {
+          "type": "object", "additionalProperties": false, "required": ["character"],
+          "properties": {
+            "character": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "role": { "type": "string", "minLength": 1, "maxLength": 80 },
+            "appearance": { "type": "string", "minLength": 1, "maxLength": 96 },
+            "voice": { "type": "string", "minLength": 1, "maxLength": 80 },
+            "pose": { "type": "string", "minLength": 1, "maxLength": 80 },
+            "costume": { "type": "string", "minLength": 1, "maxLength": 80 },
+            "prop": { "type": "string", "minLength": 1, "maxLength": 96 },
+            "position": { "type": "string", "minLength": 1, "maxLength": 96 },
+            "look": { "enum": ["left", "right", "forward"] },
+            "sceneSecond": { "type": "integer", "minimum": 0, "maximum": 86400 },
+            "assetSlot": { "type": "string", "minLength": 1, "maxLength": 36 },
+            "intentional": { "type": "boolean" }
+          }
+        },
         "captionStyle": { "enum": ["panel", "outline", "pattern"] },
         "captionEmphasis": {
           "type": "array",

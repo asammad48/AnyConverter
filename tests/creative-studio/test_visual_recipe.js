@@ -298,3 +298,18 @@ test('focus tracks are scoped by aspect and require increasing frame positions',
   shot.payload.variants['9:16'].focalTrack[1].frame = 0;
   assert.throws(()=>api.compile(input),{code:'INVALID_FOCAL_TRACK'});
 });
+
+test('character continuity and expanded beats round-trip through native shots',()=>{
+  const value = recipe();
+  const record = {character:'Ada',role:'Guide',appearance:'Dark hair',voice:'Soft delivery',
+    pose:'Open hand',costume:'Blue jacket',prop:'Closed box',position:'Left of the bench',
+    look:'right',sceneSecond:0,intentional:true};
+  Object.assign(value.shots[0].payload,{characterContinuity:record,storyBeat:'escalation'});
+  const project = api.compile(api.parse(JSON.stringify(value))).project;
+  assert.deepEqual(project.shots[0].customData.characterContinuity,record);
+  assert.deepEqual(api.fromProject(project),value);
+  for (const extra of [{look:'up'},{sceneSecond:-1},{assetSlot:'missing'},{intentional:'yes'},{character:' '}]) {
+    Object.assign(value.shots[0].payload,{characterContinuity:{...record,...extra}});
+    assert.throws(()=>api.validate(value),error=>error.code==='INVALID_CHARACTER_CONTINUITY');
+  }
+});

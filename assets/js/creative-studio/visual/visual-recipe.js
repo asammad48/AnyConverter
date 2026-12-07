@@ -119,6 +119,25 @@
       accent:hex(accent),muted:hex(ink)};
   }
 
+  const continuityFields = Object.freeze({character:64,role:80,appearance:96,voice:80,pose:80,costume:80,prop:96,position:96});
+  const storyBeats = Object.freeze(['hook','setup','tension','escalation','development','reversal','payoff','recap']);
+  const lookDirections = Object.freeze(['left','right','forward']);
+
+  function validateContinuity(value,path,id,slots) {
+    shape(value,[...Object.keys(continuityFields),'look','sceneSecond','assetSlot','intentional'],['character'],path,id);
+    for (const [field,max] of Object.entries(continuityFields)) {
+      if (has(value,field) && (!text(value[field],max) || !value[field].trim())) {
+        fail('INVALID_CHARACTER_CONTINUITY',path+'.'+field,`plain text up to ${max} characters`,id);
+      }
+    }
+    if ((has(value,'look') && !lookDirections.includes(value.look)) ||
+        (has(value,'sceneSecond') && !integer(value.sceneSecond,0,86400)) ||
+        (has(value,'assetSlot') && !slots.includes(value.assetSlot)) ||
+        (has(value,'intentional') && typeof value.intentional!=='boolean')) {
+      fail('INVALID_CHARACTER_CONTINUITY',path,'known asset slot, direction, story time and intentional-change flag',id);
+    }
+  }
+
   function validate(recipe) {
     checkTree(recipe);
     const required = ['schemaVersion','plannerVersion','seed','intent','topic','purpose','audience','locale','aspect','styleId','durationFrames','shots'];
@@ -160,7 +179,7 @@
       }
       duration += shot.durationFrames - overlap;
       previousOverlap = overlap;
-      shape(payload,['content','styleId','diagram','chart','sceneActions','motionWindow','captionStyle','captionSegments','captionEmphasis','captionWindow','storyBeat','continuityNote','variants','beatClipId'],['content'],path+'.payload',id);
+      shape(payload,['content','styleId','diagram','chart','sceneActions','motionWindow','captionStyle','captionSegments','captionEmphasis','captionWindow','storyBeat','continuityNote','characterContinuity','variants','beatClipId'],['content'],path+'.payload',id);
       if (payload.styleId !== undefined && !validStyle(payload.styleId)) fail('UNKNOWN_STYLE',path+'.payload.styleId','registered style',id);
       const entry = root.StudioShotRegistry.get(componentId);
       shape(payload.content,Object.keys(entry.defaults),Object.keys(entry.defaults),path+'.payload.content',id);
@@ -183,11 +202,14 @@
           (!has(entry.defaults,'caption') || !['panel','outline','pattern'].includes(payload.captionStyle))) {
         fail('INVALID_CAPTION_STYLE',path+'.payload.captionStyle','supported caption appearance',id);
       }
-      if (payload.storyBeat !== undefined && !['hook','setup','development','payoff','recap'].includes(payload.storyBeat)) {
+      if (payload.storyBeat !== undefined && !storyBeats.includes(payload.storyBeat)) {
         fail('INVALID_STORY_BEAT',path+'.payload.storyBeat','supported narrative beat',id);
       }
       if (payload.continuityNote !== undefined && !text(payload.continuityNote,160)) {
         fail('INVALID_CONTINUITY_NOTE',path+'.payload.continuityNote','plain text up to 160 characters',id);
+      }
+      if (payload.characterContinuity !== undefined) {
+        validateContinuity(payload.characterContinuity,path+'.payload.characterContinuity',id,entry.assetSlots.map(slot=>slot.id));
       }
       if (payload.captionSegments !== undefined) {
         const segmentPath = path+'.payload.captionSegments';
@@ -445,6 +467,10 @@
     if (existing?.motionWindow) payload.motionWindow = copy(existing.motionWindow);
     if (existing?.storyBeat) payload.storyBeat = existing.storyBeat;
     if (existing?.continuityNote) payload.continuityNote = existing.continuityNote;
+    if (existing?.characterContinuity) {
+      payload.characterContinuity = copy(existing.characterContinuity);
+      if (!entry.assetSlots.some(slot=>slot.id===payload.characterContinuity.assetSlot)) delete payload.characterContinuity.assetSlot;
+    }
     if (existing?.variants) {
       payload.variants = copy(existing.variants);
       if (!entry.assetSlots.length) {
@@ -645,6 +671,7 @@
           ...(payload.variants?.[value.aspect] ? {aspectLayout:copy(payload.variants[value.aspect])} : {}),
           ...(payload.storyBeat ? {storyBeat:payload.storyBeat} : {}),
           ...(payload.continuityNote ? {continuityNote:payload.continuityNote} : {}),
+          ...(payload.characterContinuity ? {characterContinuity:copy(payload.characterContinuity)} : {}),
           ...(payload.captionStyle ? {captionStyle:payload.captionStyle} : {}),
           ...(payload.captionEmphasis ? {captionEmphasis:copy(payload.captionEmphasis)} : {}),
           ...(payload.captionSegments ? {captionSegments:copy(payload.captionSegments)} : {}),
@@ -700,6 +727,7 @@
       if (shot.customData.motionWindow) payload.motionWindow = copy(shot.customData.motionWindow);
       if (shot.customData.storyBeat) payload.storyBeat = shot.customData.storyBeat;
       if (shot.customData.continuityNote) payload.continuityNote = shot.customData.continuityNote;
+      if (shot.customData.characterContinuity) payload.characterContinuity = copy(shot.customData.characterContinuity);
       if (shot.customData.captionStyle) payload.captionStyle = shot.customData.captionStyle;
       if (shot.customData.captionEmphasis) payload.captionEmphasis = copy(shot.customData.captionEmphasis);
       if (shot.customData.captionSegments) payload.captionSegments = copy(shot.customData.captionSegments);
@@ -730,6 +758,6 @@
     return validate(recipe);
   }
 
-  root.StudioVisualRecipe = { sizes,fullSizes,capability,limits,intents:Object.keys(plans),parse,validate,generate,explain,compile,restoreAudio,wavSamples:bytes=>readWav(bytes).samples,wavPeaks,regenerate,changeComponent,fromProject,brandPalette };
+  root.StudioVisualRecipe = { continuityFields,sizes,fullSizes,capability,limits,intents:Object.keys(plans),parse,validate,generate,explain,compile,restoreAudio,wavSamples:bytes=>readWav(bytes).samples,wavPeaks,regenerate,changeComponent,fromProject,brandPalette };
   if (typeof module !== 'undefined') module.exports = root.StudioVisualRecipe;
 })(typeof window === 'undefined' ? globalThis : window);
