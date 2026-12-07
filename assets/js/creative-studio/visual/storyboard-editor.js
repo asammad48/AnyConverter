@@ -1790,10 +1790,117 @@
       });
     }
 
+    captionWords(text) {
+      return [...text.matchAll(/[\p{Letter}\p{Number}][\p{Letter}\p{Number}\p{Mark}'’]*/gu)];
+    }
+
+    importCaptionWordTimings(data,shot,clip,shotStart,style) {
+      const source = data?.words ?? (Array.isArray(data?.segments) && data.segments.flatMap(segment=>segment?.words ?? []));
+      const invalid = ()=>new Error(this.t(
+        'Use ordered word timestamps in source-audio seconds. Each matched caption must contain those words in order.',
+        'Usa tiempos de palabras ordenados en segundos del audio original. Cada subtítulo debe contener esas palabras en orden.',
+        'Brug ordtider i rækkefølge målt i sekunder i kildelyden. Hver undertekst skal indeholde ordene i rækkefølge.'));
+      if (!Array.isArray(source) || !source.length || source.length>4096) throw invalid();
+      let cursor = 0;
+      const slots = this.captionSegments(shot).map(cue=>({cue,words:[]}));
+      for (const item of source) {
+        const {word,start,end} = item ?? {};
+        if (typeof word!=='string' || !word.trim() || word.length>96 ||
+            !Number.isFinite(start) || !Number.isFinite(end) || start<cursor || end<=start || end>60) throw invalid();
+        cursor = end;
+        const from = Math.round(start*48000);
+        const to = Math.round(end*48000);
+        const sample = clip.startSample-clip.trimSample;
+        const startFrame = Math.round((sample+from)/1600)-shotStart;
+        const endFrame = Math.round((sample+to)/1600)-shotStart;
+        if (to<=clip.trimSample || from>=clip.trimSample+clip.durationSamples ||
+            endFrame<=0 || startFrame>=shot.durationFrames) continue;
+        const slot = slots.find(({cue})=>cue.startFrame<=startFrame && cue.endFrame>=endFrame);
+        if (!slot || endFrame<=startFrame || from<clip.trimSample || to>clip.trimSample+clip.durationSamples) throw invalid();
+        const tokens = this.captionWords(word.normalize('NFC'));
+        if (tokens.length!==1) throw invalid();
+        slot.words.push({startFrame,endFrame,word:tokens[0][0]});
+      }
+      const result = [];
+      let imported = 0;
+      for (const {cue,words} of slots) {
+        if (!words.length) {
+          result.push(...(shot.payload.captionEmphasis ?? []).filter(item=>item.startFrame>=cue.startFrame && item.endFrame<=cue.endFrame));
+          continue;
+        }
+        const tokens = this.captionWords(cue.text);
+        const same = (left,right)=>left.replaceAll('’',"'").toLocaleLowerCase(this.locale)===right.replaceAll('’',"'").toLocaleLowerCase(this.locale);
+        if (tokens.length!==words.length || tokens.some((token,index)=>!same(token[0],words[index].word))) throw invalid();
+        words.forEach(({startFrame,endFrame},index)=>{
+          const token = tokens[index];
+          const [text] = token;
+          const offsets = api.captionPhraseOffsets(cue.text,text);
+          const occurrence = offsets.indexOf(token.index)+1;
+          if (!occurrence || [...text].length>48) throw invalid();
+          result.push({startFrame,endFrame,text,style,...(offsets.length>1 ? {occurrence} : {})});
+          imported++;
+        });
+      }
+      if (!imported || result.length>48) throw invalid();
+      return {result,imported};
+    }
+
+    addCaptionTimingImport(timed,emphasis,emphasisStyle,status,id) {
+      const clips = (this.recipe.audio?.clips ?? []).filter(clip=>clip.role==='narration');
+      if (!clips.length) return {clear:()=>{},canApply:()=>true};
+      const resources = this.resources();
+      const local = new Intl.NumberFormat(this.locale,{maximumFractionDigits:3});
+      const select = this.options(clips.map(clip=>{
+        const name = resources.get(clip.assetId)?.originalFileName ?? clip.id;
+        return [clip.id,`${name} · ${local.format(clip.startSample/48000)} s`];
+      }));
+      const file = make('input');
+      file.type = 'file';
+      file.accept = '.json,application/json';
+      let importedFrom;
+      const clear = ()=>{ importedFrom = undefined; };
+      emphasis.addEventListener('input',()=>{ if (!emphasis.value) clear(); });
+      file.addEventListener('change',()=>this.perform(async()=>{
+        const selected = file.files[0];
+        if (!selected) return;
+        file.value = '';
+        const draft = this.recipe;
+        const index = draft.shots.findIndex(shot=>shot.id===id);
+        const clip = draft.audio.clips.find(item=>item.id===select.value);
+        const start = draft.shots.slice(0,index).reduce((frame,shot)=>frame+shot.durationFrames-shot.transitionOut.overlap,0);
+        const initial = emphasis.value;
+        const style = emphasisStyle.value;
+        if (selected.size>256*1024) throw new Error(this.t('Word timing files must be at most 256 KiB.',
+          'Los archivos de tiempos deben ocupar como máximo 256 KiB.','Filer med ordtider må højst være 256 KiB.'));
+        const source = await selected.text();
+        if (!timed.isConnected || this.recipe!==draft || select.value!==clip?.id || emphasis.value!==initial) return;
+        const {result,imported} = this.importCaptionWordTimings(JSON.parse(source),draft.shots[index],clip,start,style);
+        emphasis.value = this.formatCaptionEmphasis(result);
+        importedFrom = {draft,clip};
+        emphasis.focus();
+        status.textContent = this.t(`Loaded ${imported} timed words from the file. Review them before applying.`,
+          `Se cargaron ${imported} palabras con tiempos. Revísalas antes de aplicar.`,
+          `${imported} ordtider blev indlæst fra filen. Gennemgå dem, før de anvendes.`);
+      }));
+      timed.append(this.label(this.t('Narration source for word timings','Fuente de narración para tiempos','Fortællerkilde til ordtider'),select),
+        this.label(this.t('Import source word timings (.json)','Importar tiempos de palabras (.json)','Importér ordtider fra kilde (.json)'),file),
+        make('p',this.t('Use JSON with a words list, each entry containing word, start and end in seconds of the original narration file.',
+          'Usa JSON con una lista words. Cada entrada contiene word, start y end en segundos de la narración original.',
+          'Brug JSON med en words-liste. Hvert element indeholder word, start og end i sekunder af den oprindelige fortællerfil.')));
+      const canApply = ()=>{
+        if (!importedFrom || (this.recipe===importedFrom.draft && select.value===importedFrom.clip.id)) return true;
+        status.textContent = this.t('The narration or storyboard changed. Import the timestamps again before applying.',
+          'La narración o el guion cambió. Importa los tiempos de nuevo antes de aplicar.',
+          'Fortællingen eller storyboardet blev ændret. Importér tiderne igen, før de anvendes.');
+        return false;
+      };
+      return {clear,canApply};
+    }
+
     estimateCaptionEmphasis(shot,style) {
       const result = [];
       for (const cue of this.captionSegments(shot)) {
-        const tokens = [...cue.text.matchAll(/[\p{Letter}\p{Number}][\p{Letter}\p{Number}\p{Mark}'’]*/gu)];
+        const tokens = this.captionWords(cue.text);
         const duration = cue.endFrame-cue.startFrame;
         for (const [index,token] of tokens.entries()) {
           const [text] = token;
@@ -2636,6 +2743,7 @@
         ]);
         const estimateStatus = make('p',null,'cs-gallery-status');
         estimateStatus.setAttribute('role','status');
+        const timingImport = this.addCaptionTimingImport(timed,emphasis,emphasisStyle,estimateStatus,id);
         timed.append(this.label(this.t('Timed caption emphasis','Énfasis de subtítulos con tiempo','Tidsinddelt fremhævning'),emphasis),
           make('p',this.t('Enter a frame range and exact caption text, for example “0–15 [highlight] | First”. Use [highlight#2] for the second occurrence. Leave off the style for underline.',
             'Introduce un intervalo y el texto exacto, por ejemplo «0–15 [highlight] | Primero». Usa [highlight#2] para la segunda aparición. Omite el estilo para subrayar.',
@@ -2645,6 +2753,7 @@
             const current = this.recipe.shots.find(shot=>shot.id===id);
             const points = this.estimateCaptionEmphasis(current,emphasisStyle.value);
             if (points.length) {
+              timingImport.clear();
               emphasis.value = this.formatCaptionEmphasis(points);
               estimateStatus.textContent = this.t(
                 'Estimated from the caption duration. Check the words against the audio before applying.',
@@ -2657,6 +2766,7 @@
           }),estimateStatus,
           this.button(this.t('Apply timed emphasis','Aplicar énfasis con tiempo','Anvend tidsinddelt fremhævning'),
           ()=>this.perform(()=>{
+            if (!timingImport.canApply()) return;
             const values = this.readCaptionEmphasis(emphasis.value);
             this.edit(id,next=>{
               if (values.length) next.payload.captionEmphasis = values;
