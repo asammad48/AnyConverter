@@ -1990,6 +1990,19 @@
       if (focused) [...this.dialog.querySelectorAll('[data-restore-focus]')].find(
         element=>element.dataset.restoreFocus===focused)?.focus();
     }
+    pacingGaps(ranges,from,to,minimum) {
+      const gaps = [];
+      let cursor = from;
+      for (const [start,end] of [...ranges].sort(([left],[right])=>left-right)) {
+        if (start>=to) break;
+        if (end<=cursor) continue;
+        if (start-cursor>=minimum) gaps.push([cursor,start]);
+        cursor = end;
+      }
+      if (to-cursor>=minimum) gaps.push([cursor,to]);
+      return gaps;
+    }
+
     renderPacing() {
       this.chapters.replaceChildren();
       this.pacing.replaceChildren();
@@ -2004,13 +2017,21 @@
       }
       const samplesPerFrame = 1600;
       const reviewGapSamples = 3 * 48000;
-      const narration = (this.recipe.audio?.clips ?? [])
-        .filter(clip=>clip.role==='narration' && clip.volume>0)
-        .map(clip=>[clip.startSample,clip.startSample+clip.durationSamples]);
+      const clips = this.recipe.audio?.clips ?? [];
+      const scheduled = clips.filter(clip=>clip.volume>0);
+      const interval = clip=>[clip.startSample,clip.startSample+clip.durationSamples];
+      const narration = scheduled.filter(clip=>clip.role==='narration').map(interval);
+      const audioGaps = clips.length ?
+        this.pacingGaps(scheduled.map(interval),0,this.recipe.durationFrames*samplesPerFrame,reviewGapSamples) : [];
+
       const timeFormat = new Intl.NumberFormat(this.locale,{maximumFractionDigits:2});
       const time = frame => timeFormat.format(frame/30) + ' s';
       let start = 0;
       let previousVisual;
+      let previousBackground;
+      let backgroundRun = 0;
+      let previousCaptions = [];
+      const framingHistory = [];
       let preparedBeat = false;
       let raisedStakes = false;
       const characterStates = new Map();
@@ -2020,10 +2041,32 @@
         const {styleId,variants,diagram,chart,sceneActions} = shot.payload;
         const visual = JSON.stringify([shot.componentId,visibleCopy,shot.assetRefs,styleId ?? this.recipe.styleId,
           variants?.[this.recipe.aspect],diagram,chart,sceneActions]);
-        const previous = this.recipe.shots[index-1];
         const pacingNotes = [];
         const chapterTitle = chapters.get(shot.id);
-        if (chapterTitle) preparedBeat = raisedStakes = false;
+        if (chapterTitle) {
+          preparedBeat = raisedStakes = false;
+          framingHistory.length = 0;
+          backgroundRun = 0;
+        }
+        const direction = registry.directions[styleId ?? this.recipe.styleId];
+        const background = JSON.stringify([this.recipe.brand?.background ?? direction.colors[0],direction.motif,shot.assetRefs.background]);
+        backgroundRun = background===previousBackground ? backgroundRun+1 : 1;
+        previousBackground = background;
+        if (backgroundRun===4) pacingNotes.push(this.t(
+          'Four consecutive shots use the same background treatment.',
+          'Cuatro tomas consecutivas usan el mismo tratamiento de fondo.',
+          'Fire scener i træk bruger samme baggrundsbehandling.'));
+        const framing = variants?.[this.recipe.aspect];
+        const compositionKey = JSON.stringify([shot.componentId,direction.margin,framing?.titleOffset ?? 0,framing?.captionOffset ?? 0,
+          framing?.focalX ?? .5,framing?.focalY ?? .5,framing?.focalTrack]);
+        framingHistory.push(compositionKey);
+        if (framingHistory.length>4) framingHistory.shift();
+        const [a,b,c,d] = framingHistory;
+        if ((framingHistory.length===3 && a===b && b===c) ||
+            (framingHistory.length===4 && ((a!==b && a===c && b===d) || (a!==b && b===c && c===d)))) {
+          pacingNotes.push(this.t('Review the repeated framing in these shots.',
+            'Revisa el encuadre repetido en estas tomas.','Gennemgå den gentagne billedbeskæring i disse scener.'));
+        }
         const {storyBeat,continuityNote} = shot.payload;
         if (storyBeat === 'hook' || storyBeat === 'setup' || storyBeat === 'development') preparedBeat = true;
         if (storyBeat === 'tension' || storyBeat === 'escalation') raisedStakes = true;
@@ -2057,12 +2100,24 @@
             'El subtítulo supera los 20 caracteres por segundo.',
             'Underteksten overstiger 20 tegn pr. sekund.'));
         }
-        if (caption && caption===previous?.payload.content.caption) pacingNotes.push(this.t(
-          'The previous shot uses the same caption.','La toma anterior usa el mismo subtítulo.',
-          'Den foregående scene bruger samme undertekst.'));
+        const sameText = (a,b)=>a && b && api.continuityKey(a.text)===api.continuityKey(b.text);
+        if (sameText(segments[0],previousCaptions.at(-1)) ||
+            segments.some((segment,i)=>i>0 && segments[i-1].endFrame===segment.startFrame && sameText(segments[i-1],segment))) {
+          pacingNotes.push(this.t('Review the repeated caption text.',
+            'Revisa el texto de subtítulo repetido.','Gennemgå den gentagne undertekst.'));
+        }
+        previousCaptions = segments;
+        const firstSample = start*samplesPerFrame;
+        const lastSample = shotEnd*samplesPerFrame;
+        const rangeAt = (from,to)=>`${time(from/samplesPerFrame)} – ${time(to/samplesPerFrame)}`;
+        for (const [from,to] of audioGaps) {
+          if (from<firstSample || from>=lastSample) continue;
+          const range = rangeAt(from,to);
+          pacingNotes.push(this.t(`No audio clip with gain above zero is scheduled at ${range}.`,
+            `No hay clips de audio con ganancia superior a cero programados en ${range}.`,
+            `Intet lydklip med forstærkning over nul er planlagt ved ${range}.`));
+        }
         if (narration.length) {
-          const firstSample = start*samplesPerFrame;
-          const lastSample = shotEnd*samplesPerFrame;
           const coverage = narration.filter(([from,to])=>from<lastSample && to>firstSample);
           for (const segment of segments) {
             const from = (start+segment.startFrame)*samplesPerFrame;
@@ -2073,16 +2128,8 @@
               'Ningún clip de narración ni subtítulo cubre esta toma.',
               'Intet fortællerklip eller undertekst dækker denne scene.'));
           } else {
-            coverage.sort(([left],[right])=>left-right);
-            let cursor = firstSample;
-            const gaps = [];
-            for (const [from,to] of coverage) {
-              if (from-cursor>=reviewGapSamples) gaps.push([cursor,from]);
-              cursor = Math.max(cursor,to);
-            }
-            if (lastSample-cursor>=reviewGapSamples) gaps.push([cursor,lastSample]);
-            for (const [from,to] of gaps) {
-              const range = `${time(from/samplesPerFrame)} – ${time(to/samplesPerFrame)}`;
+            for (const [from,to] of this.pacingGaps(coverage,firstSample,lastSample,reviewGapSamples)) {
+              const range = rangeAt(from,to);
               pacingNotes.push(this.t(`Review the gap without narration or captions at ${range}.`,
                 `Revisa el tramo sin narración ni subtítulos en ${range}.`,
                 `Gennemgå passagen uden fortællerstemme eller undertekster ved ${range}.`));
