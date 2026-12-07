@@ -31,7 +31,7 @@ The three requested historical evidence archives are still unavailable in the ch
 | Requirement | Source or production surface | Proof and closure condition | Severity / status |
 | --- | --- | --- | --- |
 | 10.1 Shared state and six-mode editing | `visual/storyboard-editor.js`, `studio-app.js` | Exercise all six entry points against the same shot IDs, advanced state and owned asset. Reopen autosave and archive offline, edit and re-export. | Major / partial |
-| 10.2 Advanced split, trim, and ripple | Native timeline and Storyboard split | Storyboard trim and extension now ripple downstream shots and audio in one undoable edit. Unlinked storyboard splits preserve source motion timing. Cue-linked and advanced native splits and the broader transition and timed-scene parity matrix remain due. | Major / partial |
+| 10.2 Advanced split, trim, and ripple | Native timeline and Storyboard split | Storyboard trim and extension now ripple downstream shots and audio in one undoable edit. Storyboard splits preserve source motion and linked cue timing. Advanced native splits and the broader transition and timed-scene parity matrix remain due. | Major / partial |
 | 10.3 Direct manipulation and masks | Native canvas, motion editor and shot inspector | Legacy composition blocks now support touch drag and keyboard moves with undo, redo and offline archive recovery. Gallery rectangular and elliptical masks now use the shared renderer and can be undone and edited after archive recovery. Gallery canvas manipulation, adjustable mask geometry and tracked cues remain due. | Major / partial |
 | 10.4 Beginner and AI-assisted import | Quick Create, licensed asset tray and VisualRecipe transfer | Show useful suggestions, editable licensed media and safe localized fallback for invalid JSON, invalid cues and assets. | Major / partial |
 | 10.5 Production authoring evidence | Studio editor, preview and native export | Produce the 30-second Short with two pose changes and cue/camera/caption edits and the 45-second educational workflow. Decode cut-grid frames and cover the locale/device/accessibility matrix. | Major / open |
@@ -65,3 +65,13 @@ The three requested historical evidence archives are still unavailable in the ch
 ## Split motion, captions, model actions and planning diagnostics
 
 The local source revision `fe36b6811375e7fb850d17ea76f7193199f4307b` extends requirements 10.2, 11.2, 12.1, 14.1 and 15.1. Each remains partial. [Verification, changed paths and limits](VERIFICATION.md#split-motion-and-gallery-actions)
+
+
+## Linked cuts, caption segments, brand kits, focus paths, and Blender actions
+
+This local continuation extends requirements 10.2, 11.1, 11.2, 13.2, 14.2 and 17.1. The source revision, proof, and remaining acceptance conditions are recorded in [Verification](VERIFICATION.md#linked-cuts-and-production-controls).
+
+
+## Rigged production-control checkpoint
+
+Requirements 10.2, 11.2, 12.1 and 17.2 gained start trimming, timed word or phrase emphasis, editable material and camera controls, and plan-ordered reassembly. The verification ledger identifies exactly which editions were tested and which production and independent acceptance conditions remain.

@@ -173,3 +173,11 @@ Resume from the verified remote HEAD of `feat/phase-10` using [the current conti
 ## Studio split motion and gallery actions
 
 Source revision `fe36b6811375e7fb850d17ea76f7193199f4307b` adds continuous unlinked storyboard splits, caption presets, named gallery GLB actions, sampled format warnings, and story beat and continuity annotations. The [verification ledger](../create_studio/VERIFICATION.md#split-motion-and-gallery-actions) records browser, archive and decoded media evidence and open requirements.
+
+## Linked cuts and production controls
+
+Storyboard cuts preserve audio cue timing. Caption segments, local microphone recording, local brand kits, authored focus paths and Blender named actions are available. See the verification ledger for tested revisions, evidence and open requirements.
+
+The original two-bone GLB now has a 20-second two-shot Blender render, plan-based Studio reassembly, offline archive edit, and independently decoded 600-frame re-export. Start trims and per-material and camera controls passed local browser checks.
+
+Local source checkpoint `b3b79e2` adds direct canvas and keyboard positioning for gallery media, with command history. See the Studio verification ledger and remaining-work register for external acceptance and remaining implementation.

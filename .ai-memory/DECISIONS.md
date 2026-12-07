@@ -2317,3 +2317,13 @@ Ripple duration edits preserve clip IDs and sample offsets. A cue tied to a down
 ## 2026-12-07 — Studio motion ranges and asset actions
 
 Unlinked storyboard cuts retain the source motion duration and an offset for each segment. Caption visibility stays on the segment-local timeline. Named gallery actions are stored by index within the hash-verified model asset. Duplicating or splitting a draft preserves continuity notes. A split keeps the narrative beat on the original anchor.
+
+## 2026-12-07 — Linked cue windows, caption segments and offline brand kits
+
+Cue validation uses the original motion range for split shots. Caption segments use local exclusive-end frame ranges and preserve the single-caption fallback when cleared. Brand kits reuse the validated portable archive format for local IndexedDB storage. Aspect focus paths use source frames so cuts preserve interpolation. Blender v5 selects one unique embedded action while v1–v4 retain their existing paths.
+
+Local narration uses explicit browser microphone capture and converts the result to the existing archive-compatible mono PCM WAV format. Discarding the clip or closing the controls releases the microphone.
+
+Gallery scenes keep media-local material indexes and normalized shot-relative camera paths. Rendered Blender clips are matched by shot ID against the staged storyboard, and a mismatch leaves the draft untouched. Start trims preserve source motion and footage time while reflowing captions and timeline audio.
+
+Gallery canvas positioning is opt-in from the media inspector. Pointer gestures and keyboard nudges use the existing native position fields and command stack.
