@@ -7,7 +7,7 @@ const { chromium } = require('playwright-core');
 
 const origin = process.env.STUDIO_ORIGIN || 'http://localhost:3000';
 const output = process.env.STUDIO_MODEL_OUTPUT || '/tmp/studio-model-actions';
-const fixture = path.join(__dirname,'fixtures','test_character.glb');
+const fixture = process.env.STUDIO_MODEL_FIXTURE || path.join(__dirname,'fixtures','test_character.glb');
 
 async function save(page,selector,filename) {
   const [download] = await Promise.all([
@@ -48,6 +48,13 @@ async function frame(page,position) {
     await panel.getByLabel('Material base colour',{exact:true}).fill('#eb37bc');
     await page.waitForFunction(()=>StudioShotComposition.mediaNodes(app.project).some(
       node=>node.modelMaterialOverrides?.[0]?.color==='#eb37bc'));
+    const finish = panel.getByLabel('Material roughness',{exact:true});
+    if (await finish.isVisible()) {
+      await finish.fill('0.18');
+      await finish.press('Tab');
+      await page.waitForFunction(()=>StudioShotComposition.mediaNodes(app.project).some(
+        node=>node.modelMaterialOverrides?.[0]?.roughness===.18));
+    }
     const recoloured = await frame(page,15);
     assert.notEqual(recoloured,later);
     await fs.writeFile(path.join(output,'material-recoloured-preview.png'),Buffer.from(recoloured.split(',')[1],'base64'));
@@ -76,11 +83,16 @@ async function frame(page,position) {
     assert.equal(await reopened.getByLabel('Material base colour',{exact:true}).inputValue(),'#eb37bc');
     await reopened.locator('#cs-storyboard-open').click();
     const storyboard = reopened.locator('#cs-storyboard');
-    await storyboard.getByRole('button',{name:'Add shot',exact:true}).click();
+    const addShot = storyboard.getByRole('button',{name:'Add shot',exact:true});
+    await addShot.click();
+    await addShot.click();
+    const title = storyboard.locator('.cs-storyboard-shot').nth(1).locator('[data-restore-focus$="-title"]');
+    await title.fill('A second view');
+    await title.press('Tab');
     const transfer = storyboard.getByText('VisualRecipe JSON',{exact:true});
     await transfer.click();
     const prop = storyboard.getByRole('combobox',{name:'Local GLB prop for Blender'});
-    await prop.selectOption({label:'test_character.glb'});
+    await prop.selectOption({label:path.basename(fixture)});
     await storyboard.getByRole('combobox',{name:'Blender prop action'}).selectOption({label:'SpinWave'});
     await storyboard.getByRole('button',{name:'Review Blender shot plan',exact:true}).click();
     const [plan] = await Promise.all([
@@ -91,6 +103,8 @@ async function frame(page,position) {
     const settings = JSON.parse(await fs.readFile(await plan.path(),'utf8'));
     assert.equal(settings.version,5);
     assert.equal(settings.propAction,'SpinWave');
+    assert.equal(settings.durationFrames,600);
+    assert.equal(settings.shots[1].startFrame,300);
     const [model] = await Promise.all([
       reopened.waitForEvent('download'),
       storyboard.getByRole('button',{name:'Download verified GLB prop',exact:true}).click()
