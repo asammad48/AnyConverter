@@ -209,3 +209,5 @@ Studio can author captions through a timeline transcript and export plain text o
 Word emphasis supports editing the style and estimating timings from caption duration. See [Word timing and emphasis](../create_studio/VERIFICATION.md#word-timing-and-emphasis) for renderer and offline export verification.
 
 Caption emphasis can distinguish repeated words and phrases. See [Repeated caption emphasis](../create_studio/VERIFICATION.md#repeated-caption-emphasis) for proof of line wrapping and the offline edit.
+
+The caption editor can import local source word timestamps and map them through narration placement. See [Source word timestamps](../create_studio/VERIFICATION.md#source-word-timestamps) for offline reimport and independently measured speech bounds.

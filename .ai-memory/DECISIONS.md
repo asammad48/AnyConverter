@@ -2355,3 +2355,5 @@ Timeline transcripts compile into the existing shot-local caption segments. Cues
 Timed caption emphasis accepts underline, bold and highlight for each phrase. Duration-based estimates populate the editor for review and require explicit application. Legacy emphasis continues to underline.
 
 Explicit caption emphasis uses a one-based occurrence of the exact text. The canonical renderer carries that span across line breaks. Older unique-phrase emphasis keeps its original behavior.
+
+Word-timing imports map source timestamps through the selected narration clip's trim and placement. Studio requires ordered caption word matches and applies the result only after review. Applied emphasis stays at its authored frame range if the audio clip moves later.

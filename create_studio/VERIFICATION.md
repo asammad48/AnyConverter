@@ -304,3 +304,14 @@ Tested source `6f9fcfcf9b9c68e12c52d18ac6cd566ad9bea63a`. The exact changed path
 Chromium estimated separate timings for both occurrences of a repeated word, rejected an out-of-range occurrence and emphasized only the second instance on the next portrait line. The layout test also verified that the selected phrase retained its style through multiple line breaks, including a wrap within a word. A fresh offline context at 390 px recovered the occurrence and changed its start by keyboard, then saved the edit and re-exported. FFmpeg independently decoded 600 VP8 frames at 720 × 1280 and 30 fps.
 
 The Chromium typography regression passed, including motion, font fallback, archive recovery and export. Firefox and WebKit executables were unavailable in the test environment. All 37 recipe checks and 304 Phase 09 checksums passed. Both freezes are intact and the 15 inherited obligations and four known regressions remain visible. The scripts, layout evidence, archives and video are in `/workspace/studio-word-occurrence-proof`. Verified speech alignment and representative device and assistive-technology acceptance remain open.
+
+
+## Source word timestamps
+
+Tested source `762b33347196755feb52bcd8be936e9b85c5dce5`. Changed paths are the Studio storyboard editor and the English, Spanish and Danish entry pages.
+
+Chromium imported a local JSON word timing file against a 48 kHz narration WAV trimmed by two seconds and placed at 2.5 seconds. It ignored the leading trimmed word, rejected a mismatched transcript without staging changes, and mapped the three spoken words to editable frame ranges. A fresh offline browser context at 390 px recovered the archive, imported the timing file again, applied it and re-exported.
+
+FFmpeg decoded 600 VP8 frames at 720 × 1280 and 30 fps plus 48 kHz stereo Opus. The controlled original fixture uses FFmpeg Flite synthesis and independently measured PCM energy boundaries for separately synthesized words. All six decoded speech boundaries were within 15.125 ms of their caption frames, and the trimmed pre-roll was silent. All 37 recipe checks and 304 Phase 09 checksums passed. Both freezes are intact and the four known regressions and 15 inherited obligations remain visible.
+
+The scripts, exact changed paths, timing JSON, WAV, editable archives, WebM and decoded timings are in `/workspace/studio-word-import-proof`. The import uses timestamps supplied by the user. Applied emphasis is frame-based. Automatic speech alignment, continuous narration on production material and independent device and accessibility acceptance remain open.
