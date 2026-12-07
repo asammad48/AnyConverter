@@ -159,3 +159,7 @@ The owner supplied the final continuation prompt at `7eb14f82de00ebabc3355b09677
 ## Studio layout and audio continuation
 
 The native composition editor records a drag as one undoable change and rolls back interrupted gestures. Keyboard-operable move buttons share the same command history. Storyboard groups audio by role with proportional timing bars and flags repeated chapter titles. Gallery manipulation, advanced audio and caption authoring, and the remaining Phases 01–17 requirements are open in the continuation ledger.
+
+## Phases 01–17 publication handoff
+
+Resume from the verified remote HEAD of `feat/phase-10` using [the current continuation handoff](../create_studio/HANDOFF_PHASES_01_17.md). The tested implementation is `823d48b8031380055a6db2d5218f61772d882b17`, with a 54/58 regression result and 304 verified Phase 09 artifacts. The owner authorized publication of this checkpoint. Future remote actions require separate authorization.

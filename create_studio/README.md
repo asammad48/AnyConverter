@@ -10,6 +10,7 @@ Repository is `asammad48/AnyConverter`. Continue on **`feat/phase-10`**. The own
 
 Fetch `origin`, verify the remote tip and inspect local changes before editing. Apply the batch authorization to implementation. The handoff grants no additional publication, PR, merge or deployment permission for future changes. Verify actual work against the original specifications and independent review policy.
 
+- [Current Phases 01–17 handoff](HANDOFF_PHASES_01_17.md)
 - [Phase-by-phase continuation ledger](CONTINUATION_LEDGER.md)
 - [Remaining work for every phase](REMAINING_WORK.md)
 - [Verified workflows, evidence and regression blockers](VERIFICATION.md)
