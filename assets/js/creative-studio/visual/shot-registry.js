@@ -141,7 +141,7 @@
     if (data.chart !== undefined && !root.StudioChartComponents?.validate(data.chart)) return null;
     return expected.every((node, index) => {
       const child = data.children[index];
-      const adjustable = { text: ['value'], shape: ['fill'], media: ['assetId', 'x', 'y', 'scale', 'treatment', 'atlas', 'visual', 'requiredMedia', 'modelStage', 'modelLight', 'modelRoughness', 'modelAction', 'sourceStartFrame'] }[node.type];
+      const adjustable = { text: ['value'], shape: ['fill'], media: ['assetId', 'x', 'y', 'scale', 'treatment', 'atlas', 'visual', 'requiredMedia', 'modelStage', 'modelLight', 'modelRoughness', 'modelAction', 'modelMaterialOverrides', 'modelScene', 'sourceStartFrame'] }[node.type];
       if (!keysAre(child, [...Object.keys(node), ...adjustable]) || child.id !== node.id || child.type !== node.type) return false;
       if (node.type === 'text') return typeof child.value === 'string' && clean(child.value, limit(node.id)) === child.value;
       if (node.type === 'shape') return child.fill === undefined || typeof child.fill === 'string' && hex.test(child.fill);
@@ -154,6 +154,8 @@
         (child.modelLight === undefined || root.StudioModelPoster?.validLighting(child.modelLight)) &&
         (child.modelRoughness === undefined || root.StudioModelPoster?.validRoughness(child.modelRoughness)) &&
         (child.modelAction === undefined || root.StudioModelPoster?.validAction(child.modelAction)) &&
+        (child.modelMaterialOverrides === undefined || root.StudioModelPoster?.validMaterialOverrides(child.modelMaterialOverrides)) &&
+        (child.modelScene === undefined || root.StudioModelPoster?.validModelScene(child.modelScene)) &&
         (child.sourceStartFrame === undefined || (child.assetId && Number.isInteger(child.sourceStartFrame) &&
           child.sourceStartFrame >= 0 && child.sourceStartFrame <= 180000)) &&
         (child.atlas === undefined || root.StudioPoseAtlas?.valid(child.atlas)) &&

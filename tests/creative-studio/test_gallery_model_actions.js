@@ -45,6 +45,21 @@ async function frame(page,position) {
     assert.notEqual(later,first);
     assert.equal(await frame(page,0),first);
     assert.equal(await frame(page,15),later);
+    await panel.getByLabel('Material base colour',{exact:true}).fill('#eb37bc');
+    await page.waitForFunction(()=>StudioShotComposition.mediaNodes(app.project).some(
+      node=>node.modelMaterialOverrides?.[0]?.color==='#eb37bc'));
+    const recoloured = await frame(page,15);
+    assert.notEqual(recoloured,later);
+    await fs.writeFile(path.join(output,'material-recoloured-preview.png'),Buffer.from(recoloured.split(',')[1],'base64'));
+    await panel.getByText('Custom lighting and camera',{exact:true}).click();
+    await panel.getByLabel('Ambient light',{exact:true}).fill('2.4');
+    await panel.getByLabel('Camera path',{exact:true}).fill('0 | -40 | 15 | 1.4\n100 | 65 | 25 | 1.8');
+    await panel.getByRole('button',{name:'Apply lighting and camera'}).click();
+    await page.waitForFunction(()=>StudioShotComposition.mediaNodes(app.project).some(
+      node=>node.modelScene?.camera?.length===2));
+    const reframed = await frame(page,15);
+    assert.notEqual(reframed,recoloured);
+    await fs.writeFile(path.join(output,'model-camera-preview.png'),Buffer.from(reframed.split(',')[1],'base64'));
     await save(page,'#cs-btn-save-project','model-action.acstudio');
     if (process.env.STUDIO_MODEL_OUTPUT) await save(page,'#cs-btn-export-video','model-action.webm');
 
@@ -56,7 +71,9 @@ async function frame(page,position) {
     await reopened.locator('#cs-file-input').setInputFiles(path.join(output,'model-action.acstudio'));
     await reopened.waitForFunction(()=>app.lastOpenedUnpack && StudioShotComposition.mediaNodes(app.project).some(
       node=>node.modelAction===0 && StudioShotComposition.hasImage(node)));
-    assert.equal(await frame(reopened,15),later);
+    assert.equal(await frame(reopened,15),reframed);
+    assert.equal(await reopened.getByLabel('Ambient light',{exact:true}).inputValue(),'2.4');
+    assert.equal(await reopened.getByLabel('Material base colour',{exact:true}).inputValue(),'#eb37bc');
     await reopened.locator('#cs-storyboard-open').click();
     const storyboard = reopened.locator('#cs-storyboard');
     await storyboard.getByRole('button',{name:'Add shot',exact:true}).click();
@@ -80,7 +97,7 @@ async function frame(page,position) {
     ]);
     await model.saveAs(path.join(output,model.suggestedFilename()));
     console.log('PASS approved Blender v5 plan and verified local action asset');
-    console.log('PASS named GLB action, deterministic seeking, and fresh offline archive recovery');
+    console.log('PASS named GLB action, material and camera edits, and fresh offline archive recovery');
   } finally {
     await browser.close();
   }

@@ -113,12 +113,53 @@
 
   const validAction = value => Number.isInteger(value) && value >= 0 && value < 16;
 
-  async function load(bytes, mime, stage = 'studio', light, roughness, action) {
+  function validMaterialOverrides(edits) {
+    return Array.isArray(edits) && edits.length<=100 && new Set(edits.map(item=>item?.index)).size===edits.length &&
+      edits.every(item=>item && Object.keys(item).every(key=>['index','color','roughness'].includes(key)) &&
+        Number.isInteger(item.index) && item.index>=0 && item.index<100 &&
+        (item.color!==undefined || item.roughness!==undefined) &&
+        (item.color===undefined || (typeof item.color==='string' && /^#[0-9a-f]{6}$/i.test(item.color))) &&
+        (item.roughness===undefined || validRoughness(item.roughness)));
+  }
+
+  function validModelScene(scene) {
+    if (!scene || Array.isArray(scene) || typeof scene!=='object' ||
+        !Object.keys(scene).every(key=>['lighting','camera'].includes(key))) return false;
+    const {lighting,camera} = scene;
+    if (lighting!==undefined &&
+        (!lighting || Array.isArray(lighting) || typeof lighting!=='object' ||
+          !Object.entries(lighting).every(([key,value])=>['ambient','key','fill'].includes(key) &&
+            Number.isFinite(value) && value>=0 && value<=4))) return false;
+    if (camera!==undefined &&
+        (!Array.isArray(camera) || camera.length<2 || camera.length>12 ||
+          !camera.every((point,index)=>point && Object.keys(point).length===4 &&
+            [point.position,point.yaw,point.elevation,point.distance].every(Number.isFinite) &&
+            point.position>=0 && point.position<=100 && (!index || point.position>camera[index-1].position) &&
+            Math.abs(point.yaw)<=180 && Math.abs(point.elevation)<=70 && point.distance>=.75 && point.distance<=3))) return false;
+    return true;
+  }
+
+  function authoredCamera(track,progress,extent) {
+    const right = track.findIndex(point=>point.position>=progress*100);
+    const end = track[right<0 ? track.length-1 : right];
+    const start = right>0 ? track[right-1] : end;
+    const fraction = right>0 ? (progress*100-start.position)/(end.position-start.position) : 0;
+    const read = key => start[key]+(end[key]-start[key])*fraction;
+    const yaw = read('yaw')*Math.PI/180;
+    const elevation = read('elevation')*Math.PI/180;
+    const distance = extent*read('distance');
+    return [Math.sin(yaw)*Math.cos(elevation)*distance,Math.sin(elevation)*distance,
+      Math.cos(yaw)*Math.cos(elevation)*distance];
+  }
+
+  async function load(bytes, mime, stage = 'studio', light, roughness, action, materialOverrides = [], modelScene = {}) {
+    if (!validModelScene(modelScene)) throw new Error('Unsupported model scene');
+    if (!validMaterialOverrides(materialOverrides)) throw new Error('Unsupported material overrides');
     if (!validStage(stage) || (light!==undefined && !validLighting(light))) throw new Error('Unsupported model stage');
     if (roughness!==undefined && !validRoughness(roughness)) throw new Error('Unsupported material roughness');
     const settings = stages[stage];
-    const lights = light===undefined ? settings : lighting[light];
-    const dynamic = Boolean(settings.orbit || settings.push || action!==undefined);
+    const lights = {...(light===undefined ? settings : lighting[light]),...modelScene.lighting};
+    const dynamic = Boolean(settings.orbit || settings.push || action!==undefined || modelScene.camera);
     if (action!==undefined && !validAction(action)) throw new Error('Unsupported model action');
     if (dynamic && motionContexts>=6) throw new Error('The motion renderer has reached its context limit.');
     const source = unpack(bytes, mime);
@@ -168,11 +209,29 @@
         animation.clampWhenFinished = true;
         animation.play();
       }
+      const materials = new Set();
+      adapter.characterGroup.traverse(item=>{
+        if (!item.isMesh) return;
+        for (const material of Array.isArray(item.material) ? item.material : [item.material]) {
+          if (material) materials.add(material);
+        }
+      });
+      const ordered = Array.from(materials);
+      const materialOptions = ordered.slice(0,100).map((material,index)=>({
+        index,name:material.name,color:material.color ? '#'+material.color.getHexString() : undefined,
+        roughness:Number.isFinite(material.roughness) ? material.roughness : undefined
+      }));
       if (roughness!==undefined) {
-        adapter.characterGroup.traverse(item=>{
-          const materials = Array.isArray(item.material) ? item.material : [item.material];
-          for (const material of materials) if (material && Number.isFinite(material.roughness)) material.roughness = roughness;
-        });
+        for (const material of ordered) if (Number.isFinite(material.roughness)) material.roughness = roughness;
+      }
+      for (const edit of materialOverrides) {
+        const material = ordered[edit.index];
+        if (!material || (edit.color!==undefined && !material.color) ||
+            (edit.roughness!==undefined && !Number.isFinite(material.roughness))) {
+          throw new Error('Selected material property unavailable');
+        }
+        if (edit.color!==undefined) material.color.set(edit.color);
+        if (edit.roughness!==undefined) material.roughness = edit.roughness;
       }
 
       const bounds = new three.Box3().setFromObject(adapter.characterGroup);
@@ -182,7 +241,7 @@
       adapter.characterGroup.position.sub(center);
       adapter.camera.near = extent / 100;
       adapter.camera.far = extent * 10;
-      adapter.camera.position.set(...settings.camera.map(axis=>extent*axis));
+      adapter.camera.position.set(...(modelScene.camera ? authoredCamera(modelScene.camera,0,extent) : settings.camera.map(axis=>extent*axis)));
       const ambient = adapter.scene.children.find(item=>item.isAmbientLight);
       const [key,fill] = adapter.scene.children.filter(item=>item.isDirectionalLight);
       ambient.intensity = lights.ambient;
@@ -203,7 +262,7 @@
       paint();
       if (!dynamic) {
         const bitmap = await createImageBitmap(canvas);
-        return {bitmap,actions:record.animations,close:()=>bitmap.close()};
+        return {bitmap,actions:record.animations,materials:materialOptions,close:()=>bitmap.close()};
       }
       let lastProgress;
       let lastTime;
@@ -222,17 +281,19 @@
         const angle = Math.atan2(settings.camera[0],settings.camera[2])+eased*(settings.orbit ?? 0);
         const distance = extent*(1-eased*(settings.push ?? 0));
         const radius = Math.hypot(settings.camera[0],settings.camera[2])*distance;
-        adapter.camera.position.set(Math.sin(angle)*radius,settings.camera[1]*distance,Math.cos(angle)*radius);
+        const camera = modelScene.camera ? authoredCamera(modelScene.camera,progress,extent) :
+          [Math.sin(angle)*radius,settings.camera[1]*distance,Math.cos(angle)*radius];
+        adapter.camera.position.set(...camera);
         adapter.camera.lookAt(0,0,0);
         paint();
       };
       retained = true;
-      return {bitmap:canvas,seek,actions:record.animations,close:dispose,modelMotion:true};
+      return {bitmap:canvas,seek,actions:record.animations,materials:materialOptions,close:dispose,modelMotion:true};
     } finally {
       for (const url of urls.values()) URL.revokeObjectURL(url);
       if (!retained) dispose();
     }
   }
 
-  root.StudioModelPoster = { load,validStage,validLighting,validRoughness,validAction };
+  root.StudioModelPoster = { load,validStage,validLighting,validRoughness,validAction,validMaterialOverrides,validModelScene };
 })(window);

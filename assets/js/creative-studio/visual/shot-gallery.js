@@ -993,6 +993,90 @@
       lightControl.classList.add('cs-model-stage');
       const modelAction = make('select','cs-input');
       const actionControl = this.label(['Model action','Acción del modelo','Modelhandling'][this.locale],modelAction);
+      const sceneControls = make('details');
+      sceneControls.append(make('summary','',['Custom lighting and camera','Iluminación y cámara personalizadas',
+        'Tilpasset lys og kamera'][this.locale]));
+      const lightInputs = new Map();
+      for (const [key,names] of [
+        ['ambient',['Ambient light','Luz ambiental','Omgivelseslys']],
+        ['key',['Key light','Luz principal','Hovedlys']],
+        ['fill',['Fill light','Luz de relleno','Udfyldningslys']]
+      ]) {
+        const input = make('input','cs-input');
+        Object.assign(input,{type:'number',min:'0',max:'4',step:'any'});
+        lightInputs.set(key,input);
+        sceneControls.append(this.label(names[this.locale],input));
+      }
+      const cameraTrack = make('textarea','cs-input');
+      cameraTrack.rows = 3;
+      cameraTrack.maxLength = 650;
+      const sceneApply = make('button','cs-btn',['Apply lighting and camera','Aplicar iluminación y cámara',
+        'Anvend lys og kamera'][this.locale]);
+      sceneApply.type = 'button';
+      sceneApply.addEventListener('click',()=>{
+        const lighting = {};
+        for (const [key,input] of lightInputs) {
+          if (!input.reportValidity()) return;
+          if (input.value!=='') lighting[key] = input.valueAsNumber;
+        }
+        const camera = cameraTrack.value.trim().split(/\r?\n/).filter(line=>line.trim()).map(line=>{
+          const tokens = line.trim().split(/\s*\|\s*/);
+          const [position,yaw,elevation,distance] = tokens.length===4 && tokens.every(token=>/^-?\d+(?:\.\d+)?$/.test(token))
+            ? tokens.map(Number) : [];
+          return {position,yaw,elevation,distance};
+        });
+        const scene = {...(Object.keys(lighting).length ? {lighting} : {}),...(camera.length ? {camera} : {})};
+        if (!root.StudioModelPoster.validModelScene(scene)) {
+          status.textContent = ['Use increasing camera positions from 0 to 100 and valid angle and distance values.',
+            'Usa posiciones de cámara ascendentes de 0 a 100 y valores válidos de ángulo y distancia.',
+            'Brug stigende kamerapositioner fra 0 til 100 og gyldige vinkel- og afstandsværdier.'][this.locale];
+          return;
+        }
+        void restageModel(node.modelMaterialOverrides,scene);
+      });
+      sceneControls.append(this.label(['Camera path','Trayectoria de cámara','Kamerabane'][this.locale],cameraTrack),
+        make('p','',['Each line is shot % | yaw ° | elevation ° | distance. Example: 0 | 30 | 15 | 1.5. Add 2–12 points. Blank controls use the preset.',
+          'Cada línea es % de toma | giro ° | elevación ° | distancia. Ejemplo: 0 | 30 | 15 | 1.5. Añade 2–12 puntos. Vacío usa el ajuste predefinido.',
+          'Hver linje er scene % | drejning ° | højde ° | afstand. Eksempel: 0 | 30 | 15 | 1.5. Tilføj 2–12 punkter. Tomme felter bruger forvalget.'][this.locale]),
+        sceneApply);
+      const material = make('select','cs-input');
+      const materialColor = make('input','cs-input');
+      materialColor.type = 'color';
+      const materialFinish = make('input','cs-input');
+      Object.assign(materialFinish,{type:'number',min:'0',max:'1',step:'any'});
+      const editableMaterials = make('fieldset');
+      const colorControl = this.label(['Material base colour','Color base del material','Materialets grundfarve'][this.locale],materialColor);
+      const finishControl = this.label(['Material roughness','Rugosidad del material','Materialets ruhed'][this.locale],materialFinish);
+      const syncMaterial = () => {
+        const index = Number(material.value);
+        const source = composition.modelMaterials(node).find(item=>item.index===index);
+        const override = node.modelMaterialOverrides?.find(item=>item.index===index);
+        colorControl.hidden = !source?.color;
+        finishControl.hidden = source?.roughness===undefined;
+        materialColor.value = override?.color ?? source?.color ?? '#000000';
+        materialFinish.value = override?.roughness ?? '';
+      };
+      material.addEventListener('change',syncMaterial);
+      const setMaterial = (key,value) => {
+        const index = Number(material.value);
+        const overrides = (node.modelMaterialOverrides ?? []).filter(item=>item.index!==index);
+        if (key) {
+          const next = {...node.modelMaterialOverrides?.find(item=>item.index===index),index};
+          if (value===undefined) delete next[key];
+          else next[key] = value;
+          if (Object.keys(next).length>1) overrides.push(next);
+        }
+        void restageModel(overrides);
+      };
+      const resetMaterial = make('button','cs-btn',['Use source material','Usar material de origen','Brug oprindeligt materiale'][this.locale]);
+      resetMaterial.type = 'button';
+      resetMaterial.addEventListener('click',()=>setMaterial());
+      materialColor.addEventListener('change',()=>setMaterial('color',materialColor.value));
+      materialFinish.addEventListener('change',()=>{
+        if (materialFinish.reportValidity()) setMaterial('roughness',materialFinish.value==='' ? undefined : materialFinish.valueAsNumber);
+      });
+      editableMaterials.append(make('legend','',['Materials','Materiales','Materialer'][this.locale]),
+        this.label(['Model material','Material del modelo','Modelmateriale'][this.locale],material),colorControl,finishControl,resetMaterial);
       const roughness = make('input','cs-input');
       Object.assign(roughness,{type:'number',min:'0',max:'1',step:'any'});
       const materialControl = this.label(['3D roughness (blank uses model)','Rugosidad 3D (vacío usa el modelo)',
@@ -1042,6 +1126,10 @@
         stageControl.hidden = !asset?.mimeType?.startsWith('model/');
         lightControl.hidden = materialControl.hidden = stageControl.hidden;
         roughness.value = node.modelRoughness ?? '';
+        sceneControls.hidden = stageControl.hidden;
+        for (const [key,input] of lightInputs) input.value = node.modelScene?.lighting?.[key] ?? '';
+        cameraTrack.value = (node.modelScene?.camera ?? []).map(({position,yaw,elevation,distance})=>
+          `${position} | ${yaw} | ${elevation} | ${distance}`).join('\n');
         modelStage.value = node.modelStage || 'studio';
         modelLight.value = node.modelLight || '';
         const actions = composition.modelActions(node);
@@ -1049,6 +1137,13 @@
         modelAction.replaceChildren(new Option(['Still pose','Pose fija','Stillestående positur'][this.locale],''),
           ...actions.map(({name},index)=>new Option(name || String(index+1),String(index))));
         modelAction.value = node.modelAction ?? '';
+        const materials = composition.modelMaterials(node);
+        const currentMaterial = material.value;
+        editableMaterials.hidden = stageControl.hidden || !materials.length;
+        material.replaceChildren(...materials.map(({index,name})=>new Option(
+          `${index+1}. ${name || ['Material','Material','Materiale'][this.locale]}`,String(index))));
+        if (materials.some(item=>String(item.index)===currentMaterial)) material.value = currentMaterial;
+        syncMaterial();
         status.textContent = node.assetId && composition.hasImage(node) ? asset?.originalFileName || this.name(node.id)
           : node.assetId || node.requiredMedia ? this.tr('missing') : '';
         if (asset?.width && asset.height && composition.hasImage(node)) {
@@ -1152,6 +1247,8 @@
           delete node.modelLight;
           delete node.modelRoughness;
           delete node.modelAction;
+          delete node.modelMaterialOverrides;
+          delete node.modelScene;
           node.assetId = id;
           delete node.visual;
           node.requiredMedia = true;
@@ -1172,7 +1269,7 @@
           if (current === revision) input.value = '';
         }
       };
-      const restageModel = async()=>{
+      const restageModel = async(overrides = node.modelMaterialOverrides ?? [], scene = node.modelScene ?? {})=>{
         const asset = assetFor();
         const project = app.project;
         const bytes = app.assetBlobs.get(node.assetId);
@@ -1185,7 +1282,7 @@
         const attempt = ++revision;
         let media;
         try {
-          media = await composition.load(bytes,asset.mimeType,selected,light,finish,action);
+          media = await composition.load(bytes,asset.mimeType,selected,light,finish,action,overrides,scene);
           if (attempt!==revision || app.project!==project || node.assetId!==asset.id ||
               !project.shots.some(shot=>composition.dataFor(shot)===data)) return;
           if (!composition.canAttach(project,node,media)) throw new Error('Model exceeds decoded media budget');
@@ -1196,6 +1293,10 @@
           else node.modelRoughness = finish;
           if (action===undefined) delete node.modelAction;
           else node.modelAction = action;
+          if (overrides.length) node.modelMaterialOverrides = overrides;
+          else delete node.modelMaterialOverrides;
+          if (Object.keys(scene).length) node.modelScene = scene;
+          else delete node.modelScene;
           composition.setImage(node,media);
           media = null;
           refresh();
@@ -1213,10 +1314,10 @@
           media?.close();
         }
       };
-      modelStage.addEventListener('change',restageModel);
-      modelLight.addEventListener('change',restageModel);
-      modelAction.addEventListener('change',restageModel);
-      roughness.addEventListener('change',restageModel);
+      modelStage.addEventListener('change',()=>restageModel());
+      modelLight.addEventListener('change',()=>restageModel());
+      modelAction.addEventListener('change',()=>restageModel());
+      roughness.addEventListener('change',()=>restageModel());
       input.addEventListener('change', () => replace(input.files[0]));
       group.addEventListener('dragover', event => {
         if (event.dataTransfer.types.includes('Files')) event.preventDefault();
@@ -1234,6 +1335,8 @@
         delete node.modelLight;
         delete node.modelRoughness;
         delete node.modelAction;
+        delete node.modelMaterialOverrides;
+        delete node.modelScene;
         delete node.visual;
         delete node.atlas;
         delete node.requiredMedia;
@@ -1258,6 +1361,8 @@
           delete node.modelLight;
           delete node.modelRoughness;
           delete node.modelAction;
+          delete node.modelMaterialOverrides;
+          delete node.modelScene;
           delete node.atlas;
           delete node.requiredMedia;
           if (choice.unresolved) {
@@ -1269,7 +1374,7 @@
           return true;
         }
       }));
-      group.append(this.label(this.name(node.id), input), this.label(this.tr('privacyStrip'), stripMetadata), assets, restore, status, rights, treatment, stageControl, lightControl, materialControl, actionControl, sourceControl, atlasHost);
+      group.append(this.label(this.name(node.id), input), this.label(this.tr('privacyStrip'), stripMetadata), assets, restore, status, rights, treatment, stageControl, lightControl, materialControl, actionControl, editableMaterials, sceneControls, sourceControl, atlasHost);
       for (const [key, label, min, max, step] of [
         ['x', 'horizontal', -20, 20, 1], ['y', 'vertical', -20, 20, 1],
         ['scale', 'scale', .5, 1.5, .05], ['z', 'depth', 0, 8, 1]

@@ -686,7 +686,7 @@
       }
       const assetRefs = Object.fromEntries(gallery.children.filter(node=>node.type==='media'&&node.assetId).map(node=>[node.id,node.assetId]));
       if (shot.customData.motion || shot.customData.typography ||
-          gallery.children.some(node=>node.fill || node.treatment || node.atlas || node.visual || node.modelStage || node.modelLight || node.modelRoughness!==undefined || node.modelAction!==undefined || node.sourceStartFrame ||
+          gallery.children.some(node=>node.fill || node.treatment || node.atlas || node.visual || node.modelStage || node.modelLight || node.modelRoughness!==undefined || node.modelAction!==undefined || node.modelMaterialOverrides || node.modelScene || node.sourceStartFrame ||
             (node.type==='media'&&(node.x || node.y || node.scale!==1)))) {
         fail('INCOMPATIBLE_TIMELINE',`shots.${index}.payload`,'save advanced native edits in the editable archive',shot.id);
       }
