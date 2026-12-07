@@ -2333,3 +2333,5 @@ Blender renders each shot to a separate clip inside a newly created directory, t
 Version 6 plans carry per-shot lighting and mesh visibility when a verified prop is selected. Cue changes invalidate the previous review. The exported plan stores the cues.
 
 Version 7 uses the verified asset's named actions with shot-scoped NLA strip timing. Playback spans the shot or holds the first or last pose. Versions 5 and 6 retain continuous playback.
+
+Gemini drafts only the four existing brief fields after a user sends a single request. Studio keeps format and duration selection, verification, generation and staging in the local planner. Credentials are request-header only and are cleared from the field when sent or dismissed.

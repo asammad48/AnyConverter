@@ -49,7 +49,7 @@ The three requested historical evidence archives are still unavailable in the ch
 | 15.2 Sustained export and real episode | Canonical renderer and long-form export queue | Export an authored five-minute, five-chapter episode with at least 24 varied shots. Verify 9,000 frames, chapter-cut parity, recovery, cancellation and representative device performance. Obtain a full-speed editorial watch-through. | Major / partial |
 | 16.1 Release proof library and regression | Real Studio authoring/export paths and repository test runners | Produce all promised artifacts, keep the four missing-input failures visible, use original snapshots and tolerances, decode outputs and audit provenance and privacy. Close critical and major defects. | Release blocker |
 | 16.2 Independent and owner verdicts | Master rubric and phase review handoff | Obtain the requested blind comparison, representative hardware and assistive-technology checks, independent rubric verdict, owner acceptance and separately authorized release actions. | External release gates |
-| 17.1 Reviewed local Blender plan | Storyboard transfer and local add-on | The manual shot-plan download requires approval after a review of shot order, framing, timing, captions and prop settings. Camera, prop and draft changes invalidate the review. Per-shot named rig actions, pose holds, visibility and lighting map to editable Blender tracks and keys. Opt-in provider support and richer staging remain due. The static-prop plan format is preserved. | Major / partial |
+| 17.1 Reviewed local Blender plan | Storyboard transfer and local add-on | The manual shot-plan download requires approval after a review of shot order, framing, timing, captions and prop settings. Camera, prop and draft changes invalidate the review. Per-shot named rig actions, pose holds, visibility and lighting map to editable Blender tracks and keys. Opt-in Gemini brief drafting uses the local planner. Live provider validation and richer staging remain due. The static-prop plan format is preserved. | Major / partial |
 | 17.2 Blender footage continuity and recovery | Local rendered shot manifest and Studio gallery | Verify expected shot order, audio/caption continuity, edit/reopen/re-export and a 15–25 second multi-shot production. Exercise malformed data, missing assets, interrupted rendering and offline fallback on required platform. | Major / open |
 
 
@@ -90,3 +90,8 @@ Requirement 17.1 gained per-shot lighting and prop visibility controls. The test
 ## Blender action schedule checkpoint
 
 Requirement 17.1 gained named per-shot playback and editable pose holds. See [Blender action scheduling](VERIFICATION.md#blender-action-scheduling) for the tested source, rigged workflow and remaining gates.
+
+
+## Opt-in Gemini brief checkpoint
+
+Requirement 17.1 now supports a single explicitly initiated Gemini brief request that populates editable local fields. See [Gemini brief verification](VERIFICATION.md#opt-in-gemini-brief) for the request boundaries, tested source, workflow and live-provider gate.

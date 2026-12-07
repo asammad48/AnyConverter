@@ -187,3 +187,14 @@ Chromium opened the rigged archive, selected an explicit shot action and held po
 Blender rendered two 300-frame H.264 clips at 320 × 180 for CPU verification and wrote a hash-verified manifest. Chromium rejected a modified clip without changing the draft, staged the originals in shot order, retained both captions and the audio cue, and recovered the editable archive in a fresh offline browser context. Editing the second caption and re-exporting succeeded. FFmpeg independently decoded 600 VP8 frames at 1280 × 720 and 30 fps with 48 kHz stereo Opus. The 32 recipe checks, both report freeze comparisons and all 304 Phase 09 checksums passed. All 15 inherited obligations and the four known regressions remain visible.
 
 Scripts, plans, the editable Blender scene, renders, editable Studio archives, and proof logs are in `/workspace/studio-shot-action-proof`. Pose holds use action endpoints from the app-selected GLB. Optional provider integration, independent production art review, supported desktop acceptance and owner acceptance remain open.
+
+
+## Opt-in Gemini brief
+
+Tested source `9a1a05bd3d8c2a9014b647f7daee36286f24663c`. Changed paths are the Studio storyboard editor and the English, Spanish and Danish Studio entry pages.
+
+With Chromium intercepting the Gemini endpoint, verified explicit single-request opt-in, no request without a key, the fixed recipient, a key in the request header only, and a body containing the user-entered text and interface language alongside static instructions. A successful response populated the existing brief fields without staging a storyboard. The UI preserved user edits made while a request was pending and recovered from cancellation, rate limiting, a key echoed by the endpoint, and malformed brief data. The three routes exposed the localized option.
+
+The local planner generated six shots for a 20-second portrait reel. It then accepted a manual brief edit offline. The editable archive reopened in a fresh offline browser context, accepted a caption edit and exported successfully. Independent FFmpeg decoding counted 600 VP8 frames at 720 × 1280 and 30 fps. Inspection of the archive entries found neither the test key nor the raw provider prompt. The 32 recipe checks and 304 Phase 09 checksums passed. Both freeze trees remain intact and the 15 inherited obligations and four known regressions remain visible.
+
+The proof script, archive, video, decode output and logs are in `/workspace/studio-provider-proof`. No live Gemini credential was used. Live endpoint availability, CORS and account billing remain unverified. Independent review and owner acceptance remain separate.

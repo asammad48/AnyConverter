@@ -187,3 +187,5 @@ The Blender add-on now renders hash-verified shot bundles. See [Blender render b
 Studio now authors lighting and visibility per shot for Blender. The [verification ledger](../create_studio/VERIFICATION.md#blender-shot-cues) links the tested source to the browser export and Blender checks.
 
 The Blender plan now schedules named actions and held poses by shot. See [Blender action scheduling](../create_studio/VERIFICATION.md#blender-action-scheduling) for the rigged round-trip proof.
+
+Studio now offers optional Gemini brief drafting. See [Gemini brief verification](../create_studio/VERIFICATION.md#opt-in-gemini-brief) for offline recovery, request boundaries and the live-provider gate.
