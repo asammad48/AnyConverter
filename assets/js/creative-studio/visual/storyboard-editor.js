@@ -1647,6 +1647,61 @@
       });
     }
 
+    formatFocusPoints(points) {
+      return points.map(({frame,x,y})=>`${frame} | ${+(x*100).toFixed(3)} | ${+(y*100).toFixed(3)}`).join('\n');
+    }
+
+    addSubjectFocus(layout,track,id,aspect,asset) {
+      const status = make('p',null,'cs-gallery-status');
+      status.setAttribute('role','status');
+      const suggest = this.button(this.t('Suggest video focus points','Sugerir puntos de enfoque del vídeo','Foreslå fokuspunkter for video'),async ()=>{
+        const draft = this.recipe;
+        const shot = draft.shots.find(item=>item.id===id);
+        const initialText = track.value;
+        const active = ()=>this.dialog.open && track.isConnected && layout.open &&
+          this.recipe===draft && track.value===initialText;
+        suggest.disabled = true;
+        let media;
+        const pending = this.t('Following the selected area…','Siguiendo la zona seleccionada…','Følger det valgte område…');
+        status.textContent = pending;
+        const failed = this.t('No reliable path found. Set the focus on a textured subject in the first frame or enter points manually.',
+          'No se encontró una trayectoria fiable. Enfoca un sujeto con textura en el primer fotograma o introduce puntos manualmente.',
+          'Fandt ingen pålidelig bane. Placér fokus på et motiv med struktur i første billede, eller indtast punkter manuelt.');
+        try {
+          const bytes = this.app.assetBlobs.get(asset.id) ?? this.footageResources.get(asset.id)?.bytes;
+          if (!bytes) throw new Error('Local video is unavailable.');
+          const project = this.compileThumbnail(draft,shot,this.resources());
+          const node = root.StudioShotComposition.mediaNodes(project).find(item=>item.assetId===asset.id);
+          const first = shot.payload.motionWindow?.offset ?? 0;
+          const variant = shot.payload.variants?.[aspect];
+          media = await root.StudioShotComposition.load(bytes,asset.mimeType);
+          const points = active() && await root.StudioSubjectFocus.suggest(media,{
+            first,last:first+shot.durationFrames-1,sourceStart:node?.sourceStartFrame ?? 0,
+            x:variant?.focalX ?? .5,y:variant?.focalY ?? .5,active
+          });
+          if (!active()) return;
+          if (!points) {
+            status.textContent = failed;
+            return;
+          }
+          track.value = this.formatFocusPoints(points);
+          status.textContent = this.t('Review the suggested points, then apply them when ready.',
+            'Revisa los puntos sugeridos y aplícalos cuando estén listos.',
+            'Gennemgå de foreslåede punkter, og anvend dem, når de er klar.');
+        } catch {
+          if (active()) status.textContent = failed;
+        } finally {
+          media?.close();
+          suggest.disabled = false;
+          if (status.textContent===pending) status.textContent = '';
+        }
+      });
+      layout.append(make('p',this.t('Set the horizontal and vertical focus on a textured part of the subject in the first visible video frame, then suggest a path.',
+        'Sitúa el enfoque horizontal y vertical en una parte con textura del sujeto en el primer fotograma visible y sugiere una trayectoria.',
+        'Placér det vandrette og lodrette fokus på en del af motivet med struktur i første synlige videobillede, og få foreslået en bane.')),
+        suggest,status);
+    }
+
     trimAudioConflict() {
       return new Error(this.t('An audio clip crosses the frames being removed. Trim or move the clip first.',
         'Un clip de audio pasa por los fotogramas que se van a quitar. Recórtalo o muévelo primero.',
@@ -2186,8 +2241,8 @@
       for (const [key,label,min,max] of [
         ['titleOffset',this.t('Title vertical offset (%)','Desplazamiento vertical del título (%)','Lodret titelforskydning (%)'),-10,10],
         ['captionOffset',this.t('Caption vertical offset (%)','Desplazamiento vertical del subtítulo (%)','Lodret undertekstforskydning (%)'),-10,10],
-        ['focalX',this.t('Photo focus from left (%)','Foco de foto desde la izquierda (%)','Fotofokus fra venstre (%)'),0,100],
-        ['focalY',this.t('Photo focus from top (%)','Foco de foto desde arriba (%)','Fotofokus fra toppen (%)'),0,100]
+        ['focalX',this.t('Media focus from left (%)','Enfoque del medio desde la izquierda (%)','Mediefokus fra venstre (%)'),0,100],
+        ['focalY',this.t('Media focus from top (%)','Enfoque del medio desde arriba (%)','Mediefokus fra toppen (%)'),0,100]
       ]) {
         if (key.startsWith('focal') && !Object.keys(shot.assetRefs).length) continue;
         const input = make('input',null,'cs-input');
@@ -2212,8 +2267,7 @@
         const track = make('textarea',null,'cs-input');
         track.rows = 3;
         track.maxLength = 600;
-        track.value = (payload.variants?.[aspect]?.focalTrack ?? []).map(point=>
-          `${point.frame} | ${+(point.x*100).toFixed(3)} | ${+(point.y*100).toFixed(3)}`).join('\n');
+        track.value = this.formatFocusPoints(payload.variants?.[aspect]?.focalTrack ?? []);
         layout.append(this.label(this.t('Focus points by frame','Puntos de enfoque por fotograma','Fokuspunkter efter billednummer'),track),
           make('p',this.t('Enter source frame, horizontal % and vertical % on each line, for example “0 | 25 | 50”. Use a decimal point for fractions.',
             'Introduce el fotograma de origen y los porcentajes horizontal y vertical por línea, por ejemplo «0 | 25 | 50». Usa un punto decimal.',
@@ -2236,6 +2290,9 @@
             });
             this.grid.querySelector(`[data-shot="${id}"] [data-aspect-layout] summary`)?.focus();
           })));
+        const refs = Object.values(shot.assetRefs);
+        const asset = refs.length===1 ? this.resources().get(refs[0]) : null;
+        if (asset?.mimeType?.startsWith('video/')) this.addSubjectFocus(layout,track,id,aspect,asset);
         layout.dataset.aspectLayout = '';
       }
       controls.append(layout);
