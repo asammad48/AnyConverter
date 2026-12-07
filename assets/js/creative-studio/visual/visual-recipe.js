@@ -219,8 +219,25 @@
         shape(payload.variants,Object.keys(sizes),[],path+'.payload.variants',id);
         for (const [aspect,variant] of Object.entries(payload.variants)) {
           const variantPath = path+'.payload.variants.'+aspect;
-          shape(variant,['titleOffset','captionOffset','focalX','focalY'],[],variantPath,id);
+          shape(variant,['titleOffset','captionOffset','focalX','focalY','focalTrack'],[],variantPath,id);
+          if (variant.focalTrack !== undefined) {
+            const track = variant.focalTrack;
+            const trackPath = variantPath+'.focalTrack';
+            if (!entry.assetSlots.length || !Array.isArray(track) || track.length<2 || track.length>12) {
+              fail('INVALID_FOCAL_TRACK',trackPath,'two to 12 focus points for a media shot',id);
+            }
+            let previousFrame = -1;
+            for (const point of track) {
+              shape(point,['frame','x','y'],['frame','x','y'],trackPath,id);
+              if (!integer(point.frame,previousFrame+1,(payload.motionWindow?.duration ?? shot.durationFrames)-1) ||
+                  ![point.x,point.y].every(value=>Number.isFinite(value) && value>=0 && value<=1)) {
+                fail('INVALID_FOCAL_TRACK',trackPath,'increasing source frames and normalized focus positions',id);
+              }
+              previousFrame = point.frame;
+            }
+          }
           for (const [key,value] of Object.entries(variant)) {
+            if (key==='focalTrack') continue;
             const offset = key.endsWith('Offset');
             if (!Number.isFinite(value) || value < (offset ? -10 : 0) || value > (offset ? 10 : 1)) {
               fail('INVALID_VARIANT',variantPath+'.'+key,'a value within the layout adjustment range',id);
@@ -407,7 +424,12 @@
     if (existing?.motionWindow) payload.motionWindow = copy(existing.motionWindow);
     if (existing?.storyBeat) payload.storyBeat = existing.storyBeat;
     if (existing?.continuityNote) payload.continuityNote = existing.continuityNote;
-    if (existing?.variants) payload.variants = copy(existing.variants);
+    if (existing?.variants) {
+      payload.variants = copy(existing.variants);
+      if (!entry.assetSlots.length) {
+        for (const variant of Object.values(payload.variants)) delete variant.focalTrack;
+      }
+    }
     if (existing?.captionStyle && has(content,'caption')) payload.captionStyle = existing.captionStyle;
     if (existing?.captionSegments && has(content,'caption')) payload.captionSegments = copy(existing.captionSegments);
     if (existing?.captionWindow && has(content,'caption')) payload.captionWindow = copy(existing.captionWindow);

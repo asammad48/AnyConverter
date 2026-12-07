@@ -48,6 +48,17 @@
     ctx.restore();
   }
 
+  function focusAt(variant,frame) {
+    const track = variant?.focalTrack;
+    if (!track?.length) return variant;
+    const right = track.findIndex(point=>point.frame>=frame);
+    const end = track[right<0 ? track.length-1 : right];
+    if (right<=0) return {focalX:end.x,focalY:end.y};
+    const start = track[right-1];
+    const progress = (frame-start.frame)/(end.frame-start.frame);
+    return {focalX:start.x+(end.x-start.x)*progress,focalY:start.y+(end.y-start.y)*progress};
+  }
+
   function render(ctx, shot, data, localFrame, width, height, options = {}) {
     const window = shot.customData.motionWindow;
     const duration = window?.duration ?? shot.durationFrames;
@@ -115,6 +126,7 @@
     const replacesVisual = Boolean(scene?.replaceVisual || data.chart);
     nodes.sort((a, b) => (a.type === 'text' ? 10 : a.z) - (b.type === 'text' ? 10 : b.z));
     const variant = shot.customData.aspectLayout;
+    const focal = focusAt(variant,frame);
     for (const node of nodes) {
       const isCaption = node.id === 'caption';
       const beat = node.id==='title' && Number.isInteger(shot.customData.titleBeatFrame) ? shot.customData.titleBeatFrame : null;
@@ -264,11 +276,11 @@
             if (node.atlas && !root.StudioPoseAtlas.fits(node.atlas,image.bitmap)) {
               resolved.warnings.push({ type:'atlasGrid', roles:[node.id] });
             }
-            const hasFocal = Number.isFinite(variant?.focalX) || Number.isFinite(variant?.focalY);
+            const hasFocal = Number.isFinite(focal?.focalX) || Number.isFinite(focal?.focalY);
             const treatment = hasFocal && !node.atlas ? {
               ...node.treatment,fit:'cover',
-              focalX:Math.max(0,Math.min(1,variant.focalX ?? .5)),
-              focalY:Math.max(0,Math.min(1,variant.focalY ?? .5))
+              focalX:Math.max(0,Math.min(1,focal.focalX ?? .5)),
+              focalY:Math.max(0,Math.min(1,focal.focalY ?? .5))
             } : node.treatment;
             if (treatment || node.atlas) {
               const role = reaction && actual >= .22 ? 'react' : speaking ? 'talk' : 'idle';

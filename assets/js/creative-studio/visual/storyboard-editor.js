@@ -271,14 +271,16 @@
       ]);
       transfer.append(this.label(this.t('Blender camera movement','Movimiento de cámara en Blender','Kamerabevægelse i Blender'),this.blenderCamera));
       this.blenderModel = this.options([]);
+      this.blenderAction = this.options([]);
       this.blenderPropPitch = make('input',null,'cs-input');
       Object.assign(this.blenderPropPitch,{type:'number',min:'-180',max:'180',step:'1',value:'0',required:true,disabled:true});
-      this.blenderModel.addEventListener('change',()=>{this.blenderPropPitch.disabled = !this.blenderModel.value;});
+      this.blenderModel.addEventListener('change',()=>this.refreshBlenderActions(''));
       transfer.append(make('p',this.t(
         'Blender receives shot timing, cameras, titles and captions. Add audio separately in Blender.',
         'Blender recibe la duración de las tomas, las cámaras, los títulos y los subtítulos. Añade el audio por separado en Blender.',
         'Blender modtager scenetider, kameraer, titler og undertekster. Tilføj lyd separat i Blender.')));
       transfer.append(this.label(this.t('Local GLB prop for Blender','Accesorio GLB local para Blender','Lokal GLB-rekvisit til Blender'),this.blenderModel),
+        this.label(this.t('Blender prop action','Acción del accesorio en Blender','Rekvishandling i Blender'),this.blenderAction),
         this.label(this.t('Prop pitch adjustment (degrees)','Ajuste de inclinación del accesorio (grados)',
           'Justering af rekvishældning (grader)'),this.blenderPropPitch),
         this.button(this.t('Download verified GLB prop','Descargar accesorio GLB verificado','Download verificeret GLB-rekvisit'),
@@ -293,7 +295,7 @@
       this.blenderReview.append(reviewTitle,this.blenderReviewSummary,this.blenderReviewShots,this.blenderApproval);
       const review = this.button(this.t('Review Blender shot plan','Revisar plan de tomas para Blender',
         'Gennemgå sceneplan til Blender'),()=>this.perform(()=>this.reviewBlenderPlan()));
-      for (const control of [this.blenderCamera,this.blenderModel,this.blenderPropPitch]) {
+      for (const control of [this.blenderCamera,this.blenderModel,this.blenderPropPitch,this.blenderAction]) {
         control.addEventListener('input',()=>this.clearBlenderReview());
         control.addEventListener('change',()=>this.clearBlenderReview());
       }
@@ -1767,6 +1769,36 @@
         }));
         layout.append(this.label(label,input));
       }
+      if (registry.get(componentId).assetSlots.length) {
+        const track = make('textarea',null,'cs-input');
+        track.rows = 3;
+        track.maxLength = 600;
+        track.value = (payload.variants?.[aspect]?.focalTrack ?? []).map(point=>
+          `${point.frame} | ${+(point.x*100).toFixed(3)} | ${+(point.y*100).toFixed(3)}`).join('\n');
+        layout.append(this.label(this.t('Focus points by frame','Puntos de enfoque por fotograma','Fokuspunkter efter billednummer'),track),
+          make('p',this.t('Enter source frame, horizontal % and vertical % on each line, for example “0 | 25 | 50”. Use a decimal point for fractions.',
+            'Introduce el fotograma de origen y los porcentajes horizontal y vertical por línea, por ejemplo «0 | 25 | 50». Usa un punto decimal.',
+            'Angiv kildebillede samt vandret og lodret procent på hver linje, f.eks. “0 | 25 | 50”. Brug punktum som decimaltegn.')),
+          this.button(this.t('Apply focus points','Aplicar puntos de enfoque','Anvend fokuspunkter'),()=>this.perform(()=>{
+            const points = track.value.split(/\r?\n/).filter(line=>line.trim()).map(line=>{
+              const match = /^\s*(\d{1,5})\s*\|\s*(\d{1,3}(?:\.\d{1,3})?)\s*\|\s*(\d{1,3}(?:\.\d{1,3})?)\s*$/.exec(line);
+              if (!match) throw new Error(this.t('Enter three numbers separated by vertical bars.',
+                'Introduce tres números separados por barras verticales.','Angiv tre tal adskilt af lodrette streger.'));
+              return {frame:Number(match[1]),x:Number(match[2])/100,y:Number(match[3])/100};
+            });
+            this.edit(id,next=>{
+              const variants = next.payload.variants ?? {};
+              const variant = variants[aspect] ?? {};
+              if (points.length) variant.focalTrack = points;
+              else delete variant.focalTrack;
+              if (Object.keys(variant).length) variants[aspect] = variant;
+              else delete variants[aspect];
+              next.payload.variants = variants;
+            });
+            this.grid.querySelector(`[data-shot="${id}"] [data-aspect-layout] summary`)?.focus();
+          })));
+        layout.dataset.aspectLayout = '';
+      }
       controls.append(layout);
       const chapter = make('input',null,'cs-input');
       chapter.dataset.chapter = '';
@@ -2051,6 +2083,21 @@
       }
       this.blenderModel.replaceChildren(...active.map(([id,name])=>new Option(name,id)));
       if (active.some(([id])=>id===selected)) this.blenderModel.value = selected;
+      this.refreshBlenderActions(this.blenderModel.value===selected ? this.blenderAction.value : '');
+    }
+
+    refreshBlenderActions(selected) {
+      const id = this.blenderModel.value;
+      const composition = root.StudioShotComposition;
+      const node = composition.mediaNodes(this.app.project).find(node=>node.assetId===id && composition.hasImage(node));
+      const actions = node ? composition.modelActions(node).map(({name})=>name) : [];
+      const eligible = actions.filter(name=>name?.trim() && new TextEncoder().encode(name).byteLength<=48 &&
+        !/\p{C}/u.test(name) && actions.indexOf(name)===actions.lastIndexOf(name));
+      const placeholder = eligible.length ? this.t('Choose an action','Elige una acción','Vælg en handling') :
+        this.t('Static prop','Accesorio estático','Statisk rekvisit');
+      this.blenderAction.replaceChildren(new Option(placeholder,''),...eligible.map(name=>new Option(name,name)));
+      this.blenderAction.value = eligible.includes(selected) ? selected : '';
+      this.blenderAction.disabled = !eligible.length;
       this.blenderPropPitch.disabled = !this.blenderModel.value;
     }
 
@@ -2103,10 +2150,15 @@
       const propAssetId = this.blenderModel.value;
       if (propAssetId && !this.blenderPropPitch.reportValidity()) return;
       const propPitch = propAssetId ? this.blenderPropPitch.valueAsNumber : 0;
+      const propAction = propAssetId ? this.blenderAction.value : '';
+      if (propAssetId && !this.blenderAction.disabled && !propAction) {
+        throw new Error(this.t('Choose a named action for this GLB.',
+          'Elige una acción con nombre para este GLB.','Vælg en navngiven handling til denne GLB.'));
+      }
       return {
-        version:propPitch ? 4 : propAssetId ? 3 : 2,template:propAssetId ? 'prop-stage' : 'typography-stage',fps:30,width,height,
+        version:propAction ? 5 : propPitch ? 4 : propAssetId ? 3 : 2,template:propAssetId ? 'prop-stage' : 'typography-stage',fps:30,width,height,
         durationFrames:recipe.durationFrames,shots,
-        ...(propAssetId ? {propAssetId} : {}),...(propPitch ? {propPitch} : {})
+        ...(propAssetId ? {propAssetId} : {}),...(propPitch || propAction ? {propPitch} : {}),...(propAction ? {propAction} : {})
       };
     }
 
@@ -2125,7 +2177,7 @@
       const prop = this.blenderModel.selectedOptions[0].textContent;
       this.blenderReviewSummary.textContent =
         `${plan.width} × ${plan.height} · ${number.format(plan.durationFrames/plan.fps)} s · ${movement} · ${prop}` +
-        (plan.propAssetId ? ` · ${number.format(plan.propPitch ?? 0)}°` : '');
+        (plan.propAssetId ? ` · ${number.format(plan.propPitch ?? 0)}°` : '') + (plan.propAction ? ` · ${plan.propAction}` : '');
       this.blenderReviewShots.replaceChildren(...plan.shots.map(shot=>{
         const time = frame=>number.format(frame/plan.fps)+' s';
         const framing = shot.framing==='wide' ? this.t('Wide','Plano general','Totalbillede') :

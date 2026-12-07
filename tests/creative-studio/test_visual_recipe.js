@@ -278,3 +278,16 @@ test('caption segments survive the native round trip and reject overlaps',()=>{
   input.shots[0].payload.captionSegments[1].startFrame = 9;
   assert.throws(()=>api.compile(input),{code:'INVALID_CAPTION_SEGMENTS'});
 });
+
+test('focus tracks are scoped by aspect and require increasing frame positions',()=>{
+  const input = recipe();
+  const shot = input.shots.find(item=>item.componentId==='product');
+  shot.payload.variants = {'9:16':{focalTrack:[{frame:0,x:0,y:.5},{frame:80,x:1,y:.5}]}};
+  assert.equal(api.compile(input).project.shots.find(item=>item.id===shot.id).customData.aspectLayout,undefined);
+  input.aspect = '9:16';
+  const {project} = api.compile(input);
+  assert.deepEqual(project.shots.find(item=>item.id===shot.id).customData.aspectLayout,shot.payload.variants['9:16']);
+  assert.deepEqual(api.fromProject(project).shots.find(item=>item.id===shot.id).payload.variants,shot.payload.variants);
+  shot.payload.variants['9:16'].focalTrack[1].frame = 0;
+  assert.throws(()=>api.compile(input),{code:'INVALID_FOCAL_TRACK'});
+});

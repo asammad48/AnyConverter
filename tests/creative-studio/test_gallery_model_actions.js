@@ -57,6 +57,29 @@ async function frame(page,position) {
     await reopened.waitForFunction(()=>app.lastOpenedUnpack && StudioShotComposition.mediaNodes(app.project).some(
       node=>node.modelAction===0 && StudioShotComposition.hasImage(node)));
     assert.equal(await frame(reopened,15),later);
+    await reopened.locator('#cs-storyboard-open').click();
+    const storyboard = reopened.locator('#cs-storyboard');
+    await storyboard.getByRole('button',{name:'Add shot',exact:true}).click();
+    const transfer = storyboard.getByText('VisualRecipe JSON',{exact:true});
+    await transfer.click();
+    const prop = storyboard.getByRole('combobox',{name:'Local GLB prop for Blender'});
+    await prop.selectOption({label:'test_character.glb'});
+    await storyboard.getByRole('combobox',{name:'Blender prop action'}).selectOption({label:'SpinWave'});
+    await storyboard.getByRole('button',{name:'Review Blender shot plan',exact:true}).click();
+    const [plan] = await Promise.all([
+      reopened.waitForEvent('download'),
+      storyboard.getByRole('button',{name:'Approve and download Blender shot plan',exact:true}).click()
+    ]);
+    await plan.saveAs(path.join(output,'animated-prop.blender-shot-plan.json'));
+    const settings = JSON.parse(await fs.readFile(await plan.path(),'utf8'));
+    assert.equal(settings.version,5);
+    assert.equal(settings.propAction,'SpinWave');
+    const [model] = await Promise.all([
+      reopened.waitForEvent('download'),
+      storyboard.getByRole('button',{name:'Download verified GLB prop',exact:true}).click()
+    ]);
+    await model.saveAs(path.join(output,model.suggestedFilename()));
+    console.log('PASS approved Blender v5 plan and verified local action asset');
     console.log('PASS named GLB action, deterministic seeking, and fresh offline archive recovery');
   } finally {
     await browser.close();

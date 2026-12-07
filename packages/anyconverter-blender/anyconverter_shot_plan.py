@@ -41,23 +41,29 @@ def read_plan(path):
         raise ValueError("Shot plan exceeds 64 KiB.")
     plan = json.loads(raw, object_pairs_hook=unique_fields)
     keys = {"version", "template", "fps", "width", "height", "durationFrames", "shots"}
-    if type(plan) is dict and plan.get("version") in (3, 4):
+    if type(plan) is dict and plan.get("version") in (3, 4, 5):
         keys.add("propAssetId")
-        if plan.get("version") == 4:
+        if plan.get("version") in (4, 5):
             keys.add("propPitch")
+        if plan.get("version") == 5:
+            keys.add("propAction")
     if type(plan) is not dict or set(plan) != keys:
         raise ValueError("Unsupported shot plan fields.")
     for key in ("version", "fps", "width", "height", "durationFrames"):
         if type(plan[key]) is not int:
             raise ValueError(f"{key} must be an integer.")
     version = plan["version"]
-    template = "prop-stage" if version in (3, 4) else "typography-stage"
-    if version not in (1, 2, 3, 4) or (plan["template"], plan["fps"]) != (template, 30):
+    template = "prop-stage" if version in (3, 4, 5) else "typography-stage"
+    if version not in (1, 2, 3, 4, 5) or (plan["template"], plan["fps"]) != (template, 30):
         raise ValueError("Use a supported 30 fps stage.")
-    if version in (3, 4) and (type(plan["propAssetId"]) is not str or not re.fullmatch(r"sha256:[0-9a-f]{64}", plan["propAssetId"])):
+    if version in (3, 4, 5) and (type(plan["propAssetId"]) is not str or not re.fullmatch(r"sha256:[0-9a-f]{64}", plan["propAssetId"])):
         raise ValueError("Use a SHA-256 reference for the local GLB prop.")
-    if version == 4 and (type(plan["propPitch"]) is not int or not -180 <= plan["propPitch"] <= 180):
+    if version in (4, 5) and (type(plan["propPitch"]) is not int or not -180 <= plan["propPitch"] <= 180):
         raise ValueError("Prop pitch must be an integer from -180 to 180 degrees.")
+    if version == 5:
+        action = plan["propAction"]
+        if type(action) is not str or not action.strip() or not action.isprintable() or not 1 <= len(action.encode("utf-8")) <= 48:
+            raise ValueError("Choose a named GLB action.")
     if (plan["width"], plan["height"]) not in FORMATS:
         raise ValueError("Unsupported frame size.")
     shots = plan["shots"]
@@ -128,9 +134,32 @@ def verified_prop(plan, recipe_path):
     if binary_type != 0x004e4942 or end + 8 + binary_length != len(raw):
         raise ValueError("Use a self-contained binary glTF.")
     doc = json.loads(raw[20:end], object_pairs_hook=unique_fields)
-    if type(doc) is not dict or any(doc.get(key) for key in
-          ("images", "animations", "skins", "extensionsUsed", "extensionsRequired", "cameras")):
-        raise ValueError("Use a static, untextured GLB prop.")
+    animated = plan["version"] == 5
+    forbidden = ("images", "cameras") if animated else (
+        "images", "animations", "skins", "extensionsUsed", "extensionsRequired", "cameras"
+    )
+    if type(doc) is not dict or any(doc.get(key) for key in forbidden):
+        raise ValueError("Use a supported untextured GLB prop.")
+    if animated:
+        for key in ("extensionsUsed", "extensionsRequired"):
+            extensions = doc.get(key, [])
+            if type(extensions) is not list or any(name != "KHR_materials_unlit" for name in extensions):
+                raise ValueError("Unsupported GLB extension.")
+        animations = doc.get("animations")
+        if type(animations) is not list or not 1 <= len(animations) <= 16:
+            raise ValueError("Use a GLB with up to 16 embedded actions.")
+        if any(type(item) is not dict or type(item.get("channels")) is not list or
+               not 1 <= len(item["channels"]) <= 96 or type(item.get("samplers")) is not list or
+               not 1 <= len(item["samplers"]) <= 96 for item in animations):
+            raise ValueError("Unsupported GLB animation tracks.")
+        if sum(item.get("name") == plan["propAction"] for item in animations) != 1:
+            raise ValueError("The selected action must exist exactly once in the GLB.")
+        skins = doc.get("skins", [])
+        if type(skins) is not list or len(skins) > 8 or any(
+            type(item) is not dict or type(item.get("joints")) is not list or not 1 <= len(item["joints"]) <= 64
+            for item in skins
+        ):
+            raise ValueError("Unsupported GLB skin joints.")
     nodes, meshes, accessors = (doc.get(key) for key in ("nodes", "meshes", "accessors"))
     if type(nodes) is not list or not 1 <= len(nodes) <= 240 or type(meshes) is not list or not 1 <= len(meshes) <= 200:
         raise ValueError("The prop exceeds scene limits.")
@@ -143,7 +172,9 @@ def verified_prop(plan, recipe_path):
     while remaining:
         node = remaining.pop()
         if type(node) is dict:
-            if {"uri", "extensions", "sparse"} & node.keys():
+            extension = node.get("extensions")
+            allowed_extension = animated and extension == {"KHR_materials_unlit": {}}
+            if {"uri", "sparse"} & node.keys() or ("extensions" in node and not allowed_extension):
                 raise ValueError("External resources and extended geometry are unsupported.")
             remaining.extend(node.values())
         elif type(node) is list:
@@ -231,13 +262,30 @@ def build_scene(plan):
     return scene
 
 
-def stage_prop(scene, raw, duration, pitch=0):
+def stage_prop(scene, raw, duration, pitch=0, action=None):
     existing = set(scene.objects)
     with tempfile.TemporaryDirectory(prefix="anyconverter-prop-") as folder:
         path = Path(folder) / "verified-stage.glb"
         path.write_bytes(raw)
-        bpy.ops.import_scene.gltf(filepath=str(path))
+        if bpy.ops.import_scene.gltf(filepath=str(path)) != {"FINISHED"}:
+            raise ValueError("Blender could not import the verified GLB.")
     imported = [obj for obj in scene.objects if obj not in existing]
+    if action is not None:
+        found = False
+        for obj in imported:
+            animation = obj.animation_data
+            if animation is None:
+                continue
+            animation.action = None
+            for track in animation.nla_tracks:
+                track.mute = track.name != action
+                if not track.mute:
+                    found = True
+                    for strip in track.strips:
+                        strip.extrapolation = "HOLD"
+        if not found:
+            raise ValueError("Blender could not map the selected action.")
+        scene.frame_set(1)
     points = [obj.matrix_world @ Vector(corner) for obj in imported if obj.type == "MESH" for corner in obj.bound_box]
     if not points or not all(math.isfinite(value) for point in points for value in point):
         raise ValueError("The prop has no usable mesh geometry.")
@@ -256,9 +304,10 @@ def stage_prop(scene, raw, duration, pitch=0):
             obj.matrix_world = matrix
     parent.matrix_world = (Matrix.Translation((0, -.12, 0)) @ Matrix.Rotation(math.radians(pitch - 90),4,"X")
                            @ Matrix.Scale(2.9/extent,4) @ Matrix.Translation(-(high+low)/2))
-    parent.keyframe_insert(data_path="rotation_euler", frame=1)
-    parent.rotation_euler.y += .38
-    parent.keyframe_insert(data_path="rotation_euler", frame=duration)
+    if action is None:
+        parent.keyframe_insert(data_path="rotation_euler", frame=1)
+        parent.rotation_euler.y += .38
+        parent.keyframe_insert(data_path="rotation_euler", frame=duration)
     for name, position, power, color in [
         ("Warm key",(-3,3,6),620,(1,.82,.61)),("Cool fill",(3,1,5),330,(.52,.78,1))
     ]:
@@ -293,7 +342,7 @@ class ANYCONVERTER_OT_import_shot_plan(bpy.types.Operator, ImportHelper):
         context.window.scene = scene
         if prop is not None:
             try:
-                stage_prop(scene,prop,plan["durationFrames"],plan.get("propPitch",0))
+                stage_prop(scene,prop,plan["durationFrames"],plan.get("propPitch",0),plan.get("propAction"))
             except (OSError, ValueError, RuntimeError) as error:
                 context.window.scene = previous
                 bpy.data.scenes.remove(scene)

@@ -109,7 +109,7 @@ async function testStoryboardHandoffs(page) {
   await page.locator('#cs-storyboard-open').click();
   assert.equal(await cards.count(),input.shots.length);
   const brand = dialog.locator('details').filter({has:page.getByText('Brand colours',{exact:true})});
-  await brand.locator('summary').click();
+  await brand.locator(':scope > summary').click();
   await brand.getByLabel('Background colour').fill('#f0e8dc');
   await brand.getByLabel('Accent colour').fill('#eadacc');
   await brand.getByRole('button',{name:'Apply brand colours'}).click();
