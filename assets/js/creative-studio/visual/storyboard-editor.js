@@ -1369,7 +1369,17 @@
       }] : []);
     }
 
-    trimCaptionSegments(payload,from,to) {
+    trimCaptions(payload,from,to) {
+      const window = payload.captionWindow;
+      if (window) {
+        const startFrame = Math.max(window.startFrame,from)-from;
+        const endFrame = Math.min(window.endFrame,to)-from;
+        if (startFrame<endFrame) payload.captionWindow = {startFrame,endFrame};
+        else {
+          delete payload.captionWindow;
+          payload.content.caption = '';
+        }
+      }
       if (!payload.captionSegments) return;
       const segments = payload.captionSegments
         .filter(segment=>segment.startFrame<to && segment.endFrame>from)
@@ -1395,20 +1405,8 @@
         const motion = left.payload.motionWindow ?? {offset:0,duration:originalDuration};
         left.payload.motionWindow = motion;
         right.payload.motionWindow = {...motion,offset:motion.offset+frame};
-        const window = left.payload.captionWindow;
-        if (window) {
-          for (const [shot,from,to] of [[left,0,frame],[right,frame,originalDuration]]) {
-            const startFrame = Math.max(window.startFrame,from)-from;
-            const endFrame = Math.min(window.endFrame,to)-from;
-            if (startFrame<endFrame) shot.payload.captionWindow = {startFrame,endFrame};
-            else {
-              delete shot.payload.captionWindow;
-              shot.payload.content.caption = '';
-            }
-          }
-        }
-        this.trimCaptionSegments(left.payload,0,frame);
-        this.trimCaptionSegments(right.payload,frame,originalDuration);
+        this.trimCaptions(left.payload,0,frame);
+        this.trimCaptions(right.payload,frame,originalDuration);
         recipe.shots.splice(index+1,0,right);
       });
     }
@@ -1433,21 +1431,38 @@
           if (belongsLater || (!belongsEarlier && clip.startSample>=boundary)) {
             clip.startSample += delta*samplesPerFrame;
           } else if (delta<0 && clip.startSample<boundary && clip.startSample+clip.durationSamples>removedStart) {
-            throw new Error(this.t('An audio clip crosses the frames being removed. Trim or move the clip first.',
-              'Un clip de audio pasa por los fotogramas que se van a quitar. Recórtalo o muévelo primero.',
-              'Et lydklip overlapper billederne, der fjernes. Beskær eller flyt lydklippet først.'));
+            throw this.trimAudioConflict();
           }
         }
-        const caption = shot.payload.captionWindow;
-        if (caption?.startFrame>=duration) {
-          delete shot.payload.captionWindow;
-          shot.payload.content.caption = '';
-        } else if (caption?.endFrame>duration) {
-          caption.endFrame = duration;
-        }
-        this.trimCaptionSegments(shot.payload,0,duration);
+        this.trimCaptions(shot.payload,0,duration);
         shot.durationFrames = duration;
       });
+    }
+
+    trimDraftShotStart(id,frames) {
+      this.edit(id,(shot,recipe,index)=>{
+        const duration = shot.durationFrames;
+        const newDuration = duration-frames;
+        const startFrame = recipe.shots.slice(0,index)
+          .reduce((sum,item)=>sum+item.durationFrames-item.transitionOut.overlap,0);
+        const start = startFrame*1600;
+        const removedSamples = frames*1600;
+        const end = start+removedSamples;
+        for (const clip of recipe.audio?.clips ?? []) {
+          if (clip.startSample>=end) clip.startSample -= removedSamples;
+          else if (clip.startSample+clip.durationSamples>start) throw this.trimAudioConflict();
+        }
+        const original = shot.payload.motionWindow ?? {offset:0,duration};
+        shot.payload.motionWindow = {...original,offset:original.offset+frames};
+        this.trimCaptions(shot.payload,frames,duration);
+        shot.durationFrames = newDuration;
+      });
+    }
+
+    trimAudioConflict() {
+      return new Error(this.t('An audio clip crosses the frames being removed. Trim or move the clip first.',
+        'Un clip de audio pasa por los fotogramas que se van a quitar. Recórtalo o muévelo primero.',
+        'Et lydklip overlapper billederne, der fjernes. Beskær eller flyt lydklippet først.'));
     }
 
     moveDraftShot(id,destination) {
@@ -2027,6 +2042,19 @@
           this.resizeDraftShotWithRipple(id,Number(length.value));
           this.grid.children[index]?.querySelector('[data-restore-focus$="-ripple"]')?.focus();
         })));
+      const maxStartTrim = shot.durationFrames-Math.max(30,(this.recipe.shots[index-1]?.transitionOut.overlap ?? 0)+shot.transitionOut.overlap+1);
+      if (maxStartTrim>0) {
+        const trimStart = make('input',null,'cs-input');
+        Object.assign(trimStart,{type:'number',min:'1',max:String(maxStartTrim),step:'1',required:true,value:'1'});
+        resize.append(this.label(this.t('Frames to remove from the start','Fotogramas que se quitan del inicio',
+          'Billeder der fjernes fra starten'),trimStart),
+        this.button(this.t('Trim start and shift timeline','Recortar inicio y desplazar la línea de tiempo',
+          'Beskær starten og forskyd tidslinjen'),()=>this.perform(()=>{
+          if (!trimStart.reportValidity()) return;
+          this.trimDraftShotStart(id,trimStart.valueAsNumber);
+          this.grid.children[index]?.querySelector('[data-restore-focus$="-ripple"]')?.focus();
+        })));
+      }
       actions.append(resize);
       const duplicate = this.button(this.t('Duplicate shot','Duplicar toma','Duplikér scene'),
         () => this.perform(()=>this.edit(id,(next,recipe,i)=>{

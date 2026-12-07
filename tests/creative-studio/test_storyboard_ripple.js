@@ -318,6 +318,25 @@ async function run() {
     await save(reopened,'#cs-btn-save-project',path.join(output,'extended-offline.acstudio'));
     await captureBoundary(reopened,output,'extended-offline',269);
     await save(reopened,'#cs-btn-export-video',path.join(output,'extended-offline.webm'));
+    await reopened.locator('#cs-storyboard-open').click();
+    const head = reopenedDialog.locator('.cs-storyboard-shot').nth(1);
+    await head.getByText('Trim and shift timeline',{exact:true}).click();
+    await head.getByRole('spinbutton',{name:'Frames to remove from the start'}).fill('20');
+    await head.getByRole('button',{name:'Trim start and shift timeline'}).click();
+    await reopenedDialog.getByRole('button',{name:'Replace timeline with storyboard'}).click();
+    await reopenedDialog.waitFor({state:'hidden'});
+    const headTrimmed = await reopened.evaluate(()=>StudioVisualRecipe.fromProject(app.project));
+    assert.equal(headTrimmed.durationFrames,550);
+    assert.deepEqual(headTrimmed.shots[1].payload.motionWindow,{offset:20,duration:300});
+    assert.deepEqual(headTrimmed.shots[1].payload.captionSegments,[
+      {startFrame:0,endFrame:25,text:'Listen for the tone.'},
+      {startFrame:25,endFrame:40,text:'Now the title is visible.'}
+    ]);
+    assert.equal(headTrimmed.audio.clips[0].startSample,448240);
+    assert.deepEqual(headTrimmed.shots[2],changed.shots[2]);
+    await save(reopened,'#cs-btn-save-project',path.join(output,'start-trimmed-offline.acstudio'));
+    await save(reopened,'#cs-btn-export-video',path.join(output,'start-trimmed-offline.webm'));
+
     assert.deepEqual(errors,[]);
     await recovered.close();
     await checkViewports(browser);
