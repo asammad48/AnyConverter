@@ -80,3 +80,8 @@ Requirements 10.2, 11.2, 12.1 and 17.2 gained start trimming, timed word or phra
 ## Blender render bundle checkpoint
 
 Requirement 17.2 now has local Blender export-side tooling and hash verification in Studio. The [render bundle verification](VERIFICATION.md#blender-render-bundles) records the tested source, media evidence and remaining acceptance conditions.
+
+
+## Blender shot cues checkpoint
+
+Requirement 17.1 gained per-shot lighting and prop visibility controls. The tested source and browser-to-Blender proof are in [Blender shot cues](VERIFICATION.md#blender-shot-cues).

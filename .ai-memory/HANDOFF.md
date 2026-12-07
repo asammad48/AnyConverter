@@ -183,3 +183,5 @@ The original two-bone GLB now has a 20-second two-shot Blender render, plan-base
 Local source checkpoint `b3b79e2` adds direct canvas and keyboard positioning for gallery media, with command history. See the Studio verification ledger and remaining-work register for external acceptance and remaining implementation.
 
 The Blender add-on now renders hash-verified shot bundles. See [Blender render bundles](../create_studio/VERIFICATION.md#blender-render-bundles) for the source, tests and remaining work.
+
+Studio now authors lighting and visibility per shot for Blender. The [verification ledger](../create_studio/VERIFICATION.md#blender-shot-cues) links the tested source to the browser export and Blender checks.

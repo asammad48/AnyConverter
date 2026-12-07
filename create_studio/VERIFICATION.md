@@ -167,3 +167,12 @@ Blender 4.3.2 rendered two shots from the original two-bone GLB plan at 320 × 1
 Chromium rejected a one-byte alteration without changing the storyboard. The original clips staged in plan order after reverse-order selection. The storyboard retained both captions and the original audio cue. In a fresh offline browser context the editable archive recovered both clips. Editing the second caption, saving the archive again and re-exporting succeeded. FFmpeg decoded 600 VP8 frames at 1280 × 720 and 30 fps and a 48 kHz stereo Opus track. The recipe suite passed 32 checks and static locale checks passed. Both frozen report trees are unchanged, all 304 Phase 09 checksums passed and all 15 inherited obligations remain open. The previously recorded four regression failures remain open.
 
 Proof files are in `/workspace/studio-render-bundle-proof`, including the Blender and browser scripts, bundle, editable archives, decoded export and verification logs. Per-shot pose, action, prop and light cues, the optional provider, production art direction, independent review and owner acceptance remain open.
+
+
+## Blender shot cues
+
+Tested source `8f6c396d6a31728e99111a0e73c696adc99cd872`. Changed paths include the Blender add-on and README, the Studio storyboard editor and the three localized Studio entry pages. The proof directory lists the exact paths.
+
+Chromium opened the existing rigged archive, selected the named action, set soft and dramatic lighting on separate shots, and hid the prop on the second shot. Editing a cue invalidated approval. A newly reviewed download imported through Blender 4.3.2's native operator. A 600-frame fixture verified that light energies and mesh visibility switched at frame 301, held through the last frame and restored when seeking backward. Invalid cue names, types and non-boolean visibility were rejected. The recipe suite passed 32 checks. Both freeze trees and all 304 Phase 09 entries verified.
+
+The editable scene, exact paths, downloaded JSON, fixtures, scripts and logs are in `/workspace/studio-shot-cues-proof`. Cues are authoring-session settings and persist in the exported plan. The named GLB action still applies globally. Per-shot skeletal poses and action scheduling, production art direction, independent review and owner acceptance remain open. The four known regressions and 15 inherited obligations retain their previous status.
