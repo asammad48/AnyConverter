@@ -600,7 +600,7 @@
       const bound = {};
       for (const [slot,assetId] of Object.entries(assetRefs)) {
         const asset = resources.get(assetId);
-        if (!asset || asset.id !== assetId || !/^image\/(?:png|jpeg|webp|svg\+xml)$/.test(asset.mimeType) ||
+        if (!asset || asset.id !== assetId || !/^(?:image\/(?:png|jpeg|webp|svg\+xml)|video\/(?:mp4|webm))$/.test(asset.mimeType) ||
             root.StudioAssetRegistry?.rightsStatus(asset.rights) !== 'recorded') {
           warnings.push({id,code:'NEEDS_ASSET',slot,assetId});
         } else {

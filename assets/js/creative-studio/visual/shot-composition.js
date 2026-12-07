@@ -59,6 +59,10 @@
     return {focalX:start.x+(end.x-start.x)*progress,focalY:start.y+(end.y-start.y)*progress};
   }
 
+  function footageTime(sourceFrame,node,fps) {
+    return (sourceFrame+(node.sourceStartFrame ?? 0))/fps;
+  }
+
   function render(ctx, shot, data, localFrame, width, height, options = {}) {
     const window = shot.customData.motionWindow;
     const duration = window?.duration ?? shot.durationFrames;
@@ -74,8 +78,8 @@
       if (direction) layout = { ...layout, box: registry.directionBox(layout, data.intent, aspect, direction) };
       if (layout.type === 'text') return { ...layout, value: child.value };
       if (layout.type === 'media') {
-        const { assetId, x, y, scale, z, treatment, atlas, visual, requiredMedia } = child;
-        return { ...layout, assetId, x, y, scale, z, treatment, atlas, visual, requiredMedia, image: images.get(child) };
+        const { assetId, x, y, scale, z, treatment, atlas, visual, requiredMedia, sourceStartFrame } = child;
+        return { ...layout, assetId, x, y, scale, z, treatment, atlas, visual, requiredMedia, sourceStartFrame, image: images.get(child) };
       }
       return { ...layout, fill: child.fill };
     });
@@ -112,7 +116,7 @@
           resolved.warnings.push({ type:'missing', roles:[slot] });
           return;
         }
-        if (media.image.ready && !media.image.ready(localFrame/(options.fps||30))) return;
+        if (media.image.ready && !media.image.ready(footageTime(frame,media,options.fps||30))) return;
         root.StudioMediaPresenter.draw(surface,media.image.bitmap,box,
           { ...media.treatment, device:'none' },actual,options.reducedMotionPreview,undefined,Boolean(media.image.seek),media.image.vector);
       },options.reducedMotionPreview);
@@ -262,7 +266,7 @@
             } else if (node.visual) resolved.warnings.push({ type:'missing', roles:[node.id] });
             return;
           }
-          if (image?.ready && !image.ready(localFrame/ (options.fps || 30))) {
+          if (image?.ready && !image.ready(footageTime(frame,node,options.fps||30))) {
             resolved.warnings.push({ type: 'preparingMedia', roles: [node.id] });
             return;
           }
@@ -469,8 +473,10 @@
       for (const node of dataFor(shot)?.children || []) {
         const media = images.get(node);
         if (media?.seek && media.id === node.assetId) {
-          const offset = Number.isFinite(media.duration) ? node.sourceStartFrame ?? 0 : 0;
-          const task = media.seek((local+offset)/fps,{reducedMotionPreview,duration:(shot.durationFrames-1)/fps});
+          const time = Number.isFinite(media.duration)
+            ? footageTime(local+(shot.customData.motionWindow?.offset ?? 0),node,fps)
+            : local/fps;
+          const task = media.seek(time,{reducedMotionPreview,duration:(shot.durationFrames-1)/fps});
           if (task) tasks.push(task);
         }
       }

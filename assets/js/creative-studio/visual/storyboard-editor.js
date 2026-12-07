@@ -242,6 +242,7 @@
       wav.accept = '.wav,audio/wav';
       this.audioResources = new Map();
       this.logoResources = new Map();
+      this.footageResources = new Map();
       wav.disabled = true;
       const canRecord = Boolean(navigator.mediaDevices?.getUserMedia && root.MediaRecorder && root.AudioContext);
       const record = this.button(this.t('Record local narration','Grabar narración local','Optag lokal fortællerstemme'),
@@ -380,6 +381,40 @@
         control.addEventListener('change',()=>this.clearBlenderReview());
       }
       transfer.append(review,this.blenderReview);
+      const rendered = make('details');
+      rendered.append(make('summary',this.t('Reassemble rendered shots','Montar tomas renderizadas','Saml renderede scener')));
+      const planFile = make('input');
+      planFile.type = 'file';
+      planFile.accept = '.json,application/json';
+      const clips = make('input');
+      clips.type = 'file';
+      clips.multiple = true;
+      clips.accept = '.mp4,.webm,video/mp4,video/webm';
+      const owned = make('input');
+      owned.type = 'checkbox';
+      let stagingRendered = false;
+      const updateRenderedControls = ()=>{
+        stageRendered.disabled = stagingRendered || !owned.checked || !planFile.files[0] || !clips.files.length;
+      };
+      const stageRendered = this.button(this.t('Stage rendered shots','Preparar tomas renderizadas','Klargør renderede scener'),
+        ()=>this.perform(async()=>{
+          stagingRendered = true;
+          updateRenderedControls();
+          try { await this.stageRenderedShots(planFile.files[0],Array.from(clips.files)); }
+          finally { stagingRendered = false; updateRenderedControls(); }
+        }));
+      for (const input of [planFile,clips,owned]) input.addEventListener('change',updateRenderedControls);
+      updateRenderedControls();
+      rendered.append(
+        make('p',this.t('Use the storyboard that produced the approved plan. Name each rendered clip with its shot ID and an .mp4 or .webm extension.',
+          'Usa el guion del plan aprobado. Nombra cada clip renderizado con el ID de la toma y la extensión .mp4 o .webm.',
+          'Brug storyboardet fra den godkendte plan. Navngiv hvert renderet klip med scene-id og filtypen .mp4 eller .webm.')),
+        this.label(this.t('Approved shot plan','Plan de tomas aprobado','Godkendt sceneplan'),planFile),
+        this.label(this.t('Rendered clips','Clips renderizados','Renderede klip'),clips),
+        this.label(this.t('I own publishing rights to these clips','Tengo los derechos de publicación de estos clips',
+          'Jeg har udgivelsesrettighederne til disse klip'),owned),stageRendered);
+      transfer.append(rendered);
+
 
       const footer = make('div',null,'cs-storyboard-actions');
       this.applyButton = this.button(this.t('Replace timeline with storyboard','Sustituir línea de tiempo','Erstat tidslinje med storyboard'),
@@ -1013,6 +1048,7 @@
     compileAudioProject() {
       const {project} = api.compile(this.recipe,this.resources());
       const blobs = new Map(this.app.assetBlobs);
+      for (const [id,{bytes}] of this.footageResources) blobs.set(id,bytes);
       for (const [id,{bytes}] of this.audioResources) blobs.set(id,bytes);
       api.restoreAudio(project,blobs);
       return project;
@@ -1265,6 +1301,7 @@
       const result=new Map((this.app.project.assets || []).filter(asset=>this.app.assetBlobs.has(asset.id)).map(asset=>[asset.id,asset]));
       for (const [id,{asset}] of this.audioResources) result.set(id,asset);
       for (const [id,{asset}] of this.logoResources) result.set(id,asset);
+      for (const [id,{asset}] of this.footageResources) result.set(id,asset);
       return result;
     }
     open() {
@@ -1590,6 +1627,7 @@
         if (!canvas.isConnected || canvas.dataset.revision!==revision) return;
         try {
           await root.StudioShotComposition.restore(project,blobs);
+          await root.StudioShotComposition.frameTasks(project,frame,project.fps,Boolean(this.app.motionEditor?.reduced));
           if (canvas.isConnected && canvas.dataset.revision===revision) paint();
         } finally {
           root.StudioShotComposition.release(project);
@@ -1982,7 +2020,7 @@
       const style = this.options(Object.entries(registry.directions).map(([key,value])=>[key,value.names[this.language]]),payload.styleId??this.recipe.styleId);
       on(style,'style',this.t('Visual treatment','Tratamiento visual','Visuel behandling'),next=>{next.payload.styleId=style.value;});
       for (const { id:slot } of registry.get(componentId).assetSlots) {
-        const assets = [...this.resources()].filter(([,asset]) => /^image\//.test(asset.mimeType) &&
+        const assets = [...this.resources()].filter(([,asset]) => /^(image|video)\//.test(asset.mimeType) &&
           root.StudioAssetRegistry.rightsStatus(asset.rights)==='recorded');
         const current = shot.assetRefs[slot];
         const options = [['',this.t('No local asset','Sin recurso local','Intet lokalt medie')],...assets.map(([key,asset])=>[key,asset.originalFileName||key])];
@@ -2102,7 +2140,7 @@
       this.busy = true;
       this.applyButton.disabled = true;
       try {
-        const selectedBlobs = new Map(project.assets.map(asset=>[asset.id,blobs.get(asset.id) || this.audioResources.get(asset.id)?.bytes || this.logoResources.get(asset.id)?.bytes]));
+        const selectedBlobs = new Map(project.assets.map(asset=>[asset.id,blobs.get(asset.id) || this.audioResources.get(asset.id)?.bytes || this.logoResources.get(asset.id)?.bytes || this.footageResources.get(asset.id)?.bytes]));
         api.restoreAudio(project,selectedBlobs);
         await root.StudioShotComposition.restore(project,selectedBlobs);
         if (!this.dialog.open || recipe !== this.recipe ||
@@ -2126,6 +2164,7 @@
         this.draftRedo.length = 0;
         this.audioResources.clear();
         this.logoResources.clear();
+        this.footageResources.clear();
         this.dialog.close();
       } finally {
         if (!installed) root.StudioShotComposition.release(project);
@@ -2265,6 +2304,67 @@
       const url = URL.createObjectURL(new Blob([bytes],{type:'model/gltf-binary'}));
       this.app.downloadFile(url,id.slice('sha256:'.length)+'.glb');
       setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }
+
+    async stageRenderedShots(planFile,files) {
+      const draft = this.recipe;
+      const {project} = api.compile(draft,this.resources());
+      const activeProject = this.app.project;
+      const stale = ()=>draft!==this.recipe || activeProject!==this.app.project || !this.dialog.open;
+      const mismatch = ()=>new Error(this.t('The plan and clip names must match the staged storyboard.',
+        'El plan y los nombres de los clips deben coincidir con el guion preparado.',
+        'Planen og klipnavnene skal passe til det klargjorte storyboard.'));
+      if (planFile.size>65536 || files.length!==draft.shots.length ||
+          files.reduce((total,file)=>total+file.size,0)>64*1024*1024) throw mismatch();
+      const plan = JSON.parse(await planFile.text());
+      const planMatches = [2,3,4,5].includes(plan?.version) && plan.fps===30 &&
+        plan.durationFrames===draft.durationFrames && plan.width===project.canvas.width &&
+        plan.height===project.canvas.height && Array.isArray(plan.shots) &&
+        plan.shots.length===draft.shots.length && draft.shots.every((shot,index)=>
+          !shot.transitionOut.overlap && plan.shots[index]?.id===shot.id &&
+          plan.shots[index].durationFrames===shot.durationFrames &&
+          plan.shots[index].startFrame===project.shots[index].startFrame);
+      if (!planMatches) throw mismatch();
+      const incoming = new Map();
+      const shots = [];
+      for (const shot of draft.shots) {
+        if (stale()) return;
+        const matching = files.filter(file=>file.name===shot.id+'.mp4' || file.name===shot.id+'.webm');
+        if (matching.length!==1 || matching[0].size>48*1024*1024) throw mismatch();
+        const file = matching[0];
+        const mimeType = file.name.endsWith('.mp4') ? 'video/mp4' : 'video/webm';
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const media = await root.StudioShotComposition.load(bytes,mimeType);
+        try {
+          if (!Number.isFinite(media.duration) || Math.abs(media.duration*30-shot.durationFrames)>1) throw new Error(this.t(
+            'A rendered clip does not match its planned duration.',
+            'Un clip renderizado no coincide con su duración planificada.',
+            'Et renderet klip har ikke den planlagte varighed.'));
+        } finally {
+          media.close();
+        }
+        const digest = new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+        const id = 'sha256:'+Array.from(digest,byte=>byte.toString(16).padStart(2,'0')).join('');
+        const asset = {id,mimeType,originalFileName:file.name,sizeBytes:bytes.length,rights:{userOwned:true,confirmed:true}};
+        incoming.set(id,{asset,bytes});
+        const next = api.changeComponent({...shot,purpose:'demonstration'},'feature',draft.aspect);
+        next.assetRefs = {visual:id};
+        shots.push(next);
+      }
+      if (stale()) return;
+      const previous = this.footageResources;
+      const combined = new Map([...previous,...incoming]);
+      if ([...combined.values()].reduce((sum,{bytes})=>sum+bytes.length,0)>192*1024*1024) {
+        throw new Error(this.t('Rendered footage exceeds the local import budget.',
+          'Los clips renderizados exceden el límite de importación local.',
+          'De renderede klip overskrider grænsen for lokal import.'));
+      }
+      this.footageResources = combined;
+      try { this.stage({...draft,shots}); }
+      catch (error) {
+        this.footageResources = previous;
+        throw error;
+      }
     }
 
     buildBlenderPlan() {
