@@ -120,6 +120,8 @@ async function testMediaMask(browser,output) {
   await page.locator('#cs-btn-redo').click();
   assert.equal(await mask.inputValue(),'ellipse');
   assert.equal(await still(page),elliptical);
+  const lastFrame = await page.locator('#cs-timeline-scrubber').inputValue();
+  await fs.writeFile(path.join(output,`elliptical-mask-f${lastFrame}-preview.png`),Buffer.from(elliptical.split(',')[1],'base64'));
   const archive = path.join(output,'elliptical-mask.acstudio');
   await save(page,'#cs-btn-save-project',archive);
   await save(page,'#cs-btn-export-video',path.join(output,'elliptical-mask.webm'));
@@ -136,12 +138,18 @@ async function testMediaMask(browser,output) {
     StudioShotComposition.mediaNodes(app.project).some(node=>node.treatment?.mask==='ellipse'));
   await reopened.locator('#cs-timeline-scrubber').press('End');
   assert.equal(await still(reopened),elliptical);
+  const inspector = reopened.locator('#cs-btn-mobile-inspector');
+  if (await inspector.isVisible() && await inspector.getAttribute('aria-expanded')==='false') await inspector.click();
   const recoveredPanel = reopened.locator('#cs-shot-gallery-editor');
+  if (await recoveredPanel.getAttribute('open')===null) await recoveredPanel.locator(':scope > summary').click();
   await recoveredPanel.getByText('Media treatment',{exact:true}).click();
   const recoveredMask = recoveredPanel.getByRole('combobox',{name:'Media mask',exact:true});
   assert.equal(await recoveredMask.inputValue(),'ellipse');
   await recoveredMask.selectOption('rectangle');
-  assert.equal(await still(reopened),original);
+  const rectangular = await still(reopened);
+  assert.equal(rectangular,original);
+  await fs.writeFile(path.join(output,`rectangle-mask-offline-f${lastFrame}-preview.png`),Buffer.from(rectangular.split(',')[1],'base64'));
+  if (await inspector.isVisible() && await inspector.getAttribute('aria-expanded')==='true') await inspector.click();
   await save(reopened,'#cs-btn-save-project',path.join(output,'rectangle-mask-offline.acstudio'));
   await save(reopened,'#cs-btn-export-video',path.join(output,'rectangle-mask-offline.webm'));
   await recovered.close();
