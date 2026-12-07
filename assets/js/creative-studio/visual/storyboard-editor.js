@@ -92,6 +92,7 @@
         this.stopAudioPreview();
         this.cancelRecording?.();
         this.cancelProviderBrief?.();
+        this.resetGuideReview();
         (this.returnFocus ?? this.launcher).focus();
         this.returnFocus = null;
       });
@@ -155,6 +156,13 @@
       comparisonPanel.append(this.formatComparison);
       this.comparisonFrames = make('div');
       this.comparisonMetrics = new WeakMap();
+      this.guideReviewButton = this.button(this.t('Check all shots','Comprobar todas las tomas','Kontrollér alle scener'),
+        ()=>void this.perform(()=>this.reviewFormatGuides()));
+      this.guideReviewButton.hidden = true;
+      this.guideReviewStatus = make('p',null,'cs-gallery-status');
+      this.guideReviewStatus.setAttribute('role','status');
+      this.guideReviewResults = make('ul');
+      this.guideReviewResults.hidden = true;
       this.comparisonShot = this.options([]);
       this.comparisonShot.addEventListener('change',()=>this.perform(()=>this.renderFormatComparison()));
       this.formatGuide = make('input');
@@ -181,6 +189,7 @@
         input.addEventListener('change',()=>{
           input.value = String(Math.max(0,Math.min(40,Math.round(input.valueAsNumber || 0))));
           this.updateVerticalGuide();
+          this.resetGuideReview();
         });
         this.customFormatGuide.append(this.label(label,input));
       }
@@ -189,6 +198,7 @@
         this.formatGuideProfile.disabled = !this.formatGuide.checked;
         guideLegend.hidden = !this.formatGuide.checked;
         this.updateVerticalGuide();
+        this.resetGuideReview();
       });
       this.formatGuideProfile = this.options([
         ['general',this.t('General','General','Generel')],
@@ -198,7 +208,10 @@
         ['custom',this.t('Custom','Personalizada','Tilpasset')]
       ]);
       this.formatGuideProfile.disabled = true;
-      this.formatGuideProfile.addEventListener('change',()=>this.updateVerticalGuide());
+      this.formatGuideProfile.addEventListener('change',()=>{
+        this.updateVerticalGuide();
+        this.resetGuideReview();
+      });
       this.formatComparison.append(
         this.label(this.t('Shot to compare','Toma para comparar','Scene til sammenligning'),this.comparisonShot),
         this.label(this.t('Show editor safe areas','Mostrar zonas seguras del editor','Vis sikre områder i editoren'),this.formatGuide),
@@ -206,9 +219,12 @@
         make('p',this.t('Approximate guides. Overlay positions can vary by device and app.',
           'Guías aproximadas. Los controles superpuestos pueden variar según el dispositivo y la aplicación.',
           'Vejledende zoner. Placeringen af betjeningselementer kan variere mellem enheder og apps.')),
-        guideLegend,this.customFormatGuide,this.comparisonFrames
+        guideLegend,this.customFormatGuide,this.comparisonFrames,this.guideReviewButton,this.guideReviewStatus,this.guideReviewResults
       );
-      this.formatComparison.addEventListener('toggle',()=>this.perform(()=>this.renderFormatComparison()));
+      this.formatComparison.addEventListener('toggle',()=>{
+        this.resetGuideReview();
+        this.perform(()=>this.renderFormatComparison());
+      });
       this.rail = make('nav',null,'cs-storyboard-actions cs-storyboard-rail');
       this.rail.setAttribute('aria-label',this.t('Shot navigator','Navegador de tomas','Scenenavigation'));
       this.chapters = make('nav',null,'cs-storyboard-actions');
@@ -1460,6 +1476,7 @@
       this.stopAudioPreview();
       this.clearBlenderReview();
       this.recipe = recipe;
+      this.resetGuideReview();
       this.json.value = recipe ? JSON.stringify(recipe,null,2) : '';
       if (editedIndex === undefined) {
         this.render(warnings);
@@ -1673,28 +1690,121 @@
         status.hidden = true;
         return;
       }
-      const display = canvas.getBoundingClientRect();
-      const scaleX = display.width/canvas.width, scaleY = display.height/canvas.height;
-      const rows = metrics.filter(item=>item.active).flatMap(item=>item.rows.map(row=>({
-        left:display.left+row.x*scaleX, top:display.top+row.y*scaleY,
-        right:display.left+(row.x+row.width)*scaleX, bottom:display.top+(row.y+row.height)*scaleY
-      })));
-      const guide = figure.querySelector('.cs-format-guide');
-      const safe = guide.getBoundingClientRect();
-      const overlaps = zone => rows.some(row=>row.left<zone.right && row.right>zone.left &&
-        row.top<zone.bottom && row.bottom>zone.top);
-      const notes = [];
-      if (rows.some(row=>row.left<safe.left || row.right>safe.right || row.top<safe.top || row.bottom>safe.bottom)) {
-        notes.push(this.t('Text crosses the safe area.','El texto cruza la zona segura.','Tekst går uden for det sikre område.'));
-      }
-      if (overlaps(guide.querySelector('.cs-format-subtitle').getBoundingClientRect())) {
-        notes.push(this.t('Text overlaps the subtitle area.','El texto invade la zona de subtítulos.','Tekst overlapper undertekstområdet.'));
-      }
-      if (overlaps(guide.querySelector('.cs-format-watermark').getBoundingClientRect())) {
-        notes.push(this.t('Text overlaps the watermark area.','El texto invade la zona de marca de agua.','Tekst overlapper vandmærkeområdet.'));
-      }
-      status.textContent = notes.join(' ');
+      const notes = this.guideCollisions(metrics,this.guideZones(figure));
+      status.textContent = notes.map(key=>this.guideMessage(key)).join(' ');
       status.hidden = !notes.length;
+    }
+
+    guideZones(figure) {
+      const canvas = figure.querySelector('canvas');
+      const display = canvas.getBoundingClientRect();
+      const scaleX = canvas.width/display.width;
+      const scaleY = canvas.height/display.height;
+      const bounds = selector=>{
+        const rect = figure.querySelector(selector).getBoundingClientRect();
+        return {left:(rect.left-display.left)*scaleX,right:(rect.right-display.left)*scaleX,
+          top:(rect.top-display.top)*scaleY,bottom:(rect.bottom-display.top)*scaleY};
+      };
+      return {safe:bounds('.cs-format-guide'),subtitle:bounds('.cs-format-subtitle'),watermark:bounds('.cs-format-watermark')};
+    }
+
+    guideCollisions(metrics,{safe,subtitle,watermark}) {
+      const rows = metrics.filter(item=>item.active).flatMap(item=>item.rows);
+      const overlaps = zone=>rows.some(({x,y,width,height})=>x<zone.right && x+width>zone.left && y<zone.bottom && y+height>zone.top);
+      const notes = [];
+      if (rows.some(({x,y,width,height})=>x<safe.left || x+width>safe.right || y<safe.top || y+height>safe.bottom)) notes.push('safe');
+      if (overlaps(subtitle)) notes.push('subtitle');
+      if (overlaps(watermark)) notes.push('watermark');
+      return notes;
+    }
+
+    guideMessage(key) {
+      return {
+        safe:this.t('Text crosses the safe area.','El texto cruza la zona segura.','Tekst går uden for det sikre område.'),
+        subtitle:this.t('Text overlaps the subtitle area.','El texto invade la zona de subtítulos.','Tekst overlapper undertekstområdet.'),
+        watermark:this.t('Text overlaps the watermark area.','El texto invade la zona de marca de agua.','Tekst overlapper vandmærkeområdet.')
+      }[key];
+    }
+
+    resetGuideReview() {
+      this.guideReviewRun = null;
+      this.guideReviewButton.hidden = !this.formatGuide.checked;
+      this.guideReviewButton.disabled = false;
+      this.guideReviewStatus.textContent = '';
+      this.guideReviewResults.replaceChildren();
+      this.guideReviewResults.hidden = true;
+    }
+
+    async reviewFormatGuides() {
+      this.resetGuideReview();
+      if (!this.recipe || !this.formatGuide.checked || !this.formatComparison.open) return;
+      const run = this.guideReviewRun = {};
+      const recipe = this.recipe;
+      const resources = this.resources();
+      const reducedMotionPreview = Boolean(this.app.motionEditor?.reduced);
+      const formats = Object.keys(api.sizes).map((aspect,index)=>{
+        const figure = this.comparisonFrames.children[index];
+        const canvas = make('canvas');
+        const preview = figure.querySelector('canvas');
+        canvas.width = preview.width;
+        canvas.height = preview.height;
+        return {aspect,canvas,zones:this.guideZones(figure)};
+      });
+      const number = new Intl.NumberFormat(this.locale,{maximumFractionDigits:2});
+      const results = document.createDocumentFragment();
+      let start = 0;
+      this.guideReviewButton.disabled = true;
+      this.guideReviewStatus.textContent = this.t('Checking sampled frames…','Comprobando fotogramas de muestra…','Kontrollerer udvalgte billeder…');
+      try {
+        for (const [index,shot] of recipe.shots.entries()) {
+          // Yield between shots so closing the panel or editing can cancel the review.
+          await new Promise(resolve=>requestAnimationFrame(resolve));
+          if (this.guideReviewRun!==run) return;
+          const duration = shot.durationFrames;
+          const {captionSegments,captionWindow,captionEmphasis} = shot.payload;
+          const windows = [...(captionSegments ?? (captionWindow ? [captionWindow] : [])),...(captionEmphasis ?? [])];
+          const last = duration-1;
+          const frames = [...new Set([0,Math.floor(last/4),Math.floor(last/2),Math.floor(last*3/4),last,
+            ...windows.flatMap(({startFrame,endFrame})=>[startFrame,Math.floor((startFrame+endFrame-1)/2),endFrame-1])])]
+            .sort((a,b)=>a-b);
+          for (const {aspect,canvas,zones} of formats) {
+            const project = this.compileThumbnail({...recipe,aspect},shot,resources);
+            const ctx = canvas.getContext('2d');
+            const found = new Map();
+            for (const frame of frames) {
+              const rendered = root.CreativeDirector.renderFrame(ctx,project,frame,duration,canvas.width,canvas.height,{reducedMotionPreview});
+              for (const key of this.guideCollisions(rendered?.textMetrics ?? [],zones)) {
+                if (!found.has(key)) found.set(key,frame);
+              }
+              if (found.size===3) break;
+            }
+            if (!found.size) continue;
+            const row = make('li');
+            row.append(this.button(`${index+1}. ${shot.payload.content.title} · ${aspect}`,()=>{
+              this.comparisonShot.value = shot.id;
+              this.renderFormatComparison();
+              this.comparisonShot.focus();
+            }));
+            const findings = make('ul');
+            for (const [key,frame] of found) {
+              findings.append(make('li',`${number.format((start+frame)/30)} s · ${this.guideMessage(key)}`));
+            }
+            row.append(findings);
+            results.append(row);
+          }
+          start += duration-shot.transitionOut.overlap;
+        }
+        const count = results.childElementCount;
+        this.guideReviewResults.replaceChildren(results);
+        this.guideReviewResults.hidden = !count;
+        this.guideReviewStatus.textContent = count ?
+          this.t(`Shot and format combinations with warnings: ${count}.`,`Combinaciones de toma y formato con avisos: ${count}.`,
+            `Kombinationer af scene og format med advarsler: ${count}.`) :
+          this.t('No guide collisions in the sampled frames.','Sin cruces con las guías en los fotogramas de muestra.',
+            'Ingen overlap med guiderne i de udvalgte billeder.');
+      } finally {
+        if (this.guideReviewRun===run) this.guideReviewButton.disabled = false;
+      }
     }
 
     renderFormatComparison() {
@@ -1734,15 +1844,19 @@
       this.updateVerticalGuide();
     }
 
-    paintShotThumbnail(canvas,recipe,shot,reportMetrics) {
-      const revision = String(Number(canvas.dataset.revision || 0)+1);
-      canvas.dataset.revision = revision;
+    compileThumbnail(recipe,shot,resources) {
       const one = { ...recipe,durationFrames:shot.durationFrames,shots:[{...shot,transitionOut:{type:'cut',overlap:0}}] };
       delete one.audio;
       delete one.chapters;
       one.shots[0].payload = {...one.shots[0].payload};
       delete one.shots[0].payload.beatClipId;
-      const { project } = api.compile(one,this.resources());
+      return api.compile(one,resources).project;
+    }
+
+    paintShotThumbnail(canvas,recipe,shot,reportMetrics) {
+      const revision = String(Number(canvas.dataset.revision || 0)+1);
+      canvas.dataset.revision = revision;
+      const project = this.compileThumbnail(recipe,shot,this.resources());
       const caption = reportMetrics ? shot.payload.captionSegments?.[0] ?? shot.payload.captionWindow : null;
       const frame = caption ? Math.floor((caption.startFrame+caption.endFrame-1)/2) : Math.floor(shot.durationFrames*.75);
       const paint = () => {
