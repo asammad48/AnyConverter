@@ -89,6 +89,66 @@ async function checkViewports(browser) {
   }
 }
 
+async function testMediaMask(browser,output) {
+  const context = await browser.newContext({viewport:{width:1440,height:900}});
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto(origin+'/creative-studio/');
+  await page.locator('#cs-shot-gallery-open').click();
+  await page.locator('[data-intent=feature]').click();
+  const panel = page.locator('#cs-shot-gallery-editor');
+  await panel.locator('[data-slot]').first().setInputFiles({
+    name:'original-mask-test.svg',mimeType:'image/svg+xml',
+    buffer:Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><rect width="480" height="360" fill="#ecb443"/></svg>')
+  });
+  await panel.getByText('original-mask-test.svg',{exact:false}).first().waitFor();
+  await panel.getByLabel('I own publishing rights to this media',{exact:true}).check();
+  await panel.getByLabel('I reviewed the source license and restrictions',{exact:true}).check();
+  await panel.getByText('Media treatment',{exact:true}).click();
+  await panel.getByRole('combobox',{name:'Fit',exact:true}).selectOption('cover');
+  const mask = panel.getByRole('combobox',{name:'Media mask',exact:true});
+  await page.locator('#cs-timeline-scrubber').press('End');
+  const still = p=>p.locator('#cs-canvas').evaluate(canvas=>canvas.toDataURL());
+  const original = await still(page);
+  await mask.selectOption('ellipse');
+  const elliptical = await still(page);
+  assert.notEqual(elliptical,original);
+  await page.locator('#cs-btn-undo').click();
+  assert.equal(await mask.inputValue(),'rectangle');
+  assert.equal(await still(page),original);
+  await page.locator('#cs-btn-redo').click();
+  assert.equal(await mask.inputValue(),'ellipse');
+  assert.equal(await still(page),elliptical);
+  const archive = path.join(output,'elliptical-mask.acstudio');
+  await save(page,'#cs-btn-save-project',archive);
+  await save(page,'#cs-btn-export-video',path.join(output,'elliptical-mask.webm'));
+  await context.close();
+
+  const recovered = await browser.newContext({viewport:{width:900,height:900}});
+  const reopened = await recovered.newPage();
+  reopened.on('pageerror',error=>errors.push(error.message));
+  await reopened.goto(origin+'/creative-studio/');
+  await reopened.locator('#cs-shot-gallery-open').waitFor();
+  await recovered.setOffline(true);
+  await reopened.locator('#cs-file-input').setInputFiles(archive);
+  await reopened.waitForFunction(()=>window.app?.lastOpenedUnpack &&
+    StudioShotComposition.mediaNodes(app.project).some(node=>node.treatment?.mask==='ellipse'));
+  await reopened.locator('#cs-timeline-scrubber').press('End');
+  assert.equal(await still(reopened),elliptical);
+  const recoveredPanel = reopened.locator('#cs-shot-gallery-editor');
+  await recoveredPanel.getByText('Media treatment',{exact:true}).click();
+  const recoveredMask = recoveredPanel.getByRole('combobox',{name:'Media mask',exact:true});
+  assert.equal(await recoveredMask.inputValue(),'ellipse');
+  await recoveredMask.selectOption('rectangle');
+  assert.equal(await still(reopened),original);
+  await save(reopened,'#cs-btn-save-project',path.join(output,'rectangle-mask-offline.acstudio'));
+  await save(reopened,'#cs-btn-export-video',path.join(output,'rectangle-mask-offline.webm'));
+  await recovered.close();
+  assert.deepEqual(errors,[]);
+  console.log('PASS editable gallery masks, undo/redo, offline pixel recovery and re-export');
+}
+
 async function run() {
   const output = process.env.STUDIO_RIPPLE_OUTPUT || await fs.mkdtemp(path.join(os.tmpdir(),'studio-ripple-'));
   await fs.mkdir(output,{recursive:true});
@@ -202,6 +262,7 @@ async function run() {
     assert.deepEqual(errors,[]);
     await recovered.close();
     await checkViewports(browser);
+    await testMediaMask(browser,output);
     console.log('PASS keyboard ripple, atomic rejection, caption trim, exact audio sample shift, undo/redo and offline archive edit');
     console.log(output);
   } finally {

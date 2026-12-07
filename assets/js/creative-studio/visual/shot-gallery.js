@@ -68,6 +68,11 @@
     gridError: ['Use up to 32 cells that evenly divide the image.', 'Usa hasta 32 celdas que dividan la imagen por igual.', 'Brug op til 32 celler, som deler billedet ligeligt.'],
     treatment: ['Media treatment', 'Tratamiento de medios', 'Mediebehandling'],
     fit: ['Fit', 'Ajuste', 'Tilpasning'],
+    mask: ['Media mask', 'Máscara del medio', 'Mediemaske'],
+    rectangle: ['Rectangle', 'Rectángulo', 'Rektangel'],
+    ellipse: ['Ellipse', 'Elipse', 'Ellipse'],
+    treatmentEllipse: ['Corner radius applies to the rectangular mask.', 'El radio de esquina se aplica a la máscara rectangular.',
+      'Hjørneradius gælder for den rektangulære maske.'],
     contain: ['Contain', 'Encajar', 'Indpas'],
     cover: ['Cover', 'Rellenar', 'Udfyld'],
     device: ['Device frame', 'Marco de dispositivo', 'Enhedsramme'],
@@ -962,7 +967,7 @@
       const rights = make('div');
       const atlasHost = make('div');
       const assetFor = () => app.project.assets?.find(asset => asset.id === node.assetId);
-      const treatment = this.treatment(node);
+      const treatment = this.treatment(node,data);
       const modelStage = make('select', 'cs-input');
       const modelStages = {
         studio:['Three-quarter studio','Estudio de tres cuartos','Tre kvart profil'],
@@ -1366,7 +1371,7 @@
       return details;
     }
 
-    treatment(node) {
+    treatment(node,data) {
       const details = make('details');
       details.append(make('summary', '', this.tr('treatment')));
       const { ranges, choices } = root.StudioMediaPresenter;
@@ -1388,6 +1393,7 @@
           let reason;
           if (!node.assetId || !composition.hasImage(node)) reason = 'treatmentAsset';
           else if (node.atlas && ['focalX','focalY'].includes(key)) reason = 'treatmentPivot';
+          else if (key==='radius' && options.mask==='ellipse' && !options.shadow) reason = 'treatmentEllipse';
           else if (['focalX','focalY','parallax'].includes(key) && options.fit !== 'cover') reason = 'treatmentCover';
           else if (['overlayStart','overlayEnd'].includes(key) && (!options.device || options.device === 'none') && !options.glare) reason = 'treatmentOverlay';
           else if (key === 'frameColor' && (!options.device || options.device === 'none') && !options.shadow && !options.stroke) reason = 'treatmentColor';
@@ -1403,6 +1409,31 @@
         details.syncTreatment();
         this.app.render();
       };
+      const updateMask = value => {
+        const before = node.treatment?.mask;
+        const after = value==='rectangle' ? undefined : value;
+        if (before===after) return;
+        const apply = mask => {
+          if (mask) node.treatment = {...node.treatment,mask};
+          else if (node.treatment) {
+            delete node.treatment.mask;
+            if (!Object.keys(node.treatment).length) delete node.treatment;
+          }
+          const app = this.app;
+          if (composition.dataFor(app.project.shots[app.activeShotIndex])===data) {
+            const active = this.host.querySelector(`[data-media-mask="${node.id}"]`);
+            if (active) {
+              active.value = mask ?? 'rectangle';
+              active.closest('details').syncTreatment();
+            }
+          }
+        };
+        if (this.app.commands) this.app.commands.execute({
+          name:'CHANGE_MEDIA_MASK',execute:()=>apply(after),undo:()=>apply(before)
+        });
+        else apply(after);
+        this.app.render();
+      };
       for (const [key, values] of Object.entries(choices)) {
         const select = make('select', 'cs-select');
         for (const value of values) {
@@ -1412,7 +1443,8 @@
         }
         select.value = node.treatment?.[key] ?? values[0];
         select.setAttribute('aria-label', this.tr(key));
-        select.addEventListener('change', () => update(key, select.value));
+        if (key==='mask') select.dataset.mediaMask = node.id;
+        select.addEventListener('change', () => key==='mask' ? updateMask(select.value) : update(key, select.value));
         add(key, select);
       }
       for (const [key, [min, max, fallback]] of Object.entries(ranges)) {

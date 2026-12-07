@@ -8,7 +8,7 @@
     grain: [0, .45, 0], separation: [0, .9, 0], overlayStart: [0, 1, 0], overlayEnd: [0, 1, 1], stroke: [0, .04, 0]
   };
   const choices = {
-    fit: ['contain', 'cover'], device: ['none', 'laptop', 'phone', 'browser'],
+    fit: ['contain', 'cover'], mask: ['rectangle', 'ellipse'], device: ['none', 'laptop', 'phone', 'browser'],
     look: ['original', 'monochrome', 'warm', 'cool', 'contrast', 'duotone', 'toon']
   };
   const filters = {
@@ -133,7 +133,12 @@
       crop.y = target.y + Math.max(0, Math.min(target.height - crop.height, target.height / 2 - pivot[1] * crop.height));
     }
     ctx.beginPath();
-    ctx.roundRect(target.x, target.y, target.width, target.height, unit * settings.radius);
+    if (settings.mask === 'ellipse') {
+      ctx.ellipse(target.x + target.width / 2, target.y + target.height / 2,
+        target.width / 2, target.height / 2, 0, 0, Math.PI * 2);
+    } else {
+      ctx.roundRect(target.x, target.y, target.width, target.height, unit * settings.radius);
+    }
     ctx.clip();
     ctx.filter = filters[settings.look] || 'none';
     const transform = vector && ctx.getTransform();
