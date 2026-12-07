@@ -36,6 +36,11 @@ def unique_fields(pairs):
     return result
 
 
+def valid_action_name(action):
+    return (type(action) is str and bool(action.strip()) and action.isprintable()
+            and 1 <= len(action.encode("utf-8")) <= 48)
+
+
 def read_plan(path):
     with Path(path).open("rb") as stream:
         raw = stream.read(MAX_BYTES + 1)
@@ -43,11 +48,11 @@ def read_plan(path):
         raise ValueError("Shot plan exceeds 64 KiB.")
     plan = json.loads(raw, object_pairs_hook=unique_fields)
     keys = {"version", "template", "fps", "width", "height", "durationFrames", "shots"}
-    if type(plan) is dict and plan.get("version") in (3, 4, 5, 6):
+    if type(plan) is dict and plan.get("version") in (3, 4, 5, 6, 7):
         keys.add("propAssetId")
-        if plan.get("version") in (4, 5, 6):
+        if plan.get("version") in (4, 5, 6, 7):
             keys.add("propPitch")
-        if plan.get("version") in (5, 6):
+        if plan.get("version") in (5, 6, 7):
             keys.add("propAction")
     if type(plan) is not dict or set(plan) != keys:
         raise ValueError("Unsupported shot plan fields.")
@@ -55,16 +60,16 @@ def read_plan(path):
         if type(plan[key]) is not int:
             raise ValueError(f"{key} must be an integer.")
     version = plan["version"]
-    template = "prop-stage" if version in (3, 4, 5, 6) else "typography-stage"
-    if version not in (1, 2, 3, 4, 5, 6) or (plan["template"], plan["fps"]) != (template, 30):
+    template = "prop-stage" if version in (3, 4, 5, 6, 7) else "typography-stage"
+    if version not in (1, 2, 3, 4, 5, 6, 7) or (plan["template"], plan["fps"]) != (template, 30):
         raise ValueError("Use a supported 30 fps stage.")
-    if version in (3, 4, 5, 6) and (type(plan["propAssetId"]) is not str or not re.fullmatch(r"sha256:[0-9a-f]{64}", plan["propAssetId"])):
+    if version in (3, 4, 5, 6, 7) and (type(plan["propAssetId"]) is not str or not re.fullmatch(r"sha256:[0-9a-f]{64}", plan["propAssetId"])):
         raise ValueError("Use a SHA-256 reference for the local GLB prop.")
-    if version in (4, 5, 6) and (type(plan["propPitch"]) is not int or not -180 <= plan["propPitch"] <= 180):
+    if version in (4, 5, 6, 7) and (type(plan["propPitch"]) is not int or not -180 <= plan["propPitch"] <= 180):
         raise ValueError("Prop pitch must be an integer from -180 to 180 degrees.")
-    if version == 5 or (version == 6 and plan["propAction"] != ""):
+    if version in (5, 7) or (version == 6 and plan["propAction"] != ""):
         action = plan["propAction"]
-        if type(action) is not str or not action.strip() or not action.isprintable() or not 1 <= len(action.encode("utf-8")) <= 48:
+        if not valid_action_name(action):
             raise ValueError("Choose a named GLB action.")
     if (plan["width"], plan["height"]) not in FORMATS:
         raise ValueError("Unsupported frame size.")
@@ -77,17 +82,22 @@ def read_plan(path):
         fields = {"id", "startFrame", "durationFrames", "title", "caption", "framing", "assetIds"}
         if version >= 2:
             fields |= {"captionWindow", "cameraMove"}
-        if version == 6:
+        if version >= 6:
             fields |= {"lighting", "propVisible"}
+        if version == 7:
+            fields |= {"action", "actionMode"}
         if type(shot) is not dict or set(shot) != fields:
             raise ValueError("Unsupported shot fields.")
         name = shot["id"]
         if type(name) is not str or not IDENTIFIER.fullmatch(name) or name in ids:
             raise ValueError("Use unique shot IDs.")
         ids.add(name)
-        if version == 6 and (type(shot["lighting"]) is not str or shot["lighting"] not in LIGHTING or
+        if version >= 6 and (type(shot["lighting"]) is not str or shot["lighting"] not in LIGHTING or
                              type(shot["propVisible"]) is not bool):
             raise ValueError(f"{name}: unsupported prop or lighting cue.")
+        if version == 7 and (not valid_action_name(shot["action"]) or
+                             shot["actionMode"] not in ("play", "hold-start", "hold-end")):
+            raise ValueError(f"{name}: unsupported shot action or pose.")
         if shot["assetIds"] != []:
             raise ValueError(f"{name}: this template uses built-in typography and cannot load external assets.")
         if shot["framing"] not in ("wide", "medium"):
@@ -159,8 +169,10 @@ def verified_prop(plan, recipe_path):
                not 1 <= len(item["channels"]) <= 96 or type(item.get("samplers")) is not list or
                not 1 <= len(item["samplers"]) <= 96 for item in animations):
             raise ValueError("Unsupported GLB animation tracks.")
-        if sum(item.get("name") == plan["propAction"] for item in animations) != 1:
-            raise ValueError("The selected action must exist exactly once in the GLB.")
+        actions = {plan["propAction"]}
+        actions.update(shot["action"] for shot in plan["shots"] if "action" in shot)
+        if any(sum(item.get("name") == action for item in animations) != 1 for action in actions):
+            raise ValueError("Each selected action must exist exactly once in the GLB.")
         skins = doc.get("skins", [])
         if type(skins) is not list or len(skins) > 8 or any(
             type(item) is not dict or type(item.get("joints")) is not list or not 1 <= len(item["joints"]) <= 64
@@ -274,6 +286,44 @@ def build_scene(plan):
     return scene
 
 
+def schedule_prop_actions(imported, shots):
+    mapped = set()
+    for obj in imported:
+        animation = obj.animation_data
+        if animation is None:
+            continue
+        sources = {track.name: tuple(track.strips) for track in animation.nla_tracks}
+        animation.action = None
+        for track in animation.nla_tracks:
+            track.mute = True
+        for shot in shots:
+            for source in sources.get(shot["action"], ()):
+                mapped.add(shot["action"])
+                track = animation.nla_tracks.new()
+                track.name = shot["id"]
+                start = shot["startFrame"] + 1
+                end = start + shot["durationFrames"] - 1
+                strip = track.strips.new(shot["action"], start, source.action)
+                if hasattr(source, "action_slot"):
+                    strip.action_slot = source.action_slot
+                strip.action_frame_start = source.action_frame_start
+                strip.action_frame_end = source.action_frame_end
+                strip.frame_end = end
+                strip.extrapolation = "NOTHING"
+                strip.use_animated_time = True
+                first, last = source.action_frame_start, source.action_frame_end
+                mode = shot["actionMode"]
+                for frame, value in ((start, last if mode == "hold-end" else first),
+                                     (end, first if mode == "hold-start" else last)):
+                    strip.strip_time = value
+                    strip.keyframe_insert(data_path="strip_time", frame=frame)
+                for curve in strip.fcurves:
+                    for key in curve.keyframe_points:
+                        key.interpolation = "LINEAR"
+    if mapped != {shot["action"] for shot in shots}:
+        raise ValueError("Blender could not map one or more shot actions.")
+
+
 def stage_prop(scene, raw, duration, pitch=0, action=None, cues=()):
     existing = set(scene.objects)
     with tempfile.TemporaryDirectory(prefix="anyconverter-prop-") as folder:
@@ -282,7 +332,10 @@ def stage_prop(scene, raw, duration, pitch=0, action=None, cues=()):
         if bpy.ops.import_scene.gltf(filepath=str(path)) != {"FINISHED"}:
             raise ValueError("Blender could not import the verified GLB.")
     imported = [obj for obj in scene.objects if obj not in existing]
-    if action is not None:
+    if cues and "action" in cues[0]:
+        schedule_prop_actions(imported, cues)
+        scene.frame_set(1)
+    elif action is not None:
         found = False
         for obj in imported:
             animation = obj.animation_data
@@ -366,7 +419,7 @@ class ANYCONVERTER_OT_import_shot_plan(bpy.types.Operator, ImportHelper):
         if prop is not None:
             try:
                 stage_prop(scene, prop, plan["durationFrames"], plan.get("propPitch", 0),
-                           plan.get("propAction") or None, plan["shots"] if plan["version"] == 6 else ())
+                           plan.get("propAction") or None, plan["shots"] if plan["version"] >= 6 else ())
             except (OSError, ValueError, RuntimeError) as error:
                 context.window.scene = previous
                 bpy.data.scenes.remove(scene)

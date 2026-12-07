@@ -2334,11 +2334,23 @@
       ];
     }
 
+    blenderActionModes() {
+      return [
+        ['play',this.t('Play across the shot','Reproducir durante la toma','Afspil gennem scenen')],
+        ['hold-start',this.t('Hold first pose','Mantener pose inicial','Hold første positur')],
+        ['hold-end',this.t('Hold last pose','Mantener pose final','Hold sidste positur')]
+      ];
+    }
+
     refreshBlenderCues() {
       const shots = this.recipe?.shots ?? [];
       const previous = this.blenderCueValues;
-      this.blenderCueValues = new Map(shots.map(shot=>[shot.id,
-        previous.get(shot.id) ?? {lighting:'balanced',propVisible:true}]));
+      const actionOptions = Array.from(this.blenderAction.options).slice(1).map(option=>[option.value,option.text]);
+      this.blenderCueValues = new Map(shots.map(({id})=>{
+        const {lighting='balanced',propVisible=true,action='',actionMode='play'} = previous.get(id) ?? {};
+        return [id,{lighting,propVisible,action:actionOptions.some(([value])=>value===action) ? action : '',
+          actionMode:actionOptions.length ? actionMode : 'play'}];
+      }));
       this.blenderCues.replaceChildren(make('legend',this.t('Blender shot cues','Indicaciones de tomas en Blender','Scenestyring i Blender')));
       this.blenderCues.hidden = !this.blenderModel.value || !shots.length;
       if (this.blenderCues.hidden) return;
@@ -2351,14 +2363,21 @@
         const visible = make('input');
         visible.type = 'checkbox';
         visible.checked = cue.propVisible;
+        const action = this.options([['',this.t('Use plan action','Usar acción del plan','Brug planens handling')],...actionOptions]);
+        action.value = cue.action;
+        const mode = this.options(this.blenderActionModes());
+        mode.value = cue.actionMode;
         const update = ()=>{
-          this.blenderCueValues.set(shot.id,{lighting:lighting.value,propVisible:visible.checked});
+          this.blenderCueValues.set(shot.id,{lighting:lighting.value,propVisible:visible.checked,action:action.value,actionMode:mode.value});
           this.clearBlenderReview();
         };
-        lighting.addEventListener('change',update);
-        visible.addEventListener('change',update);
+        for (const control of [lighting,visible,action,mode]) control.addEventListener('change',update);
         row.append(this.label(this.t('Lighting','Iluminación','Belysning'),lighting),
           this.label(this.t('Show prop','Mostrar accesorio','Vis rekvisit'),visible));
+        if (actionOptions.length) {
+          row.append(this.label(this.t('Shot action','Acción de la toma','Scenehandling'),action),
+            this.label(this.t('Action playback','Reproducción de la acción','Afspilning af handling'),mode));
+        }
         this.blenderCues.append(row);
       });
     }
@@ -2388,7 +2407,7 @@
           files.reduce((total,file)=>total+file.size,0)>64*1024*1024) throw mismatch();
       const plan = JSON.parse(await planFile.text());
       const manifest = plan?.manifestVersion===1;
-      const planMatches = (manifest || (plan?.manifestVersion===undefined && [2,3,4,5,6].includes(plan?.version))) && plan.fps===30 &&
+      const planMatches = (manifest || (plan?.manifestVersion===undefined && [2,3,4,5,6,7].includes(plan?.version))) && plan.fps===30 &&
         plan.durationFrames===draft.durationFrames && plan.width===project.canvas.width &&
         plan.height===project.canvas.height && Array.isArray(plan.shots) &&
         plan.shots.length===draft.shots.length && draft.shots.every((shot,index)=>
@@ -2492,9 +2511,16 @@
         const cue = this.blenderCueValues.get(id);
         return cue && (cue.lighting!=='balanced' || !cue.propVisible);
       });
-      if (cues) shots.forEach(shot=>Object.assign(shot,this.blenderCueValues.get(shot.id)));
+      const scheduled = propAction && shots.some(({id})=>{
+        const cue = this.blenderCueValues.get(id);
+        return cue && (cue.action || cue.actionMode!=='play');
+      });
+      if (scheduled || cues) for (const shot of shots) {
+        const {lighting,propVisible,action,actionMode} = this.blenderCueValues.get(shot.id);
+        Object.assign(shot,{lighting,propVisible},scheduled ? {action:action || propAction,actionMode} : {});
+      }
       return {
-        version:cues ? 6 : propAction ? 5 : propPitch ? 4 : propAssetId ? 3 : 2,template:propAssetId ? 'prop-stage' : 'typography-stage',fps:30,width,height,
+        version:scheduled ? 7 : cues ? 6 : propAction ? 5 : propPitch ? 4 : propAssetId ? 3 : 2,template:propAssetId ? 'prop-stage' : 'typography-stage',fps:30,width,height,
         durationFrames:recipe.durationFrames,shots,
         ...(propAssetId ? {propAssetId} : {}),...(propPitch || propAction || cues ? {propPitch} : {}),...(propAction || cues ? {propAction} : {})
       };
@@ -2521,11 +2547,15 @@
         const framing = shot.framing==='wide' ? this.t('Wide','Plano general','Totalbillede') :
           this.t('Medium','Plano medio','Halvnær');
         const item = make('li',`${time(shot.startFrame)}–${time(shot.startFrame+shot.durationFrames)} · ${framing} · ${shot.title}`);
-        if (plan.version===6) {
+        if (plan.version>=6) {
           const lighting = this.blenderLightOptions().find(([value])=>value===shot.lighting)[1];
           const presence = shot.propVisible ? this.t('Prop visible','Accesorio visible','Rekvisit synlig') :
             this.t('Prop hidden','Accesorio oculto','Rekvisit skjult');
           item.append(make('p',`${lighting} · ${presence}`));
+          if (shot.action) {
+            const mode = this.blenderActionModes().find(([value])=>value===shot.actionMode)[1];
+            item.append(make('p',`${shot.action} · ${mode}`));
+          }
         }
         if (shot.caption) {
           const {startFrame,endFrame} = shot.captionWindow;
