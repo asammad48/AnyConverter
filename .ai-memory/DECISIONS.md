@@ -2345,3 +2345,5 @@ Character continuity compares manually recorded fields and selected shot media t
 Character continuity accepts the existing single-record object and an array for multi-character shots. Names are unique per shot after case and whitespace normalization. Edits and removals use normal draft undo.
 
 Timeline pacing diagnoses authored clip coverage without treating a scheduled clip as proof of audible content. Repetition warnings use the authored framing and direction settings.
+
+The shot card and pacing list share compiler content warnings. Temporary titles and empty structured shots remain editable and exportable for review.

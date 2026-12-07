@@ -253,3 +253,12 @@ Chromium authored and staged four shots with alternating framing, a repeated bac
 FFmpeg decoded the offline re-export to 1,200 VP8 frames at 720 × 1280 and 30 fps plus 48 kHz stereo Opus. Decoded mono RMS was 3108.78 and 3111.36 for the original tone fixtures and zero in both sampled gaps. All 34 recipe checks and 304 Phase 09 checksums passed. Both freezes remain intact and the 15 inherited obligations and four known regressions remain visible.
 
 The scripts, warning text, editable archives, decoded measurements and video are in `/workspace/studio-pacing-proof`. The audio diagnostic reads clip placement and volume settings. The fixture verifies the measured result separately. Empty-content heuristics, production audio and full five-minute editorial review remain open.
+
+
+## Shot content review
+
+Tested source `7265810a24dce118ed8c99805ff635d0d8f2a462`. Changed paths are the Studio storyboard editor, VisualRecipe compiler, recipe tests and the English, Spanish and Danish Studio entry pages.
+
+Chromium staged a four-shot draft with a temporary headline, a structured shot with no authored body and an unavailable product visual. The shot cards and Pacing Review showed compiler warnings. Selecting a timed warning focused its headline. Authoring the headline and caption cleared only their warnings. A fresh offline context at 390 px recovered the archive, attached an existing owned visual from the archive to the product shot and cleared the visual warning. The earlier three shots were unchanged. The edited archive saved and FFmpeg independently decoded its re-export to 1,200 VP8 frames at 720 × 1280 and 30 fps.
+
+All 35 recipe checks and 304 Phase 09 checksums passed. Both freezes remain intact and the 15 inherited obligations and four known regressions remain visible. The scripts, exact paths, warning text, archives and decoded export are in `/workspace/studio-content-review-proof`. The warnings use authored fields and resource availability. Production meaning and full five-minute editorial acceptance remain open.
