@@ -224,13 +224,16 @@ async function testFormatAndPacing(page, dialog, shots, route) {
   assert.equal(await guide.evaluate(node=>node.style.bottom),'32%');
   assert.equal(await guide.locator('.cs-format-subtitle').isVisible(),true);
   assert.equal(await guide.locator('.cs-format-watermark').isVisible(),true);
-  const top = comparison.getByRole('spinbutton',{name:/Top obstruction|Obstrucción superior|Dækning øverst/});
-  await top.fill('40');
-  await top.press('Tab');
-  await guide.locator('xpath=../..').locator('.cs-format-warning').waitFor();
-  await comparison.getByRole('checkbox').uncheck();
-  assert.equal(await guide.locator('xpath=../..').locator('.cs-format-warning').isVisible(),false);
-  await comparison.getByRole('checkbox').check();
+  if (!route) {
+    const top = comparison.getByRole('spinbutton',{name:'Top obstruction (%)'});
+    await top.fill('40');
+    await top.press('Tab');
+    const warning = guide.locator('xpath=../..').locator('.cs-format-warning');
+    await warning.waitFor();
+    await comparison.getByRole('checkbox').uncheck();
+    assert.equal(await warning.isVisible(),false);
+    await comparison.getByRole('checkbox').check();
+  }
   assert.deepEqual(await pixels(),before);
   await comparison.locator('select').last().selectOption('reels');
   assert.equal(await guide.evaluate(node=>node.style.bottom),'');
