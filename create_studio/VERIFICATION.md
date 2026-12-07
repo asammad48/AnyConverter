@@ -273,3 +273,14 @@ Chromium moved a clip by mouse from 2 to 6 seconds, verified separate rows for o
 The editable archive saved and FFmpeg decoded the 40-second export to 1,200 portrait VP8 frames at 720 × 1280 and 30 fps plus 48 kHz stereo Opus. Sampled decoded audio contained the moved effect near 8 seconds and retained music near 12 seconds. Sampled unscheduled spans were silent. All 35 recipe checks and 304 Phase 09 checksums passed. Both freezes, the 15 inherited obligations and four known regressions remain intact.
 
 Scripts, exact paths, archives, export and decoded measurements are in `/workspace/studio-audio-lanes-proof`. The timeline uses the existing four-clip project limit. Touch was verified in Chromium emulation. Physical devices, assistive technology, transcript authoring and speech-aligned timing remain open.
+
+
+## Timeline transcript
+
+Tested source `85d359f3e494bd1da6368a587b717200823ba99d`. The changed paths are the storyboard editor and the three localized Studio entry pages.
+
+Chromium loaded existing captions into a timeline-frame transcript, rejected overlapping lines without changing the draft, and divided a cue spanning frames 285–330 at the cut on frame 300. Existing compatible emphasis survived. Plain text and WebVTT downloads contained the split cue. A separate run verified that pending transcript text stays available when the storyboard changes and cannot overwrite the newer draft until reloaded.
+
+A fresh offline context at 390 px recovered the archive, changed only the second shot's caption using the transcript, and saved and re-exported. FFmpeg decoded all 600 VP8 frames at 720 × 1280 and 30 fps. All 35 recipe checks and 304 Phase 09 checksums passed. Both report freezes are intact, and the 15 inherited obligations and four known regressions remain visible.
+
+The scripts, exact paths, text and WebVTT files, archives and decoded export are in `/workspace/studio-transcript-proof`. The transcript is manually timed, with ordered non-overlapping cues. Speech alignment, device and assistive-technology verification remain open.

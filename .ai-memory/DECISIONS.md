@@ -2349,3 +2349,5 @@ Timeline pacing diagnoses authored clip coverage without treating a scheduled cl
 The shot card and pacing list share compiler content warnings. Temporary titles and empty structured shots remain editable and exportable for review.
 
 The audio timeline uses role lanes with rows for overlapping clips. Pointer and keyboard gestures update the existing sample-time placement through draft history and cue validation.
+
+Timeline transcripts compile into the existing shot-local caption segments. Cues crossing a cut are divided at the boundary. An in-progress edit must be reloaded if the underlying timeline or captions change.

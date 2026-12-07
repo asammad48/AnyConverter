@@ -203,3 +203,5 @@ Pacing review now highlights framing loops, repeated background and caption trea
 Pacing Review includes missing content and resource warnings. See [Shot content review](../create_studio/VERIFICATION.md#shot-content-review) for local media repair and export.
 
 Storyboard audio has interactive shared-scale role lanes. See [Audio timeline](../create_studio/VERIFICATION.md#audio-timeline) for mouse, keyboard and offline touch-edit verification.
+
+Studio can author captions through a timeline transcript and export plain text or WebVTT. See [Timeline transcript](../create_studio/VERIFICATION.md#timeline-transcript) for the offline edit and export evidence.
