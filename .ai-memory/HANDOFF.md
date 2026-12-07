@@ -195,3 +195,5 @@ Format Comparison now checks every shot in all three formats. See [Storyboard gu
 Local video tracking proposes editable format-specific focus paths. See [Video subject tracking](../create_studio/VERIFICATION.md#video-subject-tracking) for the fixture, proof and remaining acceptance.
 
 Storyboard shots can record recurring character state and intentional changes. See [Character continuity](../create_studio/VERIFICATION.md#character-continuity) for the editable archive proof.
+
+A storyboard shot can now track up to eight recurring characters. See [Multi-character continuity](../create_studio/VERIFICATION.md#multi-character-continuity) for legacy archive recovery and selective offline editing.

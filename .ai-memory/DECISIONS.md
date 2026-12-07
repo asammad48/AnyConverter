@@ -2341,3 +2341,5 @@ Storyboard guide review uses the current CSS overlay bounds and sampled renderer
 Video focus suggestions use a local match to the user-selected initial area. Studio writes nothing to the draft until the points are applied, then persists them through the existing format-specific focal track.
 
 Character continuity compares manually recorded fields and selected shot media to the last recorded value for the same name. An intentional change advances the record without a conflict warning. Reversal and payoff warnings are chapter-local and advisory.
+
+Character continuity accepts the existing single-record object and an array for multi-character shots. Names are unique per shot after case and whitespace normalization. Edits and removals use normal draft undo.

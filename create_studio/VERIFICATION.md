@@ -231,3 +231,14 @@ Chromium used a two-shot local-footage archive to record the same character acro
 All 33 recipe checks and 304 Phase 09 checksums passed. Both freezes are unchanged and the four known regressions and 15 inherited obligations remain visible. The exact changed paths, browser script, warnings, archives and decode results are in `/workspace/studio-continuity-proof`.
 
 The current editor records one character per shot. It compares authored state and linked asset IDs, so it can flag a recorded pose change or source replacement. It does not infer identity or pose from pixels. Multi-character scenes, a full five-minute editorial review and separate device, independent and owner acceptance remain open.
+
+
+## Multi-character continuity
+
+Tested source `a152a430138ffb898f16d2451f76e7d333fc86f6`. Changed paths are the Studio storyboard editor, VisualRecipe compiler and schema, the three localized Studio entry pages and the recipe regression suite.
+
+Chromium opened a prior single-character archive and added a second recurring character to both shots. The review flagged the second character's prop and gaze changes independently of the first character. At 390 px in a fresh offline context, the test changed only the second character's prop, verified the first character and earlier shot were unchanged, then removed the second record and restored it with Undo shot edit. The edited archive saved and FFmpeg independently decoded its re-export to 600 VP8 frames at 720 × 1280 and 30 fps.
+
+All 34 recipe checks and 304 Phase 09 checksums passed. Both freezes are intact and the 15 inherited obligations and four known regressions remain visible. The script, warnings, archives, video and exact changed paths are in `/workspace/studio-multi-character-proof`.
+
+The editor supports up to eight named records per shot. Matching uses authored names, state and asset links. The full five-minute editorial review and independent device and owner acceptance remain open.
