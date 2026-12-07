@@ -1070,6 +1070,11 @@
         this.stage({...this.recipe,audio:{version:1,clips:updated}});
         if (editing) this.audioList.querySelector(`[data-restore-focus="${clip.id}-edit"]`)?.focus();
       }));
+      this.audioTimeline = make('section',null,'cs-audio-timeline');
+      this.audioTimeline.setAttribute('aria-label',this.t('Audio timeline','Línea de tiempo de audio','Lydtidslinje'));
+      this.audioTimeline.hidden = true;
+      this.audioMoveStatus = make('p',null,'cs-gallery-status');
+      this.audioMoveStatus.setAttribute('role','status');
       this.audioList = make('ul');
       this.audioList.setAttribute('aria-label',this.t('Audio tracks','Pistas de audio','Lydspor'));
       this.stopAudio = this.button(this.t('Stop audio preview','Detener vista previa de audio','Stop lydeksempel'),
@@ -1078,7 +1083,7 @@
       this.checkMix = this.button(this.t('Check mix peaks','Comprobar picos de la mezcla','Kontrollér miksets spidser'),
         ()=>this.perform(()=>this.checkMixPeaks()));
       this.checkMix.disabled = true;
-      panel.append(this.addAudio,cancel,this.stopAudio,this.checkMix,this.audioList);
+      panel.append(this.addAudio,cancel,this.stopAudio,this.checkMix,this.audioTimeline,this.audioMoveStatus,this.audioList);
       return panel;
     }
 
@@ -1106,6 +1111,7 @@
         ['music',this.t('Background music','Música de fondo','Baggrundsmusik')],
         ['effect',this.t('Sound effects','Efectos de sonido','Lydeffekter')]
       ];
+      this.renderAudioTimeline(clips,tracks,assets,totalSamples,number);
       this.audioList.replaceChildren(...tracks.flatMap(([role,label])=>{
         const track = clips.filter(clip=>(clip.role ?? 'effect')===role)
           .sort((left,right)=>left.startSample-right.startSample);
@@ -1119,12 +1125,6 @@
           const start = number.format(clip.startSample/48000);
           const end = number.format((clip.startSample+clip.durationSamples)/48000);
           const row = make('li',`${asset?.originalFileName || clip.assetId} · ${start}–${end} s · ${number.format(clip.volume*100)}% `);
-          const timing = make('div',null,'cs-audio-track-timing');
-          const span = make('span');
-          timing.setAttribute('aria-hidden','true');
-          span.style.insetInlineStart = `${clip.startSample/totalSamples*100}%`;
-          span.style.inlineSize = `${clip.durationSamples/totalSamples*100}%`;
-          timing.append(span);
           const position = make('input');
           const lastFrame = Math.floor((totalSamples-clip.durationSamples)/1600);
           const initialFrame = Math.min(lastFrame,Math.ceil(clip.startSample/1600));
@@ -1140,8 +1140,7 @@
             const startSample = position.valueAsNumber*1600;
             if (startSample===clip.startSample) return;
             try {
-              const updated = clips.map(item=>item.id===clip.id ? {...item,startSample} : item);
-              this.stage({...this.recipe,audio:{...this.recipe.audio,clips:updated}});
+              this.moveAudioClip(clip.id,startSample);
             } catch (error) {
               position.value = String(initialFrame);
               readPosition();
@@ -1149,7 +1148,7 @@
             }
             this.audioList.querySelector(`[data-restore-focus="${position.dataset.restoreFocus}"]`)?.focus();
           }));
-          row.append(timing,this.label(this.t('Move audio clip by frame','Mover clip de audio por fotogramas',
+          row.append(this.label(this.t('Move audio clip by frame','Mover clip de audio por fotogramas',
             'Flyt lydklip billede for billede'),position));
           const edit = this.button(this.t('Edit audio clip','Editar clip de audio','Redigér lydklip'),()=>this.editAudio(clip));
           edit.dataset.restoreFocus = clip.id+'-edit';
@@ -1178,6 +1177,116 @@
         }));
         return [lane];
       }));
+    }
+
+    moveAudioClip(id,startSample) {
+      const clip = this.recipe.audio?.clips.find(item=>item.id===id);
+      if (!clip || clip.startSample===startSample) return;
+      const clips = this.recipe.audio.clips.map(item=>item.id===id ? {...item,startSample} : item);
+      this.stage({...this.recipe,audio:{...this.recipe.audio,clips}});
+      const time = new Intl.NumberFormat(this.locale,{maximumFractionDigits:4}).format(startSample/48000);
+      this.audioMoveStatus.textContent = this.t(`Clip moved to ${time} s.`,`Clip movido a ${time} s.`,`Lydklip flyttet til ${time} s.`);
+    }
+
+    renderAudioTimeline(clips,tracks,assets,totalSamples,number) {
+      const timeline = this.audioTimeline;
+      timeline.replaceChildren();
+      this.audioMoveStatus.textContent = '';
+      timeline.hidden = !clips.length;
+      if (!clips.length) return;
+      const hint = make('p',this.t('Drag a clip to move it. With the clip focused, use the arrow keys to move by frame, or Enter to edit it.',
+        'Arrastra un clip para moverlo. Con el clip enfocado, usa las flechas para moverlo por fotograma o Intro para editarlo.',
+        'Træk et lydklip for at flytte det. Brug piletasterne til at flytte det billede for billede, eller Enter for at redigere det.'));
+      const ruler = make('div',null,'cs-audio-lane-ruler');
+      ruler.setAttribute('aria-hidden','true');
+      for (let tick=0;tick<=4;tick++) ruler.append(make('span',`${number.format(totalSamples*tick/192000)} s`));
+      timeline.append(hint,ruler);
+      const names = new Map(assets.map(([id,asset])=>[id,asset.originalFileName || id]));
+      for (const [role,label] of tracks) {
+        const selected = clips.filter(clip=>(clip.role ?? 'effect')===role).sort((a,b)=>a.startSample-b.startSample);
+        const heading = make('strong',label);
+        const lane = make('div',null,'cs-audio-lane');
+        lane.setAttribute('role','group');
+        lane.setAttribute('aria-label',label);
+        const rows = [];
+        for (const clip of selected) {
+          let row = rows.find(entry=>entry.end<=clip.startSample);
+          if (!row) {
+            row = {end:0,strip:make('div',null,'cs-audio-lane-strip')};
+            for (let tick=1;tick<4;tick++) {
+              const marker = make('span',null,'cs-audio-lane-tick');
+              marker.style.insetInlineStart = `${tick*25}%`;
+              row.strip.append(marker);
+            }
+            rows.push(row);
+            lane.append(row.strip);
+          }
+          row.end = clip.startSample+clip.durationSamples;
+          const name = names.get(clip.assetId) ?? clip.assetId;
+          const marker = this.button(name,()=>this.editAudio(clip));
+          marker.classList.add('cs-audio-lane-clip');
+          marker.dataset.audioTimelineClip = clip.id;
+          marker.style.inlineSize = `${clip.durationSamples/totalSamples*100}%`;
+          marker.style.insetInlineStart = `${clip.startSample/totalSamples*100}%`;
+          marker.setAttribute('aria-label',`${name} · ${number.format(clip.startSample/48000)}–${number.format(row.end/48000)} s`);
+          row.strip.append(marker);
+          this.bindAudioTimelineMove(marker,row.strip,clip,totalSamples);
+        }
+        if (rows.length) timeline.append(heading,lane);
+      }
+    }
+
+    bindAudioTimelineMove(marker,strip,clip,totalSamples) {
+      const last = Math.floor((totalSamples-clip.durationSamples)/1600);
+      const frame = clip.startSample/1600;
+      const place = sample=>{ marker.style.insetInlineStart = `${sample/totalSamples*100}%`; };
+      const move = target=>this.perform(()=>{
+        try {
+          this.moveAudioClip(clip.id,1600*Math.max(0,Math.min(last,target)));
+        } finally {
+          place(clip.startSample);
+          this.audioTimeline.querySelector(`[data-audio-timeline-clip="${clip.id}"]`)?.focus();
+        }
+      });
+      marker.addEventListener('keydown',event=>{
+        const count = event.shiftKey ? 10 : 1;
+        const targets = {ArrowLeft:Math.ceil(frame)-count,ArrowRight:Math.floor(frame)+count,Home:0,End:last};
+        if (!Object.hasOwn(targets,event.key)) return;
+        event.preventDefault();
+        if (targets[event.key]<0 && frame===0 || targets[event.key]>last && frame>=last) return;
+        move(targets[event.key]);
+      });
+      let drag;
+      let suppressClick = false;
+      marker.addEventListener('click',event=>{
+        if (!suppressClick || event.detail===0) return;
+        suppressClick = false;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      },true);
+      marker.addEventListener('pointerdown',event=>{
+        if (!event.isPrimary || event.button!==0) return;
+        suppressClick = false;
+        drag = {id:event.pointerId,x:event.clientX,target:null};
+        marker.setPointerCapture(event.pointerId);
+      });
+      marker.addEventListener('pointermove',event=>{
+        if (drag?.id!==event.pointerId) return;
+        const dx = event.clientX-drag.x;
+        if (drag.target===null && Math.abs(dx)<4) return;
+        drag.target = Math.max(0,Math.min(last,Math.round(frame+dx*totalSamples/(strip.clientWidth*1600))));
+        place(drag.target*1600);
+      });
+      const finish = event=>{
+        if (drag?.id!==event.pointerId) return;
+        const target = drag.target;
+        drag = undefined;
+        if (target===null) return;
+        suppressClick = true;
+        place(clip.startSample);
+        if (event.type==='pointerup') move(target);
+      };
+      for (const type of ['pointerup','pointercancel','lostpointercapture']) marker.addEventListener(type,finish);
     }
 
     compileAudioProject() {

@@ -1113,20 +1113,55 @@
   display: none;
 }
 
-.cs-audio-track-timing {
-  position: relative;
-  overflow: hidden;
-  block-size: .5rem;
-  margin-block: .35rem;
-  border-radius: .25rem;
-  background: rgb(128 128 128 / 35%);
+.cs-audio-timeline {
+  margin-block: 1rem;
 }
 
-.cs-audio-track-timing > span {
+.cs-audio-lane-ruler {
+  display: flex;
+  justify-content: space-between;
+  gap: .25rem;
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+  margin-block-end: .35rem;
+}
+
+.cs-audio-lane {
+  display: grid;
+  gap: .25rem;
+  margin-block: .25rem .75rem;
+}
+
+.cs-audio-lane-strip {
+  position: relative;
+  min-block-size: 2rem;
+  border-radius: .25rem;
+  background: rgb(128 128 128 / 18%);
+}
+
+.cs-audio-lane-tick {
   position: absolute;
   inset-block: 0;
-  min-inline-size: 2px;
-  background: #65a9ee;
+  border-inline-start: 1px solid rgb(128 128 128 / 45%);
+  pointer-events: none;
+}
+
+.cs-audio-lane-clip.cs-btn {
+  position: absolute;
+  inset-block: .125rem;
+  min-inline-size: 1.5rem;
+  max-inline-size: 100%;
+  padding: .125rem .25rem;
+  white-space: nowrap;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  touch-action: none;
+  cursor: grab;
+}
+
+.cs-audio-lane-clip:focus-visible {
+  z-index: 1;
 }
 
 .cs-gallery-drag-active { touch-action: none; cursor: move; }
