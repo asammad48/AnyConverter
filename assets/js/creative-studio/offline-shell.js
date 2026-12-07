@@ -30,7 +30,8 @@
         .map(url => url.href);
       const fonts = ['DejaVuSans.ttf','DejaVuSans-Bold.ttf','DejaVuSerif.ttf','DejaVuSerif-Bold.ttf',
         'BricolageGrotesque-Text.ttf','BricolageGrotesque-Display.ttf'].map(name => '/assets/fonts/studio/' + name);
-      await cache.addAll([...new Set([...resources, ...fonts, '/assets/creative-studio/motion/parrot-atlas.png',
+      await cache.addAll([...new Set([...resources, ...fonts, '/assets/js/creative-studio/procedural-audio-worker.js?v=20261207',
+        '/assets/creative-studio/motion/parrot-atlas.png',
         '/assets/creative-studio/asset-packs/sand-dunes.svg','/assets/creative-studio/asset-packs/tidal-contours.svg'])]
         .map(url => new Request(url,{cache:'reload',headers:{'X-Studio-Shell-Refresh':'1'}})));
       await cache.put(scope,response);

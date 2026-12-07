@@ -91,6 +91,7 @@
       this.dialog.addEventListener('close',() => {
         this.stopAudioPreview();
         this.cancelRecording?.();
+        this.cancelSoundEffect?.();
         this.cancelProviderBrief?.();
         this.resetGuideReview();
         (this.returnFocus ?? this.launcher).focus();
@@ -357,11 +358,12 @@
         'Jeg ejer rettighederne til den valgte lyd'),rights),
       this.label(this.t('Local 48 kHz PCM WAV','WAV PCM local de 48 kHz','Lokal 48 kHz PCM-WAV'),wav));
       if (canRecord) transfer.append(record,stop,cancel);
-      transfer.append(tools,this.audioEditor());
+      transfer.append(tools,this.proceduralAudioEditor(),this.audioEditor());
       transfer.addEventListener('toggle',()=>{
         if (!transfer.open) {
           this.stopAudioPreview();
           this.cancelRecording();
+          this.cancelSoundEffect();
         }
       });
       this.blenderCamera = this.options([
@@ -621,10 +623,11 @@
         `Studio viser accentfarven som ${palette.accent} for at øge kontrasten.`));
     }
 
-    async addLocalAudio(bytes,name) {
+    async addLocalAudio(bytes,name,active=()=>true) {
       api.wavSamples(bytes);
       const digest = new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
       const id = 'sha256:'+Array.from(digest,byte=>byte.toString(16).padStart(2,'0')).join('');
+      if (!active()) return null;
       if (this.audioResources.size>=4 && !this.audioResources.has(id)) throw new Error('AUDIO_LIMIT · 4 local WAV files');
       const asset = {id,mimeType:'audio/wav',originalFileName:name,rights:{userOwned:true,confirmed:true}};
       this.audioResources.set(id,{asset,bytes});
@@ -641,25 +644,8 @@
         if (audio.sampleRate!==48000) throw new Error('AUDIO_SAMPLE_RATE');
         const channels = Array.from({length:audio.numberOfChannels},(_,index)=>audio.getChannelData(index));
         const length = Math.min(audio.length,60*48000);
-        const bytes = new Uint8Array(44+length*2);
-        const view = new DataView(bytes.buffer);
-        for (const [offset,value] of [[0,'RIFF'],[8,'WAVEfmt '],[36,'data']]) {
-          [...value].forEach((letter,index)=>{bytes[offset+index]=letter.charCodeAt(0);});
-        }
-        view.setUint32(4,bytes.length-8,true);
-        view.setUint32(16,16,true);
-        view.setUint16(20,1,true);
-        view.setUint16(22,1,true);
-        view.setUint32(24,48000,true);
-        view.setUint32(28,96000,true);
-        view.setUint16(32,2,true);
-        view.setUint16(34,16,true);
-        view.setUint32(40,length*2,true);
-        for (let index=0;index<length;index++) {
-          const sample = channels.reduce((sum,channel)=>sum+channel[index],0)/channels.length;
-          view.setInt16(44+index*2,Math.round(Math.min(1,Math.max(-1,sample))*32767),true);
-        }
-        return bytes;
+        return root.StudioPcmAudio.encodeMonoWav(length,index=>
+          channels.reduce((sum,channel)=>sum+channel[index],0)/channels.length);
       } finally {
         await context.close();
       }
@@ -979,6 +965,79 @@
       return container;
     }
 
+    proceduralAudioEditor() {
+      const panel = make('details');
+      panel.append(make('summary',this.t('Generate a sound effect','Generar un efecto de sonido','Generér en lydeffekt')));
+      const effect = this.options([
+        ['chirp',this.t('Chirp','Gorjeo','Kvidren')],['pop',this.t('Pop','Chasquido','Knald')],
+        ['chime',this.t('Chime','Campanilla','Klokke')],['noise',this.t('Noise sweep','Barrido de ruido','Støjstrøg')],
+        ['rumble',this.t('Low rumble','Retumbo grave','Dyb rumlen')]
+      ]);
+      const seed = make('input',null,'cs-input');
+      Object.assign(seed,{type:'number',min:'1',max:'4294967295',step:'1',required:true,value:'1'});
+      const status = make('p',null,'cs-gallery-status');
+      status.setAttribute('role','status');
+      let pending;
+      this.cancelSoundEffect = ()=>pending?.abort();
+      const generate = this.button(this.t('Generate local WAV','Generar WAV local','Generér lokal WAV'),()=>{
+        if (pending || !seed.reportValidity()) return;
+        const controller = pending = new AbortController();
+        const project = this.app.project;
+        const type = effect.value;
+        const variation = seed.valueAsNumber;
+        const active = ()=>!controller.signal.aborted && this.dialog.open && panel.open && this.app.project===project;
+        generate.disabled = true;
+        status.textContent = '';
+        void this.perform(async()=>{
+          try {
+            const bytes = await this.generateSoundEffect(type,variation,controller.signal);
+            if (!active()) return;
+            const id = await this.addLocalAudio(bytes,`studio-${type}-v1-${variation}.wav`,active);
+            if (!id || !active()) return;
+            if (this.audioEdit) {
+              status.textContent = this.t('WAV generated. Finish the current audio edit before placing it.',
+                'WAV generado. Termina la edición de audio actual antes de colocarlo.',
+                'WAV genereret. Afslut den aktuelle lydredigering, før den placeres.');
+              return;
+            }
+            this.prepareSoundEffect(id,api.wavSamples(bytes));
+            status.textContent = this.t('WAV generated. Set its start time in the audio controls and add the clip.',
+              'WAV generado. Indica su inicio en los controles de audio y añade el clip.',
+              'WAV genereret. Angiv starttiden i lydkontrollerne, og tilføj klippet.');
+          } finally {
+            pending = undefined;
+            generate.disabled = false;
+          }
+        });
+      });
+      panel.addEventListener('toggle',()=>{ if (!panel.open) this.cancelSoundEffect(); });
+      panel.append(this.label(this.t('Sound effect preset','Tipo de efecto de sonido','Forudindstillet lydeffekt'),effect),
+        this.label(this.t('Variation seed','Semilla de variación','Variationsfrø'),seed),generate,status);
+      return panel;
+    }
+
+    async generateSoundEffect(effect,seed,signal) {
+      const worker = new Worker('/assets/js/creative-studio/procedural-audio-worker.js?v=20261207');
+      let timer;
+      const failed = ()=>new Error(this.t('The sound effect could not be generated.',
+        'No se pudo generar el efecto de sonido.','Lydeffekten kunne ikke genereres.'));
+      try {
+        return await new Promise((resolve,reject)=>{
+          timer = setTimeout(()=>reject(failed()),8000);
+          signal.addEventListener('abort',()=>resolve(null),{once:true});
+          worker.addEventListener('error',event=>{ event.preventDefault(); reject(failed()); },{once:true});
+          worker.addEventListener('message',({data})=>{
+            if (!(data?.bytes instanceof Uint8Array)) reject(failed());
+            else resolve(data.bytes);
+          },{once:true});
+          worker.postMessage({effect,seed});
+        });
+      } finally {
+        clearTimeout(timer);
+        worker.terminate();
+      }
+    }
+
     audioEditor() {
       const panel = make('fieldset');
       panel.append(make('legend',this.t('Place local audio','Colocar audio local','Placér lokal lyd')));
@@ -1055,6 +1114,16 @@
         fields.start.focus();
       };
       this.resetAudioEdit = finishEdit;
+      this.prepareSoundEffect = (id,samples)=>{
+        this.audioAsset.value = id;
+        role.value = 'effect';
+        syncDucking();
+        fields.trim.value = '0';
+        fields.duration.value = String(samples/48000);
+        fields.gain.value = '80';
+        fields.fadeIn.value = fields.fadeOut.value = '0';
+        this.refreshAudioEditor();
+      };
       this.addAudio = this.button(addLabel,()=>this.perform(()=>{
         for (const field of Object.values(fields)) if (!field.reportValidity()) return;
         const value = key => Number(fields[key].value);
