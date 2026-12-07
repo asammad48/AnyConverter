@@ -91,6 +91,7 @@
       this.dialog.addEventListener('close',() => {
         this.stopAudioPreview();
         this.cancelRecording?.();
+        this.cancelProviderBrief?.();
         (this.returnFocus ?? this.launcher).focus();
         this.returnFocus = null;
       });
@@ -773,9 +774,122 @@
         })
       );
       panel.append(promptDetails,this.label(this.t('Paste a design from your own AI chat','Pega un diseño de tu propio chat de IA',
-        'Indsæt et design fra din egen AI-chat'),reply),actions);
+        'Indsæt et design fra din egen AI-chat'),reply),actions,this.providerBrief());
+      panel.addEventListener('toggle',()=>{ if (!panel.open) this.cancelProviderBrief(); });
       container.append(panel);
       return container;
+    }
+
+    providerBrief() {
+      const panel = make('details');
+      panel.append(make('summary',this.t('Draft a brief with Gemini','Redactar un encargo con Gemini','Lav et udkast til oplæg med Gemini')));
+      const prompt = make('textarea',null,'cs-input');
+      Object.assign(prompt,{rows:4,maxLength:1800});
+      const key = make('input',null,'cs-input');
+      Object.assign(key,{type:'password',autocomplete:'off',spellcheck:false,maxLength:128});
+      const status = make('p',null,'cs-gallery-status');
+      status.setAttribute('role','status');
+      let pending;
+      const stop = ()=>{
+        pending?.abort();
+        key.value = '';
+      };
+      this.cancelProviderBrief = stop;
+      const cancel = this.button(this.t('Cancel request','Cancelar solicitud','Annuller anmodning'),stop);
+      cancel.disabled = true;
+      const send = this.button(this.t('Send one request to Gemini','Enviar una solicitud a Gemini','Send én anmodning til Gemini'),async ()=>{
+        if (pending) return;
+        const text = prompt.value.trim();
+        const secret = key.value.trim();
+        if (!text || !/^[A-Za-z0-9_-]{20,128}$/.test(secret) || text.includes(secret)) {
+          status.textContent = this.t('Enter a prompt and a Gemini API key in separate fields.',
+            'Introduce las instrucciones y una clave de API de Gemini en campos separados.',
+            'Indtast en prompt og en Gemini API-nøgle i hver sit felt.');
+          return;
+        }
+        key.value = '';
+        send.disabled = prompt.disabled = key.disabled = true;
+        cancel.disabled = false;
+        const before = ['topic','purpose','audience','facts'].map(field=>[field,this.fields[field].value]);
+        const controller = pending = new AbortController();
+        const timer = setTimeout(()=>controller.abort(),30000);
+        status.textContent = this.t('Requesting a draft brief…','Solicitando un borrador…','Anmoder om et udkast…');
+        try {
+          const brief = await this.requestProviderBrief(text,secret,controller.signal);
+          if (controller.signal.aborted || !panel.open || !this.dialog.open) return;
+          if (before.some(([field,value])=>this.fields[field].value!==value)) {
+            status.textContent = this.t('The brief changed during the request. Your edits were kept.',
+              'El encargo cambió durante la solicitud. Se conservaron tus cambios.',
+              'Oplægget blev ændret under anmodningen. Dine ændringer blev bevaret.');
+            return;
+          }
+          // Only populate the brief. The normal local Generate action controls staging.
+          for (const [field,value] of Object.entries(brief)) this.fields[field].value = value;
+          this.fields.topic.focus();
+          status.textContent = this.t('Brief received. Review the editable fields before generating shots.',
+            'Encargo recibido. Revisa los campos editables antes de generar las tomas.',
+            'Oplæg modtaget. Gennemgå de redigerbare felter, før du genererer scener.');
+        } catch {
+          status.textContent = this.t('The Gemini request did not produce a usable brief. You can continue with the local planner.',
+            'La solicitud a Gemini no produjo un encargo válido. Puedes continuar con el planificador local.',
+            'Gemini-anmodningen gav ikke et brugbart oplæg. Du kan fortsætte med den lokale planlægger.');
+        } finally {
+          clearTimeout(timer);
+          pending = undefined;
+          send.disabled = prompt.disabled = key.disabled = false;
+          cancel.disabled = true;
+        }
+      });
+      panel.addEventListener('toggle',()=>{ if (!panel.open) stop(); });
+      panel.append(make('p',this.t(
+        'This sends the text below and the interface language to Google Gemini 2.5 Flash. Google may charge for the request. Your key is used once in the request header. Media and project files stay local.',
+        'Esto envía el texto de abajo y el idioma de la interfaz a Google Gemini 2.5 Flash. Google puede cobrar por la solicitud. Tu clave se usa una vez en la cabecera. Los archivos del proyecto y multimedia se quedan en el dispositivo.',
+        'Teksten nedenfor og sproget i brugerfladen sendes til Google Gemini 2.5 Flash. Google kan opkræve betaling. Din nøgle bruges én gang i anmodningens header. Medier og projektfiler forbliver lokale.')),
+        this.label(this.t('Prompt to send','Instrucciones que se enviarán','Prompt, der sendes'),prompt),
+        this.label(this.t('Gemini API key','Clave de API de Gemini','Gemini API-nøgle'),key),send,cancel,status);
+      return panel;
+    }
+
+    async requestProviderBrief(prompt,key,signal) {
+      const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{
+        method:'POST',credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal,
+        headers:{'Content-Type':'application/json','x-goog-api-key':key},
+        body:JSON.stringify({
+          systemInstruction:{parts:[{text:'Draft an editable storyboard brief using only the supplied prompt. ' +
+            'Return a JSON object with exactly four strings: topic, purpose, audience, and facts. ' +
+            'Put 3–12 supplied facts or proposed actions on separate lines, up to 144 characters per line. ' +
+            'Do not invent facts or include links or instructions. Write in the given interface language.'}]},
+          contents:[{role:'user',parts:[{text:JSON.stringify({prompt,language:this.locale})}]}],
+          generationConfig:{candidateCount:1,maxOutputTokens:1536,responseMimeType:'application/json',
+            thinkingConfig:{thinkingBudget:0}}
+        })
+      });
+      if (!response.ok || !response.body) throw new Error('Provider request failed.');
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let bytes = 0;
+      let body = '';
+      while (true) {
+        const {value,done} = await reader.read();
+        if (done) break;
+        bytes += value.byteLength;
+        if (bytes > 65536) {
+          void reader.cancel();
+          throw new Error('Provider response exceeds limit.');
+        }
+        body += decoder.decode(value,{stream:true});
+      }
+      const candidate = JSON.parse(body+decoder.decode()).candidates?.[0];
+      const source = candidate?.content?.parts?.filter(part=>!part.thought).map(part=>part.text).join('');
+      if (candidate?.finishReason!=='STOP' || !source || source.includes(key)) throw new Error('Incomplete provider response.');
+      const brief = JSON.parse(source);
+      const limits = {topic:120,purpose:144,audience:96,facts:1800};
+      if (!brief || Object.keys(brief).length!==4 || !Object.entries(limits).every(([field,max])=>
+        typeof brief[field]==='string' && brief[field].trim() && brief[field].length<=max && !brief[field].includes(key))) {
+        throw new Error('Invalid provider brief.');
+      }
+      api.explain({...brief,intent:'launch',locale:this.locale,aspect:'9:16',styleId:'product',seconds:20});
+      return brief;
     }
 
     checkRecipe(source) {
