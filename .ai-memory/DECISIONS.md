@@ -2308,3 +2308,8 @@ Blender plans use version 4 only for a nonzero prop pitch. Older plans retain th
 - Creative Studio custom obstruction margins are editor overlays. Storyboard pacing flags uncovered runs of at least three seconds using authored caption windows and narration placement. The diagnostic measures timeline coverage.
 
 - The brand contrast readout uses the same computed palette as the renderer. Studio displays an adjusted accent when needed and preserves the authored swatch in portable brand kits.
+
+
+## 2026-12-07 — Storyboard timing and Blender plan review
+
+Ripple duration edits preserve clip IDs and sample offsets. A cue tied to a downstream shot moves with that shot. A clip crossing a removed interval needs an explicit source edit. The existing compiler validates captions, transitions, timed actions and cue bounds before history changes. Gallery masks apply in the existing media presenter. Blender review remains editor state and approval exports the reviewed declarative plan in the existing interchange format.

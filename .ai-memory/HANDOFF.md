@@ -1,3 +1,9 @@
+# Local Creative Studio continuation
+
+The local `feat/phase-10` implementation tested at `e7f9c20820afe829b6f4da0120fb242b5da236a5` adds storyboard ripple trims, frame-stepped audio placement, native gallery masks and explicit Blender shot-plan approval. The published base is `d810ecc2bd459a711519de9355c9e14a689cd3c9`. See the [continuation ledger](../create_studio/CONTINUATION_LEDGER.md#local-continuation-checkpoint) and [verification](../create_studio/VERIFICATION.md#local-continuation-checkpoint) for results and limitations. Major engineering work and external verdicts are open. Publication requires separate authorization.
+
+---
+
 # Visual quality Phase 10 checkpoint
 
 The local `feat/phase-10` branch derives from the owner-designated Phase 09 freeze `1c77fd07adf2f80d61658c4c8e2d994189ee5c70`. Guided Storyboard can author, reorder and revise validated drafts. The new browser proof covers 30-second native export and fresh offline edit/re-export. Phase 10 remains in progress. The six-mode workflow, advanced timeline, full production proofs and independent gate remain open. [Checkpoint](../reports/creative-studio/visual-quality/phase-10/PHASE_HANDOFF.md)

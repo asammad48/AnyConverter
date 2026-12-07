@@ -67,3 +67,45 @@ Implementation `20234853cd7dd30cd49ebd87af71dc625963b969` passed the EN, ES and 
 A 24-shot, 9,000-frame stress project cancelled before download, reopened in a fresh offline session and exported a 300-second retry. FFmpeg checked its frame count and sampled frames around cuts. The repository suite at this revision passed 54/58. The original inventory and 21 visual references continue to block four checks. All 304 Phase 09 manifest checks passed.
 
 The five-minute project is a technical recovery fixture. The backlog documents the outstanding engineering, creative and acceptance requirements.
+
+## Local continuation checkpoint
+
+Source tested at `e7f9c20820afe829b6f4da0120fb242b5da236a5` on local `feat/phase-10`, based on the fetched `origin/feat/phase-10` at `d810ecc2bd459a711519de9355c9e14a689cd3c9`. The handoff tip's immediate parent is the previously tested `823d48b8031380055a6db2d5218f61772d882b17`. This ledger update records the source revision separately from its evidence documentation.
+
+### Changed paths
+
+- `assets/js/creative-studio/visual/storyboard-editor.js`
+- `assets/js/creative-studio/visual/media-presenter.js` and `assets/js/creative-studio/visual/shot-gallery.js`
+- `creative-studio/index.html`, `es/creative-studio/index.html` and `da/creative-studio/index.html`
+- `packages/anyconverter-blender/README.md`
+- `tests/creative-studio/test_phase10_shot_authoring.js` and `tests/creative-studio/test_storyboard_ripple.js`
+- `create_studio/CONTINUATION_LEDGER.md`, `create_studio/REMAINING_WORK.md`, this verification ledger and the corresponding `.ai-memory` state, handoff and decisions
+
+### Browser and Blender workflows
+
+Serve the checkout on port 3000. Run `STUDIO_RIPPLE_OUTPUT=/path/to/evidence node tests/creative-studio/test_storyboard_ripple.js` with the locked Playwright dependency and Chromium. The proof authors two shots and an original WAV through Studio, rejects an unsafe trim atomically, trims a caption, moves a linked cue by an exact sample delta and verifies undo/redo. It saves the native archive, opens it with a fresh browser context taken offline after loading the Studio shell, edits it and re-exports. It also uses the production gallery to author an elliptical media mask, checks preview pixels through undo/redo, reopens its native archive offline and removes the mask for a second export.
+
+The manual Blender plan was reviewed through Studio, invalidated by a camera edit, then reviewed and approved again. Blender 4.3.2 on Cloud Linux imported the 600-frame plan. Camera markers landed at Blender frames 1 and 301. An edited camera and title were saved to the editable `.blend` file, and Blender rendered PNGs at frames 250 and 350 at 320 × 180. The malformed-duration and missing-prop controls failed before creating a scene. The local Cycles build lacked OpenImageDenoise, so the samples used four CPU samples with denoising disabled. This proof covers the typography plan and two editable camera shots. The character rig, named poses, continuous render and Studio reassembly remain open.
+
+Local evidence is under `/workspace/anyconverter-e7f9c20-evidence/`. It contains the Playwright trace, editable archives, WebM files, preview PNGs, approved Blender plan, `.blend` file, sampled Blender frames, verification scripts and raw logs. The waveform and solid-color SVG in the browser evidence are original synthetic engineering fixtures. The media comparison uses FFmpeg full-range BT.709 with the existing mean RGB ≤3 and p95 ≤10 thresholds.
+
+### Independent media decoding and regression checks
+
+| Browser export | Independently decoded video | Sampled frames | Worst mean RGB / p95 |
+| --- | --- | --- | --- |
+| Storyboard after trim | 540 frames · 18 s | 239 and 240 | 1.295 / 3 |
+| Storyboard after offline extension | 570 frames · 19 s | 269 and 270 | 1.150 / 3 |
+| Elliptical gallery mask | 180 frames · 6 s | 179 | 1.297 / 2 |
+| Rectangular mask edited offline | 180 frames · 6 s | 179 | 1.347 / 2 |
+
+Each WebM independently decoded as 1280 × 720 VP8 at 30 fps. The storyboard exports contained 48 kHz stereo Opus. The cue moved from 9.005 s to 10.005 s when a second was added offline. Decoded mono PCM RMS was 0 before the cue, 3404.635 during it and 0.732 after the decay window in both exports. The browser asserted the exact native archive values as well as the decoded window check. All six sampled frames met the existing parity limits.
+
+The new controls passed localized browser checks of the ripple layout at seven viewport sizes in EN, ES and DA. The focused keyboard and offline inspector checks ran in Chromium. The historical typography, motion/pose, transitions and recipe generalization checks passed. Firefox and WebKit binaries were unavailable for the typography rerun. The historical EN/ES/DA authoring and layout-history workflows also passed during this continuation before the final Blender review and gallery-mask test additions.
+
+The full repository runner reported **54/58** at the tested SHA. Sitemap Integrity & Reciprocal Alternates, Sprint S29, Sprint S30 and Playwright Visual Regression failed. The managed screenshot server stopped responding during the repository run. A follow-up with a persistent local server reported 18 missing reference PNGs and three CSV to SQL setup timeouts. The Chromium runner was limited to local resources, which excluded that page’s CDN-hosted PapaParse dependency. The original 21 references remain absent.
+
+### Freeze and outstanding verification
+
+The frozen Phase 08 and Phase 09 report trees match their published commits. The Phase 09 manifest passed all 304 checksums. Its 15 inherited obligations remain open, with the existing Phase 08 scorecard hash discrepancy carried forward. No tracked original inventory or reference PNGs were located in the fetched branch and available workspace inputs. The four known failures retain their existing status, and snapshot creation remains disabled.
+
+Representative devices, independent creative and accessibility review, and owner acceptance are separate pending gates. See the [requirement ledger](CONTINUATION_LEDGER.md) and [phase-by-phase remaining work](REMAINING_WORK.md) for open engineering scope.
