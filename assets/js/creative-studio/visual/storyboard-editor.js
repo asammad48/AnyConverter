@@ -355,7 +355,12 @@
       this.blenderAction = this.options([]);
       this.blenderPropPitch = make('input',null,'cs-input');
       Object.assign(this.blenderPropPitch,{type:'number',min:'-180',max:'180',step:'1',value:'0',required:true,disabled:true});
-      this.blenderModel.addEventListener('change',()=>this.refreshBlenderActions(''));
+      this.blenderCues = make('fieldset');
+      this.blenderCueValues = new Map();
+      this.blenderModel.addEventListener('change',()=>{
+        this.refreshBlenderActions('');
+        this.refreshBlenderCues();
+      });
       transfer.append(make('p',this.t(
         'Blender receives shot timing, cameras, titles and captions. Add audio separately in Blender.',
         'Blender recibe la duración de las tomas, las cámaras, los títulos y los subtítulos. Añade el audio por separado en Blender.',
@@ -380,7 +385,7 @@
         control.addEventListener('input',()=>this.clearBlenderReview());
         control.addEventListener('change',()=>this.clearBlenderReview());
       }
-      transfer.append(review,this.blenderReview);
+      transfer.append(this.blenderCues,review,this.blenderReview);
       const rendered = make('fieldset');
       rendered.append(make('legend',this.t('Reassemble rendered shots','Montar tomas renderizadas','Saml renderede scener')));
       const planFile = make('input');
@@ -1659,6 +1664,7 @@
       this.brandPanel.hidden = !this.recipe;
       this.refreshLogo();
       this.refreshBlenderModels();
+      this.refreshBlenderCues();
       if (this.recipe) {
         const palette = this.recipe.brand ?? registry.directionPalette(this.recipe.styleId);
         this.brandBackground.value = palette.background;
@@ -2320,6 +2326,43 @@
       this.blenderPropPitch.disabled = !this.blenderModel.value;
     }
 
+    blenderLightOptions() {
+      return [
+        ['balanced',this.t('Balanced','Equilibrada','Balanceret')],
+        ['soft',this.t('Soft','Suave','Blød')],
+        ['dramatic',this.t('Dramatic','Dramática','Dramatisk')]
+      ];
+    }
+
+    refreshBlenderCues() {
+      const shots = this.recipe?.shots ?? [];
+      const previous = this.blenderCueValues;
+      this.blenderCueValues = new Map(shots.map(shot=>[shot.id,
+        previous.get(shot.id) ?? {lighting:'balanced',propVisible:true}]));
+      this.blenderCues.replaceChildren(make('legend',this.t('Blender shot cues','Indicaciones de tomas en Blender','Scenestyring i Blender')));
+      this.blenderCues.hidden = !this.blenderModel.value || !shots.length;
+      if (this.blenderCues.hidden) return;
+      shots.forEach((shot,index)=>{
+        const cue = this.blenderCueValues.get(shot.id);
+        const row = make('fieldset');
+        row.append(make('legend',`${index+1}. ${shot.payload.content.title}`));
+        const lighting = this.options(this.blenderLightOptions());
+        lighting.value = cue.lighting;
+        const visible = make('input');
+        visible.type = 'checkbox';
+        visible.checked = cue.propVisible;
+        const update = ()=>{
+          this.blenderCueValues.set(shot.id,{lighting:lighting.value,propVisible:visible.checked});
+          this.clearBlenderReview();
+        };
+        lighting.addEventListener('change',update);
+        visible.addEventListener('change',update);
+        row.append(this.label(this.t('Lighting','Iluminación','Belysning'),lighting),
+          this.label(this.t('Show prop','Mostrar accesorio','Vis rekvisit'),visible));
+        this.blenderCues.append(row);
+      });
+    }
+
     downloadBlenderModel() {
       const id = this.blenderModel.value;
       const bytes = this.app.assetBlobs.get(id);
@@ -2345,7 +2388,7 @@
           files.reduce((total,file)=>total+file.size,0)>64*1024*1024) throw mismatch();
       const plan = JSON.parse(await planFile.text());
       const manifest = plan?.manifestVersion===1;
-      const planMatches = (manifest || (plan?.manifestVersion===undefined && [2,3,4,5].includes(plan?.version))) && plan.fps===30 &&
+      const planMatches = (manifest || (plan?.manifestVersion===undefined && [2,3,4,5,6].includes(plan?.version))) && plan.fps===30 &&
         plan.durationFrames===draft.durationFrames && plan.width===project.canvas.width &&
         plan.height===project.canvas.height && Array.isArray(plan.shots) &&
         plan.shots.length===draft.shots.length && draft.shots.every((shot,index)=>
@@ -2445,10 +2488,15 @@
         throw new Error(this.t('Choose a named action for this GLB.',
           'Elige una acción con nombre para este GLB.','Vælg en navngiven handling til denne GLB.'));
       }
+      const cues = propAssetId && shots.some(({id})=>{
+        const cue = this.blenderCueValues.get(id);
+        return cue && (cue.lighting!=='balanced' || !cue.propVisible);
+      });
+      if (cues) shots.forEach(shot=>Object.assign(shot,this.blenderCueValues.get(shot.id)));
       return {
-        version:propAction ? 5 : propPitch ? 4 : propAssetId ? 3 : 2,template:propAssetId ? 'prop-stage' : 'typography-stage',fps:30,width,height,
+        version:cues ? 6 : propAction ? 5 : propPitch ? 4 : propAssetId ? 3 : 2,template:propAssetId ? 'prop-stage' : 'typography-stage',fps:30,width,height,
         durationFrames:recipe.durationFrames,shots,
-        ...(propAssetId ? {propAssetId} : {}),...(propPitch || propAction ? {propPitch} : {}),...(propAction ? {propAction} : {})
+        ...(propAssetId ? {propAssetId} : {}),...(propPitch || propAction || cues ? {propPitch} : {}),...(propAction || cues ? {propAction} : {})
       };
     }
 
@@ -2473,6 +2521,12 @@
         const framing = shot.framing==='wide' ? this.t('Wide','Plano general','Totalbillede') :
           this.t('Medium','Plano medio','Halvnær');
         const item = make('li',`${time(shot.startFrame)}–${time(shot.startFrame+shot.durationFrames)} · ${framing} · ${shot.title}`);
+        if (plan.version===6) {
+          const lighting = this.blenderLightOptions().find(([value])=>value===shot.lighting)[1];
+          const presence = shot.propVisible ? this.t('Prop visible','Accesorio visible','Rekvisit synlig') :
+            this.t('Prop hidden','Accesorio oculto','Rekvisit skjult');
+          item.append(make('p',`${lighting} · ${presence}`));
+        }
         if (shot.caption) {
           const {startFrame,endFrame} = shot.captionWindow;
           item.append(make('p',`${time(shot.startFrame+startFrame)}–${time(shot.startFrame+endFrame)} · ${shot.caption}`));

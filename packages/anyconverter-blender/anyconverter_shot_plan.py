@@ -23,6 +23,7 @@ from mathutils import Matrix, Vector
 
 MAX_BYTES = 64 * 1024
 FORMATS = {(1280, 720), (720, 1280), (960, 960), (1920, 1080), (1080, 1920), (1080, 1080)}
+LIGHTING = {"balanced": (620, 330), "soft": (420, 480), "dramatic": (850, 90)}
 IDENTIFIER = re.compile(r"[a-z][a-z0-9-]{0,35}\Z")
 
 
@@ -42,11 +43,11 @@ def read_plan(path):
         raise ValueError("Shot plan exceeds 64 KiB.")
     plan = json.loads(raw, object_pairs_hook=unique_fields)
     keys = {"version", "template", "fps", "width", "height", "durationFrames", "shots"}
-    if type(plan) is dict and plan.get("version") in (3, 4, 5):
+    if type(plan) is dict and plan.get("version") in (3, 4, 5, 6):
         keys.add("propAssetId")
-        if plan.get("version") in (4, 5):
+        if plan.get("version") in (4, 5, 6):
             keys.add("propPitch")
-        if plan.get("version") == 5:
+        if plan.get("version") in (5, 6):
             keys.add("propAction")
     if type(plan) is not dict or set(plan) != keys:
         raise ValueError("Unsupported shot plan fields.")
@@ -54,14 +55,14 @@ def read_plan(path):
         if type(plan[key]) is not int:
             raise ValueError(f"{key} must be an integer.")
     version = plan["version"]
-    template = "prop-stage" if version in (3, 4, 5) else "typography-stage"
-    if version not in (1, 2, 3, 4, 5) or (plan["template"], plan["fps"]) != (template, 30):
+    template = "prop-stage" if version in (3, 4, 5, 6) else "typography-stage"
+    if version not in (1, 2, 3, 4, 5, 6) or (plan["template"], plan["fps"]) != (template, 30):
         raise ValueError("Use a supported 30 fps stage.")
-    if version in (3, 4, 5) and (type(plan["propAssetId"]) is not str or not re.fullmatch(r"sha256:[0-9a-f]{64}", plan["propAssetId"])):
+    if version in (3, 4, 5, 6) and (type(plan["propAssetId"]) is not str or not re.fullmatch(r"sha256:[0-9a-f]{64}", plan["propAssetId"])):
         raise ValueError("Use a SHA-256 reference for the local GLB prop.")
-    if version in (4, 5) and (type(plan["propPitch"]) is not int or not -180 <= plan["propPitch"] <= 180):
+    if version in (4, 5, 6) and (type(plan["propPitch"]) is not int or not -180 <= plan["propPitch"] <= 180):
         raise ValueError("Prop pitch must be an integer from -180 to 180 degrees.")
-    if version == 5:
+    if version == 5 or (version == 6 and plan["propAction"] != ""):
         action = plan["propAction"]
         if type(action) is not str or not action.strip() or not action.isprintable() or not 1 <= len(action.encode("utf-8")) <= 48:
             raise ValueError("Choose a named GLB action.")
@@ -76,12 +77,17 @@ def read_plan(path):
         fields = {"id", "startFrame", "durationFrames", "title", "caption", "framing", "assetIds"}
         if version >= 2:
             fields |= {"captionWindow", "cameraMove"}
+        if version == 6:
+            fields |= {"lighting", "propVisible"}
         if type(shot) is not dict or set(shot) != fields:
             raise ValueError("Unsupported shot fields.")
         name = shot["id"]
         if type(name) is not str or not IDENTIFIER.fullmatch(name) or name in ids:
             raise ValueError("Use unique shot IDs.")
         ids.add(name)
+        if version == 6 and (type(shot["lighting"]) is not str or shot["lighting"] not in LIGHTING or
+                             type(shot["propVisible"]) is not bool):
+            raise ValueError(f"{name}: unsupported prop or lighting cue.")
         if shot["assetIds"] != []:
             raise ValueError(f"{name}: this template uses built-in typography and cannot load external assets.")
         if shot["framing"] not in ("wide", "medium"):
@@ -135,7 +141,7 @@ def verified_prop(plan, recipe_path):
     if binary_type != 0x004e4942 or end + 8 + binary_length != len(raw):
         raise ValueError("Use a self-contained binary glTF.")
     doc = json.loads(raw[20:end], object_pairs_hook=unique_fields)
-    animated = plan["version"] == 5
+    animated = bool(plan.get("propAction"))
     forbidden = ("images", "cameras") if animated else (
         "images", "animations", "skins", "extensionsUsed", "extensionsRequired", "cameras"
     )
@@ -268,7 +274,7 @@ def build_scene(plan):
     return scene
 
 
-def stage_prop(scene, raw, duration, pitch=0, action=None):
+def stage_prop(scene, raw, duration, pitch=0, action=None, cues=()):
     existing = set(scene.objects)
     with tempfile.TemporaryDirectory(prefix="anyconverter-prop-") as folder:
         path = Path(folder) / "verified-stage.glb"
@@ -314,11 +320,22 @@ def stage_prop(scene, raw, duration, pitch=0, action=None):
         parent.keyframe_insert(data_path="rotation_euler", frame=1)
         parent.rotation_euler.y += .38
         parent.keyframe_insert(data_path="rotation_euler", frame=duration)
-    for name, position, power, color in [
-        ("Warm key",(-3,3,6),620,(1,.82,.61)),("Cool fill",(3,1,5),330,(.52,.78,1))
-    ]:
+    for shot in cues:
+        for obj in imported:
+            if obj.type == "MESH":
+                obj.hide_render = obj.hide_viewport = not shot["propVisible"]
+                obj.keyframe_insert(data_path="hide_render", frame=shot["startFrame"] + 1)
+                obj.keyframe_insert(data_path="hide_viewport", frame=shot["startFrame"] + 1)
+    for index, (name, position, color) in enumerate([
+        ("Warm key", (-3, 3, 6), (1, .82, .61)), ("Cool fill", (3, 1, 5), (.52, .78, 1))
+    ]):
         light = bpy.data.lights.new(name, "AREA")
-        light.energy = power
+        light.energy = LIGHTING["balanced"][index]
+        for shot in cues:
+            start = shot["startFrame"] + 1
+            light.energy = LIGHTING[shot["lighting"]][index]
+            light.keyframe_insert(data_path="energy", frame=start)
+            light.keyframe_insert(data_path="energy", frame=start + shot["durationFrames"] - 1)
         light.color = color
         light.shape = "DISK"
         light.size = 4
@@ -348,7 +365,8 @@ class ANYCONVERTER_OT_import_shot_plan(bpy.types.Operator, ImportHelper):
         context.window.scene = scene
         if prop is not None:
             try:
-                stage_prop(scene,prop,plan["durationFrames"],plan.get("propPitch",0),plan.get("propAction"))
+                stage_prop(scene, prop, plan["durationFrames"], plan.get("propPitch", 0),
+                           plan.get("propAction") or None, plan["shots"] if plan["version"] == 6 else ())
             except (OSError, ValueError, RuntimeError) as error:
                 context.window.scene = previous
                 bpy.data.scenes.remove(scene)
