@@ -189,3 +189,5 @@ Studio now authors lighting and visibility per shot for Blender. The [verificati
 The Blender plan now schedules named actions and held poses by shot. See [Blender action scheduling](../create_studio/VERIFICATION.md#blender-action-scheduling) for the rigged round-trip proof.
 
 Studio now offers optional Gemini brief drafting. See [Gemini brief verification](../create_studio/VERIFICATION.md#opt-in-gemini-brief) for offline recovery, request boundaries and the live-provider gate.
+
+Format Comparison now checks every shot in all three formats. See [Storyboard guide review](../create_studio/VERIFICATION.md#storyboard-guide-review) for sampled warning times and offline export verification.

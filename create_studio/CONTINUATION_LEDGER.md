@@ -43,7 +43,7 @@ The three requested historical evidence archives are still unavailable in the ch
 | 13.1 Template catalog and native slots | Template Remix and native inspector | Complete the eight named categories with distinct versioned manifests, covers/clips, native editable slots and sample exports. | Major / partial |
 | 13.2 Brand transfer and content fit | Brand colors, local assets and portable kits | Keep the contrast readout tied to renderer colors. Verify long copy across light/dark palettes and three locales. Manage reusable local kits, replace media and preserve credit/rights records offline. | Major / partial |
 | 13.3 Representative creative review | Three independently reviewed templates | Compare intentional style, art direction and editable content after applying the same kit. Score actual exported templates. | Major / independent gate |
-| 14.1 Editor guide configuration | Format Comparison and platform guides | Configure obstruction margins in preview and preserve render pixels. Finish subtitle/watermark diagnostics and verify screen and archive behavior. | Major / partial |
+| 14.1 Editor guide configuration | Format Comparison and platform guides | Configure obstruction margins in preview and preserve render pixels. Sample subtitle and watermark collisions across all shots and formats. Verify platform heuristics and difficult media under independent device and accessibility review. | Major / partial |
 | 14.2 Aspect-specific subject and copy fidelity | VisualRecipe overrides and canonical composition | Recompose actual difficult subjects, dense diagrams and caption/CTA text in required aspects. Preserve overrides through archive recovery and produce randomized parity samples. | Major / partial |
 | 15.1 Continuity and shot pacing | Chapter controls and Pacing Review | Keep timing and caption/narration diagnostics advisory. Chapter titles, optional story beats and continuity notes now participate in the pacing review. Complete recurring subject state and the remaining timing warnings. Verify a selective chapter edit. | Major / partial |
 | 15.2 Sustained export and real episode | Canonical renderer and long-form export queue | Export an authored five-minute, five-chapter episode with at least 24 varied shots. Verify 9,000 frames, chapter-cut parity, recovery, cancellation and representative device performance. Obtain a full-speed editorial watch-through. | Major / partial |
@@ -95,3 +95,8 @@ Requirement 17.1 gained named per-shot playback and editable pose holds. See [Bl
 ## Opt-in Gemini brief checkpoint
 
 Requirement 17.1 now supports a single explicitly initiated Gemini brief request that populates editable local fields. See [Gemini brief verification](VERIFICATION.md#opt-in-gemini-brief) for the request boundaries, tested source, workflow and live-provider gate.
+
+
+## Storyboard guide review checkpoint
+
+Requirement 14.1 now reports sampled collisions across the storyboard. [Guide review verification](VERIFICATION.md#storyboard-guide-review) records the exact source and browser-to-export proof.

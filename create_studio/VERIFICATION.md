@@ -198,3 +198,14 @@ With Chromium intercepting the Gemini endpoint, verified explicit single-request
 The local planner generated six shots for a 20-second portrait reel. It then accepted a manual brief edit offline. The editable archive reopened in a fresh offline browser context, accepted a caption edit and exported successfully. Independent FFmpeg decoding counted 600 VP8 frames at 720 × 1280 and 30 fps. Inspection of the archive entries found neither the test key nor the raw provider prompt. The 32 recipe checks and 304 Phase 09 checksums passed. Both freeze trees remain intact and the 15 inherited obligations and four known regressions remain visible.
 
 The proof script, archive, video, decode output and logs are in `/workspace/studio-provider-proof`. No live Gemini credential was used. Live endpoint availability, CORS and account billing remain unverified. Independent review and owner acceptance remain separate.
+
+
+## Storyboard guide review
+
+Tested source `1db08d14989cf676b59cd44085e1d25816e39715`. Changed paths are the Studio storyboard editor and the English, Spanish and Danish Studio entry pages.
+
+Chromium checked a two-shot portrait draft across all three formats using a custom vertical guide. The review flagged the second shot's heading at the watermark at 10 seconds and a two-frame caption at the subtitle area at 11.57 seconds. Selecting the result opened the correct shot, and changing the guide cleared the old findings. A fresh offline context recovered the editable archive at 390 px, ran the review by keyboard, edited a caption and re-exported. The exported archive had no review settings or warning labels. FFmpeg decoded 600 VP8 frames at 720 × 1280 and 30 fps.
+
+The 32 recipe checks and all 304 Phase 09 checksums passed. Both freeze trees are intact. The four known regressions and 15 inherited obligations remain visible. The script, exact changed paths, geometry, timestamped warnings, archive and export are in `/workspace/studio-guide-review-proof`.
+
+Review samples isolated shot frames and authored caption and emphasis windows. Platform guide positions are approximate. Dense-diagram and difficult-media review, automatic subject tracking, broader device validation and independent acceptance remain open.

@@ -2335,3 +2335,5 @@ Version 6 plans carry per-shot lighting and mesh visibility when a verified prop
 Version 7 uses the verified asset's named actions with shot-scoped NLA strip timing. Playback spans the shot or holds the first or last pose. Versions 5 and 6 retain continuous playback.
 
 Gemini drafts only the four existing brief fields after a user sends a single request. Studio keeps format and duration selection, verification, generation and staging in the local planner. Credentials are request-header only and are cleared from the field when sent or dismissed.
+
+Storyboard guide review uses the current CSS overlay bounds and sampled renderer text metrics. The sample set includes caption and emphasis windows. Review results are editor-session feedback.
