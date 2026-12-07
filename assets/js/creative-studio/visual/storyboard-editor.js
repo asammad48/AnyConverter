@@ -748,7 +748,32 @@
           span.style.insetInlineStart = `${clip.startSample/totalSamples*100}%`;
           span.style.inlineSize = `${clip.durationSamples/totalSamples*100}%`;
           timing.append(span);
-          row.append(timing);
+          const position = make('input');
+          const lastFrame = Math.floor((totalSamples-clip.durationSamples)/1600);
+          const initialFrame = Math.min(lastFrame,Math.ceil(clip.startSample/1600));
+          Object.assign(position,{type:'range',min:'0',max:String(lastFrame),step:'1',value:String(initialFrame),
+            disabled:lastFrame===0});
+          position.dataset.restoreFocus = clip.id+'-position';
+          const readPosition = () => position.setAttribute('aria-valuetext',this.t(
+            `Frame ${number.format(position.valueAsNumber)}`,`Fotograma ${number.format(position.valueAsNumber)}`,
+            `Billede ${number.format(position.valueAsNumber)}`));
+          readPosition();
+          position.addEventListener('input',readPosition);
+          position.addEventListener('change',()=>this.perform(()=>{
+            const startSample = position.valueAsNumber*1600;
+            if (startSample===clip.startSample) return;
+            try {
+              const updated = clips.map(item=>item.id===clip.id ? {...item,startSample} : item);
+              this.stage({...this.recipe,audio:{...this.recipe.audio,clips:updated}});
+            } catch (error) {
+              position.value = String(initialFrame);
+              readPosition();
+              throw error;
+            }
+            this.audioList.querySelector(`[data-restore-focus="${position.dataset.restoreFocus}"]`)?.focus();
+          }));
+          row.append(timing,this.label(this.t('Move audio clip by frame','Mover clip de audio por fotogramas',
+            'Flyt lydklip billede for billede'),position));
           const edit = this.button(this.t('Edit audio clip','Editar clip de audio','Redigér lydklip'),()=>this.editAudio(clip));
           edit.dataset.restoreFocus = clip.id+'-edit';
           row.append(edit,this.button(this.t('Preview mix from here (10 s)','Escuchar la mezcla desde aquí (10 s)',
@@ -1157,6 +1182,42 @@
           delete (cueFrame<start+frame ? right : left).payload.beatClipId;
         }
         recipe.shots.splice(index+1,0,right);
+      });
+    }
+
+    resizeDraftShotWithRipple(id,duration) {
+      this.edit(id,(shot,recipe,index)=>{
+        const delta = duration-shot.durationFrames;
+        const start = recipe.shots.slice(0,index).reduce((sum,item)=>sum+item.durationFrames-item.transitionOut.overlap,0);
+        const samplesPerFrame = 1600;
+        const boundary = (start+shot.durationFrames-shot.transitionOut.overlap)*samplesPerFrame;
+        const removedStart = boundary+delta*samplesPerFrame;
+        const earlierCues = new Set(recipe.shots.slice(0,index+1).map(item=>item.payload.beatClipId));
+        const laterCues = new Set(recipe.shots.slice(index+1).map(item=>item.payload.beatClipId));
+        for (const clip of recipe.audio?.clips ?? []) {
+          const belongsEarlier = earlierCues.has(clip.id);
+          const belongsLater = laterCues.has(clip.id);
+          if (belongsEarlier && belongsLater) {
+            throw new Error(this.t('Unlink the audio cue shared across this cut before changing the shot length.',
+              'Desvincula la señal de audio compartida a ambos lados del corte antes de cambiar la duración.',
+              'Fjern forbindelsen til lydsignalet på begge sider af klippet, før du ændrer scenens længde.'));
+          }
+          if (belongsLater || (!belongsEarlier && clip.startSample>=boundary)) {
+            clip.startSample += delta*samplesPerFrame;
+          } else if (delta<0 && clip.startSample<boundary && clip.startSample+clip.durationSamples>removedStart) {
+            throw new Error(this.t('An audio clip crosses the frames being removed. Trim or move the clip first.',
+              'Un clip de audio pasa por los fotogramas que se van a quitar. Recórtalo o muévelo primero.',
+              'Et lydklip overlapper billederne, der fjernes. Beskær eller flyt lydklippet først.'));
+          }
+        }
+        const caption = shot.payload.captionWindow;
+        if (caption?.startFrame>=duration) {
+          delete shot.payload.captionWindow;
+          shot.payload.content.caption = '';
+        } else if (caption?.endFrame>duration) {
+          caption.endFrame = duration;
+        }
+        shot.durationFrames = duration;
       });
     }
 
@@ -1583,6 +1644,24 @@
           })));
         actions.append(split);
       }
+      const resize = make('details');
+      const length = make('input',null,'cs-input');
+      Object.assign(length,{type:'number',min:'30',max:String(api.limits.frames),step:'1',required:true,
+        value:String(shot.durationFrames)});
+      const resizeSummary = make('summary',this.t('Trim and shift timeline','Recortar y desplazar la línea de tiempo',
+        'Beskær og forskyd tidslinjen'));
+      resizeSummary.dataset.restoreFocus = id+'-ripple';
+      resize.append(resizeSummary,
+        this.label(this.t('New length in frames','Nueva duración en fotogramas','Ny længde i billeder'),length),
+        make('p',this.t('Changes the end of this shot, shifts later shots and audio, and trims captions at the new end.',
+          'Cambia el final de la toma, desplaza las tomas y el audio posteriores y recorta los subtítulos en el nuevo final.',
+          'Ændrer scenens slutning, flytter efterfølgende scener og lyd og afkorter undertekster ved den nye slutning.')),
+        this.button(this.t('Apply length change','Aplicar cambio de duración','Anvend ny længde'),()=>this.perform(()=>{
+          if (!length.reportValidity() || Number(length.value)===shot.durationFrames) return;
+          this.resizeDraftShotWithRipple(id,Number(length.value));
+          this.grid.children[index]?.querySelector('[data-restore-focus$="-ripple"]')?.focus();
+        })));
+      actions.append(resize);
       const duplicate = this.button(this.t('Duplicate shot','Duplicar toma','Duplikér scene'),
         () => this.perform(()=>this.edit(id,(next,recipe,i)=>{
           const copy = structuredClone(next);

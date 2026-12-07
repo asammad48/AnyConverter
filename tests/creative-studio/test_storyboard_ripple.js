@@ -1,0 +1,211 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const os = require('node:os');
+const path = require('node:path');
+const { chromium } = require('playwright-core');
+
+const origin = process.env.STUDIO_ORIGIN || 'http://localhost:3000';
+
+function ownedTone() {
+  const samples = 48000;
+  const wav = Buffer.alloc(44+samples*2);
+  wav.write('RIFF',0);
+  wav.writeUInt32LE(wav.length-8,4);
+  wav.write('WAVEfmt ',8);
+  wav.writeUInt32LE(16,16);
+  wav.writeUInt16LE(1,20);
+  wav.writeUInt16LE(1,22);
+  wav.writeUInt32LE(samples,24);
+  wav.writeUInt32LE(samples*2,28);
+  wav.writeUInt16LE(2,32);
+  wav.writeUInt16LE(16,34);
+  wav.write('data',36);
+  wav.writeUInt32LE(samples*2,40);
+  for (let sample=0;sample<samples;sample++) {
+    wav.writeInt16LE(Math.round(Math.sin(2*Math.PI*440*sample/samples)*6000),44+sample*2);
+  }
+  return {name:'original-test-cue.wav',mimeType:'audio/wav',buffer:wav};
+}
+
+async function save(page,selector,filename) {
+  const [download] = await Promise.all([
+    page.waitForEvent('download',{timeout:180000}), page.locator(selector).click()
+  ]);
+  await download.saveAs(filename);
+  assert.equal(await download.failure(),null);
+}
+
+async function captureBoundary(page,output,prefix,firstFrame) {
+  const scrubber = page.locator('#cs-timeline-scrubber');
+  await scrubber.press('Home');
+  const pageStep = Math.floor(Number(await scrubber.getAttribute('max'))/10);
+  while (Number(await scrubber.inputValue())+pageStep<firstFrame) {
+    const before = await scrubber.inputValue();
+    await scrubber.press('PageUp');
+    if (Number(await scrubber.inputValue())>=firstFrame || before===await scrubber.inputValue()) break;
+  }
+  for (const frame of [firstFrame,firstFrame+1]) {
+    let current = Number(await scrubber.inputValue());
+    while (current!==frame) {
+      await scrubber.press(current<frame ? 'ArrowRight' : 'ArrowLeft');
+      const next = Number(await scrubber.inputValue());
+      assert.notEqual(next,current);
+      current = next;
+    }
+    const image = await page.locator('#cs-canvas').evaluate(canvas=>canvas.toDataURL().split(',')[1]);
+    await fs.writeFile(path.join(output,`${prefix}-f${frame}-preview.png`),Buffer.from(image,'base64'));
+  }
+}
+
+async function checkViewports(browser) {
+  for (const [route,label,field,add,apply] of [
+    ['', 'Trim and shift timeline', 'New length in frames', 'Add shot', 'Apply length change'],
+    ['es/', 'Recortar y desplazar la línea de tiempo', 'Nueva duración en fotogramas', 'Añadir toma', 'Aplicar cambio de duración'],
+    ['da/', 'Beskær og forskyd tidslinjen', 'Ny længde i billeder', 'Tilføj scene', 'Anvend ny længde']
+  ]) {
+    const page = await browser.newPage();
+    try {
+      await page.goto(origin+'/'+route+'creative-studio/');
+      await page.locator('#cs-storyboard-open').click();
+      const dialog = page.locator('#cs-storyboard');
+      await dialog.getByRole('button',{name:add,exact:true}).click();
+      await dialog.getByText(label,{exact:true}).click();
+      const input = dialog.getByRole('spinbutton',{name:field,exact:true});
+      const button = dialog.getByRole('button',{name:apply,exact:true});
+      for (const [width,height] of [[320,568],[390,844],[768,1024],[1024,768],[1366,768],[1440,900],[1920,1080]]) {
+        await page.setViewportSize({width,height});
+        await input.scrollIntoViewIfNeeded();
+        const [fieldBox,buttonBox,dialogBox] = await Promise.all([input.boundingBox(),button.boundingBox(),dialog.boundingBox()]);
+        for (const box of [fieldBox,buttonBox]) {
+          assert.ok(box.x>=dialogBox.x-1 && box.x+box.width<=dialogBox.x+dialogBox.width+1,`${route} ${width}px`);
+        }
+        assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      }
+    } finally {
+      await page.close();
+    }
+  }
+}
+
+async function run() {
+  const output = process.env.STUDIO_RIPPLE_OUTPUT || await fs.mkdtemp(path.join(os.tmpdir(),'studio-ripple-'));
+  await fs.mkdir(output,{recursive:true});
+  const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',args:['--no-sandbox']});
+  const errors = [];
+  try {
+    const context = await browser.newContext({viewport:{width:1440,height:900}});
+    await context.tracing.start({screenshots:true,snapshots:true});
+    const page = await context.newPage();
+    page.on('pageerror',error=>errors.push(error.message));
+    await page.goto(origin+'/creative-studio/');
+    await page.locator('#cs-storyboard-open').click();
+    const dialog = page.locator('#cs-storyboard');
+    const buttons = name=>dialog.getByRole('button',{name,exact:true});
+    await buttons('Add shot').click();
+    await buttons('Add shot').click();
+    const shots = dialog.locator('.cs-storyboard-shot');
+    const first = shots.first();
+    const second = shots.nth(1);
+    for (const [shot,title] of [[first,'Before the cue'],[second,'After the cut']]) {
+      const headline = shot.locator('[data-restore-focus$="-title"]');
+      await headline.fill(title);
+      await headline.press('Tab');
+    }
+    await first.getByRole('textbox',{name:'Caption',exact:true}).fill('Listen for the next cue');
+    await first.getByRole('textbox',{name:'Caption',exact:true}).press('Tab');
+    await first.getByRole('spinbutton',{name:'Caption starts at frame',exact:true}).fill('210');
+    await first.getByRole('spinbutton',{name:'Caption starts at frame',exact:true}).press('Tab');
+    const transfer = dialog.getByText('VisualRecipe JSON',{exact:true});
+    await transfer.click();
+    const json = dialog.getByRole('textbox',{name:'Recipe JSON',exact:true});
+    const draft = async () => JSON.parse(await json.inputValue());
+    await dialog.getByRole('checkbox',{name:'I own the rights to the selected audio'}).check();
+    await dialog.getByLabel('Local 48 kHz PCM WAV').setInputFiles(ownedTone());
+    await dialog.getByRole('combobox',{name:'Audio file',exact:true}).selectOption({label:'original-test-cue.wav'});
+    const start = dialog.getByRole('spinbutton',{name:'Start (seconds)',exact:true});
+    await start.fill('9.5');
+    await buttons('Add audio clip').click();
+    await start.fill('11.005');
+    await buttons('Add audio clip').click();
+    await second.getByRole('combobox',{name:'Reveal title on audio cue'}).selectOption({index:1});
+    const summary = first.getByText('Trim and shift timeline',{exact:true});
+    const resize = async value => {
+      await summary.press('Enter');
+      await first.getByRole('spinbutton',{name:'New length in frames'}).fill(String(value));
+      await first.getByRole('button',{name:'Apply length change'}).press('Enter');
+    };
+    const beforeBlocked = await draft();
+    await resize(240);
+    assert.match(await dialog.getByRole('status',{name:'',exact:true}).textContent(),/An audio clip crosses/);
+    assert.deepEqual(await draft(),beforeBlocked);
+    const effects = dialog.getByRole('list',{name:'Sound effects',exact:true});
+    await effects.getByRole('button',{name:'Remove audio clip',exact:true}).first().click();
+    const before = await draft();
+    await resize(240);
+    const trimmed = await draft();
+    assert.equal(trimmed.durationFrames,540);
+    assert.equal(trimmed.shots[0].durationFrames,240);
+    assert.deepEqual(trimmed.shots[0].payload.captionWindow,{startFrame:210,endFrame:240});
+    assert.deepEqual(trimmed.shots[1],before.shots[1]);
+    assert.deepEqual(trimmed.audio.clips,[{...before.audio.clips[0],startSample:432240}]);
+    assert.equal(await summary.evaluate(element=>element===document.activeElement),true);
+    await buttons('Undo shot edit').click();
+    assert.deepEqual(await draft(),before);
+    await buttons('Redo shot edit').click();
+    assert.deepEqual(await draft(),trimmed);
+    const position = effects.getByRole('slider',{name:'Move audio clip by frame',exact:true});
+    await position.press('Home');
+    assert.match(await dialog.getByRole('status',{name:'',exact:true}).textContent(),/INVALID_BEAT_LINK/);
+    assert.equal(await position.inputValue(),'271');
+    assert.deepEqual(await draft(),trimmed);
+    await position.press('ArrowRight');
+    assert.equal(await position.evaluate(element=>element===document.activeElement),true);
+    assert.deepEqual((await draft()).audio.clips,[{...trimmed.audio.clips[0],startSample:435200}]);
+    await buttons('Undo shot edit').click();
+    assert.deepEqual(await draft(),trimmed);
+    await buttons('Replace timeline with storyboard').click();
+    await dialog.waitFor({state:'hidden'});
+    const archive = path.join(output,'trimmed.acstudio');
+    await save(page,'#cs-btn-save-project',archive);
+    await captureBoundary(page,output,'trimmed',239);
+    await save(page,'#cs-btn-export-video',path.join(output,'trimmed.webm'));
+    await context.tracing.stop({path:path.join(output,'authoring-trace.zip')});
+    await context.close();
+
+    const recovered = await browser.newContext({viewport:{width:900,height:900}});
+    const reopened = await recovered.newPage();
+    reopened.on('pageerror',error=>errors.push(error.message));
+    await reopened.goto(origin+'/creative-studio/');
+    await reopened.locator('#cs-storyboard-open').waitFor();
+    await recovered.setOffline(true);
+    await reopened.locator('#cs-file-input').setInputFiles(archive);
+    await reopened.waitForFunction(()=>window.app?.lastOpenedUnpack && app.project.audioClips?.length===1);
+    assert.deepEqual(await reopened.evaluate(()=>StudioVisualRecipe.fromProject(app.project)),trimmed);
+    await reopened.locator('#cs-storyboard-open').click();
+    const reopenedDialog = reopened.locator('#cs-storyboard');
+    const edit = reopenedDialog.locator('.cs-storyboard-shot').first();
+    await edit.getByText('Trim and shift timeline',{exact:true}).click();
+    await edit.getByRole('spinbutton',{name:'New length in frames'}).fill('270');
+    await edit.getByRole('button',{name:'Apply length change'}).click();
+    await reopenedDialog.getByRole('button',{name:'Replace timeline with storyboard'}).click();
+    await reopenedDialog.waitFor({state:'hidden'});
+    const changed = await reopened.evaluate(()=>StudioVisualRecipe.fromProject(app.project));
+    assert.equal(changed.durationFrames,570);
+    assert.equal(changed.shots[0].durationFrames,270);
+    assert.deepEqual(changed.shots[1],trimmed.shots[1]);
+    assert.deepEqual(changed.audio.clips,[{...trimmed.audio.clips[0],startSample:480240}]);
+    await save(reopened,'#cs-btn-save-project',path.join(output,'extended-offline.acstudio'));
+    await captureBoundary(reopened,output,'extended-offline',269);
+    await save(reopened,'#cs-btn-export-video',path.join(output,'extended-offline.webm'));
+    assert.deepEqual(errors,[]);
+    await recovered.close();
+    await checkViewports(browser);
+    console.log('PASS keyboard ripple, atomic rejection, caption trim, exact audio sample shift, undo/redo and offline archive edit');
+    console.log(output);
+  } finally {
+    await browser.close();
+  }
+}
+run().catch(error=>{ console.error(error); process.exitCode=1; });
