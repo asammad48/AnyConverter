@@ -123,6 +123,7 @@
   const storyBeats = Object.freeze(['hook','setup','tension','escalation','development','reversal','payoff','recap']);
   const lookDirections = Object.freeze(['left','right','forward']);
 
+  const draftShotTitles = Object.freeze(['New shot','Nueva toma','Ny scene']);
   const maxContinuityCharacters = 8;
   const continuityRecords = value => Array.isArray(value) ? value : value ? [value] : [];
   const continuityKey = value => value.trim().normalize('NFC').replace(/\s+/g,' ').toLowerCase();
@@ -676,6 +677,17 @@
           assets.set(assetId,asset);
         }
       }
+      if (draftShotTitles.some(title=>continuityKey(title)===continuityKey(content.title))) {
+        warnings.push({id,code:'NEEDS_SHOT_TITLE'});
+      }
+      const entry = root.StudioShotRegistry.get(componentId);
+      const expectsItems = Object.keys(entry.defaults).some(key=>key.startsWith('item'));
+      if (expectsItems && !diagram && !chart && !sceneActions && !Object.keys(bound).length &&
+          !Object.entries(content).some(([field,value])=>field.startsWith('item') && value.trim()) &&
+          !content.caption?.trim() && !payload.captionSegments?.length &&
+          !['network','hierarchy'].includes(purpose)) {
+        warnings.push({id,code:'NEEDS_SHOT_BODY'});
+      }
       if (componentId === 'product' && !bound.visual) warnings.push({id,code:'NEEDS_SCREENSHOT'});
       if (componentId === 'statistic' && !chart) warnings.push({id,code:'NEEDS_OBSERVATIONS'});
       if (['network','hierarchy'].includes(purpose) && !diagram) warnings.push({id,code:'NEEDS_RELATIONSHIPS'});
@@ -777,6 +789,6 @@
     return validate(recipe);
   }
 
-  root.StudioVisualRecipe = { continuityFields,continuityRecords,continuityKey,maxContinuityCharacters,sizes,fullSizes,capability,limits,intents:Object.keys(plans),parse,validate,generate,explain,compile,restoreAudio,wavSamples:bytes=>readWav(bytes).samples,wavPeaks,regenerate,changeComponent,fromProject,brandPalette };
+  root.StudioVisualRecipe = { draftShotTitles,continuityFields,continuityRecords,continuityKey,maxContinuityCharacters,sizes,fullSizes,capability,limits,intents:Object.keys(plans),parse,validate,generate,explain,compile,restoreAudio,wavSamples:bytes=>readWav(bytes).samples,wavPeaks,regenerate,changeComponent,fromProject,brandPalette };
   if (typeof module !== 'undefined') module.exports = root.StudioVisualRecipe;
 })(typeof window === 'undefined' ? globalThis : window);

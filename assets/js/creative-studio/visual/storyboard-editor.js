@@ -1488,7 +1488,12 @@
         this.updateDraftActions();
         this.renderThumbnail(editedIndex);
         this.renderFormatComparison();
-        this.renderPacing();
+        const card = this.grid.children[editedIndex];
+        const shot = recipe.shots[editedIndex];
+        const summary = card?.querySelector('[data-content-warning]');
+        if (summary) summary.textContent = this.warningText(warnings.filter(warning=>warning.id===shot.id),shot.transitionOut.type);
+        this.updateContentStatus(warnings);
+        this.renderPacing(warnings);
       }
     }
 
@@ -1505,7 +1510,7 @@
     }
 
     addShot() {
-      const title = this.t('New shot','Nueva toma','Ny scene');
+      const title = api.draftShotTitles[this.language];
       const shot = {
         id:'shot-'+crypto.randomUUID().replaceAll('-','').slice(0,31),
         purpose:'introduction',componentId:'hero',
@@ -1969,14 +1974,13 @@
         this.storyboardLook.value = this.recipe.styleId;
       }
       this.renderFormatComparison();
-      this.renderPacing();
+      const warnings = checkedWarnings ?? (this.recipe ? api.compile(this.recipe,this.resources()).warnings : []);
+      this.renderPacing(warnings);
       this.status.textContent = '';
       this.applyButton.disabled = !this.recipe || Boolean(this.busy);
       this.undoButton.disabled = !this.previous || this.app.project !== this.applied;
       if (!this.recipe) return;
-      const warnings = checkedWarnings ?? api.compile(this.recipe,this.resources()).warnings;
-      this.status.textContent = `${this.recipe.shots.length} · ${(this.recipe.durationFrames/30).toFixed(2)} s · ${this.recipe.aspect}` +
-        (warnings.length ? ' · ' + this.t('Assets or observations required','Faltan recursos o datos','Der mangler medier eller data') : '');
+      this.updateContentStatus(warnings);
       this.recipe.shots.forEach((shot,index) => {
         const card = this.card(shot,index,warnings.filter(warning=>warning.id===shot.id));
         this.grid.append(card);
@@ -1990,6 +1994,11 @@
       if (focused) [...this.dialog.querySelectorAll('[data-restore-focus]')].find(
         element=>element.dataset.restoreFocus===focused)?.focus();
     }
+    updateContentStatus(warnings) {
+      this.status.textContent = `${this.recipe.shots.length} · ${(this.recipe.durationFrames/30).toFixed(2)} s · ${this.recipe.aspect}` +
+        (warnings.length ? ' · ' + this.t('Shots need content review','Hay tomas que requieren revisión de contenido','Scener kræver indholdsgennemgang') : '');
+    }
+
     pacingGaps(ranges,from,to,minimum) {
       const gaps = [];
       let cursor = from;
@@ -2003,7 +2012,7 @@
       return gaps;
     }
 
-    renderPacing() {
+    renderPacing(warnings) {
       this.chapters.replaceChildren();
       this.pacing.replaceChildren();
       this.pacing.hidden = true;
@@ -2041,7 +2050,7 @@
         const {styleId,variants,diagram,chart,sceneActions} = shot.payload;
         const visual = JSON.stringify([shot.componentId,visibleCopy,shot.assetRefs,styleId ?? this.recipe.styleId,
           variants?.[this.recipe.aspect],diagram,chart,sceneActions]);
-        const pacingNotes = [];
+        const pacingNotes = this.warningMessages(warnings.filter(warning=>warning.id===shot.id));
         const chapterTitle = chapters.get(shot.id);
         if (chapterTitle) {
           preparedBeat = raisedStakes = false;
@@ -2304,7 +2313,9 @@
       canvas.height = Math.round(288*h/Math.max(w,h));
       canvas.setAttribute('role','img');
       canvas.setAttribute('aria-label',payload.content.title);
-      card.append(heading,canvas,make('p',this.warningText(warnings,shot.transitionOut.type)));
+      const contentWarning = make('p',this.warningText(warnings,shot.transitionOut.type));
+      contentWarning.dataset.contentWarning = '';
+      card.append(heading,canvas,contentWarning);
       const controls = make('div',null,'cs-storyboard-fields');
       const on = (input,key,name,update,rerender = true) => {
         input.dataset.restoreFocus = `${id}-${key}`;
@@ -2623,13 +2634,23 @@
       return card;
     }
     warningText(warnings,transition) {
-      if (!warnings.length) return (transition==='cut'?this.t('Cut','Corte','Klip'):this.t('Fade','Fundido','Overtoning'));
-      return warnings.map(({code})=>({
-        NEEDS_ASSET:this.t('Provide a local image with rights recorded.','Añade una imagen local con derechos registrados.','Tilføj et lokalt billede med registrerede rettigheder.'),
+      const messages = this.warningMessages(warnings);
+      return messages.length ? messages.join(' ') :
+        (transition==='cut'?this.t('Cut','Corte','Klip'):this.t('Fade','Fundido','Overtoning'));
+    }
+
+    warningMessages(warnings) {
+      const codes = [...new Set(warnings.map(({code})=>code))];
+      return codes.map(code=>({
+        NEEDS_SHOT_TITLE:this.t('Replace the temporary shot title.','Sustituye el título provisional de la toma.','Erstat den midlertidige scenetitel.'),
+        NEEDS_SHOT_BODY:this.t('Add content to this shot, such as entries, a caption or media.',
+          'Añade contenido a la toma, como entradas, un subtítulo o un archivo multimedia.',
+          'Tilføj indhold til scenen, f.eks. punkter, undertekst eller medier.'),
+        NEEDS_ASSET:this.t('Provide local media with rights recorded.','Añade un archivo multimedia local con derechos registrados.','Tilføj lokale medier med registrerede rettigheder.'),
         NEEDS_SCREENSHOT:this.t('Select a product screenshot.','Selecciona una captura del producto.','Vælg et skærmbillede af produktet.'),
         NEEDS_OBSERVATIONS:this.t('Supply two lines like Label: 12, or add chart data in recipe JSON.','Escribe dos líneas como Etiqueta: 12 o añade datos al JSON.','Skriv to linjer som Etiket: 12, eller tilføj diagramdata i JSON.'),
         NEEDS_RELATIONSHIPS:this.t('Supply relationships as A -> B in the brief.','Indica las relaciones como A -> B en el encargo.','Angiv forbindelser som A -> B i oplægget.')
-      }[code])).join(' ');
+      }[code])).filter(Boolean);
     }
     async apply() {
       if (this.busy || this.app.exportInProgress || this.app.renderAdapter.isRendering) return;

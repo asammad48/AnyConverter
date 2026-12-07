@@ -327,3 +327,21 @@ test('multiple character records preserve legacy shots and reject duplicate norm
     assert.throws(()=>api.validate(value),error=>error.code==='INVALID_CHARACTER_CONTINUITY');
   }
 });
+
+test('content review flags a temporary title and empty structured shot without blocking compilation',()=>{
+  const value = recipe();
+  const shot = value.shots[0];
+  const empty = {
+    ...shot,
+    purpose:'demonstration',
+    componentId:'feature',
+    payload:{content:{title:'Nueva toma',caption:'',item0:'',item1:''}},
+    assetRefs:{}
+  };
+  value.shots[0] = empty;
+  assert.deepEqual(api.compile(value).warnings.filter(item=>item.id===shot.id).map(item=>item.code),
+    ['NEEDS_SHOT_TITLE','NEEDS_SHOT_BODY']);
+  empty.payload.content.title = 'Review the finished fixture';
+  empty.payload.content.item0 = 'Check the clamp';
+  assert.deepEqual(api.compile(value).warnings.filter(item=>item.id===shot.id),[]);
+});
