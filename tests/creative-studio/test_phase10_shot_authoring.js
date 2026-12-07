@@ -174,7 +174,8 @@ async function testFullResolutionExports(browser, page, dialog) {
   await dialog.getByLabel('Storyboard format').selectOption('9:16');
   const transfer = dialog.locator('details').filter({has:page.getByText('VisualRecipe JSON',{exact:true})});
   if (await transfer.getAttribute('open')===null) await transfer.locator('summary').click();
-  await save(page,transfer.getByRole('button',{name:'Download Blender shot plan',exact:true}),'full-9x16.blender-shot-plan.json');
+  await transfer.getByRole('button',{name:'Review Blender shot plan',exact:true}).click();
+  await save(page,transfer.getByRole('button',{name:'Approve and download Blender shot plan',exact:true}),'full-9x16.blender-shot-plan.json');
   const plan = JSON.parse(await fs.readFile(path.join(output,'full-9x16.blender-shot-plan.json'),'utf8'));
   assert.deepEqual([plan.width,plan.height,plan.durationFrames],[1080,1920,900]);
   await dialog.getByRole('button',{name:'Close',exact:true}).click();

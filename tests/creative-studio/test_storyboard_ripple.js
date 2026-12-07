@@ -181,6 +181,23 @@ async function run() {
     await transfer.click();
     const json = dialog.getByRole('textbox',{name:'Recipe JSON',exact:true});
     const draft = async () => JSON.parse(await json.inputValue());
+    const review = buttons('Review Blender shot plan');
+    const approval = buttons('Approve and download Blender shot plan');
+    await review.click();
+    const reviewPanel = dialog.getByRole('group',{name:'Blender shot plan',exact:true});
+    assert.match(await reviewPanel.innerText(),/Before the cue/);
+    assert.match(await reviewPanel.innerText(),/After the cut/);
+    assert.match(await reviewPanel.innerText(),/Listen for the next cue/);
+    await dialog.getByRole('combobox',{name:'Blender camera movement',exact:true}).selectOption('push');
+    await approval.waitFor({state:'hidden'});
+    await review.click();
+    const [planFile] = await Promise.all([page.waitForEvent('download'),approval.click()]);
+    const planPath = path.join(output,'approved.blender-shot-plan.json');
+    await planFile.saveAs(planPath);
+    const plan = JSON.parse(await fs.readFile(planPath,'utf8'));
+    assert.equal(plan.durationFrames,600);
+    assert.deepEqual(plan.shots.map(shot=>[shot.startFrame,shot.durationFrames,shot.cameraMove]),
+      [[0,300,'push'],[300,300,'push']]);
     await dialog.getByRole('checkbox',{name:'I own the rights to the selected audio'}).check();
     await dialog.getByLabel('Local 48 kHz PCM WAV').setInputFiles(ownedTone());
     await dialog.getByRole('combobox',{name:'Audio file',exact:true}).selectOption({label:'original-test-cue.wav'});

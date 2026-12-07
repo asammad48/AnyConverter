@@ -231,9 +231,7 @@
           () => this.perform(() => this.stage(api.fromProject(this.app.project)))),
         this.button(this.t('Download recipe','Descargar receta','Download opskrift'),() => this.perform(() => this.download())),
         this.button(this.t('Download captions (.vtt)','Descargar subtítulos (.vtt)','Download undertekster (.vtt)'),
-          ()=>this.perform(()=>this.downloadCaptions())),
-        this.button(this.t('Download Blender shot plan','Descargar plan para Blender','Download sceneplan til Blender'),
-          () => this.perform(() => this.downloadBlenderPlan()))
+          ()=>this.perform(()=>this.downloadCaptions()))
       );
       const rights = make('input');
       rights.type = 'checkbox';
@@ -284,6 +282,21 @@
           'Justering af rekvishældning (grader)'),this.blenderPropPitch),
         this.button(this.t('Download verified GLB prop','Descargar accesorio GLB verificado','Download verificeret GLB-rekvisit'),
           ()=>this.perform(()=>this.downloadBlenderModel())));
+      this.blenderReview = make('fieldset');
+      this.blenderReview.hidden = true;
+      const reviewTitle = make('legend',this.t('Blender shot plan','Plan de tomas para Blender','Sceneplan til Blender'));
+      this.blenderReviewSummary = make('p');
+      this.blenderReviewShots = make('ol');
+      this.blenderApproval = this.button(this.t('Approve and download Blender shot plan','Aprobar y descargar el plan para Blender',
+        'Godkend og download sceneplan til Blender'),()=>this.perform(()=>this.downloadBlenderPlan()));
+      this.blenderReview.append(reviewTitle,this.blenderReviewSummary,this.blenderReviewShots,this.blenderApproval);
+      const review = this.button(this.t('Review Blender shot plan','Revisar plan de tomas para Blender',
+        'Gennemgå sceneplan til Blender'),()=>this.perform(()=>this.reviewBlenderPlan()));
+      for (const control of [this.blenderCamera,this.blenderModel,this.blenderPropPitch]) {
+        control.addEventListener('input',()=>this.clearBlenderReview());
+        control.addEventListener('change',()=>this.clearBlenderReview());
+      }
+      transfer.append(review,this.blenderReview);
 
       const footer = make('div',null,'cs-storyboard-actions');
       this.applyButton = this.button(this.t('Replace timeline with storyboard','Sustituir línea de tiempo','Erstat tidslinje med storyboard'),
@@ -1095,6 +1108,7 @@
 
     showDraft(recipe,editedIndex,warnings) {
       this.stopAudioPreview();
+      this.clearBlenderReview();
       this.recipe = recipe;
       this.json.value = recipe ? JSON.stringify(recipe,null,2) : '';
       if (editedIndex === undefined) {
@@ -1833,6 +1847,7 @@
     }
 
     refreshBlenderModels() {
+      this.clearBlenderReview();
       const selected = this.blenderModel.value;
       const active = [['',this.t('No prop','Sin accesorio','Ingen rekvisit')]];
       for (const [id,asset] of this.resources()) {
@@ -1858,7 +1873,7 @@
       setTimeout(()=>URL.revokeObjectURL(url),1000);
     }
 
-    downloadBlenderPlan() {
+    buildBlenderPlan() {
       const recipe = api.validate(this.recipe);
       if (recipe.durationFrames > 1800) {
         throw new Error(this.t('Use a storyboard of 60 seconds or less for the Blender shot plan.',
@@ -1889,11 +1904,53 @@
       const propAssetId = this.blenderModel.value;
       if (propAssetId && !this.blenderPropPitch.reportValidity()) return;
       const propPitch = propAssetId ? this.blenderPropPitch.valueAsNumber : 0;
-      const plan = {
+      return {
         version:propPitch ? 4 : propAssetId ? 3 : 2,template:propAssetId ? 'prop-stage' : 'typography-stage',fps:30,width,height,
         durationFrames:recipe.durationFrames,shots,
         ...(propAssetId ? {propAssetId} : {}),...(propPitch ? {propPitch} : {})
       };
+    }
+
+    clearBlenderReview() {
+      this.reviewedBlenderPlan = null;
+      this.blenderReview.hidden = true;
+    }
+
+    reviewBlenderPlan() {
+      this.clearBlenderReview();
+      const plan = this.buildBlenderPlan();
+      if (!plan) return;
+      this.reviewedBlenderPlan = JSON.stringify(plan);
+      const number = new Intl.NumberFormat(this.locale,{maximumFractionDigits:2});
+      const movement = this.blenderCamera.selectedOptions[0].textContent;
+      const prop = this.blenderModel.selectedOptions[0].textContent;
+      this.blenderReviewSummary.textContent =
+        `${plan.width} × ${plan.height} · ${number.format(plan.durationFrames/plan.fps)} s · ${movement} · ${prop}` +
+        (plan.propAssetId ? ` · ${number.format(plan.propPitch ?? 0)}°` : '');
+      this.blenderReviewShots.replaceChildren(...plan.shots.map(shot=>{
+        const time = frame=>number.format(frame/plan.fps)+' s';
+        const framing = shot.framing==='wide' ? this.t('Wide','Plano general','Totalbillede') :
+          this.t('Medium','Plano medio','Halvnær');
+        const item = make('li',`${time(shot.startFrame)}–${time(shot.startFrame+shot.durationFrames)} · ${framing} · ${shot.title}`);
+        if (shot.caption) {
+          const {startFrame,endFrame} = shot.captionWindow;
+          item.append(make('p',`${time(shot.startFrame+startFrame)}–${time(shot.startFrame+endFrame)} · ${shot.caption}`));
+        }
+        return item;
+      }));
+      this.blenderReview.hidden = false;
+      this.blenderReviewSummary.tabIndex = -1;
+      this.blenderReviewSummary.focus();
+    }
+
+    downloadBlenderPlan() {
+      const plan = this.buildBlenderPlan();
+      if (!plan || this.reviewedBlenderPlan!==JSON.stringify(plan)) {
+        this.clearBlenderReview();
+        throw new Error(this.t('Review the current Blender shot plan before approving the download.',
+          'Revisa el plan de tomas actual antes de aprobar la descarga.',
+          'Gennemgå den aktuelle sceneplan til Blender, før du godkender download.'));
+      }
       const url = URL.createObjectURL(new Blob([JSON.stringify(plan,null,2)+'\n'],{type:'application/json'}));
       this.app.downloadFile(url,'storyboard.blender-shot-plan.json');
       setTimeout(()=>URL.revokeObjectURL(url),1000);
