@@ -220,3 +220,14 @@ Chromium staged an original moving-subject clip and a textureless control. Start
 The 32 recipe checks and all 304 Phase 09 checksums passed. Both freezes are intact and the four known regressions and 15 inherited obligations remain visible. Fixtures, scripts, generated points, editable archives, decoded measurements and media are in `/workspace/studio-subject-focus-proof`.
 
 Tracking uses local visual matching on one video and needs an initial focus on a textured region. Occlusions, rapid movement, ambiguous textures, complex production footage and independent device acceptance require further testing.
+
+
+## Character continuity
+
+Tested source `1590223c52c6dc297a51fd0f4313dbde0a913a3b`. Changed paths are the Studio storyboard editor, VisualRecipe compiler and schema, the three localized entry pages and the recipe regression suite.
+
+Chromium used a two-shot local-footage archive to record the same character across shots, flag changes in role, pose, voice, costume, props, gaze, linked footage and backward story time, and verify the chapter-local reversal advisory. Explicitly marking the changes intentional cleared the character warning. In a fresh offline session at 390 px, editing the prop in the second shot cleared that field from the warning and left the first shot and chapter record equal to the recovered originals. The updated archive saved and FFmpeg independently decoded its re-export to 600 VP8 frames at 720 × 1280 and 30 fps.
+
+All 33 recipe checks and 304 Phase 09 checksums passed. Both freezes are unchanged and the four known regressions and 15 inherited obligations remain visible. The exact changed paths, browser script, warnings, archives and decode results are in `/workspace/studio-continuity-proof`.
+
+The current editor records one character per shot. It compares authored state and linked asset IDs, so it can flag a recorded pose change or source replacement. It does not infer identity or pose from pixels. Multi-character scenes, a full five-minute editorial review and separate device, independent and owner acceptance remain open.

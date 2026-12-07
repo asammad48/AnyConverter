@@ -2339,3 +2339,5 @@ Gemini drafts only the four existing brief fields after a user sends a single re
 Storyboard guide review uses the current CSS overlay bounds and sampled renderer text metrics. The sample set includes caption and emphasis windows. Review results are editor-session feedback.
 
 Video focus suggestions use a local match to the user-selected initial area. Studio writes nothing to the draft until the points are applied, then persists them through the existing format-specific focal track.
+
+Character continuity compares manually recorded fields and selected shot media to the last recorded value for the same name. An intentional change advances the record without a conflict warning. Reversal and payoff warnings are chapter-local and advisory.

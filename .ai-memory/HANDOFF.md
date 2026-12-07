@@ -193,3 +193,5 @@ Studio now offers optional Gemini brief drafting. See [Gemini brief verification
 Format Comparison now checks every shot in all three formats. See [Storyboard guide review](../create_studio/VERIFICATION.md#storyboard-guide-review) for sampled warning times and offline export verification.
 
 Local video tracking proposes editable format-specific focus paths. See [Video subject tracking](../create_studio/VERIFICATION.md#video-subject-tracking) for the fixture, proof and remaining acceptance.
+
+Storyboard shots can record recurring character state and intentional changes. See [Character continuity](../create_studio/VERIFICATION.md#character-continuity) for the editable archive proof.
