@@ -266,11 +266,12 @@
         }
         let previousEnd = 0;
         for (const item of emphasis) {
-          shape(item,['startFrame','endFrame','text'],['startFrame','endFrame','text'],emphasisPath,id);
+          shape(item,['startFrame','endFrame','text','style'],['startFrame','endFrame','text'],emphasisPath,id);
           const caption = segments.find(segment=>segment.startFrame<=item.startFrame && segment.endFrame>=item.endFrame);
           if (!integer(item.startFrame,previousEnd,shot.durationFrames-1) ||
               !integer(item.endFrame,item.startFrame+1,shot.durationFrames) || !text(item.text,48) ||
-              caption?.text?.split(item.text).length!==2) {
+              caption?.text?.split(item.text).length!==2 ||
+              (item.style!==undefined && !['underline','bold','highlight'].includes(item.style))) {
             fail('INVALID_CAPTION_EMPHASIS',emphasisPath,'ordered highlight ranges and a phrase occurring once in the active caption',id);
           }
           previousEnd = item.endFrame;

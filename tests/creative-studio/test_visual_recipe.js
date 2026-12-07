@@ -345,3 +345,16 @@ test('content review flags a temporary title and empty structured shot without b
   empty.payload.content.item0 = 'Check the clamp';
   assert.deepEqual(api.compile(value).warnings.filter(item=>item.id===shot.id),[]);
 });
+
+test('per-phrase caption styling survives the native round trip and rejects unknown styles',()=>{
+  const value = recipe();
+  const {payload} = value.shots[0];
+  payload.content.caption = 'Follow the marker carefully.';
+  payload.captionEmphasis = [
+    {startFrame:0,endFrame:30,text:'marker',style:'highlight'},
+    {startFrame:30,endFrame:60,text:'carefully',style:'bold'}
+  ];
+  assert.deepEqual(api.fromProject(api.compile(api.parse(JSON.stringify(value))).project),value);
+  payload.captionEmphasis[1].style = 'unknown';
+  assert.throws(()=>api.validate(value),error=>error.code==='INVALID_CAPTION_EMPHASIS');
+});

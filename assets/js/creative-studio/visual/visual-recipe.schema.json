@@ -2958,7 +2958,8 @@
             "properties": {
               "startFrame": {"type": "integer", "minimum": 0},
               "endFrame": {"type": "integer", "minimum": 1},
-              "text": {"type": "string", "minLength": 1, "maxLength": 48}
+              "text": {"type": "string", "minLength": 1, "maxLength": 48},
+              "style": {"enum": ["underline", "bold", "highlight"]}
             }
           }
         },

@@ -1774,6 +1774,39 @@
       });
     }
 
+    formatCaptionEmphasis(items) {
+      return items.map(item=>`${item.startFrame}–${item.endFrame}${item.style ? ` [${item.style}]` : ''} | ${item.text}`).join('\n');
+    }
+
+    readCaptionEmphasis(value) {
+      return value.split(/\r?\n/).filter(line=>line.trim()).map(line=>{
+        const match = /^(\s*\d{1,5}\s*[-–]\s*\d{1,5})\s*(?:\[(underline|bold|highlight)\])?\s*(\|.*)$/.exec(line);
+        if (!match) throw new Error(this.t('Enter a frame range, optional style and exact caption text.',
+          'Introduce un intervalo de fotogramas, un estilo opcional y el texto exacto.',
+          'Indtast et billedinterval, en valgfri stil og den nøjagtige undertekst.'));
+        const [,range,style,copy] = match;
+        const [item] = this.readTimedCaptionLines(range+copy,48,true);
+        return style ? {...item,style} : item;
+      });
+    }
+
+    estimateCaptionEmphasis(shot,style) {
+      const result = [];
+      for (const cue of this.captionSegments(shot)) {
+        const tokens = cue.text.match(/[\p{Letter}\p{Number}][\p{Letter}\p{Number}\p{Mark}'’]*/gu) ?? [];
+        const duration = cue.endFrame-cue.startFrame;
+        for (const [index,text] of tokens.entries()) {
+          const startFrame = cue.startFrame+Math.floor(index*duration/tokens.length);
+          const endFrame = cue.startFrame+Math.floor((index+1)*duration/tokens.length);
+          if (endFrame>startFrame && [...text].length<=48 && cue.text.split(text).length===2) {
+            result.push({startFrame,endFrame,text,style});
+          }
+          if (result.length===48) return result;
+        }
+      }
+      return result;
+    }
+
     captionSegments(shot) {
       const {content,captionWindow,captionSegments} = shot.payload;
       return captionSegments ?? (content.caption ? [{
@@ -2591,21 +2624,46 @@
           })));
         const emphasis = make('textarea',null,'cs-input');
         emphasis.rows = 2;
-        emphasis.maxLength = 3000;
-        emphasis.value = (payload.captionEmphasis ?? []).map(item=>
-          `${item.startFrame}–${item.endFrame} | ${item.text}`).join('\n');
+        emphasis.maxLength = 6144;
+        emphasis.value = this.formatCaptionEmphasis(payload.captionEmphasis ?? []);
+        const emphasisStyle = this.options([
+          ['underline',this.t('Underline','Subrayado','Understregning')],
+          ['bold',this.t('Bold','Negrita','Fed')],
+          ['highlight',this.t('Highlight','Resaltado','Fremhævning')]
+        ]);
+        const estimateStatus = make('p',null,'cs-gallery-status');
+        estimateStatus.setAttribute('role','status');
         timed.append(this.label(this.t('Timed caption emphasis','Énfasis de subtítulos con tiempo','Tidsinddelt fremhævning'),emphasis),
-          make('p',this.t('Use the same frame format for an exact word or phrase in the active caption. Studio underlines it during that range.',
-            'Usa el mismo formato de fotogramas para una palabra o frase exacta del subtítulo activo. Studio la subraya en ese intervalo.',
-            'Brug samme billedformat for et præcist ord eller udtryk i den aktive undertekst. Studio understreger det i intervallet.')),
+          make('p',this.t('Enter a frame range and exact caption text, for example “0–15 [highlight] | First”. Styles are underline, bold and highlight. Leave off the style for underline.',
+            'Introduce un intervalo y el texto exacto, por ejemplo «0–15 [highlight] | Primero». Los estilos son underline, bold y highlight. Omite el estilo para subrayar.',
+            'Indtast et interval og den nøjagtige tekst, f.eks. “0–15 [highlight] | Først”. Stilarterne er underline, bold og highlight. Udelad stilen for understregning.')),
+          this.label(this.t('Style for suggested words','Estilo para las palabras sugeridas','Stil til foreslåede ord'),emphasisStyle),
+          this.button(this.t('Estimate word timings','Estimar tiempos de palabras','Anslå ordtiming'),()=>{
+            const current = this.recipe.shots.find(shot=>shot.id===id);
+            const points = this.estimateCaptionEmphasis(current,emphasisStyle.value);
+            if (points.length) {
+              emphasis.value = this.formatCaptionEmphasis(points);
+              estimateStatus.textContent = this.t(
+                'Estimated from the caption duration. Check the words against the audio before applying. The estimate skips repeated or ambiguous words.',
+                'La estimación usa la duración del subtítulo. Comprueba las palabras con el audio antes de aplicar. La estimación omite palabras repetidas o ambiguas.',
+                'Anslået ud fra undertekstens varighed. Kontrollér ordene mod lyden før anvendelse. Estimatet springer gentagne eller tvetydige ord over.');
+            } else {
+              estimateStatus.textContent = this.t('No unique caption words could be timed.',
+                'No se pudieron calcular tiempos para palabras únicas.','Der kunne ikke anslås tider for entydige undertekstord.');
+            }
+          }),estimateStatus,
           this.button(this.t('Apply timed emphasis','Aplicar énfasis con tiempo','Anvend tidsinddelt fremhævning'),
           ()=>this.perform(()=>{
-            const values = this.readTimedCaptionLines(emphasis.value,48);
+            const values = this.readCaptionEmphasis(emphasis.value);
             this.edit(id,next=>{
               if (values.length) next.payload.captionEmphasis = values;
               else delete next.payload.captionEmphasis;
             });
-            this.grid.querySelector(`[data-shot="${id}"] [data-caption-segments] summary`)?.focus();
+            const panel = this.grid.querySelector(`[data-shot="${id}"] [data-caption-segments]`);
+            if (panel) {
+              panel.open = true;
+              panel.querySelector('summary').focus();
+            }
           })));
         timed.dataset.captionSegments = '';
         controls.append(timed);

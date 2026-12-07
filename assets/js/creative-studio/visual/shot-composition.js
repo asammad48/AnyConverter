@@ -193,7 +193,7 @@
             localFrame>=item.startFrame && localFrame<item.endFrame);
           if (emphasis) {
             cue.phrase = emphasis.text;
-            cue.spanStyle = 'underline';
+            cue.spanStyle = emphasis.style ?? 'underline';
           }
           if (captionLocal && shot.customData.captionStyle === 'outline') cue.contrast = 'outline';
           if (captionLocal && shot.customData.captionStyle === 'pattern') cue.backdrop = 'pattern';
