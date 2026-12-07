@@ -1749,7 +1749,7 @@
         }
         if (payload.captionEmphasis) {
           const retained = payload.captionEmphasis.filter(item=>segments.some(segment=>segment.startFrame<=item.startFrame &&
-            segment.endFrame>=item.endFrame && segment.text.split(item.text).length===2));
+            segment.endFrame>=item.endFrame && api.captionEmphasisMatches(item,segment)));
           if (retained.length) payload.captionEmphasis = retained;
           else delete payload.captionEmphasis;
         }
@@ -1775,31 +1775,34 @@
     }
 
     formatCaptionEmphasis(items) {
-      return items.map(item=>`${item.startFrame}–${item.endFrame}${item.style ? ` [${item.style}]` : ''} | ${item.text}`).join('\n');
+      return items.map(item=>`${item.startFrame}–${item.endFrame}${item.style || item.occurrence ? ` [${item.style ?? ''}${item.occurrence ? `#${item.occurrence}` : ''}]` : ''} | ${item.text}`).join('\n');
     }
 
     readCaptionEmphasis(value) {
       return value.split(/\r?\n/).filter(line=>line.trim()).map(line=>{
-        const match = /^(\s*\d{1,5}\s*[-–]\s*\d{1,5})\s*(?:\[(underline|bold|highlight)\])?\s*(\|.*)$/.exec(line);
+        const match = /^(\s*\d{1,5}\s*[-–]\s*\d{1,5})\s*(?:\[(underline|bold|highlight)?(?:#(\d{1,3}))?\])?\s*(\|.*)$/.exec(line);
         if (!match) throw new Error(this.t('Enter a frame range, optional style and exact caption text.',
           'Introduce un intervalo de fotogramas, un estilo opcional y el texto exacto.',
           'Indtast et billedinterval, en valgfri stil og den nøjagtige undertekst.'));
-        const [,range,style,copy] = match;
+        const [,range,style,occurrence,copy] = match;
         const [item] = this.readTimedCaptionLines(range+copy,48,true);
-        return style ? {...item,style} : item;
+        return {...item,...(style ? {style} : {}),...(occurrence ? {occurrence:Number(occurrence)} : {})};
       });
     }
 
     estimateCaptionEmphasis(shot,style) {
       const result = [];
       for (const cue of this.captionSegments(shot)) {
-        const tokens = cue.text.match(/[\p{Letter}\p{Number}][\p{Letter}\p{Number}\p{Mark}'’]*/gu) ?? [];
+        const tokens = [...cue.text.matchAll(/[\p{Letter}\p{Number}][\p{Letter}\p{Number}\p{Mark}'’]*/gu)];
         const duration = cue.endFrame-cue.startFrame;
-        for (const [index,text] of tokens.entries()) {
+        for (const [index,token] of tokens.entries()) {
+          const [text] = token;
           const startFrame = cue.startFrame+Math.floor(index*duration/tokens.length);
           const endFrame = cue.startFrame+Math.floor((index+1)*duration/tokens.length);
-          if (endFrame>startFrame && [...text].length<=48 && cue.text.split(text).length===2) {
-            result.push({startFrame,endFrame,text,style});
+          const offsets = api.captionPhraseOffsets(cue.text,text);
+          const occurrence = offsets.indexOf(token.index)+1;
+          if (endFrame>startFrame && [...text].length<=48 && occurrence) {
+            result.push({startFrame,endFrame,text,style,...(offsets.length>1 ? {occurrence} : {})});
           }
           if (result.length===48) return result;
         }
@@ -2634,9 +2637,9 @@
         const estimateStatus = make('p',null,'cs-gallery-status');
         estimateStatus.setAttribute('role','status');
         timed.append(this.label(this.t('Timed caption emphasis','Énfasis de subtítulos con tiempo','Tidsinddelt fremhævning'),emphasis),
-          make('p',this.t('Enter a frame range and exact caption text, for example “0–15 [highlight] | First”. Styles are underline, bold and highlight. Leave off the style for underline.',
-            'Introduce un intervalo y el texto exacto, por ejemplo «0–15 [highlight] | Primero». Los estilos son underline, bold y highlight. Omite el estilo para subrayar.',
-            'Indtast et interval og den nøjagtige tekst, f.eks. “0–15 [highlight] | Først”. Stilarterne er underline, bold og highlight. Udelad stilen for understregning.')),
+          make('p',this.t('Enter a frame range and exact caption text, for example “0–15 [highlight] | First”. Use [highlight#2] for the second occurrence. Leave off the style for underline.',
+            'Introduce un intervalo y el texto exacto, por ejemplo «0–15 [highlight] | Primero». Usa [highlight#2] para la segunda aparición. Omite el estilo para subrayar.',
+            'Indtast et interval og den nøjagtige tekst, f.eks. “0–15 [highlight] | Først”. Brug [highlight#2] for anden forekomst. Udelad stilen for understregning.')),
           this.label(this.t('Style for suggested words','Estilo para las palabras sugeridas','Stil til foreslåede ord'),emphasisStyle),
           this.button(this.t('Estimate word timings','Estimar tiempos de palabras','Anslå ordtiming'),()=>{
             const current = this.recipe.shots.find(shot=>shot.id===id);
@@ -2644,12 +2647,12 @@
             if (points.length) {
               emphasis.value = this.formatCaptionEmphasis(points);
               estimateStatus.textContent = this.t(
-                'Estimated from the caption duration. Check the words against the audio before applying. The estimate skips repeated or ambiguous words.',
-                'La estimación usa la duración del subtítulo. Comprueba las palabras con el audio antes de aplicar. La estimación omite palabras repetidas o ambiguas.',
-                'Anslået ud fra undertekstens varighed. Kontrollér ordene mod lyden før anvendelse. Estimatet springer gentagne eller tvetydige ord over.');
+                'Estimated from the caption duration. Check the words against the audio before applying.',
+                'La estimación usa la duración del subtítulo. Comprueba las palabras con el audio antes de aplicar.',
+                'Anslået ud fra undertekstens varighed. Kontrollér ordene mod lyden før anvendelse.');
             } else {
-              estimateStatus.textContent = this.t('No unique caption words could be timed.',
-                'No se pudieron calcular tiempos para palabras únicas.','Der kunne ikke anslås tider for entydige undertekstord.');
+              estimateStatus.textContent = this.t('No caption words could be timed.',
+                'No se pudieron calcular tiempos para las palabras.','Der kunne ikke anslås tider for undertekstord.');
             }
           }),estimateStatus,
           this.button(this.t('Apply timed emphasis','Aplicar énfasis con tiempo','Anvend tidsinddelt fremhævning'),

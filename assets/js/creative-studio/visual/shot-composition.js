@@ -194,6 +194,14 @@
           if (emphasis) {
             cue.phrase = emphasis.text;
             cue.spanStyle = emphasis.style ?? 'underline';
+            if (emphasis.occurrence!==undefined) {
+              const offsets = root.StudioVisualRecipe.captionPhraseOffsets(cue.content,cue.phrase);
+              const offset = offsets[emphasis.occurrence-1];
+              if (offset!==undefined) {
+                const normalizedLength = end=>cue.content.slice(0,end).trimStart().replace(/\s+/gu,' ').length;
+                cue.spanRange = [normalizedLength(offset),normalizedLength(offset+cue.phrase.length)];
+              } else cue.phrase = '';
+            }
           }
           if (captionLocal && shot.customData.captionStyle === 'outline') cue.contrast = 'outline';
           if (captionLocal && shot.customData.captionStyle === 'pattern') cue.backdrop = 'pattern';

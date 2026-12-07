@@ -11,19 +11,27 @@
     if ('letterSpacing' in ctx) ctx.letterSpacing = (node.tracking * size / node.size) + 'px';
   }
 
-  function runs(text, node) {
+  function runs(text, node, offset, sourceLength) {
+    if (node.spanRange) {
+      const [first,last] = node.spanRange;
+      if (offset<0 || first>=offset+sourceLength || last<=offset) return [{text}];
+      const from = Math.max(0,first-offset);
+      const to = Math.min(sourceLength,last-offset);
+      return [{text:text.slice(0,from)},{text:text.slice(from,to),styled:true},{text:text.slice(to)}]
+        .filter(part=>part.text);
+    }
     const split = node.phrase && latin.test(text) ? text.split(node.phrase) : [text];
     return split.flatMap((part, index) => index ? [{ text: node.phrase, styled: true }, { text: part }] : [{ text: part }])
       .filter(part => part.text);
   }
 
-  function measure(ctx, node, size, text) {
+  function measure(ctx, node, size, text, offset = -1, sourceLength = text.length) {
     let width = 0;
     let left = 0;
     let right = 0;
     let ascent = 0;
     let descent = 0;
-    const parts = runs(text, node).map(part => {
+    const parts = runs(text, node, offset, sourceLength).map(part => {
       font(ctx, node, size, part.styled && node.spanStyle === 'bold');
       const metrics = ctx.measureText(part.text);
       left = Math.min(left, width - (metrics.actualBoundingBoxLeft || 0));
@@ -37,9 +45,15 @@
     return { text, parts, left, width: Math.max(width, right) - left, ascent, descent };
   }
 
-  function wrap(ctx, node, size, width) {
+  function wrap(ctx, node, size, width, source) {
     const lines = [];
-    const fits = text => measure(ctx, node, size, text).width <= width;
+    let cursor = 0;
+    const fits = text => measure(ctx,node,size,text,source?.indexOf(text,cursor)).width<=width;
+    const append = line=>{
+      lines.push(line);
+      const offset = source?.indexOf(line,cursor);
+      if (offset>=0) cursor = offset+line.length;
+    };
     for (const paragraph of node.content.replace(/\r\n?/g, '\n').split('\n')) {
       const words = paragraph.trim().split(/\s+/u);
       let line = '';
@@ -49,7 +63,7 @@
           line = next;
           continue;
         }
-        if (line) lines.push(line);
+        if (line) append(line);
         line = '';
         const characters = glyphs(word);
         for (let index = 0; index < characters.length; index++) {
@@ -58,13 +72,13 @@
           // punctuation with the following one when splitting an oversized word.
           const attached = /^[\p{Pe}\p{Pf},.!?;:%…]$/u.test(character) || /[\p{Ps}\p{Pi}]$/u.test(line);
           if (line && !attached && !fits(line + character)) {
-            lines.push(line);
+            append(line);
             line = '';
           }
           line += character;
         }
       }
-      lines.push(line);
+      append(line);
     }
     return lines;
   }
@@ -81,29 +95,39 @@
     let count;
     let step;
     let truncated;
+    const source = node.spanRange ? node.content.replace(/\s+/gu,' ').trim() : undefined;
+    const measureLines = rows=>{
+      let cursor = 0;
+      return rows.map(line=>{
+        const sample = source && line.endsWith('…') && source.indexOf(line,cursor)<0 ? line.slice(0,-1) : line;
+        const offset = source?.indexOf(sample,cursor);
+        if (offset>=0) cursor = offset+sample.length;
+        return measure(ctx,node,size,line,offset,sample.length);
+      });
+    };
     do {
       step = size * node.lineHeight;
       count = Math.min(node.maxLines, Math.floor(box.height / step));
-      lines = node.singleLine ? [node.content.replace(/\s+/gu, ' ').trim()] : wrap(ctx, node, size, box.width);
-      truncated = lines.length > count || lines.some(line => measure(ctx, node, size, line).width > box.width);
+      lines = node.singleLine ? [node.content.replace(/\s+/gu, ' ').trim()] : wrap(ctx,node,size,box.width,source);
+      truncated = lines.length > count || measureLines(lines).some(line=>line.width>box.width);
       const splitWord = !node.singleLine && node.preserveWords &&
         node.content.split(/\s+/u).some(word => measure(ctx, node, size, word).width > box.width);
       if ((!truncated && !splitWord) || size <= floor || node.overflow === 'ellipsis') break;
       size = Math.max(floor, size * .92);
     } while (true);
     lines = lines.slice(0, count);
-    const oversize = lines.findIndex(line => measure(ctx, node, size, line).width > box.width);
+    const oversize = measureLines(lines).findIndex(line=>line.width>box.width);
     if (oversize >= 0) lines.length = oversize + 1;
     if (truncated && lines.length) {
       const last = glyphs(lines.pop());
-      while (last.length && measure(ctx, node, size, last.join('').trimEnd() + '…').width > box.width) last.pop();
+      while (last.length && measureLines([...lines,last.join('').trimEnd()+'…']).at(-1).width>box.width) last.pop();
       if (measure(ctx, node, size, '…').width <= box.width) lines.push(last.join('').trimEnd() + '…');
     }
     const spare = box.height - step * lines.length;
     const top = box.y + (node.baseline === 'top' ? 0 : node.baseline === 'bottom' ? spare : spare / 2);
     font(ctx, node, size);
     const reference = ctx.measureText('Åg');
-    const measured = lines.map(line => measure(ctx, node, size, line));
+    const measured = measureLines(lines);
     const ascent = Math.max(reference.actualBoundingBoxAscent || size * .75, ...measured.map(row => row.ascent));
     const descent = Math.max(reference.actualBoundingBoxDescent || size * .2, ...measured.map(row => row.descent));
     const rows = measured.map((row, index) => {

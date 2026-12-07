@@ -2959,7 +2959,8 @@
               "startFrame": {"type": "integer", "minimum": 0},
               "endFrame": {"type": "integer", "minimum": 1},
               "text": {"type": "string", "minLength": 1, "maxLength": 48},
-              "style": {"enum": ["underline", "bold", "highlight"]}
+              "style": {"enum": ["underline", "bold", "highlight"]},
+              "occurrence": {"type": "integer", "minimum": 1, "maximum": 144}
             }
           }
         },

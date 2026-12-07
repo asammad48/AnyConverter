@@ -128,6 +128,18 @@
   const continuityRecords = value => Array.isArray(value) ? value : value ? [value] : [];
   const continuityKey = value => value.trim().normalize('NFC').replace(/\s+/g,' ').toLowerCase();
 
+  function captionPhraseOffsets(text,phrase) {
+    if (!text || !phrase) return [];
+    const offsets = [];
+    for (let index=text.indexOf(phrase);index>=0;index=text.indexOf(phrase,index+phrase.length)) offsets.push(index);
+    return offsets;
+  }
+
+  function captionEmphasisMatches(item,caption) {
+    const matches = captionPhraseOffsets(caption?.text,item.text);
+    return item.occurrence===undefined ? matches.length===1 : integer(item.occurrence,1,matches.length);
+  }
+
   function validateContinuity(value,path,id,slots) {
     shape(value,[...Object.keys(continuityFields),'look','sceneSecond','assetSlot','intentional'],['character'],path,id);
     for (const [field,max] of Object.entries(continuityFields)) {
@@ -266,13 +278,13 @@
         }
         let previousEnd = 0;
         for (const item of emphasis) {
-          shape(item,['startFrame','endFrame','text','style'],['startFrame','endFrame','text'],emphasisPath,id);
+          shape(item,['startFrame','endFrame','text','style','occurrence'],['startFrame','endFrame','text'],emphasisPath,id);
           const caption = segments.find(segment=>segment.startFrame<=item.startFrame && segment.endFrame>=item.endFrame);
           if (!integer(item.startFrame,previousEnd,shot.durationFrames-1) ||
               !integer(item.endFrame,item.startFrame+1,shot.durationFrames) || !text(item.text,48) ||
-              caption?.text?.split(item.text).length!==2 ||
+              !captionEmphasisMatches(item,caption) ||
               (item.style!==undefined && !['underline','bold','highlight'].includes(item.style))) {
-            fail('INVALID_CAPTION_EMPHASIS',emphasisPath,'ordered highlight ranges and a phrase occurring once in the active caption',id);
+            fail('INVALID_CAPTION_EMPHASIS',emphasisPath,'ordered highlight ranges and a valid occurrence in the active caption',id);
           }
           previousEnd = item.endFrame;
         }
@@ -790,6 +802,6 @@
     return validate(recipe);
   }
 
-  root.StudioVisualRecipe = { draftShotTitles,continuityFields,continuityRecords,continuityKey,maxContinuityCharacters,sizes,fullSizes,capability,limits,intents:Object.keys(plans),parse,validate,generate,explain,compile,restoreAudio,wavSamples:bytes=>readWav(bytes).samples,wavPeaks,regenerate,changeComponent,fromProject,brandPalette };
+  root.StudioVisualRecipe = { captionPhraseOffsets,captionEmphasisMatches,draftShotTitles,continuityFields,continuityRecords,continuityKey,maxContinuityCharacters,sizes,fullSizes,capability,limits,intents:Object.keys(plans),parse,validate,generate,explain,compile,restoreAudio,wavSamples:bytes=>readWav(bytes).samples,wavPeaks,regenerate,changeComponent,fromProject,brandPalette };
   if (typeof module !== 'undefined') module.exports = root.StudioVisualRecipe;
 })(typeof window === 'undefined' ? globalThis : window);

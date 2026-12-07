@@ -358,3 +358,16 @@ test('per-phrase caption styling survives the native round trip and rejects unkn
   payload.captionEmphasis[1].style = 'unknown';
   assert.throws(()=>api.validate(value),error=>error.code==='INVALID_CAPTION_EMPHASIS');
 });
+
+test('timed emphasis can select one repeated phrase while legacy cues still require a unique match',()=>{
+  const value = recipe();
+  const {payload} = value.shots[0];
+  payload.content.caption = 'Look left and then look right and look up.';
+  const tick = {startFrame:0,endFrame:30,text:'look',occurrence:2,style:'highlight'};
+  payload.captionEmphasis = [tick];
+  assert.deepEqual(api.fromProject(api.compile(api.parse(JSON.stringify(value))).project),value);
+  payload.captionEmphasis = [{...tick,occurrence:3}];
+  assert.throws(()=>api.validate(value),error=>error.code==='INVALID_CAPTION_EMPHASIS');
+  payload.captionEmphasis = [{startFrame:0,endFrame:30,text:'look'}];
+  assert.throws(()=>api.validate(value),error=>error.code==='INVALID_CAPTION_EMPHASIS');
+});
