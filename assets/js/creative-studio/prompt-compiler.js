@@ -114,33 +114,35 @@ class PromptCompiler {
 
     const locale = ['en', 'es', 'da'].includes(options.locale) ? options.locale : 'en';
     const rawClauses = cleanText
-      .split(/[.!?;,]+|\band\b|\bthen\b/i)
+      .split(/[.!?;]+/)
       .map(s => s.trim())
       .filter(s => s.length >= 6 && s.length <= 140);
 
     const defaultsByLocale = {
       en: {
         audience: 'Online viewers',
-        purpose: 'Deliver a clear visual story built directly from your prompt',
-        fallbacks: ['Introduce the core idea clearly', 'Show the key visual transformation', 'Explain why the outcome matters', 'Finish with a memorable call to action']
+        purpose: 'A clear visual story generated in AnyConverter Studio',
+        fallbacks: ['Introduce the core idea clearly', 'Show the key perspective', 'Highlight everyday meaning', 'Close with a lasting takeaway']
       },
       es: {
         audience: 'Audiencia digital',
-        purpose: 'Contar una historia visual clara directamente desde tu idea',
-        fallbacks: ['Presenta la idea principal con claridad', 'Muestra la transformación visual clave', 'Explica por qué importa el resultado', 'Cierra con una llamada a la acción clara']
+        purpose: 'Una historia visual clara creada en AnyConverter Studio',
+        fallbacks: ['Presenta la idea principal con claridad', 'Muestra la perspectiva clave', 'Destaca el significado cotidiano', 'Cierra con una reflexión final']
       },
       da: {
         audience: 'Online seere',
-        purpose: 'Fortæl en klar visuel historie direkte ud fra din prompt',
-        fallbacks: ['Præsenter hovedideen tydeligt', 'Vis den centrale visuelle forvandling', 'Forklar hvorfor resultatet er vigtigt', 'Afslut med en tydelig opfordring']
+        purpose: 'En klar visuel historie skabt i AnyConverter Studio',
+        fallbacks: ['Præsenter hovedideen tydeligt', 'Vis det vigtigste perspektiv', 'Fremhæv betydningen i hverdagen', 'Afslut med et tydeligt budskab']
       }
     }[locale];
 
     const firstClause = (rawClauses[0] || cleanText).trim();
+    const lastClause = rawClauses.length > 1 ? rawClauses[rawClauses.length - 1].trim() : '';
     const topic = Array.from(firstClause).slice(0, 72).join('').trim() || 'AI Video Story';
-    const purpose = defaultsByLocale.purpose.slice(0, 144);
+    const purpose = Array.from(lastClause || defaultsByLocale.purpose).slice(0, 144).join('').trim();
     const audience = (options.audience || defaultsByLocale.audience).slice(0, 96);
-    const facts = [...rawClauses.slice(0, 5), ...defaultsByLocale.fallbacks]
+    const bodyClauses = rawClauses.length > 1 ? rawClauses.slice(1) : rawClauses;
+    const facts = [...bodyClauses.slice(0, 5), ...defaultsByLocale.fallbacks]
       .filter((item, idx, arr) => arr.indexOf(item) === idx)
       .slice(0, 4)
       .map(line => Array.from(line).slice(0, 140).join('').trim());
