@@ -3,6 +3,9 @@
  * Compiles free-form creative prompts into structured, shot-by-shot production plans with budget bounds.
  */
 
+(function (root) {
+  'use strict';
+
 class PromptCompiler {
   constructor(options = {}) {
     this.maxShotDurationSeconds = options.maxShotDurationSeconds || 5; // Standard 5s clip cap per AI model
@@ -96,8 +99,75 @@ class PromptCompiler {
     ];
     return titles[(sceneIndex - 1) % titles.length];
   }
+
+  /**
+   * Builds a clean VisualRecipe brief & narration lines from a natural-language prompt.
+   */
+  buildBriefFromPrompt(prompt, options = {}) {
+    const cleanText = String(prompt || '')
+      .replace(/<\s*[!/?a-z][^>]*>/gi, ' ')
+      .replace(/(?:https?|file|blob|data|javascript|vbscript):\/\/\S+/gi, '')
+      .replace(/[\u0000-\u001f\u007f]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!cleanText) throw new Error('Prompt must be a non-empty string');
+
+    const locale = ['en', 'es', 'da'].includes(options.locale) ? options.locale : 'en';
+    const rawClauses = cleanText
+      .split(/[.!?;,]+|\band\b|\bthen\b/i)
+      .map(s => s.trim())
+      .filter(s => s.length >= 6 && s.length <= 140);
+
+    const defaultsByLocale = {
+      en: {
+        audience: 'Online viewers',
+        purpose: 'Deliver a clear visual story built directly from your prompt',
+        fallbacks: ['Introduce the core idea clearly', 'Show the key visual transformation', 'Explain why the outcome matters', 'Finish with a memorable call to action']
+      },
+      es: {
+        audience: 'Audiencia digital',
+        purpose: 'Contar una historia visual clara directamente desde tu idea',
+        fallbacks: ['Presenta la idea principal con claridad', 'Muestra la transformación visual clave', 'Explica por qué importa el resultado', 'Cierra con una llamada a la acción clara']
+      },
+      da: {
+        audience: 'Online seere',
+        purpose: 'Fortæl en klar visuel historie direkte ud fra din prompt',
+        fallbacks: ['Præsenter hovedideen tydeligt', 'Vis den centrale visuelle forvandling', 'Forklar hvorfor resultatet er vigtigt', 'Afslut med en tydelig opfordring']
+      }
+    }[locale];
+
+    const firstClause = (rawClauses[0] || cleanText).trim();
+    const topic = Array.from(firstClause).slice(0, 72).join('').trim() || 'AI Video Story';
+    const purpose = defaultsByLocale.purpose.slice(0, 144);
+    const audience = (options.audience || defaultsByLocale.audience).slice(0, 96);
+    const facts = [...rawClauses.slice(0, 5), ...defaultsByLocale.fallbacks]
+      .filter((item, idx, arr) => arr.indexOf(item) === idx)
+      .slice(0, 4)
+      .map(line => Array.from(line).slice(0, 140).join('').trim());
+
+    const intent = /\b(compare|versus|vs\b|difference|better)\b/i.test(cleanText) ? 'launch'
+      : /\b(history|timeline|day \d|year \d|evolv)\b/i.test(cleanText) ? 'history'
+      : /\b(revenue|metric|chart|percent|data|report)\b/i.test(cleanText) ? 'launch'
+      : /\b(how|explain|step|guide|learn|tutorial|why)\b/i.test(cleanText) ? 'education'
+      : 'launch';
+
+    return {
+      topic,
+      purpose,
+      audience,
+      facts: facts.join('\n'),
+      intent,
+      locale,
+      aspect: options.aspect || '9:16',
+      styleId: options.styleId || 'editorial',
+      seconds: Number(options.seconds) || 30
+    };
+  }
 }
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { PromptCompiler };
 }
+root.CreativeStudio = root.CreativeStudio || {};
+root.CreativeStudio.PromptCompiler = PromptCompiler;
+})(typeof globalThis !== 'undefined' ? globalThis : window);

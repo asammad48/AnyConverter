@@ -166,7 +166,7 @@
       }
 
       try {
-        const fetchFn = this.options.fetcher || (typeof globalThis !== 'undefined' ? globalThis.fetch : null);
+        const fetchFn = this.options.fetcher || (typeof globalThis !== 'undefined' && globalThis.fetch ? globalThis.fetch.bind(globalThis) : null);
         if (!fetchFn) {
           return { valid: false, status: 'UNVERIFIED', message: 'No fetcher available' };
         }
@@ -259,7 +259,7 @@
           }
         };
 
-        const fetchFn = this.options.fetcher || globalThis.fetch;
+        const fetchFn = this.options.fetcher || globalThis.fetch.bind(globalThis);
         const res = await fetchFn(url, {
           method: 'POST',
           headers: {
@@ -324,7 +324,9 @@
     constructor(options = {}) {
       super('huggingface-inference', options);
       this.modelId = options.modelId || 'black-forest-labs/FLUX.1-schnell';
-      this.apiEndpoint = options.apiEndpoint || 'https://api-inference.huggingface.co/models';
+      this.textModelId = options.textModelId || 'Qwen/Qwen2.5-7B-Instruct';
+      this.apiEndpoint = options.apiEndpoint || 'https://router.huggingface.co/hf-inference/models';
+      this.chatEndpoint = options.chatEndpoint || 'https://router.huggingface.co/v1/chat/completions';
     }
 
     async capabilities() {
@@ -345,7 +347,7 @@
         return { valid: false, status: 'UNVERIFIED', message: 'Network validation skipped by option' };
       }
       try {
-        const fetchFn = this.options.fetcher || (typeof globalThis !== 'undefined' ? globalThis.fetch : null);
+        const fetchFn = this.options.fetcher || (typeof globalThis !== 'undefined' && globalThis.fetch ? globalThis.fetch.bind(globalThis) : null);
         if (!fetchFn) return { valid: false, status: 'UNVERIFIED', message: 'No fetcher' };
 
         const res = await fetchFn('https://huggingface.co/api/whoami-v2', {
@@ -408,7 +410,7 @@
       try {
         job.status = 'RUNNING';
         const url = `${this.apiEndpoint}/${this.modelId}`;
-        const fetchFn = this.options.fetcher || globalThis.fetch;
+        const fetchFn = this.options.fetcher || globalThis.fetch.bind(globalThis);
         const res = await fetchFn(url, {
           method: 'POST',
           headers: {
@@ -458,6 +460,64 @@
         throw new Error('Job not completed');
       }
       return live.outputBlobs;
+    }
+
+    /**
+     * Drafts a validated 4-field storyboard brief via Hugging Face Router chat completions.
+     */
+    async draftBrief(prompt, options = {}, signal) {
+      if (!this.apiKey) {
+        const err = new Error('No Hugging Face token configured.');
+        err.code = 'NO_KEY';
+        throw err;
+      }
+      const approval = options.approval;
+      this._assertExplicitApproval({ prompt }, approval);
+      const locale = options.locale || 'en';
+      const fetchFn = this.options.fetcher || globalThis.fetch;
+      const ctrl = new AbortController();
+      if (signal) signal.addEventListener('abort', () => ctrl.abort(), { once: true });
+      const res = await fetchFn(this.chatEndpoint, {
+        method: 'POST',
+        credentials: 'omit',
+        cache: 'no-store',
+        referrerPolicy: 'no-referrer',
+        signal: ctrl.signal,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${this.apiKey}`
+        },
+        body: JSON.stringify({
+          model: options.textModelId || this.textModelId,
+          max_tokens: 900,
+          temperature: 0.4,
+          messages: [
+            {
+              role: 'system',
+              content: 'Draft an editable storyboard brief JSON with exactly four string fields: topic (<=120 chars), purpose (<=144 chars), audience (<=96 chars), and facts (3-6 plain text lines separated by newline, each <=144 chars, no URLs/HTML). Respond only with JSON in language: ' + locale
+            },
+            { role: 'user', content: String(prompt || '').slice(0, 1800) }
+          ]
+        })
+      });
+      if (!res.ok) {
+        throw new Error(redactSecrets(`Hugging Face chat returned HTTP ${res.status}`, this.apiKey));
+      }
+      const data = await res.json();
+      const rawText = String(data?.choices?.[0]?.message?.content || '').trim();
+      const cleaned = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+      const parsed = JSON.parse(cleaned);
+      if (!parsed || typeof parsed.topic !== 'string' || typeof parsed.purpose !== 'string' ||
+          typeof parsed.audience !== 'string' || typeof parsed.facts !== 'string' ||
+          redactSecrets(cleaned, this.apiKey) !== cleaned) {
+        throw new Error('Invalid Hugging Face brief structure.');
+      }
+      return {
+        topic: parsed.topic.slice(0, 120).trim(),
+        purpose: parsed.purpose.slice(0, 144).trim(),
+        audience: parsed.audience.slice(0, 96).trim(),
+        facts: parsed.facts.slice(0, 1800).trim()
+      };
     }
   }
 

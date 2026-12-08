@@ -417,6 +417,68 @@ class AcStudioArchive {
     return entries;
   }
 
+  /**
+   * Async ZIP reader supporting Stored (0) and Deflated (8) entries in both Browser (DecompressionStream) and Node.
+   */
+  async readZipEntriesAsync(buffer) {
+    const u8 = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
+    const view = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    const decoder = new TextDecoder('utf-8');
+    const entries = [];
+    let pos = 0;
+    let decodedBytes = 0;
+
+    while (pos < u8.length - 30) {
+      const sig = view.getUint32(pos, true);
+      if (sig === 0x02014b50 || sig === 0x06054b50) break;
+      if (sig !== 0x04034b50) {
+        pos++;
+        continue;
+      }
+      const flags = view.getUint16(pos + 6, true);
+      if (flags & 9) throw new Error('Encrypted or streaming ZIP descriptors are unsupported');
+      const method = view.getUint16(pos + 8, true);
+      const expectedCrc = view.getUint32(pos + 14, true);
+      const compressedSize = view.getUint32(pos + 18, true);
+      const uncompressedSize = view.getUint32(pos + 22, true);
+      const nameLen = view.getUint16(pos + 26, true);
+      const extraLen = view.getUint16(pos + 28, true);
+      const name = decoder.decode(u8.subarray(pos + 30, pos + 30 + nameLen));
+      const dataStart = pos + 30 + nameLen + extraLen;
+      const dataEnd = dataStart + compressedSize;
+      if (dataEnd > u8.length || !nameLen) throw new Error('Truncated ZIP entry');
+      this._validateEntryPath(name);
+      decodedBytes += uncompressedSize;
+      if (entries.length >= this.maxEntryCount || uncompressedSize > this.maxFileSize ||
+        decodedBytes > this.maxTotalDecompressed ||
+        (method === 8 && compressedSize > 0 && uncompressedSize > this.maxCompressionRatio * compressedSize)) {
+        throw new Error('ZIP entry exceeds decompression limits');
+      }
+      const rawData = u8.subarray(dataStart, dataEnd);
+      let data;
+      if (method === 0) {
+        data = rawData;
+      } else if (method === 8) {
+        if (nodeZlib && typeof nodeZlib.inflateRawSync === 'function') {
+          data = nodeZlib.inflateRawSync(rawData, { maxOutputLength: Math.max(1, uncompressedSize) });
+        } else if (typeof DecompressionStream !== 'undefined') {
+          const stream = new Blob([rawData]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+          data = new Uint8Array(await new Response(stream).arrayBuffer());
+        } else {
+          throw new Error('Deflate decompression unavailable in runtime');
+        }
+      } else {
+        throw new Error(`Unsupported ZIP compression method: ${method}`);
+      }
+      if (data.length !== uncompressedSize || this._crc32(data) !== expectedCrc) {
+        throw new Error('ZIP checksum failure for ' + name);
+      }
+      entries.push({ name, data });
+      pos = dataEnd;
+    }
+    return entries;
+  }
+
   _computeSha256(buf) {
     if (nodeCrypto && typeof nodeCrypto.createHash === 'function') {
       return nodeCrypto.createHash('sha256').update(buf).digest('hex');

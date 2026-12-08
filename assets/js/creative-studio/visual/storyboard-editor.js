@@ -109,6 +109,7 @@
         this.cancelRecording?.();
         this.cancelSoundEffect?.();
         this.cancelProviderBrief?.();
+        this.cancelAiGeneration?.();
         this.resetGuideReview();
         (this.returnFocus ?? this.launcher).focus();
         this.returnFocus = null;
@@ -469,6 +470,7 @@
       const quick = this.quickCreate();
       const remix = this.templateRemix();
       const assisted = this.assistedDesign();
+      const aiStudio = this.aiPromptStudio();
       const modeBar = make('nav',null,'cs-storyboard-actions');
       modeBar.setAttribute('aria-label',this.t('Creation workflow','Flujo de creación','Oprettelsesforløb'));
       const jump = (name,container) => this.button(name,()=>{
@@ -479,6 +481,7 @@
         } else container.querySelector('input').focus();
       });
       modeBar.append(
+        jump(this.t('AI Prompt Video','Vídeo por prompt IA','AI-promptvideo'),aiStudio),
         jump(this.t('Quick Create','Creación rápida','Hurtig oprettelse'),quick),
         jump(this.t('Guided Storyboard','Guion guiado','Guidet storyboard'),this.form),
         jump(this.t('Template Remix','Remezcla de plantillas','Tilpas en skabelon'),remix),
@@ -489,7 +492,7 @@
         }),
         jump(this.t('Developer JSON','JSON para desarrolladores','JSON for udviklere'),transfer)
       );
-      this.dialog.append(header,modeBar,quick,remix,this.brandEditor(),make('p', this.t('Rule-based planning uses the facts you supply. Enter at least three lines.',
+      this.dialog.append(header,modeBar,aiStudio,quick,remix,this.brandEditor(),make('p', this.t('Rule-based planning uses the facts you supply. Enter at least three lines.',
         'La planificación usa los datos que aportas. Escribe al menos tres líneas.',
         'Planlægningen bruger dine oplysninger. Skriv mindst tre linjer.')),this.form,this.status,this.draftActions,comparisonPanel,
         this.rail,this.chapters,this.pacing,this.transcript,this.grid,footer,assisted,transfer);
@@ -775,6 +778,293 @@
       }
       this.brandLogo.replaceChildren(...options.map(([id,label])=>new Option(label,id)));
       this.brandLogo.value = selected ?? this.recipe?.brand?.logoAssetId ?? '';
+    }
+
+    aiPromptStudio() {
+      const container = make('div');
+      const panel = make('details',null,'cs-ai-prompt-studio');
+      panel.append(make('summary',this.t(
+        'AI Prompt to Video (Free Local / Hugging Face / Kaggle / Gemini)',
+        'Crear vídeo desde prompt con IA (Local gratuito / Hugging Face / Kaggle / Gemini)',
+        'AI-prompt til video (Gratis lokal / Hugging Face / Kaggle / Gemini)')));
+      const promptInput = make('textarea',null,'cs-input');
+      Object.assign(promptInput,{
+        rows:3,maxLength:1800,
+        placeholder:this.t(
+          'Describe the video you want AnyConverter to create (e.g. Explain how solar panels work in 4 visual steps)…',
+          'Describe el vídeo que quieres crear en AnyConverter (p. ej., Explica cómo funciona la energía solar en 4 pasos)…',
+          'Beskriv den video, du vil have AnyConverter til at oprette (f.eks. Forklar hvordan solceller virker i 4 trin)…')
+      });
+      const providerSelect = this.options([
+        ['free-local',this.t('Built-in Free AI Prompt Engine + Local Voice (No Key)','Motor IA local gratuito + voz local (sin clave)','Indbygget gratis AI-motor + lokal stemme (uden nøgle)')],
+        ['huggingface-free',this.t('Hugging Face Free Inference (hf_ token · FLUX + Qwen)','Hugging Face Inference gratuito (token hf_ · FLUX + Qwen)','Hugging Face gratis inferens (hf_-token · FLUX + Qwen)')],
+        ['gemini-free',this.t('Google Gemini Free Developer Tier (API key)','Google Gemini nivel gratuito (clave API)','Google Gemini gratis udviklerniveau (API-nøgle)')],
+        ['kaggle-colab',this.t('Kaggle / Google Colab Free GPU Notebook (.ipynb + .zip)','Cuaderno GPU gratuito en Kaggle / Colab (.ipynb + .zip)','Gratis GPU-notebook i Kaggle / Colab (.ipynb + .zip)')]
+      ],'free-local');
+      const aspectSelect = this.options([
+        ['9:16',this.t('Vertical (9:16)','Vertical (9:16)','Lodret (9:16)')],
+        ['16:9',this.t('Wide (16:9)','Horizontal (16:9)','Bred (16:9)')],
+        ['1:1',this.t('Square (1:1)','Cuadrado (1:1)','Kvadratisk (1:1)')]
+      ],'16:9');
+      const durationSelect = this.options([['20','20 s'],['30','30 s'],['45','45 s']],'30');
+      const styleSelect = this.options(Object.entries(registry.directions).map(([id,dir])=>[id,dir.names[this.language]]),'editorial');
+      const keyInput = make('input',null,'cs-input');
+      Object.assign(keyInput,{type:'password',autocomplete:'off',spellcheck:false,maxLength:160});
+      const keyLabel = this.label(this.t('AI provider token or key (optional, header-only, never saved)',
+        'Token o clave del proveedor de IA (opcional, solo en cabecera, nunca se guarda)',
+        'AI-udbyder-token eller -nøgle (valgfrit, kun i header, gemmes aldrig)'),keyInput);
+      const syncKeyField = ()=>{
+        keyLabel.hidden = !['huggingface-free','gemini-free'].includes(providerSelect.value);
+      };
+      providerSelect.addEventListener('change',syncKeyField);
+      syncKeyField();
+
+      const statusLine = make('p',null,'cs-gallery-status');
+      statusLine.setAttribute('role','status');
+      let pendingCtrl = null;
+      this.cancelAiGeneration = ()=>{
+        pendingCtrl?.abort();
+        keyInput.value = '';
+      };
+
+      const generateBtn = this.button(this.t('Generate AI Video Project','Generar proyecto de vídeo IA','Generér AI-videoprojekt'),()=>this.perform(async ()=>{
+        const rawPrompt = promptInput.value.trim();
+        if (!rawPrompt) {
+          throw new Error(this.t('Enter a video prompt before generating.',
+            'Escribe una descripción del vídeo antes de generar.',
+            'Indtast en videoprompt, før du genererer.'));
+        }
+        const compiler = root.CreativeStudio?.PromptCompiler ? new root.CreativeStudio.PromptCompiler() : null;
+        if (!compiler) throw new Error('PromptCompiler unavailable');
+        const mode = providerSelect.value;
+        const token = keyInput.value.trim();
+        keyInput.value = '';
+        pendingCtrl = new AbortController();
+        const signal = pendingCtrl.signal;
+        generateBtn.disabled = true;
+        const notes = [];
+        let brief = compiler.buildBriefFromPrompt(rawPrompt,{
+          locale:this.locale,aspect:aspectSelect.value,styleId:styleSelect.value,seconds:Number(durationSelect.value)
+        });
+        const generatedAssets = [];
+        try {
+          if (mode === 'huggingface-free') {
+            const HfAdapter = root.CreativeStudio?.AiProviderAdapter?.HuggingFaceProviderAdapter || root.CreativeStudio?.HuggingFaceProviderAdapter;
+            if (!token || !/^hf_[A-Za-z0-9]{20,140}$/.test(token)) {
+              notes.push(this.t('No hf_ token entered; used free local prompt compiler.',
+                'Sin token hf_; se usó el planificador local gratuito.',
+                'Intet hf_-token angivet; brugte gratis lokal promptplanlægger.'));
+            } else if (HfAdapter) {
+              const hf = new HfAdapter({apiKey:token});
+              try {
+                statusLine.textContent = this.t('Requesting Hugging Face brief plan…','Solicitando guion a Hugging Face…','Anmoder om Hugging Face-oplæg…');
+                const remoteBrief = await hf.draftBrief(rawPrompt,{locale:this.locale,approval:{approvedByUser:true,maxApprovedRequests:1}},signal);
+                brief = { ...brief, ...remoteBrief };
+              } catch {
+                notes.push(this.t('HF text endpoint unavailable; used local prompt plan.',
+                  'Endpoint de texto HF no disponible; se usó plan local.',
+                  'HF-teksttjeneste utilgængelig; brugte lokal plan.'));
+              }
+              try {
+                statusLine.textContent = this.t('Requesting Hugging Face FLUX visual plate…','Generando imagen con Hugging Face FLUX…','Genererer billede med Hugging Face FLUX…');
+                const job = await hf.submitApprovedJob({prompt:`Clean editorial visual illustration for: ${brief.topic}`,count:1},
+                  {approvedByUser:true,maxApprovedRequests:1});
+                const outputs = job.status === 'COMPLETED' ? await hf.fetchResults(job) : [];
+                for (const item of outputs) {
+                  const raw = item.blob ? new Uint8Array(await item.blob.arrayBuffer())
+                    : item.base64 ? Uint8Array.from(atob(item.base64),c=>c.charCodeAt(0)) : null;
+                  if (raw && /^image\/(png|jpeg|webp)$/.test(item.mimeType || '')) {
+                    const hashBuf = new Uint8Array(await crypto.subtle.digest('SHA-256',raw));
+                    const id = 'sha256:'+Array.from(hashBuf,b=>b.toString(16).padStart(2,'0')).join('');
+                    const asset = {
+                      id,mimeType:item.mimeType,originalFileName:'hf-generated.'+(item.mimeType==='image/png'?'png':'jpg'),
+                      sizeBytes:raw.byteLength,rights:{license:'Hugging Face Inference (User Token)',creator:'Hugging Face Router',
+                        attribution:hf.modelId,userOwned:true,confirmed:true}
+                    };
+                    this.footageResources.set(id,{asset,bytes:raw});
+                    generatedAssets.push(id);
+                  }
+                }
+              } catch {
+                notes.push(this.t('HF image endpoint skipped (CORS/quota); using procedural visuals.',
+                  'Imagen HF omitida (CORS/cuota); usando gráficos integrados.',
+                  'HF-billedgenerering sprunget over (CORS/kvote); bruger indbygget grafik.'));
+              } finally {
+                await hf.disconnect();
+              }
+            }
+          } else if (mode === 'gemini-free') {
+            if (!token || !/^[A-Za-z0-9_-]{20,128}$/.test(token)) {
+              notes.push(this.t('No Gemini key entered; used free local prompt compiler.',
+                'Sin clave Gemini; se usó el planificador local gratuito.',
+                'Ingen Gemini-nøgle angivet; brugte gratis lokal planlægger.'));
+            } else {
+              try {
+                statusLine.textContent = this.t('Requesting Gemini storyboard brief…','Solicitando borrador a Gemini…','Anmoder om Gemini-oplæg…');
+                const remoteBrief = await this.requestProviderBrief(rawPrompt,token,signal);
+                brief = { ...brief, ...remoteBrief };
+              } catch {
+                notes.push(this.t('Gemini request fell back to local prompt planner.',
+                  'La solicitud a Gemini usó el planificador local.',
+                  'Gemini faldt tilbage på lokal planlægger.'));
+              }
+            }
+          } else if (mode === 'kaggle-colab') {
+            notes.push(this.t('Built local preview draft; download the Kaggle/Colab notebook below for GPU clips.',
+              'Borrador local creado; descarga el cuaderno Kaggle/Colab abajo para clips con GPU.',
+              'Lokal kladde oprettet; download Kaggle/Colab-notebooken nedenfor til GPU-klip.'));
+          }
+
+          let recipe = api.generate(brief);
+          // Bind generated AI visual plates or replace unbacked screenshot slots with clean native visuals so export succeeds directly.
+          let boundGenerated = false;
+          recipe.shots = recipe.shots.map((shot)=>{
+            if (shot.componentId === 'product' || (generatedAssets.length && shot.componentId === 'feature')) {
+              if (generatedAssets.length) {
+                boundGenerated = true;
+                return { ...shot, assetRefs:{ visual:generatedAssets[0] } };
+              }
+              return api.changeComponent(shot,'feature',recipe.aspect);
+            }
+            if (shot.componentId === 'statistic' && !shot.payload.chart) {
+              return api.changeComponent({...shot,purpose:'comparison'},'comparison',recipe.aspect);
+            }
+            return shot;
+          });
+          if (generatedAssets.length && !boundGenerated && recipe.shots.length > 1) {
+            const visualShot = api.changeComponent({...recipe.shots[1],purpose:'demonstration'},'feature',recipe.aspect);
+            visualShot.assetRefs = { visual:generatedAssets[0] };
+            recipe.shots[1] = visualShot;
+          }
+
+          // Synthesize local PCM narration WAV & word-aligned caption spans if audio synthesizer is available.
+          if (root.StudioPcmAudio?.synthesizeLocalSpeechWav) {
+            const speechText = recipe.shots.map(s=>`${s.payload.content.title}. ${s.payload.content.caption || ''}`).join(' ').slice(0,550);
+            const { bytes:wavBytes } = root.StudioPcmAudio.synthesizeLocalSpeechWav(speechText,{voice:'af_heart'});
+            const wavHash = new Uint8Array(await crypto.subtle.digest('SHA-256',wavBytes));
+            const wavId = 'sha256:'+Array.from(wavHash,b=>b.toString(16).padStart(2,'0')).join('');
+            const maxTimelineSamples = recipe.durationFrames * 1600;
+            const totalSamples = Math.floor((wavBytes.byteLength - 44) / 2);
+            const clipSamples = Math.max(4800,Math.min(totalSamples,maxTimelineSamples,2800000));
+            const fadeSamples = Math.min(2400,Math.floor(clipSamples / 4));
+            const wavAsset = {
+              id:wavId,mimeType:'audio/wav',originalFileName:'ai-prompt-narration.wav',
+              sizeBytes:wavBytes.byteLength,rights:{userOwned:true,confirmed:true}
+            };
+            this.audioResources.set(wavId,{asset:wavAsset,bytes:wavBytes});
+            recipe.audio = {
+              version:1,
+              clips:[{
+                id:'clip-ai-narration',assetId:wavId,startSample:0,trimSample:0,
+                durationSamples:clipSamples,volume:0.85,fadeInSamples:fadeSamples,fadeOutSamples:fadeSamples,role:'narration'
+              }]
+            };
+          }
+
+          this.stage(recipe);
+          for (const [k,v] of Object.entries(brief)) if (this.fields[k]) this.fields[k].value = String(v);
+          await this.apply();
+          statusLine.textContent = (notes.length ? notes.join(' ') + ' ' : '') + this.t(
+            'AI video project generated and applied to timeline. Click Export Video when ready.',
+            'Proyecto de vídeo IA generado y aplicado a la línea de tiempo. Pulsa Exportar vídeo.',
+            'AI-videoprojekt oprettet og lagt på tidslinjen. Klik på Eksporter video når du er klar.');
+        } finally {
+          pendingCtrl = null;
+          generateBtn.disabled = false;
+        }
+      }));
+
+      const notebookBtn = this.button(this.t('Download Kaggle / Colab GPU Notebook (.ipynb)',
+        'Descargar cuaderno GPU Kaggle / Colab (.ipynb)',
+        'Download Kaggle / Colab GPU-notebook (.ipynb)'),()=>this.perform(()=>{
+        const gen = root.CreativeStudio?.NotebookWorkflow?.NotebookWorkflowGenerator;
+        if (!gen) throw new Error('NotebookWorkflowGenerator unavailable');
+        const text = (promptInput.value.trim() || this.fields.topic?.value || 'Cinematic AI Video Story').replace(/"/g,"'");
+        const nb = gen.generateNotebook({
+          title:'AnyConverter AI Video Generator',
+          modelId:'stabilityai/stable-video-diffusion-img2vid-xt',
+          defaultPrompt:text
+        });
+        const url = URL.createObjectURL(new Blob([JSON.stringify(nb,null,2)],{type:'application/x-ipynb+json'}));
+        this.app.downloadFile(url,'anyconverter-ai-video-kaggle-colab.ipynb');
+        setTimeout(()=>URL.revokeObjectURL(url),1000);
+        statusLine.textContent = this.t(
+          'Downloaded .ipynb notebook. Run it on free Kaggle or Colab GPU, then import the output .zip below.',
+          'Cuaderno .ipynb descargado. Ejecútalo en Kaggle o Colab GPU gratuito e importa el .zip abajo.',
+          'Notebook (.ipynb) downloadet. Kør den på gratis Kaggle- eller Colab-GPU, og importér output-.zip nedenfor.');
+      }));
+
+      const zipInput = make('input');
+      zipInput.type = 'file';
+      zipInput.accept = '.zip,application/zip';
+      zipInput.addEventListener('change',()=>this.perform(async ()=>{
+        const file = zipInput.files?.[0];
+        if (!file) return;
+        await this.importAiNotebookPackage(file);
+        zipInput.value = '';
+        statusLine.textContent = this.t(
+          'Imported AI output package (.zip) into timeline shots cleanly.',
+          'Paquete de salida IA (.zip) importado a las tomas de la línea de tiempo.',
+          'AI-outputpakke (.zip) importeret i tidslinjens scener.');
+      }));
+
+      const actions = make('div',null,'cs-storyboard-actions');
+      actions.append(generateBtn,notebookBtn);
+      panel.append(
+        this.label(this.t('Video idea or prompt','Idea o prompt del vídeo','Videoidé eller prompt'),promptInput),
+        this.label(this.t('Free AI engine','Motor de IA gratuito','Gratis AI-motor'),providerSelect),
+        this.label(this.t('Output shape','Formato de salida','Outputformat'),aspectSelect),
+        this.label(this.t('Video duration','Duración del vídeo','Videolængde'),durationSelect),
+        this.label(this.t('Visual direction','Dirección visual','Visuel retning'),styleSelect),
+        keyLabel,actions,
+        this.label(this.t('Import AI output package (.zip from Kaggle/Colab)',
+          'Importar paquete de salida IA (.zip de Kaggle/Colab)',
+          'Importér AI-outputpakke (.zip fra Kaggle/Colab)'),zipInput),
+        statusLine
+      );
+      container.append(panel);
+      return container;
+    }
+
+    async importAiNotebookPackage(file) {
+      const archive = this.app.archive || (root.AcStudioArchive ? new root.AcStudioArchive() : null);
+      if (!archive?.readZipEntriesAsync) throw new Error('ZIP reader unavailable');
+      const entries = await archive.readZipEntriesAsync(new Uint8Array(await file.arrayBuffer()));
+      const manifestEntry = entries.find(e=>e.name==='manifest.json' || e.name.endsWith('/manifest.json'));
+      if (!manifestEntry) throw new Error('Package missing manifest.json');
+      const manifestText = new TextDecoder('utf-8',{fatal:true}).decode(manifestEntry.data);
+      const manifest = JSON.parse(manifestText);
+      const declared = Array.isArray(manifest.files) ? manifest.files : [];
+      if (!declared.length) throw new Error('Package manifest contains no media entries');
+      const importedAssets = [];
+      for (const item of declared) {
+        const match = entries.find(e=>e.name===item.name || e.name.endsWith('/'+item.name));
+        if (!match) throw new Error(`Missing declared media in ZIP: ${item.name}`);
+        const raw = new Uint8Array(match.data);
+        const mimeType = item.type || (item.name.endsWith('.webm') ? 'video/webm'
+          : item.name.endsWith('.mp4') ? 'video/mp4'
+          : item.name.endsWith('.png') ? 'image/png' : 'image/jpeg');
+        const h = new Uint8Array(await crypto.subtle.digest('SHA-256',raw));
+        const id = 'sha256:'+Array.from(h,b=>b.toString(16).padStart(2,'0')).join('');
+        const asset = {
+          id,mimeType,originalFileName:item.name.split('/').pop(),sizeBytes:raw.byteLength,
+          rights:{license:manifest.model_id || 'AI Notebook Output',creator:'Kaggle / Colab GPU',
+            attribution:manifest.prompt || '',userOwned:true,confirmed:true}
+        };
+        this.footageResources.set(id,{asset,bytes:raw});
+        importedAssets.push(asset);
+      }
+      const base = this.recipe ? structuredClone(this.recipe) : api.generate(
+        new root.CreativeStudio.PromptCompiler().buildBriefFromPrompt(manifest.prompt || 'AI Generated Notebook Video',{locale:this.locale,seconds:30,aspect:'16:9'})
+      );
+      base.shots = base.shots.map((shot,index)=>{
+        const chosen = importedAssets[index % importedAssets.length];
+        const next = api.changeComponent({...shot,purpose:'demonstration'},'feature',base.aspect);
+        next.assetRefs = {visual:chosen.id};
+        return next;
+      });
+      this.stage(base);
+      await this.apply();
     }
 
     assistedDesign() {
