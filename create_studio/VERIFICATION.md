@@ -369,3 +369,19 @@ Proof and test results run directly on source matching `04b30a5bd82af8767cf36506
 - Phase 08 git tree `d9534dc24d470ab25f00d40419904ec9d1e877fd`, Phase 09 git tree `358095d72bb7691bd9ef5b3cea012fdcf1a5838f`, and `520/520` Phase 09 SHA-256 entries across `storyboard-recipe-compiler/SHA256SUMS` (`210`) + `acceptance-recovery/SHA256SUMS` (`310`) passed (`fail: 0`).
 
 Remaining external and non-code closure conditions: external independent ChatGPT rubric reviews and scoring across Phases 09–17 (including >= 3 templates at 90/100, blind side-by-side comparison >= 95/100, Repair Café creative audio review, and full-speed 5-minute human editorial watch-through), physical iOS Safari & representative hardware / assistive-technology checks, live Kokoro CDN / live Gemini credential runs, all 15 inherited obligations, original historical `TOOL_INVENTORY_AND_COUNTS.json` + 21 PNG baselines, and owner personal acceptance / separate release authorizations remain open. Optional desktop Blender execution (`anyconverter_shot_plan.py`) is deferred per owner instruction specifying browser-only workflow.
+
+## Unified AI Prompt-to-Video workflow (Built-In Free Engine, Hugging Face Router, Kaggle/Colab ZIP, Gemini)
+
+Tested source `ebba81b8cd96abb4fffc6f0e8a44f1488f2708f2` on `feat/phase-10`.
+
+Changed paths in `ebba81b8cd96abb4fffc6f0e8a44f1488f2708f2` (8 files):
+`assets/js/creative-studio/ai-provider-adapter.js`, `assets/js/creative-studio/archive.js`, `assets/js/creative-studio/prompt-compiler.js`, `assets/js/creative-studio/visual/storyboard-editor.js`, `creative-studio/index.html`, `da/creative-studio/index.html`, `es/creative-studio/index.html`, and `tests/creative-studio/test_ai_prompt_to_video_flow.js`.
+
+Proof and test results run directly on `ebba81b8cd96abb4fffc6f0e8a44f1488f2708f2`:
+- `tests/creative-studio/test_ai_prompt_to_video_flow.js` passed (`exit 0`, deliverables written to gitignored `output/ai-prompt-video-demo/`):
+  - Flow 1 (`freeLocalPromptToVideo`): user entered a raw natural-language prompt -> AnyConverter compiled `VisualRecipe` via `PromptCompiler.buildBriefFromPrompt()`, synthesized local 48 kHz narration WAV via `StudioPcmAudio.synthesizeLocalSpeechWav`, applied to timeline, and rendered `output/ai-prompt-video-demo/anyconverter-ai-prompt-video-30s.webm` (`900` frames at 30 fps, `1280x720`, `audioStats samples: 1440648, peak: 0.5, rms: 0.1749`, frame-120 preview/export parity `mean: 2.005, p95: 5`); reopened `anyconverter-ai-prompt-project.acstudio` offline, edited shot 1 headline, and re-exported `900` frames cleanly.
+  - Flow 2 (`huggingFaceFreeInference`): verified `HuggingFaceProviderAdapter` `Authorization: Bearer hf_...` header to `router.huggingface.co`, fallback safety, recorded PNG provenance (`hasAiPng: true`), and AnyConverter 9:16 export (`600` frames, `anyconverter-huggingface-ai-20s.webm`).
+  - Flow 3 (`kaggleColabNotebookZip`): downloaded `anyconverter-ai-video-kaggle-colab.ipynb` (`nbformat 4` with user prompt), unpacked compressed deflate (`method 8`) `kaggle-sample-output.zip` cleanly via `AcStudioArchive.readZipEntriesAsync` (Web `DecompressionStream('deflate-raw')`), bound visual clip + provenance, and exported `anyconverter-kaggle-zip-video.webm` (`900` frames).
+- Re-ran core suites on current source: `tests/creative-studio/test_visual_recipe.js` (`37/37`), `tests/test_multilingual_creative_studio_ui.js` (`3/3` locales), `tests/creative-studio/unit/test_phase09_provider_adapters_and_notebooks.js` (`7/7`), `tests/creative-studio/test_phase06_shot_registry.js`, `tests/creative-studio/test_phase05_transitions.js`, and `tests/run_all_tests.js` (`56/58` with the 4 documented historical missing-input regressions visible).
+
+Note: Flow 2 used a Playwright-intercepted `router.huggingface.co` route (since no user `hf_` token was provided locally); live Hugging Face Inference Router and Google Gemini network runs remain external credential-gated checks.
