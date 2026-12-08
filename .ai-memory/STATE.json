@@ -144,8 +144,9 @@
     "date": "2026-12-08",
     "base": "706d4b758d6032d0396dcda5a36e8d9f23a1b76c",
     "ledger": "create_studio/CONTINUATION_LEDGER.md",
-    "verifiedImplementation": "b783e41dc263c89de66a7b5f8d0c10e71d43ecef",
+    "verifiedImplementation": "04b30a5bd82af8767cf36506af00479bd7a2b814",
+    "priorLocalImplementation": "b783e41dc263c89de66a7b5f8d0c10e71d43ecef",
     "handoff": "create_studio/ANTIGRAVITY_HANDOFF.md",
-    "status": "Partial engineering verified locally on feat/phase-10 (unpushed). External Blender 4.3.2/hardware/AT/editorial workflows, independent ChatGPT rubric reviews (Phases 09-17), and owner acceptance remain open."
+    "status": "Browser-only Phases 10-17 local engineering and FFmpeg wrap-up verified on feat/phase-10 (unpushed). External hardware/AT/editorial watch-throughs, independent ChatGPT rubric reviews (Phases 09-17), live credentials, missing historical baselines, and owner acceptance remain open."
   }
 }
