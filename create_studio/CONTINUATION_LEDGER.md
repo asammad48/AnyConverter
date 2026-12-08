@@ -149,3 +149,8 @@ Requirement 11.2 can select a specific occurrence of a repeated word or phrase. 
 ## Source word timing checkpoint
 
 Requirement 11.2 imports timed word files against local narration. See [Source word timestamps](VERIFICATION.md#source-word-timestamps) for the source, trim mapping, offline reimport and measured speech boundaries.
+
+
+## Procedural sound effects checkpoint
+
+Requirement 11.1 gained seeded worker-generated local effects with sample-accurate placement and cold offline generation. See [Local procedural sound effects](VERIFICATION.md#local-procedural-sound-effects).

@@ -2357,3 +2357,5 @@ Timed caption emphasis accepts underline, bold and highlight for each phrase. Du
 Explicit caption emphasis uses a one-based occurrence of the exact text. The canonical renderer carries that span across line breaks. Older unique-phrase emphasis keeps its original behavior.
 
 Word-timing imports map source timestamps through the selected narration clip's trim and placement. Studio requires ordered caption word matches and applies the result only after review. Applied emphasis stays at its authored frame range if the audio clip moves later.
+
+Procedural effects generate mono PCM WAV in a dedicated worker. The seed and algorithm version are recorded in the asset filename, and the WAV travels in the existing editable archive.

@@ -315,3 +315,12 @@ Chromium imported a local JSON word timing file against a 48 kHz narration WAV t
 FFmpeg decoded 600 VP8 frames at 720 × 1280 and 30 fps plus 48 kHz stereo Opus. The controlled original fixture uses FFmpeg Flite synthesis and independently measured PCM energy boundaries for separately synthesized words. All six decoded speech boundaries were within 15.125 ms of their caption frames, and the trimmed pre-roll was silent. All 37 recipe checks and 304 Phase 09 checksums passed. Both freezes are intact and the four known regressions and 15 inherited obligations remain visible.
 
 The scripts, exact changed paths, timing JSON, WAV, editable archives, WebM and decoded timings are in `/workspace/studio-word-import-proof`. The import uses timestamps supplied by the user. Applied emphasis is frame-based. Automatic speech alignment, continuous narration on production material and independent device and accessibility acceptance remain open.
+
+
+## Local procedural sound effects
+
+Tested source `cd5f689be4f476e07dee92e9e5190086b162d29d`. Exact changed paths, verification scripts, WAV digests, archives, WebM and decode measurements are in `/workspace/studio-sound-fx-proof`.
+
+The isolated worker check verified seeded regeneration, differing seeds, bounded levels, zero-valued endpoints and 48 kHz PCM headers for chirp, pop, chime, noise sweep and low rumble. Chromium placed a chirp at sample 102000 and a chime at sample 258000. After preparing the editor for offline use and closing the page, a fresh offline page at 390 px recovered both clips and generated and placed a rumble at sample 582000. It saved the editable archive and re-exported.
+
+FFmpeg decoded all 600 VP8 frames at 720 × 1280 and 30 fps and 48 kHz stereo Opus. Sampled RMS was 10226.59, 3783.62 and 4314.76 in the three effects and zero in four sampled gaps. All 37 recipe checks and all 304 Phase 09 checksums passed. Both freezes are intact. The four known regressions and 15 inherited obligations remain visible. Production Short and horror soundscape reviews, opt-in speech synthesis and automatic alignment remain open.
