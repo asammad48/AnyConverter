@@ -350,7 +350,7 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
                 rightChannel[s] = val;
               }
             } else if (project.audioClips && project.audioClips.length > 0) {
-              this._mixProjectAudio(project.audioClips, leftChannel, rightChannel, startSample, samplesPerFrame, sampleRate);
+              this._mixProjectAudio(project.audioClips, leftChannel, rightChannel, startSample, samplesPerFrame, sampleRate, { limit: true });
             } else {
               // Clean digital silence (zero drift, no artificial oscillator)
               leftChannel.fill(0);
@@ -661,7 +661,7 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
   /**
    * Mix project audio clips into frame PCM buffers
    */
-  _mixProjectAudio(clips, left, right, startSample, count, sampleRate) {
+  _mixProjectAudio(clips, left, right, startSample, count, sampleRate, options = {}) {
     const attack = Math.max(1,Math.round(sampleRate*.08));
     const release = Math.max(1,Math.round(sampleRate*.18));
     const narration = clips.filter(clip=>clip.role==='narration' && clip.pcmData && clip.volume!==0 &&
@@ -681,13 +681,17 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
       if (!pcm) continue;
 
       const volume = clip.volume !== undefined ? clip.volume : 1.0;
+      const shapeFade = (ratio) => {
+        const clamped = Math.max(0, Math.min(1, ratio));
+        return clip.fadeCurve === 'cosine' ? (1 - Math.cos(Math.PI * clamped)) / 2 : clamped;
+      };
       for (let s = 0; s < count; s++) {
         const globalSample = startSample + s;
         if (globalSample >= clipStart && globalSample < clipEnd) {
           const clipSampleIdx = globalSample - clipStart;
           if (clipSampleIdx < pcm.length) {
-            const fadeIn = clip.fadeInSamples ? Math.min(1,clipSampleIdx/clip.fadeInSamples) : 1;
-            const fadeOut = clip.fadeOutSamples ? Math.min(1,(clipDuration-1-clipSampleIdx)/clip.fadeOutSamples) : 1;
+            const fadeIn = clip.fadeInSamples ? shapeFade(clipSampleIdx / clip.fadeInSamples) : 1;
+            const fadeOut = clip.fadeOutSamples ? shapeFade((clipDuration - 1 - clipSampleIdx) / clip.fadeOutSamples) : 1;
             let duck = 0;
             if (clip.role==='music' && clip.ducking>0) {
               for (const cue of narration) {
@@ -701,6 +705,17 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
             right[s] += val;
           }
         }
+      }
+    }
+    if (options.limit) {
+      const limitSample = (x) => {
+        const abs = Math.abs(x);
+        if (abs <= 0.84) return x;
+        return Math.sign(x) * (0.84 + 0.08 * Math.tanh((abs - 0.84) / 0.16));
+      };
+      for (let s = 0; s < count; s++) {
+        left[s] = limitSample(left[s]);
+        right[s] = limitSample(right[s]);
       }
     }
   }

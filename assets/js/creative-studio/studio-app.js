@@ -99,6 +99,8 @@
       if (window.CommandEngine) {
         this.commands = new window.CommandEngine(this.project);
       }
+      this.storage = window.StorageManager ? new window.StorageManager() : null;
+      this._autosaveTimer = null;
 
       this.assetBlobs = new Map();
       this.cachedDirectionProjects = {};
@@ -140,6 +142,7 @@
       }
       this.render();
       this.initialized = true;
+      this.initAutosaveRecovery();
     }
 
     cacheDom() {
@@ -767,6 +770,7 @@
 
       this.updateShotsListUI();
       this.render();
+      this.scheduleAutosave();
     }
 
     retimeTransitions() {
@@ -1353,6 +1357,7 @@
       } else if (mode === 'video') {
         this.applyPreset('youtube-thumbnail');
       }
+      this.scheduleAutosave();
     }
 
     updateModeUI(mode) {
@@ -1955,10 +1960,231 @@
     }
 
     splitActiveClip() {
-      // Split clip at current playhead position
-      if (this.currentScene && this.timeline) {
-        this.timeline.splitClip('track-v1', 'active-clip', this.currentFrame);
+      if (this.currentMode !== 'video' || !Array.isArray(this.project.shots) || !this.project.shots.length) return false;
+      const frame = this.currentFrame;
+      const shotIndex = this.project.shots.findIndex((s, i) => {
+        const nextStart = this.project.shots[i + 1]?.startFrame ?? this.totalFrames;
+        return frame >= s.startFrame && frame < nextStart;
+      });
+      if (shotIndex < 0) return false;
+      const target = this.project.shots[shotIndex];
+      const localFrame = frame - target.startFrame;
+      if (localFrame < 1 || localFrame >= target.durationFrames) {
+        if (this.dom.exportStatus) {
+          this.dom.exportStatus.textContent = t({
+            en: 'Move the playhead inside a shot (away from a cut) to split.',
+            es: 'Mueve el cabezal dentro de una toma (fuera de un corte) para dividir.',
+            da: 'Flyt afspilningsmærket ind i et klip (væk fra et klipskift) for at opdele.'
+          });
+        }
+        return false;
       }
+
+      const sliceCaptions = (customData, from, to) => {
+        if (!customData) return;
+        const slice = items => items.filter(item => item.startFrame < to && item.endFrame > from)
+          .map(item => ({ ...item, startFrame: Math.max(item.startFrame, from) - from, endFrame: Math.min(item.endFrame, to) - from }));
+        if (Array.isArray(customData.captionEmphasis)) {
+          const next = slice(customData.captionEmphasis);
+          if (next.length) customData.captionEmphasis = next;
+          else delete customData.captionEmphasis;
+        }
+        if (customData.captionWindow) {
+          const startFrame = Math.max(customData.captionWindow.startFrame, from) - from;
+          const endFrame = Math.min(customData.captionWindow.endFrame, to) - from;
+          if (startFrame < endFrame) customData.captionWindow = { startFrame, endFrame };
+          else delete customData.captionWindow;
+        }
+        if (Array.isArray(customData.captionSegments)) {
+          const next = slice(customData.captionSegments);
+          if (next.length) customData.captionSegments = next;
+          else delete customData.captionSegments;
+        }
+      };
+
+      const cloneShot = (src) => {
+        const plain = JSON.parse(JSON.stringify(src));
+        return window.ReferenceShot ? new window.ReferenceShot(plain) : plain;
+      };
+
+      const originalDuration = target.durationFrames;
+      const prevWindow = target.customData?.motionWindow || { offset: 0, duration: originalDuration };
+      const leftShot = cloneShot(target);
+      const rightShot = cloneShot(target);
+      rightShot.id = 'shot-' + ((typeof crypto !== 'undefined' && crypto.randomUUID)
+        ? crypto.randomUUID().replaceAll('-', '').slice(0, 24)
+        : Date.now().toString(36));
+      leftShot.durationFrames = localFrame;
+      rightShot.durationFrames = originalDuration - localFrame;
+      leftShot.customData = { ...(leftShot.customData || {}), motionWindow: { offset: prevWindow.offset, duration: prevWindow.duration }, continuousSplit: true };
+      rightShot.customData = { ...(rightShot.customData || {}), motionWindow: { offset: prevWindow.offset + localFrame, duration: prevWindow.duration }, continuousSplit: true };
+      sliceCaptions(leftShot.customData, 0, localFrame);
+      sliceCaptions(rightShot.customData, localFrame, originalDuration);
+      if (rightShot.customData?.gallery) {
+        rightShot.customData.gallery.durationFrames = prevWindow.duration;
+      }
+
+      const previousShots = this.project.shots.slice();
+      const previousTransitions = JSON.parse(JSON.stringify(this.project.transitions || []));
+      const previousAudioOffsets = (this.project.audioClips || []).map(clip => ({ clip, shotId: clip.shotId, offsetFrames: clip.offsetFrames }));
+      const previousActiveIndex = this.activeShotIndex;
+      const previousFrame = this.currentFrame;
+
+      const nextTransitions = previousTransitions.map(tr => {
+        if (tr.from !== target.id) return tr;
+        if (tr.overlap && tr.overlap >= rightShot.durationFrames) return null;
+        return { ...tr, from: rightShot.id };
+      }).filter(Boolean);
+
+      const applySplitState = (shots, transitions, activeIndex, seekTarget, audioState) => {
+        this.project.shots = shots;
+        this.project.transitions = transitions;
+        if (audioState) {
+          for (const entry of audioState) {
+            entry.clip.shotId = entry.shotId;
+            entry.clip.offsetFrames = entry.offsetFrames;
+          }
+        }
+        this.activeShotIndex = activeIndex;
+        this.retimeTransitions();
+        this.updateShotSelectOptions();
+        this.updateShotInspectorUI();
+        this.updateShotsListUI();
+        this.updateTimelineTracks();
+        this.seekFrame(seekTarget);
+        const hasGalleryAssets = shots.some(s => window.StudioShotComposition?.dataFor(s)?.children?.some(n => n.assetId));
+        if (hasGalleryAssets && window.StudioShotComposition?.restore) {
+          window.StudioShotComposition.restore(this.project, this.assetBlobs).then(() => this.render()).catch(() => {});
+        }
+        this.scheduleAutosave();
+      };
+
+      const splitAudioState = (this.project.audioClips || []).map(clip => {
+        if (clip.shotId === target.id && Number.isFinite(clip.offsetFrames) && clip.offsetFrames >= localFrame) {
+          return { clip, shotId: rightShot.id, offsetFrames: clip.offsetFrames - localFrame };
+        }
+        return { clip, shotId: clip.shotId, offsetFrames: clip.offsetFrames };
+      });
+
+      const nextShots = previousShots.slice();
+      nextShots.splice(shotIndex, 1, leftShot, rightShot);
+
+      const runExecute = () => applySplitState(nextShots, nextTransitions, shotIndex + 1, frame, splitAudioState);
+      const runUndo = () => applySplitState(previousShots, previousTransitions, previousActiveIndex, previousFrame, previousAudioOffsets);
+
+      if (this.commands) {
+        this.commands.execute({ name: 'SPLIT_NATIVE_SHOT', execute: runExecute, undo: runUndo });
+      } else {
+        runExecute();
+      }
+      if (this.dom.exportStatus) {
+        this.dom.exportStatus.textContent = t({
+          en: `Split shot at frame ${frame} with continuous motion.`,
+          es: `Toma dividida en el fotograma ${frame} con movimiento continuo.`,
+          da: `Klip opdelt ved billede ${frame} med sammenhængende bevægelse.`
+        });
+      }
+      return true;
+    }
+
+    initAutosaveRecovery() {
+      if (!this.storage || !this.dom.btnOpen) return;
+      const btn = document.createElement('button');
+      btn.id = 'cs-btn-recover-draft';
+      btn.type = 'button';
+      btn.className = 'cs-btn';
+      btn.hidden = true;
+      btn.textContent = t({
+        en: 'Recover autosave',
+        es: 'Recuperar autoguardado',
+        da: 'Gendan autogem'
+      });
+      this.dom.btnOpen.after(btn);
+      this.dom.btnRecoverDraft = btn;
+      btn.addEventListener('click', () => this.recoverAutosavedDraft());
+      this.storage.loadDraft().then(res => {
+        if (res?.document?.projectId && btn.isConnected) {
+          btn.hidden = false;
+        }
+      }).catch(() => {});
+    }
+
+    scheduleAutosave() {
+      if (!this.initialized || !this.storage) return;
+      clearTimeout(this._autosaveTimer);
+      this._autosaveTimer = setTimeout(() => this.autosaveDraft(), 500);
+    }
+
+    async autosaveDraft() {
+      if (!this.storage || !this.project) return null;
+      const serializable = {
+        ...this.project,
+        workspaceMode: this.currentMode,
+        shots: (this.project.shots || []).map(s => JSON.parse(JSON.stringify(s))),
+        audioClips: (this.project.audioClips || []).map(({ pcmData, ...rest }) => rest)
+      };
+      if (this.currentMode === 'business-card' && this.cardEngine?.sides) {
+        this.cardEngine.sides[this.activeCardSide].layers = this.graphics.layers;
+        serializable.cardDesign = {
+          version: 1,
+          preset: this.cardPreset ?? 'card-standard-eu',
+          activeSide: this.activeCardSide,
+          front: this.cardEngine.sides.front.layers,
+          back: this.cardEngine.sides.back.layers
+        };
+      }
+      const res = await this.storage.saveDraft(serializable);
+      if (res?.success && this.dom.btnRecoverDraft) this.dom.btnRecoverDraft.hidden = false;
+      return res;
+    }
+
+    async recoverAutosavedDraft() {
+      if (!this.storage) return false;
+      const res = await this.storage.loadDraft();
+      if (!res?.document) return false;
+      const doc = res.document;
+      this.project = doc;
+      if (window.CommandEngine) this.commands = new window.CommandEngine(this.project);
+      if (this.dom.titleInput) this.dom.titleInput.value = this.project.title || 'My Creative Project';
+      const mode = doc.workspaceMode || (doc.cardDesign ? 'business-card' : (doc.shots?.length ? 'video' : 'thumbnail'));
+      if (mode === 'business-card' && doc.cardDesign) {
+        this.cardEngine.sides.front.layers = doc.cardDesign.front || [];
+        this.cardEngine.sides.back.layers = doc.cardDesign.back || [];
+        this.cardPreset = doc.cardDesign.preset || 'card-standard-eu';
+        this.activeCardSide = doc.cardDesign.activeSide || 'front';
+        this.switchMode('business-card');
+        this.graphics.layers = this.cardEngine.sides[this.activeCardSide].layers;
+      } else if (mode === 'thumbnail') {
+        this.switchMode('thumbnail');
+        this.graphics.layers = doc.scenes?.[0]?.layers || [];
+      } else {
+        this.currentMode = 'video';
+        this.updateModeUI('video');
+        if (this.dom.modeSelect) this.dom.modeSelect.value = 'video';
+        if (this.dom.directionSelect && this.project.visualDirection) this.dom.directionSelect.value = this.project.visualDirection;
+        if (Array.isArray(this.project.shots) && window.ReferenceShot) {
+          this.project.shots = this.project.shots.map(s => new window.ReferenceShot(s));
+        }
+        this.retimeTransitions();
+        this.activeShotIndex = 0;
+        this.updateShotSelectOptions();
+        this.updateShotInspectorUI();
+        this.updateShotsListUI();
+        this.updateTimelineTracks();
+        this.seekFrame(0);
+      }
+      if (window.StudioShotComposition?.restore) {
+        await window.StudioShotComposition.restore(this.project, this.assetBlobs).catch(() => {});
+      }
+      this.render();
+      if (this.dom.exportStatus) {
+        this.dom.exportStatus.textContent = t({
+          en: 'Autosaved draft recovered.',
+          es: 'Borrador autoguardado recuperado.',
+          da: 'Autogemt kladde gendannet.'
+        });
+      }
+      return true;
     }
 
     addNewScene() {

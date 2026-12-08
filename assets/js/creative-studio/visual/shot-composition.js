@@ -90,7 +90,9 @@
     const actual = frame / Math.max(1, duration - 1);
     const resolved = { ...root.StudioLayoutSolver.geometry(width, height), warnings: [], textMetrics: [] };
     if (registry.formatMismatch(data)) resolved.warnings.push({ type: 'formatMismatch', roles: ['title'] });
-    const states = root.StudioMotionGraph.evaluate(shot.customData.motion, localFrame, shot.durationFrames, {
+    const motionFrame = shot.customData.continuousSplit ? frame : localFrame;
+    const motionDuration = shot.customData.continuousSplit ? duration : shot.durationFrames;
+    const states = root.StudioMotionGraph.evaluate(shot.customData.motion, motionFrame, motionDuration, {
       reduced: options.reducedMotionPreview, absoluteFrame: options.absoluteFrame
     });
     const compositionClip = { x: 0, y: 0, width, height: height * .85 };

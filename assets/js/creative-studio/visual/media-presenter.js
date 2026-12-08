@@ -3,6 +3,7 @@
 
   const ranges = {
     focalX: [0, 1, .5], focalY: [0, 1, .5], radius: [0, .3, 0],
+    maskX: [0, 1, .5], maskY: [0, 1, .5], maskWidth: [.2, 1, 1], maskHeight: [.2, 1, 1],
     safe: [0, .2, 0], shadow: [0, 1, 0], glare: [0, .65, 0],
     parallax: [0, .18, 0], vignette: [0, .85, 0],
     grain: [0, .45, 0], separation: [0, .9, 0], overlayStart: [0, 1, 0], overlayEnd: [0, 1, 1], stroke: [0, .04, 0]
@@ -132,12 +133,16 @@
       crop.x = target.x + Math.max(0, Math.min(target.width - crop.width, target.width / 2 - pivot[0] * crop.width));
       crop.y = target.y + Math.max(0, Math.min(target.height - crop.height, target.height / 2 - pivot[1] * crop.height));
     }
+    const maskW = target.width * settings.maskWidth;
+    const maskH = target.height * settings.maskHeight;
+    const maskX = target.x + Math.max(0, Math.min(target.width - maskW, (target.width - maskW) * settings.maskX));
+    const maskY = target.y + Math.max(0, Math.min(target.height - maskH, (target.height - maskH) * settings.maskY));
     ctx.beginPath();
     if (settings.mask === 'ellipse') {
-      ctx.ellipse(target.x + target.width / 2, target.y + target.height / 2,
-        target.width / 2, target.height / 2, 0, 0, Math.PI * 2);
+      ctx.ellipse(maskX + maskW / 2, maskY + maskH / 2,
+        maskW / 2, maskH / 2, 0, 0, Math.PI * 2);
     } else {
-      ctx.roundRect(target.x, target.y, target.width, target.height, unit * settings.radius);
+      ctx.roundRect(maskX, maskY, maskW, maskH, Math.min(unit * settings.radius, maskW / 2, maskH / 2));
     }
     ctx.clip();
     ctx.filter = filters[settings.look] || 'none';

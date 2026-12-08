@@ -494,12 +494,16 @@
         return rendered;
       }
 
+      const mw = activeShot.customData?.motionWindow;
+      const evalLocalFrame = mw ? shotLocalFrame + (mw.offset || 0) : shotLocalFrame;
+      const evalDuration = mw?.duration || shotInstance.durationFrames;
+
       const layout = activeShot.customData?.layout;
       if (layout?.version === 1) {
         const composition = typeof window !== 'undefined'
           ? window.StudioLayoutComposition
           : require('./layout-composition');
-        return composition.render(ctx, shotInstance, layout, shotLocalFrame, width, height, project.locale || 'en', project.fps || 30, {
+        return composition.render(ctx, shotInstance, layout, evalLocalFrame, width, height, project.locale || 'en', project.fps || 30, {
           reduced: Boolean(options.reducedMotionPreview), absoluteFrame: f, cacheLayout: options.cacheLayout, hideText: options.hideText
         });
       }
@@ -513,10 +517,10 @@
         ctx.beginPath();
         ctx.rect(0, 0, width, legacyHeight);
         ctx.clip();
-        shotInstance.render(ctx, shotLocalFrame, shotInstance.durationFrames, f, totalFrames, width, legacyHeight, { mode });
+        shotInstance.render(ctx, evalLocalFrame, evalDuration, f, totalFrames, width, legacyHeight, { mode });
         ctx.restore();
       } else {
-        shotInstance.render(ctx, shotLocalFrame, shotInstance.durationFrames, f, totalFrames, width, height, { mode });
+        shotInstance.render(ctx, evalLocalFrame, evalDuration, f, totalFrames, width, height, { mode });
       }
 
       // Fast, clean 2-frame cross-shot cut transition (no prolonged empty black pauses)

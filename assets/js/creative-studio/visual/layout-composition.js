@@ -565,12 +565,13 @@
     const accent = /^#[0-9a-f]{6}$/i.test(shot.accentColor) && contrast(shot.accentColor, theme.surface) >= 3
       ? shot.accentColor : theme.accent;
     const palette = { ...theme, accent };
+    const motionDuration = shot.customData?.motionWindow?.duration || shot.durationFrames;
     const graph = shot.customData?.motion;
-    const states = root.StudioMotionGraph?.evaluate(graph, frame, shot.durationFrames, options) || new Map();
+    const states = root.StudioMotionGraph?.evaluate(graph, frame, motionDuration, options) || new Map();
     resolved.motion = states;
     resolved.motionGeometry = new Map();
     states.scope = { safe: resolved.safe, active: new Set(), clips: [], geometry: resolved.motionGeometry };
-    const phase = options.reduced && graph?.version === 1 ? 1 : Math.max(0, Math.min(1, frame / Math.max(1, shot.durationFrames - 1)));
+    const phase = options.reduced && graph?.version === 1 ? 1 : Math.max(0, Math.min(1, frame / Math.max(1, motionDuration - 1)));
     ctx.save();
     ctx.fillStyle = palette.background;
     ctx.fillRect(0, 0, width, height);

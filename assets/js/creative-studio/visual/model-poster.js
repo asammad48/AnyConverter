@@ -103,7 +103,8 @@
   });
   const lighting = Object.freeze({
     softbox:{ ambient:1.1, key:1.25, fill:.85, fillColor:0xffebd0 },
-    lowkey:{ ambient:.22, key:1.65, fill:.42, fillColor:0xaccbfa }
+    lowkey:{ ambient:.22, key:1.65, fill:.42, fillColor:0xaccbfa },
+    cel:{ ambient:.92, key:1.38, fill:.58, fillColor:0xd9f99d, cel:true }
   });
   const validStage = id => Object.hasOwn(stages,id);
   const validLighting = id => Object.hasOwn(lighting,id);
@@ -152,6 +153,32 @@
       Math.cos(yaw)*Math.cos(elevation)*distance];
   }
 
+  function paintCelFallback(canvas, accent = '#38bdf8') {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const { width: w, height: h } = canvas;
+    ctx.clearRect(0, 0, w, h);
+    const bg = ctx.createRadialGradient(w * .5, h * .45, w * .05, w * .5, h * .5, w * .52);
+    bg.addColorStop(0, 'rgba(56,189,248,0.22)');
+    bg.addColorStop(1, 'rgba(15,23,42,0.0)');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+    ctx.save();
+    ctx.translate(w * .5, h * .52);
+    ctx.fillStyle = accent;
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = Math.max(4, w * .012);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, w * .22, h * .28, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.28)';
+    ctx.beginPath();
+    ctx.ellipse(-w * .06, -h * .08, w * .09, h * .12, -.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   async function load(bytes, mime, stage = 'studio', light, roughness, action, materialOverrides = [], modelScene = {}) {
     if (!validModelScene(modelScene)) throw new Error('Unsupported model scene');
     if (!validMaterialOverrides(materialOverrides)) throw new Error('Unsupported material overrides');
@@ -170,10 +197,12 @@
     if (dynamic) motionContexts++;
     let retained = false;
     let released = false;
+    let celGradient = null;
     const dispose = () => {
       if (released) return;
       released = true;
       if (dynamic) motionContexts--;
+      celGradient?.dispose();
       adapter.characterGroup?.traverse(item => {
         item.skeleton?.dispose();
         item.geometry?.dispose();
@@ -208,6 +237,27 @@
         animation.setLoop(three.LoopOnce,1);
         animation.clampWhenFinished = true;
         animation.play();
+      }
+      if (lights.cel && three.MeshToonMaterial && three.DataTexture) {
+        const ramp = new Uint8Array([72, 72, 72, 255, 168, 168, 168, 255, 255, 255, 255, 255]);
+        celGradient = new three.DataTexture(ramp, 3, 1);
+        celGradient.minFilter = three.NearestFilter;
+        celGradient.magFilter = three.NearestFilter;
+        celGradient.needsUpdate = true;
+        adapter.characterGroup.traverse(item => {
+          if (!item.isMesh) return;
+          const swap = mat => {
+            if (!mat) return mat;
+            const toon = new three.MeshToonMaterial({
+              color: mat.color ? mat.color.clone() : new three.Color(0x94a3b8),
+              gradientMap: celGradient
+            });
+            toon.name = mat.name;
+            mat.dispose?.();
+            return toon;
+          };
+          item.material = Array.isArray(item.material) ? item.material.map(swap) : swap(item.material);
+        });
       }
       const materials = new Set();
       adapter.characterGroup.traverse(item=>{
@@ -254,7 +304,22 @@
       canvas.width = 768;
       canvas.height = 768;
       const ctx = canvas.getContext('2d');
+      let contextLost = false;
+      adapter.canvas?.addEventListener('webglcontextlost', event => {
+        event.preventDefault();
+        contextLost = true;
+        adapter.handleContextLost();
+        paintCelFallback(canvas, materialOptions[0]?.color || '#38bdf8');
+      });
+      adapter.canvas?.addEventListener('webglcontextrestored', () => {
+        contextLost = false;
+        adapter.handleContextRestored();
+      });
       const paint = () => {
+        if (contextLost || adapter.renderer.getContext().isContextLost()) {
+          paintCelFallback(canvas, materialOptions[0]?.color || '#38bdf8');
+          return;
+        }
         adapter.renderer.render(adapter.scene,adapter.camera);
         ctx.clearRect(0,0,canvas.width,canvas.height);
         ctx.drawImage(adapter.canvas,0,0);
@@ -267,7 +332,11 @@
       let lastProgress;
       let lastTime;
       const seek = (seconds,{reducedMotionPreview=false,duration=15}={}) => {
-        if (released || adapter.renderer.getContext().isContextLost()) return;
+        if (released) return;
+        if (contextLost || adapter.renderer.getContext().isContextLost()) {
+          paintCelFallback(canvas, materialOptions[0]?.color || '#38bdf8');
+          return;
+        }
         const progress = reducedMotionPreview ? 0 : Math.max(0,Math.min(1,seconds/Math.max(duration,1/30)));
         const time = animation && !reducedMotionPreview ? Math.max(0,Math.min(seconds,animation.getClip().duration)) : 0;
         if (progress===lastProgress && time===lastTime) return;

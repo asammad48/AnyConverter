@@ -166,3 +166,6 @@ class StorageManager {
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { StorageManager };
 }
+if (typeof window !== 'undefined') {
+  window.StorageManager = StorageManager;
+}

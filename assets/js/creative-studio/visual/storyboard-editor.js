@@ -22,42 +22,58 @@
     narrative:['Narrative','Narración','Fortælling'],conclusion:['Conclusion','Conclusión','Afslutning']
   };
   const remixTemplates = [
-    { intent:'education',aspect:'16:9',styleId:'explain',brief:[
-      ['How sound travels','Follow a vibration to your ear','Students','A speaker cone vibrates','Air carries the pressure changes','Your ear detects the vibration'],
-      ['Cómo viaja el sonido','Sigue una vibración hasta el oído','Estudiantes','El cono del altavoz vibra','El aire transmite los cambios de presión','El oído detecta la vibración'],
-      ['Sådan bevæger lyd sig','Følg en vibration frem til øret','Elever','Højttalerens membran vibrerer','Luften fører trykændringerne videre','Øret opfanger vibrationen']
+    { id:'educational-diagram',version:1,category:['Educational diagram','Diagrama educativo','Forklarende diagram'],
+      editableSlots:['title','caption','item0','item1','item2'],
+      intent:'education',aspect:'16:9',styleId:'explain',brief:[
+      ['How sound travels','Follow a vibration to your ear','Students','Speaker cone -> Air wave','Air wave -> Eardrum','Eardrum -> Auditory signal'],
+      ['Cómo viaja el sonido','Sigue una vibración hasta el oído','Estudiantes','Cono del altavoz -> Onda aérea','Onda aérea -> Tímpano','Tímpano -> Señal auditiva'],
+      ['Sådan bevæger lyd sig','Følg en vibration frem til øret','Elever','Højttalermembran -> Trykbølge','Trykbølge -> Trommehinde','Trommehinde -> Nervesignal']
     ]},
-    { intent:'business',aspect:'1:1',styleId:'corporate',brief:[
+    { id:'data-story',version:1,category:['Data story','Historia de datos','Datafortælling'],
+      editableSlots:['title','caption','value','unit','source'],
+      intent:'business',aspect:'1:1',styleId:'corporate',brief:[
       ['Study-room usage','Compare illustrative weekly booking counts','Library staff','Morning: 12','Afternoon: 28','Evening: 18'],
       ['Uso de las salas de estudio','Compara reservas semanales de ejemplo','Personal de biblioteca','Mañana: 12','Tarde: 28','Noche: 18'],
       ['Brug af studierum','Sammenlign ugentlige reservationstal fra et eksempel','Bibliotekspersonale','Formiddag: 12','Eftermiddag: 28','Aften: 18']
     ]},
-    { intent:'history',aspect:'9:16',styleId:'editorial',brief:[
+    { id:'editorial-kinetic',version:1,category:['Editorial kinetic','Tipografía editorial','Redaktionel typografi'],
+      editableSlots:['title','caption','marker0','item0','source'],
+      intent:'history',aspect:'9:16',styleId:'editorial',brief:[
       ['A seedling journal','Follow an example seedling through three days','Home gardeners','Day 1: Sow the seed','Day 7: The shoot appears','Day 14: The first true leaves unfold'],
       ['Diario de una plántula','Sigue una plántula de ejemplo en tres días clave','Jardineros aficionados','Día 1: Siembra la semilla','Día 7: Aparece el brote','Día 14: Se abren las primeras hojas verdaderas'],
       ['En kimplantes dagbog','Følg en kimplante på tre udvalgte dage','Haveejere','Dag 1: Så frøet','Dag 7: Spiringen bliver synlig','Dag 14: De første rigtige blade folder sig ud']
     ]},
-    { intent:'launch',aspect:'16:9',styleId:'product',brief:[
+    { id:'saas-launch',version:1,category:['SaaS launch','Lanzamiento SaaS','SaaS-lancering'],
+      editableSlots:['title','caption','eyebrow','action'],
+      intent:'launch',aspect:'16:9',styleId:'product',brief:[
       ['A cleaner file workflow','Show how to save an editable copy','People sharing reports','Choose a source file','Choose a format the recipient can open','Review the result before sharing'],
       ['Un flujo de archivos más claro','Muestra cómo guardar una copia editable','Personas que comparten informes','Elige un archivo de origen','Elige un formato que pueda abrir el destinatario','Revisa el resultado antes de compartir'],
       ['En enklere arbejdsgang for filer','Vis, hvordan man gemmer en redigerbar kopi','Personer der deler rapporter','Vælg en kildefil','Vælg et format modtageren kan åbne','Kontrollér resultatet inden deling']
     ]},
-    { intent:'operations',aspect:'16:9',styleId:'corporate',brief:[
+    { id:'product-tutorial',version:1,category:['Product tutorial','Tutorial de producto','Produktvejledning'],
+      editableSlots:['title','caption','item0','item1','item2'],
+      intent:'operations',aspect:'16:9',styleId:'corporate',brief:[
       ['A library hold moves to pickup','Trace a requested item from the shelf to the desk','Library volunteers','Shelf -> Collection cart','Collection cart -> Hold shelf','Hold shelf -> Pickup desk'],
       ['De la estantería al mostrador','Sigue el recorrido de un libro reservado','Voluntarios de biblioteca','Estantería -> Carro','Carro -> Estante de reservas','Estante de reservas -> Mostrador'],
       ['Fra boghylde til afhentning','Følg en reserveret bog fra hylden til skranken','Biblioteksfrivillige','Boghylde -> Bogvogn','Bogvogn -> Reservationshylde','Reservationshylde -> Skranke']
     ]},
-    { intent:'technology',aspect:'16:9',styleId:'explain',seed:1,brief:[
+    { id:'cinematic-3d-opener',version:1,category:['Cinematic 3D opener','Apertura 3D cinematográfica','Filmisk 3D-åbner'],
+      editableSlots:['title','caption','item0','item1','item2'],
+      intent:'technology',aspect:'16:9',styleId:'cinematic',seed:1,brief:[
       ['A signal reaches a display','Trace an example path from touch to display','New technology learners','Touch sensor -> Controller','Controller -> Application','Application -> Display'],
       ['Una señal llega a la pantalla','Sigue una ruta de ejemplo desde el toque hasta la pantalla','Estudiantes de tecnología','Sensor táctil -> Controlador','Controlador -> Aplicación','Aplicación -> Pantalla'],
       ['Et signal når skærmen','Følg et signal fra berøring til skærm','Teknologielever','Berøringssensor -> Styring','Styring -> Program','Program -> Skærm']
     ]},
-    { intent:'launch',aspect:'9:16',styleId:'playful',seed:2,brief:[
+    { id:'social-vertical-story',version:1,category:['Social vertical story','Historia vertical social','Lodret social historie'],
+      editableSlots:['title','caption','action'],
+      intent:'launch',aspect:'9:16',styleId:'playful',seed:2,brief:[
       ['A field-notes pouch','Pack essential items for a short walk','City walkers','Take a notebook and pencil','Leave space for an observation','Record the place, date and detail'],
       ['Estuche para notas de campo','Prepara lo esencial para un paseo corto','Personas que pasean por la ciudad','Lleva un cuaderno y un lápiz','Deja espacio para una observación','Anota el lugar, la fecha y el detalle'],
       ['En taske til feltnoter','Pak det vigtigste til en kort gåtur','Byvandrere','Tag en notesbog og en blyant med','Gør plads til en observation','Notér sted, dato og detalje']
     ]},
-    { intent:'history',aspect:'16:9',styleId:'cinematic',seed:1,brief:[
+    { id:'startup-case-study',version:1,category:['Startup case study','Caso de estudio','Casebeskrivelse'],
+      editableSlots:['title','caption','marker0','item0','source'],
+      intent:'history',aspect:'16:9',styleId:'cinematic',seed:1,brief:[
       ['The evening lantern','Tell a short story about returning a lost lantern','Short-film viewers','A keeper notices an empty hook','A warm light appears beyond the gate','A neighbour returns the borrowed lantern'],
       ['El farol de la tarde','Cuenta la devolución de un farol perdido','Público de cortometrajes','El guardián ve un gancho vacío','Se ve una luz cálida al otro lado del portón','Un vecino devuelve el farol prestado'],
       ['Aftenlanternen','Fortæl en kort historie om en forsvundet lanterne','Kortfilmseere','Passeren ser en tom krog','Et varmt lys dukker op bag porten','En nabo kommer tilbage med den lånte lanterne']
@@ -358,12 +374,13 @@
         'Jeg ejer rettighederne til den valgte lyd'),rights),
       this.label(this.t('Local 48 kHz PCM WAV','WAV PCM local de 48 kHz','Lokal 48 kHz PCM-WAV'),wav));
       if (canRecord) transfer.append(record,stop,cancel);
-      transfer.append(tools,this.proceduralAudioEditor(),this.audioEditor());
+      transfer.append(tools,this.proceduralAudioEditor(),this.localVoiceEditor(),this.audioEditor());
       transfer.addEventListener('toggle',()=>{
         if (!transfer.open) {
           this.stopAudioPreview();
           this.cancelRecording();
           this.cancelSoundEffect();
+          this.cancelLocalVoice?.();
         }
       });
       this.blenderCamera = this.options([
@@ -623,14 +640,23 @@
         `Studio viser accentfarven som ${palette.accent} for at øge kontrasten.`));
     }
 
-    async addLocalAudio(bytes,name,active=()=>true) {
-      api.wavSamples(bytes);
-      const digest = new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+    async addLocalAudio(bytes,name,active=()=>true,provenance=null) {
+      const normalized = root.StudioPcmAudio?.normalizeWavTo48kMono ? root.StudioPcmAudio.normalizeWavTo48kMono(bytes) : bytes;
+      api.wavSamples(normalized);
+      const digest = new Uint8Array(await crypto.subtle.digest('SHA-256',normalized));
       const id = 'sha256:'+Array.from(digest,byte=>byte.toString(16).padStart(2,'0')).join('');
       if (!active()) return null;
       if (this.audioResources.size>=4 && !this.audioResources.has(id)) throw new Error('AUDIO_LIMIT · 4 local WAV files');
-      const asset = {id,mimeType:'audio/wav',originalFileName:name,rights:{userOwned:true,confirmed:true}};
-      this.audioResources.set(id,{asset,bytes});
+      const rights = {
+        userOwned:true,
+        confirmed:true,
+        ...(provenance ? {
+          attribution: provenance.attribution || `Local voice (${provenance.voiceModel || 'synthetic-fallback'})`,
+          modifications: provenance.method || 'Generated locally in browser'
+        } : {})
+      };
+      const asset = {id,mimeType:'audio/wav',originalFileName:name,rights};
+      this.audioResources.set(id,{asset,bytes:normalized});
       this.refreshAudioEditor();
       this.status.textContent = this.t('Use this local audio ID in the recipe JSON: ','Usa este ID de audio local en el JSON: ',
         'Brug dette lokale lyd-id i opskriftens JSON: ')+id;
@@ -928,7 +954,9 @@
       };
       const show = () => {
         const selected = remixTemplates[Number(templates.value)];
-        description.textContent = `${selected.brief[this.language][1]} · ${selected.aspect} · 30 s`;
+        const category = selected.category[this.language];
+        const slots = selected.editableSlots.join(', ');
+        description.textContent = `${category} · ${selected.brief[this.language][1]} · ${selected.aspect} · 30 s · ${this.t('Slots','Campos','Felter')}: ${slots}`;
         if (!panel.open) return;
         const candidate = candidateRecipe();
         const [width,height] = api.sizes[candidate.aspect];
@@ -937,7 +965,13 @@
         preview.height = Math.round(height*scale);
         const shot = candidate.shots[0];
         preview.setAttribute('aria-label',shot.payload.content.title);
-        this.paintShotThumbnail(preview,candidate,shot);
+        const metrics = this.paintShotThumbnail(preview,candidate,shot,true);
+        const overflow = metrics?.warnings?.some(w => w.type === 'text');
+        if (overflow) {
+          description.textContent += ' · ' + this.t('Long copy wrapped/truncated on preview',
+            'Texto largo ajustado o recortado en la vista previa',
+            'Lang tekst ombrudt eller afkortet i forhåndsvisningen');
+        }
       };
       const updateOptions = () => {
         const selected = templates.value;
@@ -963,6 +997,136 @@
         })));
       container.append(panel);
       return container;
+    }
+
+    localVoiceEditor() {
+      const panel = make('details');
+      panel.append(make('summary', this.t('Local voice & Kokoro (opt-in)', 'Voz local y Kokoro (opcional)', 'Lokal stemme og Kokoro (tilvalg)')));
+      const consent = make('input');
+      consent.type = 'checkbox';
+      const voice = this.options([
+        ['af_heart', 'Kokoro · af_heart (EN)'],
+        ['af_bella', 'Kokoro · af_bella (EN)'],
+        ['bf_emma', 'Kokoro · bf_emma (EN)']
+      ]);
+      const script = make('textarea', null, 'cs-input');
+      script.rows = 2;
+      script.maxLength = 600;
+      script.placeholder = this.t('Enter narration script to synthesize locally…',
+        'Escribe el guion de narración para sintetizar localmente…',
+        'Indtast speaktekst til lokal syntese…');
+      const cacheStatus = make('p', null, 'cs-gallery-status');
+      cacheStatus.setAttribute('role', 'status');
+      const modelKey = 'https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/onnx/model_quantized.onnx';
+      const refreshCacheState = async () => {
+        if (!root.caches) {
+          cacheStatus.textContent = this.t('Browser model cache unavailable; local fallback voice ready.',
+            'Caché de modelos no disponible; voz local alternativa lista.',
+            'Browserens modelcache er utilgængelig; lokal reservestemme er klar.');
+          return false;
+        }
+        const cache = await caches.open('ac-kokoro-voice-v1');
+        const hit = await cache.match(modelKey);
+        cacheStatus.textContent = hit
+          ? this.t('Kokoro model cached locally for offline use.', 'Modelo Kokoro guardado localmente para uso sin conexión.', 'Kokoro-model gemt lokalt til offlinebrug.')
+          : this.t('Kokoro model not downloaded (downloads only after explicit consent).',
+            'Modelo Kokoro no descargado (solo se descarga con tu consentimiento explícito).',
+            'Kokoro-model er ikke hentet (hentes kun efter udtrykkeligt samtykke).');
+        return Boolean(hit);
+      };
+      void refreshCacheState().catch(() => {});
+      let pendingController = null;
+      this.cancelLocalVoice = () => pendingController?.abort();
+      const cancelBtn = this.button(this.t('Cancel model download', 'Cancelar descarga', 'Annuller download'), () => {
+        pendingController?.abort();
+      });
+      cancelBtn.hidden = true;
+      const downloadBtn = this.button(this.t('Download Kokoro model', 'Descargar modelo Kokoro', 'Hent Kokoro-model'), () => this.perform(async () => {
+        if (!consent.checked) {
+          throw new Error(this.t('Confirm opt-in consent before downloading the local voice model.',
+            'Confirma el consentimiento antes de descargar el modelo de voz local.',
+            'Bekræft samtykke, før den lokale stemmemodel hentes.'));
+        }
+        if (!root.caches) throw new Error('Cache API unavailable');
+        if (!navigator.onLine) {
+          cacheStatus.textContent = this.t('Offline: cannot download Kokoro model. Local fallback voice or WAV import remains available.',
+            'Sin conexión: no se puede descargar Kokoro. Siguen disponibles la voz alternativa local o importar WAV.',
+            'Offline: kan ikke hente Kokoro-model. Lokal reservestemme eller WAV-import er stadig tilgængelig.');
+          return;
+        }
+        pendingController = new AbortController();
+        cancelBtn.hidden = false;
+        downloadBtn.disabled = true;
+        cacheStatus.textContent = this.t('Downloading Kokoro model…', 'Descargando modelo Kokoro…', 'Henter Kokoro-model…');
+        try {
+          const resp = await fetch(modelKey, { signal: pendingController.signal, mode: 'cors', credentials: 'omit' });
+          if (!resp.ok) throw new Error('Model fetch failed');
+          const cache = await caches.open('ac-kokoro-voice-v1');
+          await cache.put(modelKey, resp);
+          await refreshCacheState();
+        } catch (err) {
+          if (err.name === 'AbortError') {
+            cacheStatus.textContent = this.t('Model download cancelled.', 'Descarga del modelo cancelada.', 'Modeldownload annulleret.');
+          } else {
+            cacheStatus.textContent = this.t('Kokoro model unavailable; using supported local fallback voice or owned WAV.',
+              'Modelo Kokoro no disponible; usa la voz local alternativa o un WAV propio.',
+              'Kokoro-model utilgængelig; brug understøttet lokal reservestemme eller egen WAV.');
+          }
+        } finally {
+          pendingController = null;
+          cancelBtn.hidden = true;
+          downloadBtn.disabled = false;
+        }
+      }));
+      const clearBtn = this.button(this.t('Clear cached model', 'Borrar modelo en caché', 'Ryd gemt model'), () => this.perform(async () => {
+        if (root.caches) await caches.delete('ac-kokoro-voice-v1');
+        await refreshCacheState();
+      }));
+      const synthBtn = this.button(this.t('Generate local narration WAV', 'Generar WAV de narración local', 'Generér lokal fortæller-WAV'), () => this.perform(async () => {
+        if (!consent.checked) {
+          throw new Error(this.t('Confirm opt-in local voice consent before generating narration.',
+            'Confirma el consentimiento de voz local antes de generar la narración.',
+            'Bekræft samtykke til lokal stemme før generering.'));
+        }
+        const text = script.value.trim();
+        if (!text) {
+          throw new Error(this.t('Enter narration text before generating audio.',
+            'Escribe el texto de narración antes de generar audio.',
+            'Indtast fortællertekst før lydgenerering.'));
+        }
+        let result;
+        if (typeof root.StudioKokoroTTS?.synthesize === 'function') {
+          result = await root.StudioKokoroTTS.synthesize(text, { voice: voice.value });
+        } else {
+          result = root.StudioPcmAudio.synthesizeLocalSpeechWav(text, { voice: voice.value });
+        }
+        const id = await this.addLocalAudio(
+          result.bytes,
+          `local-voice-${voice.value}.wav`,
+          () => this.dialog.open,
+          { voiceModel: result.voiceModel, method: 'Explicit opt-in local browser synthesis (synthetic fallback)' }
+        );
+        if (!id) return;
+        this.lastLocalVoiceMeta = { assetId: id, voiceModel: result.voiceModel, wordTimings: result.wordTimings };
+        this.prepareSoundEffect(id, api.wavSamples(result.bytes));
+        this.audioRole.value = 'narration';
+        this.audioRole.dispatchEvent(new Event('change'));
+        cacheStatus.textContent = this.t(
+          `Generated local narration (${result.voiceModel}). Provenance recorded; review before placing.`,
+          `Narración local generada (${result.voiceModel}). Procedencia registrada; revísala antes de colocarla.`,
+          `Lokal fortællerstemme genereret (${result.voiceModel}). Oprindelse registreret; gennemgå før placering.`
+        );
+      }));
+      panel.addEventListener('toggle', () => { if (!panel.open) this.cancelLocalVoice?.(); });
+      panel.append(
+        this.label(this.t('I opt in to local browser voice generation & model caching', 'Acepto la generación local de voz y caché del modelo', 'Jeg tilvælger lokal stemmegenerering og modelcache'), consent),
+        this.label(this.t('Voice preset', 'Voz predefinida', 'Stemmeforvalg'), voice),
+        this.label(this.t('Narration script', 'Guion de narración', 'Fortællermanuskript'), script),
+        make('div', null, 'cs-storyboard-actions'),
+        cacheStatus
+      );
+      panel.querySelector('.cs-storyboard-actions').append(downloadBtn, cancelBtn, clearBtn, synthBtn);
+      return panel;
     }
 
     proceduralAudioEditor() {
@@ -1596,16 +1760,72 @@
     async perform(action) {
       this.error = null;
       try { await action(); } catch (error) {
-        const structureHint = {
+        const localizedHints = {
           AMBIGUOUS_STRUCTURE:this.t('More than one pattern matched. Choose a narrative structure.',
             'Hay varios patrones posibles. Elige una estructura narrativa.','Flere mønstre passer. Vælg en fortællestruktur.'),
           UNRECOGNIZED_STRUCTURE:this.t('Choose a structure or add dates, numeric observations, A -> B links, Before/After or Cause/Effect labels.',
             'Elige una estructura o añade fechas, cifras, enlaces A -> B, Antes/Después o Causa/Efecto.',
-            'Vælg en struktur, eller tilføj datoer, tal, A -> B-forbindelser, Før/Efter eller Årsag/Virkning.')
-        }[error.code];
+            'Vælg en struktur, eller tilføj datoer, tal, A -> B-forbindelser, Før/Efter eller Årsag/Virkning.'),
+          INVALID_JSON:this.t('Invalid JSON syntax. Check brackets, quotes and commas before pasting.',
+            'Sintaxis JSON no válida. Revisa llaves, comillas y comas antes de pegar.',
+            'Ugyldig JSON-syntaks. Kontrollér parenteser, anførselstegn og kommaer før indsætning.'),
+          SIZE_LIMIT:this.t('The recipe exceeds the 128 KiB JSON size limit.',
+            'La receta supera el límite de tamaño de 128 KiB.',
+            'Opskriften overskrider størrelsesgrænsen på 128 KiB.'),
+          UNSUPPORTED_VERSION:this.t('Unsupported recipe version. Use schemaVersion and plannerVersion 1.',
+            'Versión de receta no compatible. Usa schemaVersion y plannerVersion 1.',
+            'Ikke-understøttet opskriftsversion. Brug schemaVersion og plannerVersion 1.'),
+          UNKNOWN_FIELD:this.t('The recipe includes an unrecognized field name.',
+            'La receta incluye un nombre de campo no reconocido.',
+            'Opskriften indeholder et ukendt feltnavn.'),
+          REQUIRED_FIELD:this.t('A required recipe field is missing.',
+            'Falta un campo obligatorio en la receta.',
+            'Et påkrævet opskriftsfelt mangler.'),
+          UNSUPPORTED_COMPONENT:this.t('A shot component does not match its declared purpose.',
+            'El componente de una toma no corresponde con su propósito.',
+            'En scenes komponent passer ikke til dens formål.'),
+          INVALID_ID:this.t('Shot IDs must be unique lowercase identifiers.',
+            'Los identificadores de toma deben ser únicos y en minúsculas.',
+            'Scene-id skal være unikke identifikatorer med små bogstaver.'),
+          INVALID_TIMING:this.t('Shot timing is outside the supported frame range (30–18,000 frames).',
+            'La duración de la toma está fuera del rango permitido (30–18 000 fotogramas).',
+            'Scenens varighed ligger uden for det understøttede område (30–18.000 billeder).'),
+          INVALID_TRANSITION:this.t('Transition overlaps conflict with neighboring shot durations.',
+            'Las superposiciones de transición entran en conflicto con las tomas vecinas.',
+            'Overgangsoverlap er i konflikt med de tilstødende sceners varighed.'),
+          UNSAFE_TEXT:this.t('Recipe text contains blocked markup, script tokens or unsafe links.',
+            'El texto de la receta contiene etiquetas, scripts o enlaces no permitidos.',
+            'Opskriftens tekst indeholder blokeret markup, scripts eller usikre links.'),
+          UNSAFE_KEY:this.t('Recipe JSON contains a forbidden property name.',
+            'El JSON de la receta contiene un nombre de propiedad prohibido.',
+            'Opskriftens JSON indeholder et forbudt egenskabsnavn.'),
+          INVALID_NUMBER:this.t('A numeric recipe value is missing or out of finite range.',
+            'Un valor numérico de la receta falta o está fuera de rango.',
+            'En numerisk opskriftsværdi mangler eller er uden for gyldigt område.'),
+          INVALID_FRAME_BOUNDARIES:this.t('Total recipe frames do not match the sum of shots and overlaps.',
+            'Los fotogramas totales no coinciden con la suma de tomas y transiciones.',
+            'Det samlede billedtal stemmer ikke med summen af scener og overgange.'),
+          INVALID_COPY:this.t('Shot text exceeds the character limit or contains invalid characters.',
+            'El texto de la toma supera el límite o contiene caracteres no válidos.',
+            'Sceneteksten overskrider tegngrænsen eller indeholder ugyldige tegn.'),
+          INVALID_AUDIO_TIMING:this.t('Audio cue start, trim, duration or gain is outside valid bounds.',
+            'El inicio, recorte, duración o volumen de una pista de audio está fuera de rango.',
+            'Lydklippets start, beskæring, varighed eller styrke er uden for gyldige grænser.'),
+          NEEDS_AUDIO_ASSET:this.t('Referenced local PCM WAV audio asset is missing or lacks recorded rights.',
+            'Falta el archivo WAV PCM local o no tiene derechos registrados.',
+            'Den lokale PCM WAV-lydfil mangler eller har ikke registrerede rettigheder.'),
+          INVALID_AUDIO_WAV:this.t('Audio files must be valid 16-bit mono 48 kHz PCM WAV.',
+            'Los archivos de audio deben ser WAV PCM mono de 16 bits a 48 kHz.',
+            'Lydfiler skal være gyldige 16-bit mono 48 kHz PCM WAV.'),
+          SHOT_LIMIT:this.t('Storyboards support 1 to 24 shots.',
+            'Los guiones gráficos admiten de 1 a 24 tomas.',
+            'Storyboards understøtter 1 til 24 scener.')
+        };
+        const hint = localizedHints[error.code];
         this.error = error;
-        if (structureHint) {
-          this.status.textContent = structureHint;
+        if (hint) {
+          const detail = error.path && error.path !== '$' ? ` (${error.path})` : '';
+          this.status.textContent = `${hint}${detail}`;
           return;
         }
         this.status.textContent = this.t('Check the recipe','Revisa la receta','Kontrollér opskriften') + ' · ' + error.message;
@@ -1951,8 +2171,60 @@
           `Se cargaron ${imported} palabras con tiempos. Revísalas antes de aplicar.`,
           `${imported} ordtider blev indlæst fra filen. Gennemgå dem, før de anvendes.`);
       }));
+      const alignAudio = this.button(this.t('Align words from audio energy','Alinear palabras por energía de audio','Juster ord ud fra lydenergi'),()=>{
+        this.perform(()=>{
+          const draft = this.recipe;
+          const index = draft.shots.findIndex(shot=>shot.id===id);
+          const clip = draft.audio.clips.find(item=>item.id===select.value);
+          if (!clip) return;
+          const wav = this.audioResources.get(clip.assetId)?.bytes ?? this.app.assetBlobs.get(clip.assetId);
+          if (!wav || !root.StudioPcmAudio?.detectSpeechWordOnsets) return;
+          const start = draft.shots.slice(0,index).reduce((frame,shot)=>frame+shot.durationFrames-shot.transitionOut.overlap,0);
+          const shot = draft.shots[index];
+          const style = emphasisStyle.value;
+          const result = [];
+          const visemes = [];
+          for (const cue of this.captionSegments(shot)) {
+            const tokens = this.captionWords(cue.text);
+            if (!tokens.length) continue;
+            const cueStartSample = Math.max(0, (start + cue.startFrame) * 1600 - clip.startSample);
+            const cueDurSamples = Math.max(480, (cue.endFrame - cue.startFrame) * 1600);
+            const alignment = root.StudioPcmAudio.detectSpeechWordOnsets(
+              wav, tokens.map(t => t[0]), clip.trimSample + cueStartSample,
+              Math.min(clip.durationSamples - cueStartSample, cueDurSamples),
+              clip.startSample + cueStartSample, start, shot.durationFrames
+            );
+            visemes.push(...alignment.visemeCues);
+            alignment.spans.forEach((span, idx) => {
+              const token = tokens[idx];
+              const wordText = token[0];
+              const offsets = api.captionPhraseOffsets(cue.text, wordText);
+              const occurrence = offsets.indexOf(token.index) + 1;
+              if (occurrence && [...wordText].length <= 48 && result.length < 48) {
+                result.push({
+                  startFrame: Math.max(cue.startFrame, span.startFrame),
+                  endFrame: Math.max(Math.max(cue.startFrame, span.startFrame) + 1, Math.min(cue.endFrame, span.endFrame)),
+                  text: wordText, style, ...(offsets.length > 1 ? { occurrence } : {})
+                });
+              }
+            });
+          }
+          if (!result.length) throw new Error(this.t('No captioned words available to align.',
+            'No hay palabras con subtítulos para alinear.','Ingen undertekstord at justere.'));
+          emphasis.value = this.formatCaptionEmphasis(result);
+          importedFrom = {draft,clip};
+          this.lastAlignedVisemes = visemes;
+          emphasis.focus();
+          status.textContent = this.t(
+            `Aligned ${result.length} words from audio energy (${visemes.length} viseme cues). Review before applying.`,
+            `Se alinearon ${result.length} palabras por energía de audio (${visemes.length} visemas). Revísalas antes de aplicar.`,
+            `${result.length} ord justeret ud fra lydenergi (${visemes.length} visem-markører). Gennemgå før anvendelse.`
+          );
+        });
+      });
       timed.append(this.label(this.t('Narration source for word timings','Fuente de narración para tiempos','Fortællerkilde til ordtider'),select),
         this.label(this.t('Import source word timings (.json)','Importar tiempos de palabras (.json)','Importér ordtider fra kilde (.json)'),file),
+        alignAudio,
         make('p',this.t('Use JSON with a words list, each entry containing word, start and end in seconds of the original narration file.',
           'Usa JSON con una lista words. Cada entrada contiene word, start y end en segundos de la narración original.',
           'Brug JSON med en words-liste. Hvert element indeholder word, start og end i sekunder af den oprindelige fortællerfil.')));

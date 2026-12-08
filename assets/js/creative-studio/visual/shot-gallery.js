@@ -73,6 +73,11 @@
     ellipse: ['Ellipse', 'Elipse', 'Ellipse'],
     treatmentEllipse: ['Corner radius applies to the rectangular mask.', 'El radio de esquina se aplica a la máscara rectangular.',
       'Hjørneradius gælder for den rektangulære maske.'],
+    treatmentMaskSize: ['Reduce mask width or height below 100% to move the mask.', 'Reduce el ancho o alto de la máscara por debajo del 100 % para moverla.', 'Gør maskens bredde eller højde mindre end 100 % for at flytte masken.'],
+    maskX: ['Mask horizontal position', 'Posición horizontal de la máscara', 'Maskens vandrette placering'],
+    maskY: ['Mask vertical position', 'Posición vertical de la máscara', 'Maskens lodrette placering'],
+    maskWidth: ['Mask width', 'Ancho de la máscara', 'Maskens bredde'],
+    maskHeight: ['Mask height', 'Alto de la máscara', 'Maskens højde'],
     contain: ['Contain', 'Encajar', 'Indpas'],
     cover: ['Cover', 'Rellenar', 'Udfyld'],
     device: ['Device frame', 'Marco de dispositivo', 'Enhedsramme'],
@@ -1081,14 +1086,17 @@
       for (const [id,names] of [
         ['', ['Stage lighting','Iluminación de escena','Scenelys']],
         ['softbox', ['Soft studio light','Luz suave de estudio','Blødt studielys']],
-        ['lowkey', ['Low-key light','Luz en clave baja','Dæmpet kontrastlys']]
+        ['lowkey', ['Low-key light','Luz en clave baja','Dæmpet kontrastlys']],
+        ['cel', ['Cel / Toon shading','Sombreado cel / toon','Cel- / tegneserieskygge']]
       ]) modelLight.add(new Option(names[this.locale],id));
       const lightLabel = ['3D lighting','Iluminación 3D','3D-lys'][this.locale];
       modelLight.setAttribute('aria-label',lightLabel);
       const lightControl = this.label(lightLabel,modelLight);
       lightControl.classList.add('cs-model-stage');
       const modelAction = make('select','cs-input');
-      const actionControl = this.label(['Model action','Acción del modelo','Modelhandling'][this.locale],modelAction);
+      const actionLabel = ['Model action','Acción del modelo','Modelhandling'][this.locale];
+      modelAction.setAttribute('aria-label',actionLabel);
+      const actionControl = this.label(actionLabel,modelAction);
       const sceneControls = make('details');
       sceneControls.append(make('summary','',['Custom lighting and camera','Iluminación y cámara personalizadas',
         'Tilpasset lys og kamera'][this.locale]));
@@ -1629,6 +1637,7 @@
           if (!node.assetId || !composition.hasImage(node)) reason = 'treatmentAsset';
           else if (node.atlas && ['focalX','focalY'].includes(key)) reason = 'treatmentPivot';
           else if (key==='radius' && options.mask==='ellipse' && !options.shadow) reason = 'treatmentEllipse';
+          else if ((key==='maskX' && (options.maskWidth ?? 1)>=1) || (key==='maskY' && (options.maskHeight ?? 1)>=1)) reason = 'treatmentMaskSize';
           else if (['focalX','focalY','parallax'].includes(key) && options.fit !== 'cover') reason = 'treatmentCover';
           else if (['overlayStart','overlayEnd'].includes(key) && (!options.device || options.device === 'none') && !options.glare) reason = 'treatmentOverlay';
           else if (key === 'frameColor' && (!options.device || options.device === 'none') && !options.shadow && !options.stroke) reason = 'treatmentColor';
@@ -1637,12 +1646,33 @@
         }
         note.textContent = [...reasons].join(' ');
       };
+      const applyTreatment = (next) => {
+        if (next && Object.keys(next).length) node.treatment = { ...next };
+        else delete node.treatment;
+        if (composition.dataFor(this.app.project.shots[this.app.activeShotIndex]) === data) {
+          for (const [k, ctrl] of fields) {
+            if (k in ranges) ctrl.value = node.treatment?.[k] ?? ranges[k][2];
+            else if (k in choices) ctrl.value = node.treatment?.[k] ?? choices[k][0];
+            else if (k === 'frameColor') ctrl.value = node.treatment?.[k] ?? '#202b34';
+          }
+          details.syncTreatment();
+        }
+        this.app.render();
+      };
       const update = (key, value) => {
         const input = fields.get(key);
         if (input?.disabled) return;
-        node.treatment = { ...node.treatment, [key]: value };
-        details.syncTreatment();
-        this.app.render();
+        const before = node.treatment ? { ...node.treatment } : undefined;
+        const after = { ...(node.treatment || {}), [key]: value };
+        if (this.app.commands) {
+          this.app.commands.execute({
+            name: 'CHANGE_MEDIA_TREATMENT',
+            execute: () => applyTreatment(after),
+            undo: () => applyTreatment(before)
+          });
+        } else {
+          applyTreatment(after);
+        }
       };
       const updateMask = value => {
         const before = node.treatment?.mask;
@@ -1685,7 +1715,33 @@
       for (const [key, [min, max, fallback]] of Object.entries(ranges)) {
         const input = make('input');
         Object.assign(input, { type: 'range', min, max, step: '.01', value: node.treatment?.[key] ?? fallback });
-        input.addEventListener('input', () => update(key, input.valueAsNumber));
+        let pendingBefore;
+        input.addEventListener('input', () => {
+          if (input.disabled) return;
+          if (pendingBefore === undefined) pendingBefore = node.treatment ? { ...node.treatment } : undefined;
+          node.treatment = { ...node.treatment, [key]: input.valueAsNumber };
+          details.syncTreatment();
+          this.app.render();
+        });
+        input.addEventListener('change', () => {
+          if (input.disabled) {
+            pendingBefore = undefined;
+            return;
+          }
+          const before = pendingBefore !== undefined ? pendingBefore : (node.treatment ? { ...node.treatment } : undefined);
+          pendingBefore = undefined;
+          const after = { ...(before || {}), ...(node.treatment || {}), [key]: input.valueAsNumber };
+          if (JSON.stringify(before) === JSON.stringify(after)) return;
+          if (this.app.commands) {
+            this.app.commands.execute({
+              name: 'CHANGE_MEDIA_TREATMENT',
+              execute: () => applyTreatment(after),
+              undo: () => applyTreatment(before)
+            });
+          } else {
+            applyTreatment(after);
+          }
+        });
         add(key, input);
       }
       const color = make('input');

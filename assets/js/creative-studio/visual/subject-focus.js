@@ -61,31 +61,68 @@
     const sections = Math.min(11,last-first);
     const frames = Array.from({length:sections+1},(_,i)=>Math.round(first+(last-first)*i/sections));
     points.push(point(first));
+    let vx = 0, vy = 0;
+    let consecutiveMissed = 0;
+    let trackedSections = 0;
+    const scanWindow = (pixels, centerX, centerY, searchRadius, stride = 1, minScore = .68, margin = .045) => {
+      let best = null;
+      const scores = [];
+      const minY = Math.max(radius, centerY - searchRadius);
+      const maxY = Math.min(height - 1 - radius, centerY + searchRadius);
+      const minX = Math.max(radius, centerX - searchRadius);
+      const maxX = Math.min(width - 1 - radius, centerX + searchRadius);
+      for (let cy = minY; cy <= maxY; cy += stride) {
+        for (let cx = minX; cx <= maxX; cx += stride) {
+          const contrast = patch(pixels, width, cx, cy, trial);
+          if (contrast < 7) continue;
+          const score = similarity(reference, trial, contrast);
+          scores.push({ cx, cy, score });
+          if (!best || score > best.score) best = scores[scores.length - 1];
+        }
+      }
+      if (!best || best.score < minScore || scores.some(candidate =>
+        candidate.score > best.score - margin && Math.hypot(candidate.cx - best.cx, candidate.cy - best.cy) > radius)) {
+        return null;
+      }
+      return best;
+    };
     for (let i = 1; i < frames.length; i++) {
       const target = frames[i];
       const from = frames[i-1];
       const steps = Math.min(4,Math.ceil((target-from)/5));
+      let sectionTracked = false;
       for (let step = 1; step <= steps; step++) {
         const pixels = await capture(Math.round(from+(target-from)*step/steps));
         if (!pixels) return null;
-        let best = null;
-        const scores = [];
-        for (let cy = Math.max(radius,py-12); cy <= Math.min(height-1-radius,py+12); cy++) {
-          for (let cx = Math.max(radius,px-12); cx <= Math.min(width-1-radius,px+12); cx++) {
-            const contrast = patch(pixels,width,cx,cy,trial);
-            if (contrast<7) continue;
-            const score = similarity(reference,trial,contrast);
-            scores.push({cx,cy,score});
-            if (!best || score>best.score) best = scores[scores.length-1];
-          }
+        const predX = Math.max(radius, Math.min(width - 1 - radius, Math.round(px + vx)));
+        const predY = Math.max(radius, Math.min(height - 1 - radius, Math.round(py + vy)));
+        let best = scanWindow(pixels, px, py, 12, 1, .68, .045);
+        if (!best && (vx || vy)) best = scanWindow(pixels, predX, predY, 16, 1, .68, .045);
+        if (!best) best = scanWindow(pixels, predX, predY, 28, 1, .70, .05);
+        if (!best) {
+          const coarse = scanWindow(pixels, Math.floor(width / 2), Math.floor(height / 2), Math.max(width, height), 2, .74, .06);
+          if (coarse) best = scanWindow(pixels, coarse.cx, coarse.cy, 3, 1, .72, .05);
         }
-        if (!best || best.score<.68 || scores.some(candidate=>candidate.score>best.score-.045 &&
-            Math.hypot(candidate.cx-best.cx,candidate.cy-best.cy)>radius)) return null;
-        px = best.cx;
-        py = best.cy;
+        if (best) {
+          vx = (best.cx - px) * 0.6 + vx * 0.4;
+          vy = (best.cy - py) * 0.6 + vy * 0.4;
+          px = best.cx;
+          py = best.cy;
+          sectionTracked = true;
+        } else {
+          px = predX;
+          py = predY;
+        }
+      }
+      if (sectionTracked) {
+        consecutiveMissed = 0;
+        trackedSections++;
+      } else if (++consecutiveMissed > 3) {
+        return null;
       }
       points.push(point(target));
     }
+    if (trackedSections < Math.ceil(sections / 2)) return null;
     return points;
   }
 
