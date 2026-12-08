@@ -125,8 +125,8 @@
 
   function validModelScene(scene) {
     if (!scene || Array.isArray(scene) || typeof scene!=='object' ||
-        !Object.keys(scene).every(key=>['lighting','camera'].includes(key))) return false;
-    const {lighting,camera} = scene;
+        !Object.keys(scene).every(key=>['lighting','camera','actionMode','pitch'].includes(key))) return false;
+    const {lighting,camera,actionMode,pitch} = scene;
     if (lighting!==undefined &&
         (!lighting || Array.isArray(lighting) || typeof lighting!=='object' ||
           !Object.entries(lighting).every(([key,value])=>['ambient','key','fill'].includes(key) &&
@@ -137,6 +137,8 @@
             [point.position,point.yaw,point.elevation,point.distance].every(Number.isFinite) &&
             point.position>=0 && point.position<=100 && (!index || point.position>camera[index-1].position) &&
             Math.abs(point.yaw)<=180 && Math.abs(point.elevation)<=70 && point.distance>=.75 && point.distance<=3))) return false;
+    if (actionMode!==undefined && !['play','hold-start','hold-end'].includes(actionMode)) return false;
+    if (pitch!==undefined && (!Number.isFinite(pitch) || Math.abs(pitch)>180)) return false;
     return true;
   }
 
@@ -186,7 +188,8 @@
     if (roughness!==undefined && !validRoughness(roughness)) throw new Error('Unsupported material roughness');
     const settings = stages[stage];
     const lights = {...(light===undefined ? settings : lighting[light]),...modelScene.lighting};
-    const dynamic = Boolean(settings.orbit || settings.push || action!==undefined || modelScene.camera);
+    const isPoseHold = modelScene.actionMode === 'hold-start' || modelScene.actionMode === 'hold-end';
+    const dynamic = Boolean(settings.orbit || settings.push || modelScene.camera || (action!==undefined && !isPoseHold));
     if (action!==undefined && !validAction(action)) throw new Error('Unsupported model action');
     if (dynamic && motionContexts>=6) throw new Error('The motion renderer has reached its context limit.');
     const source = unpack(bytes, mime);
@@ -289,6 +292,9 @@
       const extent = bounds.getSize(new three.Vector3()).length();
       if (!Number.isFinite(extent) || extent <= 0) throw new Error('Model has no usable geometry');
       adapter.characterGroup.position.sub(center);
+      if (Number.isFinite(modelScene.pitch) && modelScene.pitch !== 0) {
+        adapter.characterGroup.rotation.x = (modelScene.pitch * Math.PI) / 180;
+      }
       adapter.camera.near = extent / 100;
       adapter.camera.far = extent * 10;
       adapter.camera.position.set(...(modelScene.camera ? authoredCamera(modelScene.camera,0,extent) : settings.camera.map(axis=>extent*axis)));
@@ -324,6 +330,10 @@
         ctx.clearRect(0,0,canvas.width,canvas.height);
         ctx.drawImage(adapter.canvas,0,0);
       };
+      if (animation && modelScene.actionMode === 'hold-end') {
+        animation.reset().play();
+        adapter.mixer.setTime(animation.getClip().duration);
+      }
       paint();
       if (!dynamic) {
         const bitmap = await createImageBitmap(canvas);
@@ -338,7 +348,12 @@
           return;
         }
         const progress = reducedMotionPreview ? 0 : Math.max(0,Math.min(1,seconds/Math.max(duration,1/30)));
-        const time = animation && !reducedMotionPreview ? Math.max(0,Math.min(seconds,animation.getClip().duration)) : 0;
+        const poseHold = modelScene.actionMode;
+        const time = animation
+          ? (poseHold === 'hold-end' ? animation.getClip().duration
+            : poseHold === 'hold-start' || reducedMotionPreview ? 0
+            : Math.max(0,Math.min(seconds,animation.getClip().duration)))
+          : 0;
         if (progress===lastProgress && time===lastTime) return;
         lastProgress = progress;
         lastTime = time;

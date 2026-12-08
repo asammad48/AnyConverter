@@ -413,9 +413,11 @@
       const reviewTitle = make('legend',this.t('Blender shot plan','Plan de tomas para Blender','Sceneplan til Blender'));
       this.blenderReviewSummary = make('p');
       this.blenderReviewShots = make('ol');
+      this.blenderApplyBrowser = this.button(this.t('Apply 3D shot plan in browser','Aplicar plan 3D en el navegador',
+        'Anvend 3D-sceneplan i browseren'),()=>this.perform(async ()=>this.applyBlenderPlanInBrowser()));
       this.blenderApproval = this.button(this.t('Approve and download Blender shot plan','Aprobar y descargar el plan para Blender',
         'Godkend og download sceneplan til Blender'),()=>this.perform(()=>this.downloadBlenderPlan()));
-      this.blenderReview.append(reviewTitle,this.blenderReviewSummary,this.blenderReviewShots,this.blenderApproval);
+      this.blenderReview.append(reviewTitle,this.blenderReviewSummary,this.blenderReviewShots,this.blenderApplyBrowser,this.blenderApproval);
       const review = this.button(this.t('Review Blender shot plan','Revisar plan de tomas para Blender',
         'Gennemgå sceneplan til Blender'),()=>this.perform(()=>this.reviewBlenderPlan()));
       for (const control of [this.blenderCamera,this.blenderModel,this.blenderPropPitch,this.blenderAction]) {
@@ -1648,7 +1650,40 @@
         fields[key] = field;
         group.append(this.label(label,field));
       };
+      const starterPresets = {
+        launch: {
+          intent:'launch',aspect:'9:16',seconds:'30',styleId:'editorial',
+          topic:this.t('Launch Ready in Three Steps','Listo para lanzar en tres pasos','Klar til lancering i tre trin'),
+          purpose:this.t('Turn a raw note into an animated launch reel','Convierte una nota en un vídeo animado','Gør en idé til en animeret lanceringsvideo'),
+          point1:this.t('Define one clear viewer promise','Define una promesa clara','Definér ét klart seerløfte'),
+          point2:this.t('Show the product moment early','Muestra el producto desde el inicio','Vis produktøjeblikket tidligt'),
+          point3:this.t('Close with one direct call to action','Cierra con una llamada a la acción directa','Afslut med én tydelig opfordring')
+        },
+        education: {
+          intent:'education',aspect:'16:9',seconds:'45',styleId:'product',
+          topic:this.t('How Solar Batteries Save Peak Power','Cómo las baterías solares ahorran energía','Sådan sparer solbatterier spidsstrøm'),
+          purpose:this.t('Explain energy shifting in four clear visual beats','Explica el desplazamiento energético en cuatro pasos','Forklar energiforskydning i fire tydelige trin'),
+          point1:this.t('Capture midday solar surplus locally','Captura el excedente solar del mediodía','Gem middagens soloverskud lokalt'),
+          point2:this.t('Discharge automatically during evening peak rates','Descarga automáticamente en horas punta','Aflad automatisk ved aftenens spidsbelastning'),
+          point3:this.t('Track daily grid savings transparently','Sigue el ahorro diario con claridad','Følg dagens besparelse gennemskueligt')
+        },
+        social: {
+          intent:'operations',aspect:'9:16',seconds:'20',styleId:'editorial',
+          topic:this.t('Fix Blurry Phone Captions Fast','Corrige subtítulos borrosos al instante','Ret utydelige mobilundertekster hurtigt'),
+          purpose:this.t('Keep mobile text crisp and readable above overlays','Mantén el texto legible sobre los controles','Hold tekst skarp over mobilens overlays'),
+          point1:this.t('Use short three-word caption phrases','Usa frases cortas de tres palabras','Brug korte sætninger på tre ord'),
+          point2:this.t('Keep typography inside the bottom safe zone','Respeta la zona segura inferior','Hold typografien over den nederste sikkerhedszone'),
+          point3:this.t('Emphasize one keyword per beat','Destaca una palabra clave por golpe','Fremhæv ét nøgleord pr. slag')
+        }
+      };
       const idea = step(this.t('What are you making?','¿Qué quieres crear?','Hvad vil du lave?'));
+      const starterSelect = this.options([
+        ['', this.t('Custom brief (start blank)', 'Idea propia (empezar en blanco)', 'Brugerdefineret brief (start tom)')],
+        ['launch', this.t('Suggestion: 30 s product launch reel', 'Sugerencia: vídeo de lanzamiento de 30 s', 'Forslag: 30 s produktlancering')],
+        ['education', this.t('Suggestion: 45 s educational explainer', 'Sugerencia: vídeo educativo de 45 s', 'Forslag: 45 s forklarende video')],
+        ['social', this.t('Suggestion: 20 s mobile caption tip', 'Sugerencia: consejo móvil de 20 s', 'Forslag: 20 s mobiltip med undertekster')]
+      ], '');
+      idea.append(this.label(this.t('Starter visual suggestions','Sugerencias visuales iniciales','Startforslag'), starterSelect));
       choice(idea,'intent',this.t('Kind of video','Tipo de vídeo','Type af video'),
         Object.entries(domains).filter(([id])=>id !== 'auto').map(([id,names])=>[id,names[this.language]]),'education');
       const format = step(this.t('Where will people watch?','¿Dónde se verá?','Hvor skal videoen ses?'));
@@ -1668,6 +1703,11 @@
       const look = step(this.t('Choose a look and preview','Elige un estilo y revisa el resultado','Vælg et udtryk, og se resultatet'));
       choice(look,'styleId',this.t('Look','Estilo','Udtryk'),
         Object.entries(registry.directions).map(([id,direction])=>[id,direction.names[this.language]]),'product');
+      starterSelect.addEventListener('change',()=>{
+        const suggestion = starterPresets[starterSelect.value];
+        if (!suggestion) return;
+        for (const [key,value] of Object.entries(suggestion)) if (fields[key]) fields[key].value = value;
+      });
 
       let active = 0;
       const actions = make('div',null,'cs-storyboard-actions');
@@ -3556,7 +3596,8 @@
       return [
         ['balanced',this.t('Balanced','Equilibrada','Balanceret')],
         ['soft',this.t('Soft','Suave','Blød')],
-        ['dramatic',this.t('Dramatic','Dramática','Dramatisk')]
+        ['dramatic',this.t('Dramatic','Dramática','Dramatisk')],
+        ['cel',this.t('Cel / Toon shading','Sombreado cel / toon','Cel- / tegneserieskygge')]
       ];
     }
 
@@ -3805,6 +3846,129 @@
       const url = URL.createObjectURL(new Blob([JSON.stringify(plan,null,2)+'\n'],{type:'application/json'}));
       this.app.downloadFile(url,'storyboard.blender-shot-plan.json');
       setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }
+
+    async applyBlenderPlanInBrowser() {
+      if (this.busy || this.app.exportInProgress || this.app.renderAdapter.isRendering) return;
+      const plan = this.buildBlenderPlan();
+      if (!plan || this.reviewedBlenderPlan!==JSON.stringify(plan)) {
+        this.clearBlenderReview();
+        throw new Error(this.t('Review the current Blender shot plan before applying it in the browser.',
+          'Revisa el plan de tomas actual antes de aplicarlo en el navegador.',
+          'Gennemgå den aktuelle sceneplan, før du anvender den i browseren.'));
+      }
+      const draft = structuredClone(this.recipe);
+      const resources = this.resources();
+      const propId = plan.propAssetId;
+      const actionMap = new Map();
+      let propBytes = null;
+      let propAsset = null;
+      if (propId) {
+        propAsset = resources.get(propId);
+        propBytes = this.app.assetBlobs.get(propId) || this.footageResources.get(propId)?.bytes;
+        if (!propBytes || propAsset?.mimeType!=='model/gltf-binary' || root.StudioAssetRegistry.rightsStatus(propAsset.rights)!=='recorded') {
+          throw new Error(this.t('Select a verified local GLB asset with recorded rights before applying the 3D shot plan.',
+            'Selecciona un GLB local verificado con derechos registrados antes de aplicar el plan 3D.',
+            'Vælg et verificeret lokalt GLB-aktiv med registrerede rettigheder, før 3D-planen anvendes.'));
+        }
+        const probe = await root.StudioShotComposition.load(propBytes,'model/gltf-binary','studio');
+        try {
+          (probe.actions || []).forEach((item,index)=>{
+            if (item?.name) actionMap.set(item.name,index);
+          });
+        } finally {
+          probe.close?.();
+        }
+      }
+      draft.shots = draft.shots.map((shot,index)=>{
+        const planShot = plan.shots[index];
+        const visible = !propId ? false : planShot.propVisible !== false;
+        if (!visible) return shot;
+        return api.changeComponent({...shot,purpose:'demonstration'},'feature',draft.aspect);
+      });
+      const { project } = api.compile(draft,resources);
+      const previous = this.snapshot();
+      const blobs = previous.blobs;
+      let installed = false;
+      this.busy = true;
+      this.applyButton.disabled = true;
+      this.blenderApplyBrowser.disabled = true;
+      try {
+        const selectedBlobs = new Map(project.assets.map(asset=>[asset.id,blobs.get(asset.id) || this.audioResources.get(asset.id)?.bytes || this.logoResources.get(asset.id)?.bytes || this.footageResources.get(asset.id)?.bytes]));
+        if (propId && propAsset && propBytes) {
+          if (!project.assets.some(item=>item.id===propId)) project.assets.push(structuredClone(propAsset));
+          selectedBlobs.set(propId,propBytes);
+        }
+        let motionUsed = 0;
+        for (const [index,shot] of project.shots.entries()) {
+          const planShot = plan.shots[index];
+          const cue = this.blenderCueValues.get(shot.id) || {};
+          const lighting = planShot.lighting || cue.lighting || 'balanced';
+          const visible = Boolean(propId) && (planShot.propVisible ?? cue.propVisible ?? true) !== false;
+          if (!visible) continue;
+          const gallery = shot.customData?.gallery;
+          const mediaNode = gallery?.children?.find(node=>node.type==='media');
+          if (!mediaNode) continue;
+          mediaNode.assetId = propId;
+          const actionName = planShot.action || cue.action || plan.propAction || '';
+          const hasAction = Boolean(actionName && actionMap.has(actionName));
+          if (hasAction) mediaNode.modelAction = actionMap.get(actionName);
+          const requestedStage = planShot.cameraMove === 'push' ? 'push' : planShot.cameraMove === 'orbit' ? 'orbit' : 'studio';
+          const requestedHold = planShot.actionMode || cue.actionMode || 'play';
+          const wantsMotion = requestedStage !== 'studio' || (hasAction && requestedHold === 'play');
+          const useLiveMotion = wantsMotion && motionUsed < 2;
+          if (useLiveMotion) {
+            motionUsed++;
+            mediaNode.modelStage = requestedStage;
+          } else {
+            mediaNode.modelStage = 'studio';
+          }
+          if (lighting === 'dramatic') mediaNode.modelLight = 'lowkey';
+          else if (lighting === 'soft') mediaNode.modelLight = 'softbox';
+          else if (lighting === 'cel') mediaNode.modelLight = 'cel';
+          else delete mediaNode.modelLight;
+          const actionMode = useLiveMotion ? requestedHold
+            : (hasAction && requestedHold === 'play' ? (index % 2 === 0 ? 'hold-start' : 'hold-end') : requestedHold);
+          const pitch = Number.isFinite(plan.propPitch) ? plan.propPitch : 0;
+          if ((hasAction && actionMode) || pitch) {
+            mediaNode.modelScene = {
+              ...(hasAction && actionMode ? {actionMode} : {}),
+              ...(pitch ? {pitch} : {})
+            };
+          }
+        }
+        api.restoreAudio(project,selectedBlobs);
+        await root.StudioShotComposition.restore(project,selectedBlobs);
+        if (!this.dialog.open || previous.project !== this.app.project || blobs !== this.app.assetBlobs) {
+          throw new Error(this.t('The project changed while the 3D shot plan was loading. Apply it again.',
+            'El proyecto cambió mientras se cargaba el plan 3D. Vuelve a aplicarlo.',
+            'Projektet blev ændret under indlæsning af 3D-planen. Anvend den igen.'));
+        }
+        project.shots = project.shots.map(shot=>new root.ReferenceShot(shot));
+        project.projectId = previous.project.projectId;
+        project.revisionId = 'rev-' + crypto.randomUUID();
+        this.install({project,mode:'video',blobs:selectedBlobs});
+        installed = true;
+        this.previous = previous;
+        this.applied = project;
+        this.redoSnapshot = null;
+        this.projectAtOpen = project;
+        this.draftUndo.length = 0;
+        this.draftRedo.length = 0;
+        this.audioResources.clear();
+        this.logoResources.clear();
+        this.footageResources.clear();
+        this.app.scheduleAutosave?.();
+        this.status.textContent = this.t('Applied 3D shot plan in browser.',
+          'Plan 3D aplicado en el navegador.',
+          '3D-sceneplan anvendt i browseren.');
+        this.dialog.close();
+      } finally {
+        if (!installed) root.StudioShotComposition.release(project);
+        this.busy = false;
+        this.applyButton.disabled = !this.recipe;
+        this.blenderApplyBrowser.disabled = false;
+      }
     }
 
     async copyPrompt() {
