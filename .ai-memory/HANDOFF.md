@@ -215,3 +215,5 @@ Caption emphasis can distinguish repeated words and phrases. See [Repeated capti
 The caption editor can import local source word timestamps and map them through narration placement. See [Source word timestamps](../create_studio/VERIFICATION.md#source-word-timestamps) for offline reimport and independently measured speech bounds.
 
 Five procedural sound effects now generate locally, including after an offline restart. See [Local procedural sound effects](../create_studio/VERIFICATION.md#local-procedural-sound-effects) for placement and decode proof.
+
+Kaggle Worker proxy and Studio wiring verified at `fe8b612ff9f25f796c5c03dcc5f99eb479eed0ec` (unpushed, undeployed). See [Kaggle Worker proxy](../create_studio/VERIFICATION.md#kaggle-worker-proxy--studio-wiring).

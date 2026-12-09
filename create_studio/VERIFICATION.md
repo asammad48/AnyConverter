@@ -385,3 +385,13 @@ Proof and test results run directly on `ebba81b8cd96abb4fffc6f0e8a44f1488f2708f2
 - Re-ran core suites on current source: `tests/creative-studio/test_visual_recipe.js` (`37/37`), `tests/test_multilingual_creative_studio_ui.js` (`3/3` locales), `tests/creative-studio/unit/test_phase09_provider_adapters_and_notebooks.js` (`7/7`), `tests/creative-studio/test_phase06_shot_registry.js`, `tests/creative-studio/test_phase05_transitions.js`, and `tests/run_all_tests.js` (`56/58` with the 4 documented historical missing-input regressions visible).
 
 Note: Flow 2 used a Playwright-intercepted `router.huggingface.co` route (since no user `hf_` token was provided locally); live Hugging Face Inference Router and Google Gemini network runs remain external credential-gated checks.
+
+## Kaggle Worker proxy + Studio wiring
+
+Implementation commit `fe8b612ff9f25f796c5c03dcc5f99eb479eed0ec` (local on `feat/phase-10`, unpushed). Changed: `workers/kaggle-proxy/**` (stateless CORS proxy), `assets/js/creative-studio/visual/storyboard-editor.js` (Worker URL + PIN/username:key fields, `runKaggleWorkerJob`, `attachLocalNarration`, `importAiNotebookPackage(blob, opts)`), EN/ES/DA cache-bust `?v=20261209kw`, `tests/creative-studio/test_kaggle_worker_e2e.js`.
+
+Results observed on `fe8b612ff9f25f796c5c03dcc5f99eb479eed0ec` (all `exit 0`):
+- `tests/creative-studio/test_kaggle_worker_e2e.js`: Worker contract (OPTIONS CORS, `/health`, 401 PIN/credential guards with zero upstream calls, `/kaggle/start` Basic auth + GPU script, status `queued,running,complete`, `/kaggle/output` byte-identical DEFLATE ZIP) and Chromium flow (start -> 3 status polls -> output -> ZIP import -> narration WAV + captions -> Export Video 900 frames 1280x720, audio RMS 0.1713 -> .acstudio -> offline reopen re-export 900 frames). PIN absent from upstream traffic, .acstudio, web storage and error UI; PIN field cleared on submit; blank Worker URL makes no Worker calls.
+- `test_ai_prompt_to_video_flow.js`: 3 flows pass. `test_visual_recipe.js`, `test_multilingual_creative_studio_ui.js` (3/3 locales), `unit/test_phase09_provider_adapters_and_notebooks.js` (7/7) pass.
+
+Limits: the upstream was a local mock; a live Kaggle run (real kernel, GPU quota, and the Python script's pinned package versions) and Cloudflare deployment are not verified. Nothing deployed or pushed.
