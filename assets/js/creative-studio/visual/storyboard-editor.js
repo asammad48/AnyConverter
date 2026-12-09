@@ -813,8 +813,19 @@
       const keyLabel = this.label(this.t('AI provider token or key (optional, header-only, never saved)',
         'Token o clave del proveedor de IA (opcional, solo en cabecera, nunca se guarda)',
         'AI-udbyder-token eller -nøgle (valgfrit, kun i header, gemmes aldrig)'),keyInput);
+      const workerUrlInput = make('input',null,'cs-input');
+      Object.assign(workerUrlInput,{type:'url',autocomplete:'off',spellcheck:false,maxLength:300,placeholder:'https://your-worker.workers.dev'});
+      const workerUrlLabel = this.label(this.t('Kaggle Worker / Proxy URL (optional)',
+        'URL del Worker / proxy de Kaggle (opcional)',
+        'Kaggle Worker-/proxy-URL (valgfri)'),workerUrlInput);
+      const workerPinInput = make('input',null,'cs-input');
+      Object.assign(workerPinInput,{type:'password',autocomplete:'off',spellcheck:false,maxLength:200});
+      const workerPinLabel = this.label(this.t('Worker PIN or username:key (optional)',
+        'PIN del Worker o usuario:clave (opcional)',
+        'Worker-PIN eller brugernavn:nøgle (valgfri)'),workerPinInput);
       const syncKeyField = ()=>{
         keyLabel.hidden = !['huggingface-free','gemini-free'].includes(providerSelect.value);
+        workerUrlLabel.hidden = workerPinLabel.hidden = providerSelect.value !== 'kaggle-colab';
       };
       providerSelect.addEventListener('change',syncKeyField);
       syncKeyField();
@@ -825,6 +836,7 @@
       this.cancelAiGeneration = ()=>{
         pendingCtrl?.abort();
         keyInput.value = '';
+        workerPinInput.value = '';
       };
 
       const generateBtn = this.button(this.t('Generate AI Video Project','Generar proyecto de vídeo IA','Generér AI-videoprojekt'),()=>this.perform(async ()=>{
@@ -839,6 +851,15 @@
         const mode = providerSelect.value;
         const token = keyInput.value.trim();
         keyInput.value = '';
+        const workerRaw = workerUrlInput.value.trim();
+        const workerSecret = workerPinInput.value.trim();
+        workerPinInput.value = '';
+        const useWorker = mode === 'kaggle-colab' && workerRaw !== '';
+        if (useWorker && !/^https?:\/\/[^\s/]+/i.test(workerRaw)) {
+          throw new Error(this.t('Worker URL must start with http:// or https://.',
+            'La URL del Worker debe empezar por http:// o https://.',
+            'Worker-URL skal starte med http:// eller https://.'));
+        }
         pendingCtrl = new AbortController();
         const signal = pendingCtrl.signal;
         generateBtn.disabled = true;
@@ -916,6 +937,16 @@
                   'Gemini faldt tilbage på lokal planlægger.'));
               }
             }
+          } else if (useWorker) {
+            const job = { prompt:rawPrompt,aspect:aspectSelect.value,seconds:Number(durationSelect.value),styleId:styleSelect.value };
+            const zipBlob = await this.runKaggleWorkerJob(workerRaw,workerSecret,job,signal,(msg)=>{ statusLine.textContent = msg; });
+            statusLine.textContent = this.t('Importing Kaggle GPU package…','Importando paquete GPU de Kaggle…','Importerer Kaggle GPU-pakke…');
+            await this.importAiNotebookPackage(zipBlob,job);
+            statusLine.textContent = this.t(
+              'Kaggle GPU video package imported with local narration. Click Export Video when ready.',
+              'Paquete de vídeo GPU de Kaggle importado con narración local. Pulsa Exportar vídeo.',
+              'Kaggle GPU-videopakke importeret med lokal fortælling. Klik på Eksporter video, når du er klar.');
+            return;
           } else if (mode === 'kaggle-colab') {
             notes.push(this.t('Built local preview draft; download the Kaggle/Colab notebook below for GPU clips.',
               'Borrador local creado; descarga el cuaderno Kaggle/Colab abajo para clips con GPU.',
@@ -944,29 +975,7 @@
             recipe.shots[1] = visualShot;
           }
 
-          // Synthesize local PCM narration WAV & word-aligned caption spans if audio synthesizer is available.
-          if (root.StudioPcmAudio?.synthesizeLocalSpeechWav) {
-            const speechText = recipe.shots.map(s=>`${s.payload.content.title}. ${s.payload.content.caption || ''}`).join(' ').slice(0,550);
-            const { bytes:wavBytes } = root.StudioPcmAudio.synthesizeLocalSpeechWav(speechText,{voice:'af_heart'});
-            const wavHash = new Uint8Array(await crypto.subtle.digest('SHA-256',wavBytes));
-            const wavId = 'sha256:'+Array.from(wavHash,b=>b.toString(16).padStart(2,'0')).join('');
-            const maxTimelineSamples = recipe.durationFrames * 1600;
-            const totalSamples = Math.floor((wavBytes.byteLength - 44) / 2);
-            const clipSamples = Math.max(4800,Math.min(totalSamples,maxTimelineSamples,2800000));
-            const fadeSamples = Math.min(2400,Math.floor(clipSamples / 4));
-            const wavAsset = {
-              id:wavId,mimeType:'audio/wav',originalFileName:'ai-prompt-narration.wav',
-              sizeBytes:wavBytes.byteLength,rights:{userOwned:true,confirmed:true}
-            };
-            this.audioResources.set(wavId,{asset:wavAsset,bytes:wavBytes});
-            recipe.audio = {
-              version:1,
-              clips:[{
-                id:'clip-ai-narration',assetId:wavId,startSample:0,trimSample:0,
-                durationSamples:clipSamples,volume:0.85,fadeInSamples:fadeSamples,fadeOutSamples:fadeSamples,role:'narration'
-              }]
-            };
-          }
+          await this.attachLocalNarration(recipe);
 
           this.stage(recipe);
           for (const [k,v] of Object.entries(brief)) if (this.fields[k]) this.fields[k].value = String(v);
@@ -1015,15 +1024,19 @@
           'AI-outputpakke (.zip) importeret i tidslinjens scener.');
       }));
 
+      const cancelBtn = this.button(this.t('Cancel AI generation','Cancelar generación IA','Annuller AI-generering'),()=>{
+        this.cancelAiGeneration?.();
+        statusLine.textContent = this.t('AI generation cancelled.','Generación IA cancelada.','AI-generering annulleret.');
+      });
       const actions = make('div',null,'cs-storyboard-actions');
-      actions.append(generateBtn,notebookBtn);
+      actions.append(generateBtn,cancelBtn,notebookBtn);
       panel.append(
         this.label(this.t('Video idea or prompt','Idea o prompt del vídeo','Videoidé eller prompt'),promptInput),
         this.label(this.t('Free AI engine','Motor de IA gratuito','Gratis AI-motor'),providerSelect),
         this.label(this.t('Output shape','Formato de salida','Outputformat'),aspectSelect),
         this.label(this.t('Video duration','Duración del vídeo','Videolængde'),durationSelect),
         this.label(this.t('Visual direction','Dirección visual','Visuel retning'),styleSelect),
-        keyLabel,actions,
+        keyLabel,workerUrlLabel,workerPinLabel,actions,
         this.label(this.t('Import AI output package (.zip from Kaggle/Colab)',
           'Importar paquete de salida IA (.zip de Kaggle/Colab)',
           'Importér AI-outputpakke (.zip fra Kaggle/Colab)'),zipInput),
@@ -1033,7 +1046,102 @@
       return container;
     }
 
-    async importAiNotebookPackage(file) {
+    async runKaggleWorkerJob(rawUrl,secret,job,signal,onStatus) {
+      const base = rawUrl.replace(/\/+$/,'');
+      const headers = {};
+      if (secret) {
+        const sep = secret.indexOf(':');
+        if (sep > 0) {
+          headers['X-Kaggle-Username'] = secret.slice(0,sep).trim();
+          headers['X-Kaggle-Key'] = secret.slice(sep + 1).trim();
+        } else {
+          headers['X-Studio-Pin'] = secret;
+        }
+      }
+      const redact = (text)=>{
+        let out = String(text ?? '');
+        for (const part of [secret,headers['X-Kaggle-Key'],headers['X-Kaggle-Username']]) {
+          if (part && part.length > 1) out = out.split(part).join('***');
+        }
+        return out.slice(0,200);
+      };
+      const call = async (path,init)=>{
+        let res;
+        try {
+          res = await fetch(base + path,{
+            ...init,signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',
+            headers:{...headers,...(init?.headers || {})}
+          });
+        } catch (err) {
+          if (signal.aborted) throw err;
+          throw new Error(this.t('Could not reach the Kaggle Worker. Check the URL and your connection.',
+            'No se pudo conectar con el Worker de Kaggle. Revisa la URL y tu conexión.',
+            'Kunne ikke nå Kaggle Worker. Tjek URL og din forbindelse.'));
+        }
+        if (!res.ok) {
+          let detail = '';
+          try { detail = (await res.json())?.error || ''; } catch { /* non-JSON error */ }
+          throw new Error(this.t('Kaggle Worker error','Error del Worker de Kaggle','Fejl fra Kaggle Worker')
+            + ` (HTTP ${res.status})` + (detail ? ': ' + redact(detail) : ''));
+        }
+        return res;
+      };
+      const sleep = (ms)=>new Promise((resolve,reject)=>{
+        const timer = setTimeout(resolve,ms);
+        signal.addEventListener('abort',()=>{ clearTimeout(timer); reject(new DOMException('Aborted','AbortError')); },{once:true});
+      });
+      onStatus(this.t('Starting Kaggle GPU job…','Iniciando trabajo GPU de Kaggle…','Starter Kaggle GPU-job…'));
+      const started = await (await call('/kaggle/start',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({prompt:job.prompt,aspect:job.aspect,seconds:job.seconds})
+      })).json();
+      if (!started?.ok || !started.slug) throw new Error(this.t('Kaggle Worker did not start the job.','El Worker no inició el trabajo.','Worker startede ikke jobbet.'));
+      const slug = encodeURIComponent(started.slug);
+      const deadline = Date.now() + 30 * 60 * 1000;
+      let delay = 2000;
+      for (;;) {
+        await sleep(delay);
+        delay = Math.min(delay + 1000,10000);
+        const state = await (await call(`/kaggle/status?slug=${slug}`)).json();
+        const status = String(state?.status || '').toLowerCase();
+        onStatus(this.t('Kaggle GPU job status: ','Estado del trabajo GPU de Kaggle: ','Kaggle GPU-jobstatus: ') + redact(status || 'unknown'));
+        if (status === 'complete') break;
+        if (status === 'error' || status === 'cancelacknowledged' || status === 'failed') {
+          throw new Error(this.t('Kaggle GPU job failed','El trabajo GPU de Kaggle falló','Kaggle GPU-jobbet fejlede')
+            + (state?.failureMessage ? ': ' + redact(state.failureMessage) : ''));
+        }
+        if (Date.now() > deadline) throw new Error(this.t('Kaggle GPU job timed out.','El trabajo GPU de Kaggle agotó el tiempo.','Kaggle GPU-jobbet fik timeout.'));
+      }
+      return await (await call(`/kaggle/output?slug=${slug}`)).blob();
+    }
+
+    async attachLocalNarration(recipe) {
+      // Synthesize local PCM narration WAV & word-aligned caption spans if audio synthesizer is available.
+      if (root.StudioPcmAudio?.synthesizeLocalSpeechWav) {
+        const speechText = recipe.shots.map(s=>`${s.payload.content.title}. ${s.payload.content.caption || ''}`).join(' ').slice(0,550);
+        const { bytes:wavBytes } = root.StudioPcmAudio.synthesizeLocalSpeechWav(speechText,{voice:'af_heart'});
+        const wavHash = new Uint8Array(await crypto.subtle.digest('SHA-256',wavBytes));
+        const wavId = 'sha256:'+Array.from(wavHash,b=>b.toString(16).padStart(2,'0')).join('');
+        const maxTimelineSamples = recipe.durationFrames * 1600;
+        const totalSamples = Math.floor((wavBytes.byteLength - 44) / 2);
+        const clipSamples = Math.max(4800,Math.min(totalSamples,maxTimelineSamples,2800000));
+        const fadeSamples = Math.min(2400,Math.floor(clipSamples / 4));
+        const wavAsset = {
+          id:wavId,mimeType:'audio/wav',originalFileName:'ai-prompt-narration.wav',
+          sizeBytes:wavBytes.byteLength,rights:{userOwned:true,confirmed:true}
+        };
+        this.audioResources.set(wavId,{asset:wavAsset,bytes:wavBytes});
+        recipe.audio = {
+          version:1,
+          clips:[{
+            id:'clip-ai-narration',assetId:wavId,startSample:0,trimSample:0,
+            durationSamples:clipSamples,volume:0.85,fadeInSamples:fadeSamples,fadeOutSamples:fadeSamples,role:'narration'
+          }]
+        };
+      }
+    }
+
+    async importAiNotebookPackage(file,opts = null) {
       const archive = this.app.archive || (root.AcStudioArchive ? new root.AcStudioArchive() : null);
       if (!archive?.readZipEntriesAsync) throw new Error('ZIP reader unavailable');
       const entries = await archive.readZipEntriesAsync(new Uint8Array(await file.arrayBuffer()));
@@ -1061,8 +1169,10 @@
         this.footageResources.set(id,{asset,bytes:raw});
         importedAssets.push(asset);
       }
-      const base = this.recipe ? structuredClone(this.recipe) : api.generate(
-        new root.CreativeStudio.PromptCompiler().buildBriefFromPrompt(manifest.prompt || 'AI Generated Notebook Video',{locale:this.locale,seconds:30,aspect:'16:9'})
+      const base = (!opts && this.recipe) ? structuredClone(this.recipe) : api.generate(
+        new root.CreativeStudio.PromptCompiler().buildBriefFromPrompt(opts?.prompt || manifest.prompt || 'AI Generated Notebook Video',{
+          locale:this.locale,seconds:opts?.seconds || 30,aspect:opts?.aspect || '16:9',...(opts?.styleId ? {styleId:opts.styleId} : {})
+        })
       );
       base.shots = base.shots.map((shot,index)=>{
         const chosen = importedAssets[index % importedAssets.length];
@@ -1070,6 +1180,7 @@
         next.assetRefs = {visual:chosen.id};
         return next;
       });
+      if (opts) await this.attachLocalNarration(base);
       this.stage(base);
       await this.apply();
     }
