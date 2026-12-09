@@ -395,3 +395,7 @@ Results observed on `fe8b612ff9f25f796c5c03dcc5f99eb479eed0ec` (all `exit 0`):
 - `test_ai_prompt_to_video_flow.js`: 3 flows pass. `test_visual_recipe.js`, `test_multilingual_creative_studio_ui.js` (3/3 locales), `unit/test_phase09_provider_adapters_and_notebooks.js` (7/7) pass.
 
 Limits: the upstream was a local mock; a live Kaggle run (real kernel, GPU quota, and the Python script's pinned package versions) and Cloudflare deployment are not verified. Nothing deployed or pushed.
+
+### Kaggle GPU quality update (`2bf66719f9479d50b479bdafb0a6dd045e4418df`)
+
+Script now generates one SDXL-Turbo keyframe + one SVD-XT clip per scene (2-5 scenes from duration; scenes come from user-written prompt clauses, blank slots get shot-type variety), fixed seeds, `motion_bucket_id=110`, `noise_aug_strength=0.02`, 12 fps playback, VP9 WebM transcode (MP4/PNG fallback per shot), correct 1024x576 / 576x1024 / 768x768 sizing (1:1 was wrong before). Re-verified `exit 0`: `test_kaggle_worker_e2e.js` (mock ZIP now contains real VP9 WebM clips; export 900 frames, offline re-export 900 frames), `test_ai_prompt_to_video_flow.js`, `test_visual_recipe.js`, `test_multilingual_creative_studio_ui.js`, Phase 09 unit test. Still unverified on live Kaggle: pinned package versions, SVD-XT memory on the free GPU, runtime per clip, and visual quality of real output. `CLAUDE.md` now records the Worker as a narrow exception.

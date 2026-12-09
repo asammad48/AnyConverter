@@ -148,7 +148,7 @@
     "priorLocalImplementation": "04b30a5bd82af8767cf36506af00479bd7a2b814",
     "handoff": "create_studio/ANTIGRAVITY_HANDOFF.md",
     "status": "Browser-only Phases 10-17 engineering, unified AI Prompt-to-Video studio (free local, HF router, Kaggle/Colab ZIP, Gemini), and AnyConverter demo video verified locally on feat/phase-10 (unpushed). External reviews, physical hardware/AT, live credentials, missing historical baselines, and owner acceptance remain open.",
-    "kaggleWorkerImplementation": "fe8b612ff9f25f796c5c03dcc5f99eb479eed0ec",
+    "kaggleWorkerImplementation": "2bf66719f9479d50b479bdafb0a6dd045e4418df",
     "kaggleWorkerStatus": "Worker + Studio wiring verified locally against mock Kaggle upstream; not deployed, not pushed; live Kaggle untested."
   }
 }

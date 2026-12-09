@@ -2373,3 +2373,5 @@ Procedural effects generate mono PCM WAV in a dedicated worker. The seed and alg
 ### Kaggle Worker Proxy (2026-12-09, `fe8b612ff9f25f796c5c03dcc5f99eb479eed0ec`)
 
 Stateless Worker proxy (`workers/kaggle-proxy/`) is the only server-side piece, owner-authorized as an exception to the no-backend rule for this proxy. Studio shows Worker URL/PIN fields only for the `kaggle-colab` engine; fetches use `credentials:'omit'`, `referrerPolicy:'no-referrer'`; secret containing `:` goes to `X-Kaggle-Username`/`X-Kaggle-Key`, else `X-Studio-Pin`; secrets are cleared on submit/cancel and redacted from errors. Blank URL preserves the manual path.
+
+Kaggle quality update (`2bf66719f9479d50b479bdafb0a6dd045e4418df`): multi-scene clips, WebM transcode, `CLAUDE.md` exception for `workers/kaggle-proxy/`.
