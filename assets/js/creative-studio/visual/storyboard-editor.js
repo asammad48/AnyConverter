@@ -797,7 +797,7 @@
       });
       const providerSelect = this.options([
         ['free-local',this.t('Built-in Free AI Prompt Engine + Local Voice (No Key)','Motor IA local gratuito + voz local (sin clave)','Indbygget gratis AI-motor + lokal stemme (uden nøgle)')],
-        ['huggingface-free',this.t('Hugging Face Free Inference (hf_ token · FLUX + Qwen)','Hugging Face Inference gratuito (token hf_ · FLUX + Qwen)','Hugging Face gratis inferens (hf_-token · FLUX + Qwen)')],
+        ['huggingface-free',this.t('Hugging Face Inference (hf_ token · Qwen3.5 + SD3)','Hugging Face Inference (token hf_ · Qwen3.5 + SD3)','Hugging Face Inference (hf_-token · Qwen3.5 + SD3)')],
         ['gemini-free',this.t('Google Gemini Free Developer Tier (API key)','Google Gemini nivel gratuito (clave API)','Google Gemini gratis udviklerniveau (API-nøgle)')],
         ['kaggle-colab',this.t('Kaggle / Google Colab Free GPU Notebook (.ipynb + .zip)','Cuaderno GPU gratuito en Kaggle / Colab (.ipynb + .zip)','Gratis GPU-notebook i Kaggle / Colab (.ipynb + .zip)')]
       ],'free-local');
@@ -869,6 +869,13 @@
                 statusLine.textContent = this.t('Requesting Hugging Face FLUX visual plate…','Generando imagen con Hugging Face FLUX…','Genererer billede med Hugging Face FLUX…');
                 const job = await hf.submitApprovedJob({prompt:`Clean editorial visual illustration for: ${brief.topic}`,count:1},
                   {approvedByUser:true,maxApprovedRequests:1});
+                if (job.status !== 'COMPLETED' && job.error) {
+                  notes.push(job.statusCode === 402
+                    ? this.t('Hugging Face account requires credits/PRO (HTTP 402); using built-in visuals.',
+                      'La cuenta de Hugging Face requiere créditos o PRO (HTTP 402); usando gráficos integrados.',
+                      'Hugging Face-kontoen kræver kreditter/PRO (HTTP 402); bruger indbygget grafik.')
+                    : job.error);
+                }
                 const outputs = job.status === 'COMPLETED' ? await hf.fetchResults(job) : [];
                 for (const item of outputs) {
                   const raw = item.blob ? new Uint8Array(await item.blob.arrayBuffer())

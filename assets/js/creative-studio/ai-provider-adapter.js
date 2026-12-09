@@ -323,8 +323,8 @@
   class HuggingFaceProviderAdapter extends BaseAiProviderAdapter {
     constructor(options = {}) {
       super('huggingface-inference', options);
-      this.modelId = options.modelId || 'black-forest-labs/FLUX.1-schnell';
-      this.textModelId = options.textModelId || 'Qwen/Qwen2.5-7B-Instruct';
+      this.modelId = options.modelId || 'stabilityai/stable-diffusion-3-medium-diffusers';
+      this.textModelId = options.textModelId || 'Qwen/Qwen3.5-9B';
       this.apiEndpoint = options.apiEndpoint || 'https://router.huggingface.co/hf-inference/models';
       this.chatEndpoint = options.chatEndpoint || 'https://router.huggingface.co/v1/chat/completions';
     }
@@ -422,8 +422,10 @@
         });
 
         if (!res.ok) {
+          const errText = await res.text().catch(() => '');
           job.status = 'FAILED';
-          job.error = redactSecrets(`Hugging Face returned status ${res.status}`, this.apiKey);
+          job.statusCode = res.status;
+          job.error = redactSecrets(`Hugging Face returned status ${res.status}${errText ? ': ' + errText.slice(0, 160) : ''}`, this.apiKey);
           return job;
         }
 
