@@ -938,7 +938,11 @@
               }
             }
           } else if (useWorker) {
-            const job = { prompt:rawPrompt,aspect:aspectSelect.value,seconds:Number(durationSelect.value),styleId:styleSelect.value };
+            // One GPU scene per user-written clause; generic fallback lines stay blank so the Worker adds shot-type variety.
+            const lowerPrompt = rawPrompt.toLowerCase();
+            const scenes = String(brief.facts || '').split('\n').slice(0,5)
+              .map(line=>lowerPrompt.includes(line.trim().toLowerCase()) ? `${brief.topic}, ${line.trim()}` : '');
+            const job = { prompt:rawPrompt,scenes,aspect:aspectSelect.value,seconds:Number(durationSelect.value),styleId:styleSelect.value };
             const zipBlob = await this.runKaggleWorkerJob(workerRaw,workerSecret,job,signal,(msg)=>{ statusLine.textContent = msg; });
             statusLine.textContent = this.t('Importing Kaggle GPU package…','Importando paquete GPU de Kaggle…','Importerer Kaggle GPU-pakke…');
             await this.importAiNotebookPackage(zipBlob,job);
@@ -1093,7 +1097,7 @@
       onStatus(this.t('Starting Kaggle GPU job…','Iniciando trabajo GPU de Kaggle…','Starter Kaggle GPU-job…'));
       const started = await (await call('/kaggle/start',{
         method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({prompt:job.prompt,aspect:job.aspect,seconds:job.seconds})
+        body:JSON.stringify({prompt:job.prompt,scenes:job.scenes,aspect:job.aspect,seconds:job.seconds})
       })).json();
       if (!started?.ok || !started.slug) throw new Error(this.t('Kaggle Worker did not start the job.','El Worker no inició el trabajo.','Worker startede ikke jobbet.'));
       const slug = encodeURIComponent(started.slug);

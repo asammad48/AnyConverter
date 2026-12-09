@@ -74,14 +74,25 @@ function makeArtworkPng(width = 640, height = 360) {
   return PNG.sync.write(png);
 }
 
+function makeWebmClip(seed) {
+  const tmp = path.join(require('node:os').tmpdir(), `ac-kaggle-clip-${process.pid}-${seed}.webm`);
+  execFileSync(ffmpegPath, ['-v', 'error', '-y', '-f', 'lavfi', '-i', `testsrc2=size=640x360:rate=12:duration=2`,
+    '-vf', `hue=h=${seed * 70}`, '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '38', '-pix_fmt', 'yuv420p', tmp]);
+  const data = fss.readFileSync(tmp);
+  fss.unlinkSync(tmp);
+  return data;
+}
+
+// Mirrors the Kaggle script output: VP9 WebM clips per scene + manifest.
 function buildKaggleZip(prompt) {
+  const names = ['shot_001.webm', 'shot_002.webm', 'shot_003.webm'];
   const manifest = {
-    anyconverter_spec_version: '1.0.0', model_id: 'mock/kaggle-model', prompt,
-    files: [{ name: 'shot_001.png', type: 'image/png', duration_seconds: 5 }]
+    anyconverter_spec_version: '1.1.0', model_id: 'mock/kaggle-model', prompt,
+    files: names.map(name => ({ name, type: 'video/webm', duration_seconds: 2.08 }))
   };
   return Buffer.from(new AcStudioArchive()._createZip([
     { name: 'manifest.json', data: Buffer.from(JSON.stringify(manifest)) },
-    { name: 'shot_001.png', data: makeArtworkPng() }
+    ...names.map((name, i) => ({ name, data: makeWebmClip(i + 1) }))
   ], { compress: true }));
 }
 
@@ -175,13 +186,28 @@ async function workerContract(zipBuffer) {
     assert.equal(push.kernel_type, 'script');
     assert.match(push.text, /torch\.cuda\.is_available\(\)/);
     assert.match(push.text, /shutil\.make_archive\("anyconverter_ai_shot_package"/);
-    assert.match(push.text, /width=576, height=1024/, '9:16 dimensions');
+    assert.match(push.text, /WIDTH, HEIGHT, FPS, FRAMES = 576, 1024, 12, 25/, '9:16 dimensions');
+    assert.match(push.text, /^SCENES = \[.*\]$/m, 'scene list embedded');
+    assert.equal((push.text.match(/"[^"]*wide establishing shot[^"]*"/g) || []).length, 1, 'derived scene variety');
+    assert.match(push.text, /libvpx-vp9/, 'WebM transcode for browser playback');
+    assert.match(push.text, /motion_bucket_id=110/);
     assert.ok(!push.text.includes('"quoted"') && !push.text.includes('`'), 'prompt sanitized');
     const pushReq = mock.state.requests[0];
     assert.equal(pushReq.headers.authorization, 'Basic ' + Buffer.from(`${TEST_USER}:${TEST_KEY}`).toString('base64'));
     assert.ok(!JSON.stringify(mock.state.requests).includes(TEST_PIN), 'Studio PIN must not reach upstream');
     res = await handleRequest(reqOf('http://w/kaggle/start', { method: 'POST', body: 'not json', headers: creds }), env);
     assert.equal(res.status, 400);
+    // 1:1 must use square SVD sizing; explicit scenes are used and blank slots fall back to variety.
+    await handleRequest(reqOf('http://w/kaggle/start', {
+      method: 'POST', headers: { ...creds, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: 'Sunrise', aspect: '1:1', seconds: 30, scenes: ['Panels on a roof', '', 'Battery wall'] })
+    }), env);
+    const square = mock.state.pushBodies[1].text;
+    assert.match(square, /WIDTH, HEIGHT, FPS, FRAMES = 768, 768, 12, 25/);
+    assert.match(square, /Panels on a roof/);
+    assert.match(square, /Sunrise, detailed close-up/);
+    assert.match(square, /Battery wall/);
+    assert.ok((JSON.parse(square.match(/^SCENES = (.*)$/m)[1])).length === 3, '30 s -> 3 scenes');
     results.start = { slug: started.slug, gpu: true };
 
     // /kaggle/status transitions (lowercased)
@@ -204,7 +230,7 @@ async function workerContract(zipBuffer) {
     assert.ok(out.equals(zipBuffer));
     assert.equal(out.readUInt32LE(0), 0x04034b50, 'ZIP local header');
     const entries = await new AcStudioArchive().readZipEntriesAsync(new Uint8Array(out));
-    assert.deepEqual(entries.map(e => e.name).sort(), ['manifest.json', 'shot_001.png']);
+    assert.deepEqual(entries.map(e => e.name).sort(), ['manifest.json', 'shot_001.webm', 'shot_002.webm', 'shot_003.webm']);
     assert.equal(out.readUInt16LE(8), 8, 'first entry uses DEFLATE (method 8)');
     assert.ok(zlib.inflateRawSync(out.subarray(30 + out.readUInt16LE(26) + out.readUInt16LE(28), 30 + out.readUInt16LE(26) + out.readUInt16LE(28) + out.readUInt32LE(18))).length > 0);
     results.output = { bytes: out.length, entries: entries.length };
@@ -333,7 +359,7 @@ async function browserFlow(zipBuffer) {
     // Imported media + narration + captions on timeline
     const state = await page.evaluate(() => ({
       shots: window.app.project.shots.length,
-      png: window.app.project.assets.some(a => a.mimeType === 'image/png' && a.rights?.creator === 'Kaggle / Colab GPU'),
+      png: window.app.project.assets.some(a => a.mimeType === 'video/webm' && a.rights?.creator === 'Kaggle / Colab GPU'),
       wav: window.app.project.assets.some(a => a.mimeType === 'audio/wav'),
       caption: (() => {
         const g = window.StudioShotRegistry.read(window.app.project.shots[0].customData.gallery);
@@ -341,7 +367,7 @@ async function browserFlow(zipBuffer) {
       })()
     }));
     assert.ok(state.shots >= 4);
-    assert.equal(state.png, true, 'Kaggle PNG imported with provenance');
+    assert.equal(state.png, true, 'Kaggle WebM clips imported with provenance');
     assert.equal(state.wav, true, 'local narration WAV attached');
     assert.ok(state.caption > 10, 'caption text present');
 

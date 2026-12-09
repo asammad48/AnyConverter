@@ -32,7 +32,7 @@ No frameworks. No build step. Pure HTML + CSS + Vanilla JS.
 - Never create files outside the defined structure above
 - Never add `console.log` in production code
 - Never use `!important` in CSS except for utility overrides
-- Never introduce a backend server, Cloudflare Worker, database, or server-side API
+- Never introduce a backend server, Cloudflare Worker, database, or server-side API (narrow exception: the stateless, owner-authorized Kaggle proxy in `workers/kaggle-proxy/`, used only by `/creative-studio/`; it stores no data and holds no secrets in the repo)
 
 ## SEO — MUST on every HTML file
 1. `<html lang="en">` (or es/da)
