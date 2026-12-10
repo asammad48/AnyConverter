@@ -86,13 +86,15 @@ function makeWebmClip(seed) {
 // Mirrors the Kaggle script output: VP9 WebM clips per scene + manifest.
 function buildKaggleZip(prompt) {
   const names = ['shot_001.webm', 'shot_002.webm', 'shot_003.webm'];
+  const clips = names.map((name, i) => ({ name, data: makeWebmClip(i + 1) }));
   const manifest = {
-    anyconverter_spec_version: '1.1.0', model_id: 'mock/kaggle-model', prompt,
-    files: names.map(name => ({ name, type: 'video/webm', duration_seconds: 2.08 }))
+    anyconverter_spec_version: '1.2.0', model_id: 'mock/kaggle-model', prompt,
+    files: clips.map((clip, i) => ({ name: clip.name, type: 'video/webm', duration_seconds: 2.08, scene: i + 1,
+      sha256: require('node:crypto').createHash('sha256').update(clip.data).digest('hex') }))
   };
   return Buffer.from(new AcStudioArchive()._createZip([
     { name: 'manifest.json', data: Buffer.from(JSON.stringify(manifest)) },
-    ...names.map((name, i) => ({ name, data: makeWebmClip(i + 1) }))
+    ...clips
   ], { compress: true }));
 }
 
@@ -190,7 +192,7 @@ async function workerContract(zipBuffer) {
     assert.match(push.text, /^SCENES = \[.*\]$/m, 'scene list embedded');
     assert.equal((push.text.match(/"[^"]*wide establishing shot[^"]*"/g) || []).length, 1, 'derived scene variety');
     assert.match(push.text, /libvpx-vp9/, 'WebM transcode for browser playback');
-    assert.match(push.text, /motion_bucket_id=110/);
+    assert.match(push.text, /for strength in \(110, 160\):/);
     assert.ok(!push.text.includes('"quoted"') && !push.text.includes('`'), 'prompt sanitized');
     const pushReq = mock.state.requests[0];
     assert.equal(pushReq.headers.authorization, 'Basic ' + Buffer.from(`${TEST_USER}:${TEST_KEY}`).toString('base64'));
@@ -343,6 +345,7 @@ async function browserFlow(zipBuffer) {
     await dialog.getByLabel('Output shape').selectOption('16:9');
     await dialog.getByLabel('Video duration').selectOption('30');
     await urlField.fill(worker.base);
+    await dialog.getByLabel('I have checked the AI model licences and may use their output').check();
     await pinField.fill(TEST_PIN);
     await dialog.getByRole('button', { name: 'Generate AI Video Project', exact: true }).click();
     assert.equal(await pinField.inputValue(), '', 'PIN cleared immediately on submit');
@@ -366,7 +369,9 @@ async function browserFlow(zipBuffer) {
         return g.children.map(c => String(c.value ?? '')).join(' ').trim().length;
       })()
     }));
-    assert.ok(state.shots >= 4);
+    assert.equal(state.shots, 3, 'one scene per GPU clip');
+    assert.equal(await page.evaluate(() => new Set(window.app.project.shots.map(shot =>
+      window.StudioShotRegistry.read(shot.customData.gallery).children.find(c => c.id === 'visual').assetId)).size), 3, 'every GPU clip is used');
     assert.equal(state.png, true, 'Kaggle WebM clips imported with provenance');
     assert.equal(state.wav, true, 'local narration WAV attached');
     assert.ok(state.caption > 10, 'caption text present');
@@ -388,7 +393,7 @@ async function browserFlow(zipBuffer) {
     await offPage.locator('#cs-storyboard-open').waitFor();
     await off.setOffline(true);
     await offPage.locator('#cs-file-input').setInputFiles(acs);
-    await offPage.waitForFunction(() => window.app?.lastOpenedUnpack && window.app.project.shots.length >= 4);
+    await offPage.waitForFunction(() => window.app?.lastOpenedUnpack && window.app.project.shots.length === 3);
     const webm2 = await saveDownload(offPage, offPage.locator('#cs-btn-export-video'), path.join(OUT_DIR, 'kaggle-worker-reopen.webm'));
     result.reexport = verifyWebm(webm2, 900);
     await off.close();
@@ -406,6 +411,7 @@ async function browserFlow(zipBuffer) {
     await d3.getByLabel('Kaggle Worker / Proxy URL (optional)').fill(worker.base);
     const wrong = 'wrong-pin-SECRET-777';
     await d3.getByLabel('Worker PIN or username:key (optional)').fill(wrong);
+    await d3.getByLabel('I have checked the AI model licences and may use their output').check();
     await d3.getByRole('button', { name: 'Generate AI Video Project', exact: true }).click();
     await p3.waitForFunction(() => /HTTP 401/.test(document.body.innerText), null, { timeout: 30000 });
     const bodyText = await p3.evaluate(() => document.body.innerText);
@@ -427,7 +433,7 @@ async function browserFlow(zipBuffer) {
     await d4.getByRole('button', { name: 'Generate AI Video Project', exact: true }).click();
     await d4.waitFor({ state: 'hidden', timeout: 60000 });
     assert.equal(hits.length, 0, 'blank URL performs no Worker calls');
-    assert.ok(await p4.evaluate(() => window.app.project.shots.length) >= 4);
+    assert.equal(await p4.evaluate(() => window.app.project.shots.length), 1);
     await ctx4.close();
 
     assert.deepEqual(errors, [], 'page errors: ' + errors.join('; '));

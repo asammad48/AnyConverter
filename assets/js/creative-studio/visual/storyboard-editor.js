@@ -19,7 +19,8 @@
     timeline:['Timeline','Cronología','Tidslinje'],data:['Observations','Observaciones','Observationer'],
     mechanism:['Mechanism','Mecanismo','Mekanisme'],network:['Network','Red','Netværk'],
     hierarchy:['Hierarchy','Jerarquía','Hierarki'],demonstration:['Demonstration','Demostración','Demonstration'],
-    narrative:['Narrative','Narración','Fortælling'],conclusion:['Conclusion','Conclusión','Afslutning']
+    narrative:['Narrative','Narración','Fortælling'],conclusion:['Conclusion','Conclusión','Afslutning'],
+    spotlight:['Spotlight','Foco','Fokus']
   };
   const remixTemplates = [
     { id:'educational-diagram',version:1,category:['Educational diagram','Diagrama educativo','Forklarende diagram'],
@@ -796,7 +797,7 @@
           'Beskriv den video, du vil have AnyConverter til at oprette (f.eks. Forklar hvordan solceller virker i 4 trin)…')
       });
       const providerSelect = this.options([
-        ['free-local',this.t('Built-in Free AI Prompt Engine + Local Voice (No Key)','Motor IA local gratuito + voz local (sin clave)','Indbygget gratis AI-motor + lokal stemme (uden nøgle)')],
+        ['free-local',this.t('Built-in storyboard + background music (No Key)','Guion integrado + música de fondo (sin clave)','Indbygget storyboard + baggrundsmusik (uden nøgle)')],
         ['huggingface-free',this.t('Hugging Face Inference (hf_ token · Qwen3.5 + SD3)','Hugging Face Inference (token hf_ · Qwen3.5 + SD3)','Hugging Face Inference (hf_-token · Qwen3.5 + SD3)')],
         ['gemini-free',this.t('Google Gemini Free Developer Tier (API key)','Google Gemini nivel gratuito (clave API)','Google Gemini gratis udviklerniveau (API-nøgle)')],
         ['kaggle-colab',this.t('Kaggle / Google Colab Free GPU Notebook (.ipynb + .zip)','Cuaderno GPU gratuito en Kaggle / Colab (.ipynb + .zip)','Gratis GPU-notebook i Kaggle / Colab (.ipynb + .zip)')]
@@ -807,7 +808,7 @@
         ['1:1',this.t('Square (1:1)','Cuadrado (1:1)','Kvadratisk (1:1)')]
       ],'16:9');
       const durationSelect = this.options([['20','20 s'],['30','30 s'],['45','45 s']],'30');
-      const styleSelect = this.options(Object.entries(registry.directions).map(([id,dir])=>[id,dir.names[this.language]]),'editorial');
+      const styleSelect = this.options(Object.entries(registry.directions).map(([id,dir])=>[id,dir.names[this.language]]),'product');
       const keyInput = make('input',null,'cs-input');
       Object.assign(keyInput,{type:'password',autocomplete:'off',spellcheck:false,maxLength:160});
       const keyLabel = this.label(this.t('AI provider token or key (optional, header-only, never saved)',
@@ -823,12 +824,34 @@
       const workerPinLabel = this.label(this.t('Worker PIN or username:key (optional)',
         'PIN del Worker o usuario:clave (opcional)',
         'Worker-PIN eller brugernavn:nøgle (valgfri)'),workerPinInput);
+      const continuityInput = make('textarea',null,'cs-input');
+      Object.assign(continuityInput,{rows:2,maxLength:140});
+      const continuityLabel = this.label(this.t('Characters and setting for every GPU scene (optional; helps consistency, cannot guarantee it)',
+        'Personajes y entorno de todas las escenas GPU (opcional; ayuda, no lo garantiza)',
+        'Figurer og miljø i alle GPU-scener (valgfrit; hjælper, men garanterer ikke)'),continuityInput);
       const syncKeyField = ()=>{
+        continuityLabel.hidden = providerSelect.value !== 'kaggle-colab';
         keyLabel.hidden = !['huggingface-free','gemini-free'].includes(providerSelect.value);
         workerUrlLabel.hidden = workerPinLabel.hidden = providerSelect.value !== 'kaggle-colab';
       };
       providerSelect.addEventListener('change',syncKeyField);
       syncKeyField();
+
+      const narrateInput = make('input');
+      narrateInput.type = 'checkbox';
+      const narrateLabel = this.label(this.t('Add spoken voice-over (English; downloads about 90 MB the first time)',
+        'Añadir locución hablada (solo en inglés)','Tilføj speak (kun engelsk)'),narrateInput);
+      narrateLabel.hidden = !root.StudioKokoroTTS?.supports(this.locale);
+      const licenceInput = make('input');
+      licenceInput.type = 'checkbox';
+      const licenceLabel = this.label(this.t('I have checked the AI model licences and may use their output',
+        'He revisado las licencias de los modelos de IA y puedo usar sus resultados',
+        'Jeg har tjekket AI-modellernes licenser og må bruge deres resultater'),licenceInput);
+      const requireLicence = ()=>{
+        if (!licenceInput.checked) throw new Error(this.t('Confirm the AI model licences before using generated media.',
+          'Confirma las licencias de los modelos de IA antes de usar contenido generado.',
+          'Bekræft AI-modellernes licenser, før genereret indhold bruges.'));
+      };
 
       const statusLine = make('p',null,'cs-gallery-status');
       statusLine.setAttribute('role','status');
@@ -860,8 +883,11 @@
             'La URL del Worker debe empezar por http:// o https://.',
             'Worker-URL skal starte med http:// eller https://.'));
         }
+        if (useWorker || (mode === 'huggingface-free' && token)) requireLicence();
+        const narrate = narrateInput.checked && !narrateLabel.hidden;
         pendingCtrl = new AbortController();
         const signal = pendingCtrl.signal;
+        const onStatus = message=>{ statusLine.textContent = message; };
         generateBtn.disabled = true;
         const notes = [];
         let brief = compiler.buildBriefFromPrompt(rawPrompt,{
@@ -880,7 +906,7 @@
               try {
                 statusLine.textContent = this.t('Requesting Hugging Face brief plan…','Solicitando guion a Hugging Face…','Anmoder om Hugging Face-oplæg…');
                 const remoteBrief = await hf.draftBrief(rawPrompt,{locale:this.locale,approval:{approvedByUser:true,maxApprovedRequests:1}},signal);
-                brief = { ...brief, ...remoteBrief };
+                brief = { ...brief, ...remoteBrief, scenes:null };
               } catch {
                 notes.push(this.t('HF text endpoint unavailable; used local prompt plan.',
                   'Endpoint de texto HF no disponible; se usó plan local.',
@@ -930,7 +956,7 @@
               try {
                 statusLine.textContent = this.t('Requesting Gemini storyboard brief…','Solicitando borrador a Gemini…','Anmoder om Gemini-oplæg…');
                 const remoteBrief = await this.requestProviderBrief(rawPrompt,token,signal);
-                brief = { ...brief, ...remoteBrief };
+                brief = { ...brief, ...remoteBrief, scenes:null };
               } catch {
                 notes.push(this.t('Gemini request fell back to local prompt planner.',
                   'La solicitud a Gemini usó el planificador local.',
@@ -938,18 +964,18 @@
               }
             }
           } else if (useWorker) {
-            // One GPU scene per user-written clause; generic fallback lines stay blank so the Worker adds shot-type variety.
-            const lowerPrompt = rawPrompt.toLowerCase();
-            const scenes = String(brief.facts || '').split('\n').slice(0,5)
-              .map(line=>lowerPrompt.includes(line.trim().toLowerCase()) ? `${brief.topic}, ${line.trim()}` : '');
-            const job = { prompt:rawPrompt,scenes,aspect:aspectSelect.value,seconds:Number(durationSelect.value),styleId:styleSelect.value };
+            // One GPU scene per user-written clause; the Worker adds shot-type variety to any others.
+            const scenes = brief.scenes.slice(0,Math.min(8,Math.floor(Number(durationSelect.value)/4))).map((line,index)=>index ? `${brief.topic}, ${line}` : line);
+            const job = { prompt:rawPrompt,scenes,aspect:aspectSelect.value,seconds:Number(durationSelect.value),styleId:styleSelect.value,
+              continuity:continuityInput.value.trim(),narrate,signal,onStatus };
             const zipBlob = await this.runKaggleWorkerJob(workerRaw,workerSecret,job,signal,(msg)=>{ statusLine.textContent = msg; });
             statusLine.textContent = this.t('Importing Kaggle GPU package…','Importando paquete GPU de Kaggle…','Importerer Kaggle GPU-pakke…');
-            await this.importAiNotebookPackage(zipBlob,job);
+            const result = await this.importAiNotebookPackage(zipBlob,job);
             statusLine.textContent = this.t(
-              'Kaggle GPU video package imported with local narration. Click Export Video when ready.',
-              'Paquete de vídeo GPU de Kaggle importado con narración local. Pulsa Exportar vídeo.',
-              'Kaggle GPU-videopakke importeret med lokal fortælling. Klik på Eksporter video, når du er klar.');
+              'Kaggle GPU video package imported with its soundtrack. Click Export Video when ready.',
+              'Paquete de vídeo GPU de Kaggle importado con música de fondo. Pulsa Exportar vídeo.',
+              'Kaggle GPU-videopakke importeret med baggrundsmusik. Klik på Eksporter video, når du er klar.')
+              + this.packageWarning(result);
             return;
           } else if (mode === 'kaggle-colab') {
             notes.push(this.t('Built local preview draft; download the Kaggle/Colab notebook below for GPU clips.',
@@ -957,37 +983,26 @@
               'Lokal kladde oprettet; download Kaggle/Colab-notebooken nedenfor til GPU-klip.'));
           }
 
-          let recipe = api.generate(brief);
-          // Bind generated AI visual plates or replace unbacked screenshot slots with clean native visuals so export succeeds directly.
-          let boundGenerated = false;
-          recipe.shots = recipe.shots.map((shot)=>{
-            if (shot.componentId === 'product' || (generatedAssets.length && shot.componentId === 'feature')) {
-              if (generatedAssets.length) {
-                boundGenerated = true;
-                return { ...shot, assetRefs:{ visual:generatedAssets[0] } };
-              }
-              return api.changeComponent(shot,'feature',recipe.aspect);
-            }
-            if (shot.componentId === 'statistic' && !shot.payload.chart) {
-              return api.changeComponent({...shot,purpose:'comparison'},'comparison',recipe.aspect);
-            }
-            return shot;
-          });
-          if (generatedAssets.length && !boundGenerated && recipe.shots.length > 1) {
-            const visualShot = api.changeComponent({...recipe.shots[1],purpose:'demonstration'},'feature',recipe.aspect);
-            visualShot.assetRefs = { visual:generatedAssets[0] };
-            recipe.shots[1] = visualShot;
+          const recipe = compiler.buildPromptRecipe(brief);
+          if (generatedAssets.length) recipe.shots[0].assetRefs = { visual:generatedAssets[0] };
+          if (recipe.durationFrames < Number(durationSelect.value) * 30) {
+            notes.push(this.t(`Video is ${recipe.durationFrames/30} s: add more sentences for a longer one.`,
+              `El vídeo dura ${recipe.durationFrames/30} s: añade más frases para alargarlo.`,
+              `Videoen er ${recipe.durationFrames/30} s: tilføj flere sætninger for en længere video.`));
           }
 
-          await this.attachLocalNarration(recipe);
+          await this.attachSoundtrack(recipe,{narrate,signal,onStatus});
 
           this.stage(recipe);
-          for (const [k,v] of Object.entries(brief)) if (this.fields[k]) this.fields[k].value = String(v);
+          for (const [k,v] of Object.entries(brief)) if (v != null && this.fields[k]) this.fields[k].value = String(v);
           await this.apply();
-          statusLine.textContent = (notes.length ? notes.join(' ') + ' ' : '') + this.t(
-            'AI video project generated and applied to timeline. Click Export Video when ready.',
-            'Proyecto de vídeo IA generado y aplicado a la línea de tiempo. Pulsa Exportar vídeo.',
-            'AI-videoprojekt oprettet og lagt på tidslinjen. Klik på Eksporter video når du er klar.');
+          statusLine.textContent = (notes.length ? notes.join(' ') + ' ' : '') + (narrate ? this.t(
+            'Video with spoken voice-over and background music applied to the timeline. Click Export Video when ready.',
+            'Vídeo con locución y música aplicado a la línea de tiempo. Pulsa Exportar vídeo.',
+            'Video med speak og musik lagt på tidslinjen. Klik på Eksporter video når du er klar.') : this.t(
+            'Video with background music applied to the timeline (no voice-over; add yours in the audio panel). Click Export Video when ready.',
+            'Vídeo con música de fondo aplicado a la línea de tiempo (sin locución; añade la tuya en el panel de audio). Pulsa Exportar vídeo.',
+            'Video med baggrundsmusik lagt på tidslinjen (ingen speak; tilføj din egen i lydpanelet). Klik på Eksporter video når du er klar.'));
         } finally {
           pendingCtrl = null;
           generateBtn.disabled = false;
@@ -1000,7 +1015,13 @@
         const gen = root.CreativeStudio?.NotebookWorkflow?.NotebookWorkflowGenerator;
         if (!gen) throw new Error('NotebookWorkflowGenerator unavailable');
         const text = (promptInput.value.trim() || this.fields.topic?.value || 'Cinematic AI Video Story').replace(/"/g,"'");
+        const compiler = new root.CreativeStudio.PromptCompiler();
+        const seconds = Number(durationSelect.value);
         const nb = gen.generateNotebook({
+          aspect:aspectSelect.value,
+          styleId:styleSelect.value,
+          continuity:continuityInput.value.trim(),
+          scenes:compiler.buildBriefFromPrompt(text,{locale:this.locale,seconds}).scenes.slice(0,Math.min(8,Math.floor(seconds/4))),
           title:'AnyConverter AI Video Generator',
           modelId:'stabilityai/stable-video-diffusion-img2vid-xt',
           defaultPrompt:text
@@ -1020,12 +1041,15 @@
       zipInput.addEventListener('change',()=>this.perform(async ()=>{
         const file = zipInput.files?.[0];
         if (!file) return;
-        await this.importAiNotebookPackage(file);
+        zipInput.value = '';
+        requireLicence();
+        const result = await this.importAiNotebookPackage(file);
         zipInput.value = '';
         statusLine.textContent = this.t(
           'Imported AI output package (.zip) into timeline shots cleanly.',
           'Paquete de salida IA (.zip) importado a las tomas de la línea de tiempo.',
-          'AI-outputpakke (.zip) importeret i tidslinjens scener.');
+          'AI-outputpakke (.zip) importeret i tidslinjens scener.')
+          + this.packageWarning(result);
       }));
 
       const cancelBtn = this.button(this.t('Cancel AI generation','Cancelar generación IA','Annuller AI-generering'),()=>{
@@ -1040,7 +1064,7 @@
         this.label(this.t('Output shape','Formato de salida','Outputformat'),aspectSelect),
         this.label(this.t('Video duration','Duración del vídeo','Videolængde'),durationSelect),
         this.label(this.t('Visual direction','Dirección visual','Visuel retning'),styleSelect),
-        keyLabel,workerUrlLabel,workerPinLabel,actions,
+        keyLabel,workerUrlLabel,workerPinLabel,continuityLabel,narrateLabel,licenceLabel,actions,
         this.label(this.t('Import AI output package (.zip from Kaggle/Colab)',
           'Importar paquete de salida IA (.zip de Kaggle/Colab)',
           'Importér AI-outputpakke (.zip fra Kaggle/Colab)'),zipInput),
@@ -1097,11 +1121,12 @@
       onStatus(this.t('Starting Kaggle GPU job…','Iniciando trabajo GPU de Kaggle…','Starter Kaggle GPU-job…'));
       const started = await (await call('/kaggle/start',{
         method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({prompt:job.prompt,scenes:job.scenes,aspect:job.aspect,seconds:job.seconds})
+        body:JSON.stringify({prompt:job.prompt,scenes:job.scenes,aspect:job.aspect,seconds:job.seconds,
+          styleId:job.styleId,continuity:job.continuity})
       })).json();
       if (!started?.ok || !started.slug) throw new Error(this.t('Kaggle Worker did not start the job.','El Worker no inició el trabajo.','Worker startede ikke jobbet.'));
       const slug = encodeURIComponent(started.slug);
-      const deadline = Date.now() + 30 * 60 * 1000;
+      const deadline = Date.now() + 60 * 60 * 1000;
       let delay = 2000;
       for (;;) {
         await sleep(delay);
@@ -1119,30 +1144,57 @@
       return await (await call(`/kaggle/output?slug=${slug}`)).blob();
     }
 
-    async attachLocalNarration(recipe) {
-      // Synthesize local PCM narration WAV & word-aligned caption spans if audio synthesizer is available.
-      if (root.StudioPcmAudio?.synthesizeLocalSpeechWav) {
-        const speechText = recipe.shots.map(s=>`${s.payload.content.title}. ${s.payload.content.caption || ''}`).join(' ').slice(0,550);
-        const { bytes:wavBytes } = root.StudioPcmAudio.synthesizeLocalSpeechWav(speechText,{voice:'af_heart'});
-        const wavHash = new Uint8Array(await crypto.subtle.digest('SHA-256',wavBytes));
-        const wavId = 'sha256:'+Array.from(wavHash,b=>b.toString(16).padStart(2,'0')).join('');
-        const maxTimelineSamples = recipe.durationFrames * 1600;
-        const totalSamples = Math.floor((wavBytes.byteLength - 44) / 2);
-        const clipSamples = Math.max(4800,Math.min(totalSamples,maxTimelineSamples,2800000));
-        const fadeSamples = Math.min(2400,Math.floor(clipSamples / 4));
-        const wavAsset = {
-          id:wavId,mimeType:'audio/wav',originalFileName:'ai-prompt-narration.wav',
-          sizeBytes:wavBytes.byteLength,rights:{userOwned:true,confirmed:true}
-        };
-        this.audioResources.set(wavId,{asset:wavAsset,bytes:wavBytes});
-        recipe.audio = {
-          version:1,
-          clips:[{
-            id:'clip-ai-narration',assetId:wavId,startSample:0,trimSample:0,
-            durationSamples:clipSamples,volume:0.85,fadeInSamples:fadeSamples,fadeOutSamples:fadeSamples,role:'narration'
-          }]
-        };
+    async attachSoundtrack(recipe,{narrate=false,signal,onStatus}={}) {
+      if (!root.StudioPcmAudio?.synthesizeMusicBedWav) return;
+      // Scenes that repeat one line (several clips for it) are narrated once across all of them.
+      const groups = [];
+      for (const shot of recipe.shots) {
+        const content = shot.payload?.content || {};
+        const text = String(content.caption || content.title || '').replace(/…$/,'').trim();
+        if (groups.length && groups.at(-1).text === text) groups.at(-1).shots.push(shot);
+        else groups.push({text,shots:[shot]});
       }
+      if (narrate) {
+        for (const [index,group] of groups.entries()) {
+          if (!group.text) continue;
+          onStatus?.(this.t(`Generating voice-over ${index + 1} of ${groups.length}… (the first run downloads about 90 MB)`,
+            `Generando locución ${index + 1} de ${groups.length}…`,`Genererer speak ${index + 1} af ${groups.length}…`));
+          group.samples = await root.StudioKokoroTTS.speak(group.text,{signal});
+          // Lengthen the scene when the sentence needs longer than its planned time.
+          const needed = Math.ceil((group.samples.length / 48000 + .8) * 30);
+          const planned = group.shots.reduce((sum,shot)=>sum + shot.durationFrames - shot.transitionOut.overlap,0);
+          if (needed > planned) group.shots.at(-1).durationFrames += needed - planned;
+        }
+        recipe.durationFrames = recipe.shots.reduce((sum,shot)=>sum + shot.durationFrames - shot.transitionOut.overlap,0);
+        if (recipe.durationFrames > 1800) throw new Error(this.t(
+          'The voice-over is longer than 60 seconds. Use fewer or shorter sentences.',
+          'La locución supera los 60 segundos. Usa menos frases o más cortas.',
+          'Speaken er længere end 60 sekunder. Brug færre eller kortere sætninger.'));
+      }
+      let frame = 0;
+      const starts = recipe.shots.map(shot=>{
+        const at = frame / 30;
+        frame += shot.durationFrames - shot.transitionOut.overlap;
+        return at;
+      });
+      const speech = groups.filter(group=>group.samples)
+        .map(group=>({at:starts[recipe.shots.indexOf(group.shots[0])] + .4,samples:group.samples}));
+      const seconds = Math.min(60,recipe.durationFrames / 30);
+      const { bytes:wavBytes } = root.StudioPcmAudio.synthesizeMusicBedWav(seconds,starts.slice(1),speech);
+      const wavHash = new Uint8Array(await crypto.subtle.digest('SHA-256',wavBytes));
+      const wavId = 'sha256:'+Array.from(wavHash,b=>b.toString(16).padStart(2,'0')).join('');
+      const wavAsset = {
+        id:wavId,mimeType:'audio/wav',originalFileName:speech.length ? 'ai-prompt-narration.wav' : 'ai-prompt-music.wav',
+        sizeBytes:wavBytes.byteLength,rights:{userOwned:true,confirmed:true}
+      };
+      this.audioResources.set(wavId,{asset:wavAsset,bytes:wavBytes});
+      recipe.audio = {
+        version:1,
+        clips:[{
+          id:'clip-ai-music',assetId:wavId,startSample:0,trimSample:0,
+          durationSamples:Math.round(seconds * 48000),volume:0.9,fadeInSamples:0,fadeOutSamples:0,role:speech.length ? 'narration' : 'music'
+        }]
+      };
     }
 
     async importAiNotebookPackage(file,opts = null) {
@@ -1156,6 +1208,9 @@
       const declared = Array.isArray(manifest.files) ? manifest.files : [];
       if (!declared.length) throw new Error('Package manifest contains no media entries');
       const importedAssets = [];
+      const byScene = new Map();
+      let stills = 0;
+      let doubtful = 0;
       for (const item of declared) {
         const match = entries.find(e=>e.name===item.name || e.name.endsWith('/'+item.name));
         if (!match) throw new Error(`Missing declared media in ZIP: ${item.name}`);
@@ -1165,6 +1220,10 @@
           : item.name.endsWith('.png') ? 'image/png' : 'image/jpeg');
         const h = new Uint8Array(await crypto.subtle.digest('SHA-256',raw));
         const id = 'sha256:'+Array.from(h,b=>b.toString(16).padStart(2,'0')).join('');
+        if (item.sha256 && id !== 'sha256:'+item.sha256) throw new Error(`Package file does not match its manifest hash: ${item.name}`);
+        if (item.fallback) stills += 1;
+        if (item.quality?.passed === false) doubtful += 1;
+        if (Number.isInteger(item.scene)) byScene.set(item.scene,id);
         const asset = {
           id,mimeType,originalFileName:item.name.split('/').pop(),sizeBytes:raw.byteLength,
           rights:{license:manifest.model_id || 'AI Notebook Output',creator:'Kaggle / Colab GPU',
@@ -1173,20 +1232,44 @@
         this.footageResources.set(id,{asset,bytes:raw});
         importedAssets.push(asset);
       }
-      const base = (!opts && this.recipe) ? structuredClone(this.recipe) : api.generate(
-        new root.CreativeStudio.PromptCompiler().buildBriefFromPrompt(opts?.prompt || manifest.prompt || 'AI Generated Notebook Video',{
+      let base;
+      if (!opts && this.recipe) base = structuredClone(this.recipe);
+      else {
+        const compiler = new root.CreativeStudio.PromptCompiler();
+        base = compiler.buildPromptRecipe(compiler.buildBriefFromPrompt(opts?.prompt || manifest.prompt || 'AI Generated Notebook Video',{
           locale:this.locale,seconds:opts?.seconds || 30,aspect:opts?.aspect || '16:9',...(opts?.styleId ? {styleId:opts.styleId} : {})
-        })
-      );
+        }),{keepDuration:true,minScenes:byScene.size ? Math.max(...byScene.keys()) : importedAssets.length});
+      }
       base.shots = base.shots.map((shot,index)=>{
-        const chosen = importedAssets[index % importedAssets.length];
+        // A numbered clip belongs to its own scene only; older unnumbered packages are placed in order.
+        const chosen = byScene.size ? byScene.get(index + 1) : importedAssets[index % importedAssets.length].id;
+        if (!chosen) return shot;
+        if (shot.componentId === 'spotlight') {
+          const payload = { ...shot.payload };
+          delete payload.icon;
+          return { ...shot, payload, assetRefs:{visual:chosen} };
+        }
         const next = api.changeComponent({...shot,purpose:'demonstration'},'feature',base.aspect);
-        next.assetRefs = {visual:chosen.id};
+        next.assetRefs = {visual:chosen};
         return next;
       });
-      if (opts) await this.attachLocalNarration(base);
+      if (opts) await this.attachSoundtrack(base,opts);
+      const missing = byScene.size ? base.shots.filter((shot,index)=>!byScene.has(index + 1)).length : 0;
       this.stage(base);
       await this.apply();
+      return { stills,missing,doubtful };
+    }
+
+    packageWarning({stills,missing,doubtful}) {
+      const notes = [];
+      if (doubtful) notes.push(this.t(`${doubtful} scene(s) did not pass the automatic picture or motion check; review them before export.`,
+        `${doubtful} escena(s) no superaron la comprobación automática; revísalas antes de exportar.`,
+        `${doubtful} scene(r) bestod ikke den automatiske kontrol; gennemgå dem før eksport.`));
+      if (stills) notes.push(this.t(`${stills} scene(s) are still images because animation failed.`,
+        `${stills} escena(s) son imágenes fijas porque falló la animación.`,`${stills} scene(r) er stillbilleder, fordi animationen fejlede.`));
+      if (missing) notes.push(this.t(`${missing} scene(s) received no GPU clip.`,
+        `${missing} escena(s) no recibieron clip de GPU.`,`${missing} scene(r) fik intet GPU-klip.`));
+      return notes.length ? ' ' + notes.join(' ') : '';
     }
 
     assistedDesign() {
@@ -1431,22 +1514,17 @@
         'Indtast speaktekst til lokal syntese…');
       const cacheStatus = make('p', null, 'cs-gallery-status');
       cacheStatus.setAttribute('role', 'status');
-      const modelKey = 'https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/onnx/model_quantized.onnx';
       const refreshCacheState = async () => {
-        if (!root.caches) {
-          cacheStatus.textContent = this.t('Browser model cache unavailable; local fallback voice ready.',
-            'Caché de modelos no disponible; voz local alternativa lista.',
-            'Browserens modelcache er utilgængelig; lokal reservestemme er klar.');
-          return false;
+        if (!root.StudioKokoroTTS?.supports(this.locale)) {
+          cacheStatus.textContent = this.t('Kokoro speaks English only. Record or import narration instead.',
+            'Kokoro solo habla inglés. Graba o importa la locución.','Kokoro taler kun engelsk. Optag eller importér speak i stedet.');
+          return;
         }
-        const cache = await caches.open('ac-kokoro-voice-v1');
-        const hit = await cache.match(modelKey);
-        cacheStatus.textContent = hit
+        cacheStatus.textContent = await root.StudioKokoroTTS.isCached()
           ? this.t('Kokoro model cached locally for offline use.', 'Modelo Kokoro guardado localmente para uso sin conexión.', 'Kokoro-model gemt lokalt til offlinebrug.')
           : this.t('Kokoro model not downloaded (downloads only after explicit consent).',
             'Modelo Kokoro no descargado (solo se descarga con tu consentimiento explícito).',
             'Kokoro-model er ikke hentet (hentes kun efter udtrykkeligt samtykke).');
-        return Boolean(hit);
       };
       void refreshCacheState().catch(() => {});
       let pendingController = null;
@@ -1455,37 +1533,30 @@
         pendingController?.abort();
       });
       cancelBtn.hidden = true;
+      const requireEnglish = () => {
+        if (!root.StudioKokoroTTS?.supports(this.locale)) throw new Error(this.t('Kokoro speaks English only.',
+          'Kokoro solo habla inglés.','Kokoro taler kun engelsk.'));
+      };
       const downloadBtn = this.button(this.t('Download Kokoro model', 'Descargar modelo Kokoro', 'Hent Kokoro-model'), () => this.perform(async () => {
         if (!consent.checked) {
           throw new Error(this.t('Confirm opt-in consent before downloading the local voice model.',
             'Confirma el consentimiento antes de descargar el modelo de voz local.',
             'Bekræft samtykke, før den lokale stemmemodel hentes.'));
         }
-        if (!root.caches) throw new Error('Cache API unavailable');
-        if (!navigator.onLine) {
-          cacheStatus.textContent = this.t('Offline: cannot download Kokoro model. Local fallback voice or WAV import remains available.',
-            'Sin conexión: no se puede descargar Kokoro. Siguen disponibles la voz alternativa local o importar WAV.',
-            'Offline: kan ikke hente Kokoro-model. Lokal reservestemme eller WAV-import er stadig tilgængelig.');
-          return;
-        }
+        requireEnglish();
         pendingController = new AbortController();
         cancelBtn.hidden = false;
         downloadBtn.disabled = true;
         cacheStatus.textContent = this.t('Downloading Kokoro model…', 'Descargando modelo Kokoro…', 'Henter Kokoro-model…');
         try {
-          const resp = await fetch(modelKey, { signal: pendingController.signal, mode: 'cors', credentials: 'omit' });
-          if (!resp.ok) throw new Error('Model fetch failed');
-          const cache = await caches.open('ac-kokoro-voice-v1');
-          await cache.put(modelKey, resp);
+          await root.StudioKokoroTTS.load({ signal: pendingController.signal });
           await refreshCacheState();
         } catch (err) {
-          if (err.name === 'AbortError') {
-            cacheStatus.textContent = this.t('Model download cancelled.', 'Descarga del modelo cancelada.', 'Modeldownload annulleret.');
-          } else {
-            cacheStatus.textContent = this.t('Kokoro model unavailable; using supported local fallback voice or owned WAV.',
-              'Modelo Kokoro no disponible; usa la voz local alternativa o un WAV propio.',
-              'Kokoro-model utilgængelig; brug understøttet lokal reservestemme eller egen WAV.');
-          }
+          cacheStatus.textContent = err.name === 'AbortError'
+            ? this.t('Model download cancelled.', 'Descarga del modelo cancelada.', 'Modeldownload annulleret.')
+            : this.t('Kokoro model could not be loaded. Check your connection, or import your own WAV.',
+              'No se pudo cargar Kokoro. Revisa la conexión o importa un WAV propio.',
+              'Kokoro-model kunne ikke indlæses. Tjek forbindelsen, eller importér din egen WAV.');
         } finally {
           pendingController = null;
           cancelBtn.hidden = true;
@@ -1493,7 +1564,7 @@
         }
       }));
       const clearBtn = this.button(this.t('Clear cached model', 'Borrar modelo en caché', 'Ryd gemt model'), () => this.perform(async () => {
-        if (root.caches) await caches.delete('ac-kokoro-voice-v1');
+        await root.StudioKokoroTTS?.clear();
         await refreshCacheState();
       }));
       const synthBtn = this.button(this.t('Generate local narration WAV', 'Generar WAV de narración local', 'Generér lokal fortæller-WAV'), () => this.perform(async () => {
@@ -1508,20 +1579,17 @@
             'Escribe el texto de narración antes de generar audio.',
             'Indtast fortællertekst før lydgenerering.'));
         }
-        let result;
-        if (typeof root.StudioKokoroTTS?.synthesize === 'function') {
-          result = await root.StudioKokoroTTS.synthesize(text, { voice: voice.value });
-        } else {
-          result = root.StudioPcmAudio.synthesizeLocalSpeechWav(text, { voice: voice.value });
-        }
+        requireEnglish();
+        cacheStatus.textContent = this.t('Generating narration…','Generando narración…','Genererer speak…');
+        const result = await root.StudioKokoroTTS.synthesize(text, { voice: voice.value });
         const id = await this.addLocalAudio(
           result.bytes,
           `local-voice-${voice.value}.wav`,
           () => this.dialog.open,
-          { voiceModel: result.voiceModel, method: 'Explicit opt-in local browser synthesis (synthetic fallback)' }
+          { voiceModel: result.voiceModel, method: 'Explicit opt-in local browser synthesis' }
         );
         if (!id) return;
-        this.lastLocalVoiceMeta = { assetId: id, voiceModel: result.voiceModel, wordTimings: result.wordTimings };
+        this.lastLocalVoiceMeta = { assetId: id, voiceModel: result.voiceModel };
         this.prepareSoundEffect(id, api.wavSamples(result.bytes));
         this.audioRole.value = 'narration';
         this.audioRole.dispatchEvent(new Event('change'));

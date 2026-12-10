@@ -31,6 +31,14 @@
       const modelId = options.modelId || 'stabilityai/stable-video-diffusion-img2vid-xt';
       const vramRequiredGb = options.vramRequiredGb || 16;
       const defaultPrompt = options.defaultPrompt || 'Cinematic corporate shot, high fidelity, 4k';
+      const lines = (Array.isArray(options.scenes) && options.scenes.length ? options.scenes : [defaultPrompt]).slice(0, 8);
+      const gpu = typeof module === 'object' && module.exports ? require('./gpu-script.js') : globalThis.StudioGpuScript;
+      const size = options.aspect === '9:16' ? [576, 1024] : options.aspect === '1:1' ? [768, 768] : [1024, 576];
+      const script = gpu.parts({
+        prompt: defaultPrompt, lines, videoModel: modelId, width: size[0], height: size[1], seed: 42, outDir: 'outputs',
+        scenes: lines.map((line, index) => gpu.direct(line, index, options)), sharedSeed: Boolean(options.continuity)
+      });
+      const cellSource = code => code.map(line => line + '\n');
 
       const cells = [
         // Cell 1: Markdown Introduction & License
@@ -79,7 +87,7 @@
           outputs: [],
           source: [
             `# 2. Dependency Installation (Pinned Versions)\n`,
-            `!pip install --quiet diffusers==0.31.0 transformers==4.46.3 accelerate==1.1.1 torchvision==0.20.1 imageio-ffmpeg==0.5.1\n`
+            `!pip install --quiet ${script.packages.join(' ')}\n`
           ]
         },
 
@@ -89,16 +97,7 @@
           execution_count: null,
           metadata: {},
           outputs: [],
-          source: [
-            `# 3. Shot Generation Parameters\n`,
-            `# @title Shot Configuration Form\n\n`,
-            `PROMPT = "${defaultPrompt}" # @param {type:"string"}\n`,
-            `NUM_FRAMES = 25 # @param {type:"slider", min:14, max:30, step:1}\n`,
-            `FPS = 14 # @param {type:"slider", min:8, max:24, step:1}\n`,
-            `MOTION_BUCKET_ID = 127 # @param {type:"slider", min:1, max:255, step:1}\n`,
-            `SEED = 42 # @param {type:"integer"}\n`,
-            `OUTPUT_DIR = "./outputs"\n`
-          ]
+          source: cellSource(['# 3. Shot parameters (edit the text, then run the next cell)', ...script.params])
         },
 
         // Cell 5: Code — Model Pipeline & Execution
@@ -107,51 +106,7 @@
           execution_count: null,
           metadata: {},
           outputs: [],
-          source: [
-            `# 4. Model Pipeline Execution & Manifest Generation\n`,
-            `import os, json, hashlib, time\n`,
-            `import torch\n`,
-            `from diffusers import StableVideoDiffusionPipeline\n`,
-            `from diffusers.utils import export_to_video\n`,
-            `from PIL import Image\n\n`,
-            `os.makedirs(OUTPUT_DIR, exist_ok=True)\n`,
-            `print(f"Loading model: ${modelId}...")\n\n`,
-            `# Load SVD pipeline in float16 for VRAM efficiency\n`,
-            `pipe = StableVideoDiffusionPipeline.from_pretrained(\n`,
-            `    "${modelId}",\n`,
-            `    torch_dtype=torch.float16,\n`,
-            `    variant="fp16"\n`,
-            `)\n`,
-            `pipe.enable_model_cpu_offload()\n\n`,
-            `# Create test canvas frame\n`,
-            `init_image = Image.new("RGB", (1024, 576), color=(40, 44, 52))\n`,
-            `generator = torch.manual_seed(SEED)\n\n`,
-            `print("Generating video frames...")\n`,
-            `frames = pipe(init_image, decode_chunk_size=8, generator=generator, motion_bucket_id=MOTION_BUCKET_ID, num_frames=NUM_FRAMES).frames[0]\n\n`,
-            `output_filename = "shot_001.mp4"\n`,
-            `output_path = os.path.join(OUTPUT_DIR, output_filename)\n`,
-            `export_to_video(frames, output_path, fps=FPS)\n`,
-            `print(f"✅ Video generated successfully: {output_path}")\n\n`,
-            `# Write manifest.json for AnyConverter project import\n`,
-            `prompt_hash = hashlib.sha256(PROMPT.encode('utf-8')).hexdigest()[:16]\n`,
-            `manifest = {\n`,
-            `    "anyconverter_spec_version": "1.0.0",\n`,
-            `    "model_id": "${modelId}",\n`,
-            `    "prompt": PROMPT,\n`,
-            `    "prompt_hash": prompt_hash,\n`,
-            `    "seed": SEED,\n`,
-            `    "fps": FPS,\n`,
-            `    "frames": NUM_FRAMES,\n`,
-            `    "files": [{\n`,
-            `        "name": output_filename,\n`,
-            `        "type": "video/mp4",\n`,
-            `        "duration_seconds": NUM_FRAMES / FPS\n`,
-            `    }],\n`,
-            `    "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())\n`,
-            `}\n\n`,
-            `with open(os.path.join(OUTPUT_DIR, "manifest.json"), "w") as f:\n`,
-            `    json.dump(manifest, f, indent=2)\n`
-          ]
+          source: cellSource(['# 4. Generate, check and package each scene', ...script.run])
         },
 
         // Cell 6: Code — Packaging & Download
@@ -163,12 +118,16 @@
           source: [
             `# 5. Package Outputs into ZIP Archive for AnyConverter Import\n`,
             `import shutil\n`,
-            `from google.colab import files\n\n`,
+            `\n`,
             `archive_path = "anyconverter_ai_shot_package"\n`,
             `shutil.make_archive(archive_path, 'zip', OUTPUT_DIR)\n`,
             `print(f"✅ Archive created: {archive_path}.zip")\n\n`,
             `# Prompt browser download\n`,
-            `files.download(f"{archive_path}.zip")\n`
+            `try:\n`,
+            `    from google.colab import files\n`,
+            `    files.download(f"{archive_path}.zip")\n`,
+            `except ImportError:\n`,
+            `    print("Download the ZIP from the Output panel.")\n`
           ]
         },
 
@@ -181,7 +140,7 @@
             `1. Download the generated \`anyconverter_ai_shot_package.zip\`.\n`,
             `2. In AnyConverter Creative Studio, open your project.\n`,
             `3. Click **Add Track / Import Layer** -> **Import Generated Media ZIP**.\n`,
-            `4. AnyConverter reads \`manifest.json\`, verifies file hashes, and automatically binds the clip to the target scene without transcoding!\n`
+            `4. AnyConverter reads \`manifest.json\`, verifies file hashes, and places each clip on its scene.\n`
           ]
         }
       ];

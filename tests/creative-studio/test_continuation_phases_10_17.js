@@ -472,9 +472,9 @@ function resolveChromiumExecutable() {
         await page.waitForFunction(() => window.app?.initialized);
         await page.locator('#cs-storyboard-open').click();
         const dialog = page.locator('#cs-storyboard');
-        const aiSummary = dialog.locator('details summary').filter({ hasText: /AI|IA|AI-assisteret/ });
-        await aiSummary.first().click();
-        const aiBox = dialog.locator('details').filter({ hasText: /AI|IA|AI-assisteret/ }).locator('textarea').first();
+        const aiTitle = /^(AI-assisted design|Diseño asistido por IA|AI-assisteret design)$/;
+        await dialog.locator('details summary').filter({ hasText: aiTitle }).click();
+        const aiBox = dialog.locator('details').filter({ has: page.locator('summary', { hasText: aiTitle }) }).last().locator('textarea').first();
         await aiBox.fill('{broken json');
         await dialog.getByRole('button', { name: btnName, exact: true }).click();
         const statusText = await dialog.locator(':scope > p[role="status"]').textContent();
@@ -491,6 +491,17 @@ function resolveChromiumExecutable() {
       const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
       const page = await context.newPage();
       page.on('pageerror', e => errors.push(`audio-pageerror: ${e.message}`));
+      // Stand-in speech engine: the real model is a large download. One tone burst per word.
+      await page.route('https://huggingface.co/**', route => route.fulfill({ body: 'stub', headers: { 'Access-Control-Allow-Origin': '*' } }));
+      await page.addInitScript(() => {
+        window.StudioKokoroLoader = async () => ({ KokoroTTS: { from_pretrained: async () => ({
+          generate: async text => {
+            const words = text.split(/\s+/).length;
+            const audio = Float32Array.from({ length: words * 9600 }, (_, i) => i % 9600 < 6000 ? .4 * Math.sin(i * .06) : 0);
+            return { audio, sampling_rate: 24000 };
+          }
+        }) } });
+      });
       await page.goto(`${origin}/creative-studio/`);
       await page.waitForFunction(() => window.app?.initialized);
 

@@ -8,7 +8,7 @@
     explanation:['process','steps','diagram'], comparison:['comparison','before'],
     timeline:['timeline','steps'], data:['statistic'], mechanism:['diagram','process'],
     network:['diagram'], hierarchy:['diagram'], demonstration:['product','feature'],
-    narrative:['reveal','before'], conclusion:['cta','hero']
+    narrative:['reveal','before'], conclusion:['cta','hero'], spotlight:['spotlight']
   });
   for (const options of Object.values(capability)) Object.freeze(options);
   const plans = {
@@ -196,7 +196,11 @@
       }
       duration += shot.durationFrames - overlap;
       previousOverlap = overlap;
-      shape(payload,['content','styleId','diagram','chart','sceneActions','motionWindow','captionStyle','captionSegments','captionEmphasis','captionWindow','storyBeat','continuityNote','characterContinuity','variants','beatClipId'],['content'],path+'.payload',id);
+      shape(payload,['content','styleId','diagram','chart','sceneActions','motionWindow','captionStyle','captionSegments','captionEmphasis','captionWindow','storyBeat','continuityNote','characterContinuity','variants','beatClipId','icon'],['content'],path+'.payload',id);
+      if (payload.icon !== undefined && (componentId !== 'spotlight' || typeof payload.icon !== 'string' || !/^[a-z0-9-]{1,60}$/.test(payload.icon) ||
+          (root.StudioProceduralCatalog && !root.StudioProceduralCatalog.get(payload.icon)))) {
+        fail('INVALID_ICON',path+'.payload.icon','a built-in icon on a spotlight shot',id);
+      }
       if (payload.styleId !== undefined && !validStyle(payload.styleId)) fail('UNKNOWN_STYLE',path+'.payload.styleId','registered style',id);
       const entry = root.StudioShotRegistry.get(componentId);
       shape(payload.content,Object.keys(entry.defaults),Object.keys(entry.defaults),path+'.payload.content',id);
@@ -706,6 +710,9 @@
       if (['network','hierarchy'].includes(purpose) && !diagram) warnings.push({id,code:'NEEDS_RELATIONSHIPS'});
       const gallery = root.StudioShotRegistry.create({ intent:componentId, content, aspect:value.aspect,durationFrames:payload.motionWindow?.duration ?? durationFrames,
         direction:payload.styleId??value.styleId, palette, diagram, chart, sceneActions, assets:bound });
+      const icon = payload.icon && !bound.visual ? root.StudioProceduralCatalog?.get(payload.icon) : null;
+      if (icon) gallery.children.find(node=>node.id==='visual').visual =
+        { id:icon.id,version:icon.version,...(icon.parameter ? { count:icon.parameter[3] } : {}) };
       return {id,purpose,title:content.title,headline:content.title,subhead:content.caption||'',durationFrames,
         artDirection:'shot-gallery',customData:{ gallery,
           ...(value.brand ? {brandPalette:true} : {}),
@@ -768,6 +775,8 @@
       }
       const payload = { content:Object.fromEntries(gallery.children.filter(node=>node.type==='text').map(node=>[node.id,node.value])) };
       for (const key of ['diagram','chart','sceneActions']) if (gallery[key]) payload[key]=copy(gallery[key]);
+      const iconNode = gallery.intent==='spotlight' ? gallery.children.find(node=>node.id==='visual' && node.visual?.id) : null;
+      if (iconNode) payload.icon = iconNode.visual.id;
       if (shot.customData.motionWindow) payload.motionWindow = copy(shot.customData.motionWindow);
       if (shot.customData.storyBeat) payload.storyBeat = shot.customData.storyBeat;
       if (shot.customData.continuityNote) payload.continuityNote = shot.customData.continuityNote;
@@ -783,7 +792,7 @@
       }
       const assetRefs = Object.fromEntries(gallery.children.filter(node=>node.type==='media'&&node.assetId).map(node=>[node.id,node.assetId]));
       if (shot.customData.motion || shot.customData.typography ||
-          gallery.children.some(node=>node.fill || node.treatment || node.atlas || node.visual || node.modelStage || node.modelLight || node.modelRoughness!==undefined || node.modelAction!==undefined || node.modelMaterialOverrides || node.modelScene || node.sourceStartFrame ||
+          gallery.children.some(node=>node.fill || node.treatment || node.atlas || (node.visual && node!==iconNode) || node.modelStage || node.modelLight || node.modelRoughness!==undefined || node.modelAction!==undefined || node.modelMaterialOverrides || node.modelScene || node.sourceStartFrame ||
             (node.type==='media'&&(node.x || node.y || node.scale!==1)))) {
         fail('INCOMPATIBLE_TIMELINE',`shots.${index}.payload`,'save advanced native edits in the editable archive',shot.id);
       }

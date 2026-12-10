@@ -43,7 +43,13 @@
     const center = (id, box, size, color) => text(id, box, size, color, 'center');
     const side = mobile ? [15, 38, 70, 43] : [57, 13, 36, 69];
 
-    if (pattern === 'hero') {
+    if (pattern === 'spotlight') {
+      const align = mobile ? 'center' : 'left';
+      media('visual', mobile ? [14, 8, 72, 38] : [59, 13, 34, 62], 'rings');
+      text('eyebrow', mobile ? [8, 48, 84, 6] : [7, 17, 48, 8], 26, 'accent', align);
+      text('title', mobile ? [8, 55, 84, 29] : [7, 27, 49, 46], 76, 'ink', align);
+      line('underline', mobile ? [42, 46.5, 16, .5] : [7, 76, 12, .9]);
+    } else if (pattern === 'hero') {
       shape('orbit', mobile ? [17, 38, 66, 43] : [52, 8, 46, 76], 'orbit');
       text('eyebrow', section, 19, 'accent');
       text('title', mobile ? [7, 17, 86, 21] : [7, 24, 51, 42], 79);

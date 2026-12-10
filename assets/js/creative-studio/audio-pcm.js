@@ -157,48 +157,46 @@
     };
   }
 
-  function synthesizeLocalSpeechWav(text, options = {}) {
-    const sampleRate = 48000;
-    const words = String(text || '').trim().split(/\s+/).filter(Boolean).slice(0, 60);
-    const voice = options.voice || 'af_heart';
-    const baseFreq = voice === 'bf_emma' ? 198 : voice === 'af_bella' ? 218 : 182;
-    const wordDurations = words.map(w => Math.max(0.22, Math.min(0.75, 0.14 + w.length * 0.048)));
-    const pauseSec = 0.07;
-    const totalSec = Math.max(0.6, wordDurations.reduce((a, b) => a + b + pauseSec, 0.12));
-    const totalSamples = Math.min(2880000, Math.round(totalSec * sampleRate));
-    const segments = [];
-    let cursor = Math.round(0.06 * sampleRate);
-    words.forEach((word, idx) => {
-      const durSamples = Math.round(wordDurations[idx] * sampleRate);
-      segments.push({ word, startSample: cursor, endSample: cursor + durSamples, f0: baseFreq * (1 + ((idx % 3) - 1) * 0.06) });
-      cursor += durSamples + Math.round(pauseSec * sampleRate);
+  /** Soft royalty-free background music: chord pad, gentle plucks and a chime on each scene change. */
+  function synthesizeMusicBedWav(seconds, cueSeconds = [], speech = []) {
+    const rate = 48000;
+    const duration = Math.max(1, Math.min(60, Number(seconds) || 30));
+    const total = Math.round(duration * rate);
+    const chords = [[220, 261.63, 329.63, 392], [174.61, 220, 261.63, 329.63], [261.63, 329.63, 392, 493.88], [196, 246.94, 293.66, 392]];
+    const wave = (frequency, time) => Math.sin(2 * Math.PI * frequency * time);
+    const bytes = encodeMonoWav(total, i => {
+      const t = i / rate;
+      const bar = Math.floor(t / 4);
+      const chord = chords[bar % chords.length];
+      const inBar = t - bar * 4;
+      const swell = Math.min(1, inBar / .6, (4 - inBar) / .6);
+      let sample = chord.reduce((sum, f) => sum + wave(f, t) + .25 * wave(f * 2.003, t), 0) * .028 * swell;
+      sample += wave(chord[0] / 2, t) * .07 * swell;
+      const step = Math.floor(t / .5);
+      const since = t - step * .5;
+      sample += wave(chord[[0, 2, 1, 3][step % 4]] * 2, since) * .06 * Math.min(1, since / .008) * Math.exp(-since * 9);
+      for (const cue of cueSeconds) {
+        const after = t - cue;
+        if (after >= 0 && after < 1.2) sample += (wave(1046.5, after) + .6 * wave(1568, after)) * .045 * Math.min(1, after / .006) * Math.exp(-after * 5);
+      }
+      sample *= Math.min(1, t / 1.2, (duration - t) / 1.8);
+      // Spoken lines sit on top while the music dips around them.
+      let duck = 0, voice = 0;
+      for (const line of speech) {
+        const at = i - Math.round(line.at * rate);
+        const length = line.samples.length;
+        if (at >= 0 && at < length) voice += line.samples[at];
+        duck = Math.max(duck, Math.min(1, (at + rate * .35) / (rate * .35), (length + rate * .5 - at) / (rate * .5)));
+      }
+      return sample * (1 - .75 * duck) + voice * .95;
     });
-    const bytes = encodeMonoWav(totalSamples, i => {
-      const seg = segments.find(s => i >= s.startSample && i < s.endSample);
-      if (!seg) return 0;
-      const local = (i - seg.startSample) / Math.max(1, seg.endSample - seg.startSample);
-      const t = i / sampleRate;
-      const env = Math.sin(Math.PI * local) ** 0.55;
-      const f0 = seg.f0 * (1 - 0.08 * local);
-      const formant1 = Math.sin(2 * Math.PI * f0 * t) * 0.24 + Math.sin(2 * Math.PI * f0 * 2 * t) * 0.14;
-      const formant2 = Math.sin(2 * Math.PI * (f0 * 3.1) * t) * 0.08;
-      return env * (formant1 + formant2);
-    });
-    return {
-      bytes,
-      voiceModel: `${voice}-local-formant-fallback`,
-      wordTimings: segments.map(s => ({
-        word: s.word,
-        start: +(s.startSample / sampleRate).toFixed(3),
-        end: +(s.endSample / sampleRate).toFixed(3)
-      }))
-    };
+    return { bytes };
   }
 
   root.StudioPcmAudio = {
+    synthesizeMusicBedWav,
     encodeMonoWav,
     normalizeWavTo48kMono,
-    detectSpeechWordOnsets,
-    synthesizeLocalSpeechWav
+    detectSpeechWordOnsets
   };
 })(globalThis);

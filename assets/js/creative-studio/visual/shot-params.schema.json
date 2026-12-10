@@ -25,7 +25,7 @@
       }
     },
     "direction": { "enum": ["explain", "product", "corporate", "playful", "cinematic", "editorial"] },
-    "intent": { "enum": ["hero", "statistic", "process", "feature", "before", "comparison", "quote", "diagram", "product", "timeline", "testimonial", "cta", "reaction", "reveal", "dialogue", "shoulder", "freeze", "number", "steps", "corridor", "silhouette", "shadow"] },
+    "intent": { "enum": ["hero", "statistic", "process", "feature", "before", "comparison", "quote", "diagram", "product", "timeline", "testimonial", "cta", "reaction", "reveal", "dialogue", "shoulder", "freeze", "number", "steps", "corridor", "silhouette", "shadow", "spotlight"] },
     "aspect": { "enum": ["16:9", "9:16", "1:1"], "default": "16:9" },
     "durationFrames": { "type": "integer", "minimum": 1, "maximum": 18000, "default": 150 },
     "content": {
@@ -78,6 +78,7 @@
     {"if":{"properties":{"intent":{"const":"steps"}}},"then":{"properties":{"content":{"propertyNames":{"enum":["title","marker0","item0","marker1","item1","marker2","item2","caption"]}},"assets":{"propertyNames":false}}}},
     {"if":{"properties":{"intent":{"const":"corridor"}}},"then":{"properties":{"content":{"propertyNames":{"enum":["title","caption"]}},"assets":{"propertyNames":false}}}},
     {"if":{"properties":{"intent":{"const":"silhouette"}}},"then":{"properties":{"content":{"propertyNames":{"enum":["title","caption"]}},"assets":{"propertyNames":{"enum":["character"]}}}}},
-    {"if":{"properties":{"intent":{"const":"shadow"}}},"then":{"properties":{"content":{"propertyNames":{"enum":["title","caption"]}},"assets":{"propertyNames":{"enum":["character","prop"]}}}}}
+    {"if":{"properties":{"intent":{"const":"shadow"}}},"then":{"properties":{"content":{"propertyNames":{"enum":["title","caption"]}},"assets":{"propertyNames":{"enum":["character","prop"]}}}}},
+    {"if":{"properties":{"intent":{"const":"spotlight"}}},"then":{"properties":{"content":{"propertyNames":{"enum":["eyebrow","title","caption"]}},"assets":{"propertyNames":{"enum":["visual"]}}}}}
   ]
 }

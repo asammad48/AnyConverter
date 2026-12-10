@@ -164,6 +164,9 @@
           },
           {
             "$ref": "#/$defs/conclusion-hero"
+          },
+          {
+            "$ref": "#/$defs/spotlight-spotlight"
           }
         ]
       }
@@ -3450,6 +3453,140 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {},
+          "required": []
+        },
+        "alternative": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999
+        }
+      },
+      "required": [
+        "id",
+        "purpose",
+        "componentId",
+        "payload",
+        "durationFrames",
+        "transitionOut",
+        "assetRefs",
+        "alternative"
+      ]
+    },
+    "spotlight-spotlight": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,35}$"
+        },
+        "purpose": {
+          "const": "spotlight"
+        },
+        "componentId": {
+          "const": "spotlight"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "content": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "eyebrow": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 36
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "caption": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 144
+                }
+              },
+              "required": [
+                "eyebrow",
+                "title",
+                "caption"
+              ]
+            },
+            "styleId": {
+              "enum": [
+                "explain",
+                "product",
+                "corporate",
+                "playful",
+                "cinematic",
+                "editorial"
+              ]
+            },
+            "icon": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]{1,60}$"
+            }
+          },
+          "required": [
+            "content"
+          ]
+        },
+        "durationFrames": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 18000
+        },
+        "transitionOut": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "const": "cut"
+                },
+                "overlap": {
+                  "const": 0
+                }
+              },
+              "required": [
+                "type",
+                "overlap"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "const": "fade"
+                },
+                "overlap": {
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 30
+                }
+              },
+              "required": [
+                "type",
+                "overlap"
+              ]
+            }
+          ]
+        },
+        "assetRefs": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "visual": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
           "required": []
         },
         "alternative": {

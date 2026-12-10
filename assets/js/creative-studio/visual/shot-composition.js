@@ -63,6 +63,97 @@
     return (sourceFrame+(node.sourceStartFrame ?? 0))/fps;
   }
 
+  // Layered, slowly drifting backdrop for spotlight shots. Frame-deterministic.
+  function drawBackdrop(ctx, palette, width, height, time, seed) {
+    const base = ctx.createLinearGradient(0, 0, width, height);
+    base.addColorStop(0, palette.background);
+    base.addColorStop(1, palette.shade);
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, width, height);
+    const unit = Math.max(width, height);
+    [[.78, .30, .46, '3d'], [.12, .90, .38, '26']].forEach(([px, py, size, alpha], index) => {
+      const angle = time * 1.4 + seed + index * 2.6;
+      const x = width * px + Math.cos(angle) * width * .04;
+      const y = height * py + Math.sin(angle) * height * .05;
+      const glow = ctx.createRadialGradient(x, y, 0, x, y, unit * size);
+      glow.addColorStop(0, palette.accent + alpha);
+      glow.addColorStop(1, palette.accent + '00');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, width, height);
+    });
+    const gap = unit / 34;
+    ctx.save();
+    ctx.globalAlpha = .12;
+    ctx.fillStyle = palette.ink;
+    for (let y = gap / 2; y < height; y += gap) {
+      for (let x = gap / 2 + (time * gap) % gap; x < width; x += gap) ctx.fillRect(x, y, unit / 900, unit / 900);
+    }
+    ctx.restore();
+  }
+
+  // Topic icon on a disc with orbiting accents; the strokes draw themselves in.
+  function drawEmblem(ctx, node, box, palette, progress, time, seed) {
+    const radius = Math.min(box.width, box.height) * .46;
+    const reveal = 1 - (1 - Math.min(1, progress / .45)) ** 3;
+    ctx.save();
+    ctx.translate(box.x + box.width / 2, box.y + box.height / 2 + Math.sin(time * 4) * radius * .025);
+    const disc = ctx.createLinearGradient(-radius, -radius, radius, radius);
+    disc.addColorStop(0, palette.surface);
+    disc.addColorStop(1, palette.background);
+    ctx.shadowColor = '#00000055';
+    ctx.shadowBlur = radius * .25;
+    ctx.shadowOffsetY = radius * .1;
+    ctx.fillStyle = disc;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * .82, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = palette.accent;
+    ctx.lineCap = 'round';
+    ctx.lineWidth = radius * .022;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * .94, -Math.PI / 2 + time, -Math.PI / 2 + time + Math.PI * 1.5 * reveal);
+    ctx.stroke();
+    ctx.fillStyle = palette.accent;
+    for (const [speed, offset, size] of [[1.9, 0, .05], [-1.2, 2.4, .03]]) {
+      const angle = time * speed + offset;
+      ctx.beginPath();
+      ctx.arc(Math.cos(angle) * radius * 1.04, Math.sin(angle) * radius * 1.04, radius * size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (node.visual && root.StudioProceduralCatalog.valid(node.visual)) {
+      if (reveal < 1) ctx.setLineDash([reveal * 420 + .01, 420]);
+      const half = radius * .5;
+      root.StudioProceduralCatalog.draw(ctx, node.visual, { x: -half, y: -half, width: half * 2, height: half * 2 }, palette.accent);
+    } else {
+      ctx.lineWidth = radius * .028;
+      for (let ring = 0; ring < 3; ring++) {
+        const start = time * (ring % 2 ? -2 : 1.4) + ring * (2 + seed * .6) + seed;
+        ctx.globalAlpha = 1 - ring * .27;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * (.2 + ring * .18), start, start + Math.PI * (1.45 - ring * .25) * reveal);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  // Full-frame footage or artwork with a slow push-in and a scrim that keeps text readable.
+  function drawFootage(ctx, image, width, height, progress) {
+    const source = image.bitmap;
+    const sw = source.videoWidth || source.naturalWidth || source.width;
+    const sh = source.videoHeight || source.naturalHeight || source.height;
+    if (!sw || !sh) return;
+    const scale = Math.max(width / sw, height / sh) * (1 + .08 * progress);
+    ctx.drawImage(source, (width - sw * scale) / 2, (height - sh * scale) / 2, sw * scale, sh * scale);
+    const scrim = width > height ? ctx.createLinearGradient(0, 0, width, 0) : ctx.createLinearGradient(0, height, 0, height * .25);
+    scrim.addColorStop(0, '#05080ee0');
+    scrim.addColorStop(.55, '#05080e99');
+    scrim.addColorStop(1, '#05080e1a');
+    ctx.fillStyle = scrim;
+    ctx.fillRect(0, 0, width, height);
+  }
+
   function render(ctx, shot, data, localFrame, width, height, options = {}) {
     const window = shot.customData.motionWindow;
     const duration = window?.duration ?? shot.durationFrames;
@@ -83,9 +174,12 @@
       }
       return { ...layout, fill: child.fill };
     });
-    const lightDirection = shot.customData.brandPalette ? data.palette.ink==='#000000' :
+    const spotlight = data.intent === 'spotlight';
+    const footage = spotlight ? nodes.find(node => node.id === 'visual' && node.image && node.image.id === node.assetId) : null;
+    const lightDirection = footage ? false : shot.customData.brandPalette ? data.palette.ink==='#000000' :
       direction && ['explain','corporate','editorial'].includes(data.direction);
-    const palette = { ...data.palette, dark: lightDirection ? '#ffffff' : '#101c17' };
+    const palette = { ...data.palette, ...(footage ? { ink: '#ffffff', accent: '#ffd27a' } : {}),
+      dark: lightDirection ? '#ffffff' : '#101c17' };
     const unit = aspect === '9:16' ? width / 870 : Math.min(width / 1280, height / 720);
     const actual = frame / Math.max(1, duration - 1);
     const resolved = { ...root.StudioLayoutSolver.geometry(width, height), warnings: [], textMetrics: [] };
@@ -102,7 +196,14 @@
     ctx.save();
     ctx.fillStyle = palette.background;
     ctx.fillRect(0, 0, width, height);
-    if (direction) drawDirection(ctx, direction, palette, width, height);
+    const time = options.reducedMotionPreview ? 0 : frame / (options.fps || 30) / 4;
+    const seed = spotlight ? Array.from(shot.headline || '').reduce((sum, char) => sum + char.charCodeAt(0), 0) % 7 : 0;
+    if (footage) {
+      if (footage.image.ready && !footage.image.ready(footageTime(frame, footage, options.fps || 30))) {
+        resolved.warnings.push({ type: 'preparingMedia', roles: ['visual'] });
+      } else drawFootage(ctx, footage.image, width, height, options.reducedMotionPreview ? 0 : actual);
+    } else if (spotlight) drawBackdrop(ctx, palette, width, height, time, seed);
+    else if (direction) drawDirection(ctx, direction, palette, width, height);
     const generatedDiagram = data.diagram ? root.StudioDiagramLayout?.toScene(data.diagram, width / height, duration) : null;
     if (generatedDiagram && !generatedDiagram.ok) resolved.warnings.push(...generatedDiagram.errors.map(type=>({type,roles:['diagram']})));
     const scene = generatedDiagram?.scene || data.sceneActions;
@@ -142,9 +243,10 @@
       if (replacesVisual && node.id === 'title') node.box = [6,5,88,15];
       if (node.id === 'prop' && !node.assetId && node.visual === undefined && root.StudioChoreography.replacesProp(shot)) continue;
       if (options.hideText && node.type === 'text') continue;
+      if (footage && node.id === 'visual') continue;
       const index = Number(node.id.at(-1));
       const progressive = direction && data.intent === 'diagram' && (node.id === 'links' || Number.isInteger(index));
-      const delay = progressive ? (node.id === 'links' ? direction.stagger : index ? direction.stagger * (index + 1) : 0) : entry.entrance === 'sequence' && Number.isInteger(index) ? index * .075 :
+      const delay = spotlight ? ({ title: .025, underline: .05, visual: .02 })[node.id] ?? 0 : progressive ? (node.id === 'links' ? direction.stagger : index ? direction.stagger * (index + 1) : 0) : entry.entrance === 'sequence' && Number.isInteger(index) ? index * .075 :
         entry.entrance === 'reveal' && node.id === 'prop' ? .17 : entry.entrance === 'snap' ? .045 : 0;
       const entrance = Math.max(0, Math.min(1, (progress - delay) / (entry.entrance === 'snap' ? .07 : direction?.pace || .18)));
       const state = states.get(node.id);
@@ -174,7 +276,7 @@
       ctx.clip();
       const bounds = { x, y, width: w, height: h };
       root.StudioLayoutComposition.drawMotionLayer(ctx, states, node.id, bounds, () => {
-        ctx.globalAlpha *= progressive ? tween : entry.entrance === 'reveal' && node.id === 'prop' ? tween : .38 + .62 * tween;
+        ctx.globalAlpha *= progressive || spotlight && !isCaption ? tween : entry.entrance === 'reveal' && node.id === 'prop' ? tween : .38 + .62 * tween;
         const color = state?.color || node.fill || palette[node.color];
         if (node.type === 'text') {
           const track = isCaption ? 'caption' : node.id === 'action' ? 'cta' : 'title';
@@ -276,6 +378,10 @@
             ctx.restore();
           }
           if (rigDrawn) return;
+          if (spotlight && !node.assetId) {
+            drawEmblem(ctx, node, rigBox, palette, idle ? 1 : actual, time, seed);
+            return;
+          }
           if (node.visual !== undefined) {
             if (node.visual && root.StudioProceduralCatalog.valid(node.visual)) {
               root.StudioProceduralCatalog.draw(ctx, node.visual, rigBox, palette.accent);

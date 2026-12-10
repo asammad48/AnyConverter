@@ -256,7 +256,7 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
           codec: 'vp8',
           width,
           height,
-          bitrate: options.videoBitsPerSecond || 4000000,
+          bitrate: options.videoBitsPerSecond || (width * height >= 1920 * 1080 ? 12000000 : 5000000),
           framerate: fps,
           colorSpace: {
             primaries: 'bt709',

@@ -5,7 +5,7 @@ const schema = require('../../assets/js/creative-studio/visual/shot-params.schem
 const aspects = schema.properties.aspect.enum;
 const intents = registry.entries.map(entry => entry.id);
 assert.deepEqual(intents, schema.properties.intent.enum);
-assert.equal(new Set(intents).size, 22);
+assert.equal(new Set(intents).size, 23);
 
 for (const entry of registry.entries) {
   const ids = registry.create({ intent: entry.id }).children.map(node => node.id);
@@ -46,7 +46,7 @@ for (const options of [
   { intent: 'feature', assets: { visual: 'invalid' } }
 ]) assert.throws(() => registry.create(options), TypeError);
 
-console.log('22 registered shot patterns validated across three aspects, including stable layer IDs, copy limits, fallback slots and archive version checks.');
+console.log('23 registered shot patterns validated across three aspects, including stable layer IDs, copy limits, fallback slots and archive version checks.');
 
 assert.throws(() => registry.create({ intent: 'hero', content: { value: '12' } }), /Unsupported/);
 assert.throws(() => registry.create({ intent: 'hero', assets: { visual: 'sha256:' + 'b'.repeat(64) } }), /Unsupported/);

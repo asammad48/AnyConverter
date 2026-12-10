@@ -6,6 +6,8 @@
  * server-held Kaggle credentials in client JavaScript.
  */
 
+import gpuScript from '../../../assets/js/creative-studio/gpu-script.js';
+
 const ALLOWED_ORIGINS = [
   /^https:\/\/(?:www\.)?anyconverter\.io$/i,
   /^https:\/\/[a-z0-9-]+\.anyconverter\.pages\.dev$/i,
@@ -44,15 +46,6 @@ function sanitizePrompt(raw) {
     .slice(0, 1200);
 }
 
-const SCENE_SUFFIXES = [
-  'wide establishing shot',
-  'detailed close-up',
-  'medium shot showing the process',
-  'dramatic final hero shot',
-  'overhead view'
-];
-const QUALITY_TAGS = 'cinematic lighting, highly detailed, sharp focus, rich color, professional composition';
-
 function aspectSize(aspect) {
   if (aspect === '9:16') return { width: 576, height: 1024 };
   if (aspect === '1:1') return { width: 768, height: 768 };
@@ -62,84 +55,30 @@ function aspectSize(aspect) {
 function resolveScenes(prompt, options = {}) {
   const base = sanitizePrompt(prompt) || 'Cinematic sunlit educational scene, clear framing';
   const seconds = Number(options.seconds) || 30;
-  const count = Math.max(2, Math.min(5, Math.round(seconds / 10)));
   const given = Array.isArray(options.scenes)
-    ? options.scenes.map(sanitizePrompt).slice(0, 5)
+    ? options.scenes.map(sanitizePrompt).slice(0, 8)
     : [];
-  const scenes = [];
-  for (let i = 0; i < count; i++) {
-    const detail = given[i] || `${base}, ${SCENE_SUFFIXES[i % SCENE_SUFFIXES.length]}`;
-    scenes.push(`${detail}, ${QUALITY_TAGS}`.slice(0, 280));
-  }
-  return scenes;
+  // One clip per storyboard scene; guess a count only when no scenes were sent.
+  const count = given.length || Math.max(2, Math.min(5, Math.round(seconds / 10)));
+  return Array.from({ length: count },
+    (_, i) => given[i] || base);
 }
 
 function buildKagglePythonScript(prompt, options = {}) {
   const { width, height } = aspectSize(options.aspect);
-  const fps = 12;
-  const numFrames = Math.max(14, Math.min(25, Number(options.numFrames) || 25));
-  const scenes = resolveScenes(prompt, options);
-  const safePrompt = sanitizePrompt(prompt) || 'Cinematic sunlit educational scene, clear framing';
-
+  const lines = resolveScenes(prompt, options);
+  const continuity = sanitizePrompt(options.continuity);
+  const { packages, params, run } = gpuScript.parts({
+    prompt: sanitizePrompt(prompt) || 'Cinematic sunlit educational scene, clear framing',
+    scenes: lines.map((line, index) => gpuScript.direct(line, index, { continuity, styleId: String(options.styleId || '') })),
+    lines, width, height, sharedSeed: Boolean(continuity),
+    numFrames: Math.max(14, Math.min(25, Number(options.numFrames) || 25))
+  });
   return [
-    'import os, json, hashlib, shutil, subprocess, sys',
-    'subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "diffusers==0.31.0", "transformers==4.46.3", "accelerate==1.1.1", "imageio-ffmpeg==0.5.1"])',
-    'import torch, imageio_ffmpeg',
-    'from diffusers import AutoPipelineForText2Image, StableVideoDiffusionPipeline',
-    'from diffusers.utils import export_to_video',
-    'if not torch.cuda.is_available():',
-    '    raise RuntimeError("Kaggle GPU accelerator must be enabled")',
-    'OUT_DIR = "./ac_outputs"',
-    'os.makedirs(OUT_DIR, exist_ok=True)',
-    `PROMPT = ${JSON.stringify(safePrompt)}`,
-    `SCENES = ${JSON.stringify(scenes)}`,
-    `WIDTH, HEIGHT, FPS, FRAMES = ${width}, ${height}, ${fps}, ${numFrames}`,
-    '# Stage 1: one SDXL-Turbo keyframe per scene.',
-    't2i = AutoPipelineForText2Image.from_pretrained("stabilityai/sdxl-turbo", torch_dtype=torch.float16, variant="fp16").to("cuda")',
-    'keyframes = []',
-    'for i, scene in enumerate(SCENES, 1):',
-    '    gen = torch.Generator("cuda").manual_seed(1000 + i)',
-    '    img = t2i(prompt=scene, width=WIDTH, height=HEIGHT, num_inference_steps=4, guidance_scale=0.0, generator=gen).images[0]',
-    '    path = os.path.join(OUT_DIR, "shot_%03d.png" % i)',
-    '    img.save(path)',
-    '    keyframes.append((i, img, path))',
-    'del t2i',
-    'torch.cuda.empty_cache()',
-    '# Stage 2: animate each keyframe with Stable Video Diffusion; keep the PNG if a clip fails.',
-    'svd = StableVideoDiffusionPipeline.from_pretrained("stabilityai/stable-video-diffusion-img2vid-xt", torch_dtype=torch.float16, variant="fp16")',
-    'svd.enable_model_cpu_offload()',
-    'files = []',
-    'for i, img, png_path in keyframes:',
-    '    try:',
-    '        gen = torch.Generator("cpu").manual_seed(2000 + i)',
-    '        frames = svd(img, width=WIDTH, height=HEIGHT, num_frames=FRAMES, fps=7, motion_bucket_id=110, noise_aug_strength=0.02, decode_chunk_size=4, generator=gen).frames[0]',
-    '        mp4 = os.path.join(OUT_DIR, "shot_%03d.mp4" % i)',
-    '        export_to_video(frames, mp4, fps=FPS)',
-    '        webm = os.path.join(OUT_DIR, "shot_%03d.webm" % i)',
-    '        r = subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error", "-i", mp4, "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "30", "-pix_fmt", "yuv420p", webm])',
-    '        if r.returncode == 0 and os.path.getsize(webm) > 0:',
-    '            os.remove(mp4)',
-    '            files.append({"name": os.path.basename(webm), "type": "video/webm", "duration_seconds": round(FRAMES / FPS, 2)})',
-    '        else:',
-    '            files.append({"name": os.path.basename(mp4), "type": "video/mp4", "duration_seconds": round(FRAMES / FPS, 2)})',
-    '        os.remove(png_path)',
-    '    except Exception as exc:',
-    '        print("SVD failed for shot", i, type(exc).__name__)',
-    '        files.append({"name": os.path.basename(png_path), "type": "image/png", "duration_seconds": 5})',
-    'if not files:',
-    '    raise RuntimeError("No shots were generated")',
-    'manifest = {',
-    '  "anyconverter_spec_version": "1.1.0",',
-    '  "model_id": "stabilityai/sdxl-turbo+stable-video-diffusion-img2vid-xt",',
-    '  "prompt": PROMPT,',
-    '  "prompt_hash": hashlib.sha256(PROMPT.encode("utf-8")).hexdigest()[:16],',
-    '  "scenes": SCENES,',
-    '  "fps": FPS,',
-    '  "frames": FRAMES,',
-    '  "files": files',
-    '}',
-    'with open(os.path.join(OUT_DIR, "manifest.json"), "w") as f:',
-    '    json.dump(manifest, f, indent=2)',
+    'import shutil, subprocess, sys',
+    `subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", ${packages.map(name => JSON.stringify(name)).join(', ')}])`,
+    ...params,
+    ...run,
     'shutil.make_archive("anyconverter_ai_shot_package", "zip", OUT_DIR)',
     'print("AnyConverter package ready: anyconverter_ai_shot_package.zip")'
   ].join('\n');

@@ -201,7 +201,7 @@ async function main() {
       await dialog.getByLabel('Free AI engine').selectOption('free-local');
       await dialog.getByLabel('Output shape').selectOption('16:9');
       await dialog.getByLabel('Video duration').selectOption('30');
-      await dialog.getByLabel('Visual direction').selectOption('editorial');
+      await dialog.getByLabel('Visual direction').selectOption('product');
       await dialog.getByRole('button', { name: 'Generate AI Video Project', exact: true }).click();
       await dialog.waitFor({ state: 'hidden', timeout: 60000 });
 
@@ -212,16 +212,16 @@ async function main() {
       const probe = probeMedia(webmOut);
       const vStream = probe.streams.find(s => s.codec_type === 'video');
       assert.equal(Number(vStream.nb_read_frames), 900);
-      assert.equal(vStream.width, 1280);
-      assert.equal(vStream.height, 720);
+      assert.equal(vStream.width, 1920);
+      assert.equal(vStream.height, 1080);
       const audioStats = decodeAudioStats(webmOut);
-      assert.ok(audioStats.rms > 0.02, 'Expected audible local narration RMS > 0.02, got ' + audioStats.rms);
+      assert.ok(audioStats.rms > 0.02, 'Expected audible background music RMS > 0.02, got ' + audioStats.rms);
 
       const dec120 = path.join(DEMO_DIR, 'flow1-decoded-120.png');
       decodeVideoFrameRgb(webmOut, 120, dec120);
       const parity120 = comparePngs(preview120, dec120);
       assert.ok(parity120.mean <= 3 && parity120.p95 <= 10, `Flow1 parity exceeded: ${JSON.stringify(parity120)}`);
-      for (const f of [30, 300, 600, 870]) {
+      for (const f of [3, 90, 225, 330, 560, 800]) {
         decodeVideoFrameRgb(webmOut, f, path.join(DEMO_DIR, `flow1-sample-f${f}.png`));
       }
       await ctx.close();
@@ -234,7 +234,7 @@ async function main() {
       await offPage.locator('#cs-storyboard-open').waitFor();
       await offCtx.setOffline(true);
       await offPage.locator('#cs-file-input').setInputFiles(archiveOut);
-      await offPage.waitForFunction(() => window.app?.lastOpenedUnpack && window.app.project.shots.length === 6);
+      await offPage.waitForFunction(() => window.app?.lastOpenedUnpack && window.app.project.shots.length === 4);
       await offPage.evaluate(() => {
         const g = window.StudioShotRegistry.read(window.app.project.shots[0].customData.gallery);
         const title = g.children.find(c => c.id === 'title');
@@ -248,7 +248,7 @@ async function main() {
       report.flows.freeLocalPromptToVideo = {
         videoFile: 'anyconverter-ai-prompt-video-30s.webm',
         frames: 900,
-        resolution: '1280x720',
+        resolution: '1920x1080',
         audioStats,
         parity120,
         offlineReexportFrames: 900
@@ -312,6 +312,7 @@ async function main() {
       await dialog.getByLabel('Output shape').selectOption('9:16');
       await dialog.getByLabel('Video duration').selectOption('20');
       await dialog.getByLabel(/AI provider token or key/).fill(hfToken);
+      await dialog.getByLabel('I have checked the AI model licences and may use their output').check();
       await dialog.getByRole('button', { name: 'Generate AI Video Project', exact: true }).click();
       await dialog.waitFor({ state: 'hidden', timeout: 60000 });
 
@@ -363,6 +364,7 @@ async function main() {
       const zipPath = path.join(DEMO_DIR, 'kaggle-sample-output.zip');
       await fs.writeFile(zipPath, zipBuf);
 
+      await dialog.getByLabel('I have checked the AI model licences and may use their output').check();
       await dialog.getByLabel(/Import AI output package/).setInputFiles(zipPath);
       await dialog.waitFor({ state: 'hidden', timeout: 60000 });
       const kaggleWebm = await saveDownload(page, page.locator('#cs-btn-export-video'), path.join(DEMO_DIR, 'anyconverter-kaggle-zip-video.webm'));
