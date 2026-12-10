@@ -1,6 +1,6 @@
 # Animated Shorts plan
 
-Date: 2026-12-10. Status: proposed, nothing in this plan is built yet.
+Date: 2026-12-10. Status: Phase 1 built and exported, awaiting owner review (`output/animated-short-proof/`). Phases 2–6 are not started.
 
 ## Goal
 
