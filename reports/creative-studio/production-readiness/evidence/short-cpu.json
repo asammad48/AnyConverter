@@ -1,0 +1,22 @@
+{
+  "name": "short-cpu",
+  "format": "mp4",
+  "device": "cpu",
+  "visibilityDuringWork": "visible",
+  "makeSeconds": 222,
+  "peakBrowserMB": 2687,
+  "bytes": 49930124,
+  "duration": 35.285,
+  "video": "h264 1080x1920 30/1",
+  "frames": 1058,
+  "audio": "aac 48000 Hz 2 ch 35.29 s",
+  "decodeErrors": "",
+  "black": 0,
+  "frozen": 0,
+  "longSilences": 0,
+  "meanVolume": "-18.0 dB",
+  "maxVolume": "-1.9 dB",
+  "pageProblems": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+}

@@ -92,7 +92,7 @@ function memory(pids) {
     if (now !== last) console.log(`[${Math.round((Date.now() - started) / 1000)} s] ${last = now}`);
   }, 15000);
   const hidden = await page.evaluate(() => document.visibilityState);
-  await page.waitForFunction(() => document.querySelector('#cs-topic-stages [data-stage="done"]')?.dataset.state === 'now'
+  await page.waitForFunction(() => document.querySelector('#cs-topic-stages [data-stage="done"]')?.dataset.state === 'done'
     || /could not be made/.test(document.getElementById('cs-topic-create-status').textContent), null, { timeout: 3600000, polling: 5000 });
   const visibilityAtEnd = await page.evaluate(() => document.visibilityState);
   const seconds = Math.round((Date.now() - started) / 1000);
