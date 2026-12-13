@@ -1,0 +1,67 @@
+{
+  "topic": "money lessons: saving early and the compounding effect",
+  "cast": [
+    {
+      "name": "Dad",
+      "role": "Adam's father, who saves for the family",
+      "voice": "male",
+      "voiceName": "am_michael",
+      "hat": "none",
+      "coat": "blue",
+      "moustache": true
+    },
+    {
+      "name": "Teacher",
+      "role": "Adam's maths teacher",
+      "voice": "female",
+      "voiceName": "bf_emma",
+      "hat": "none",
+      "coat": "purple",
+      "glasses": true
+    },
+    {
+      "name": "Adam",
+      "role": "a curious school student who asks questions",
+      "voice": "male",
+      "voiceName": "am_puck",
+      "hat": "cap",
+      "coat": "yellow",
+      "child": true
+    }
+  ],
+  "places": [
+    {
+      "name": "the classroom",
+      "picture": "an empty school classroom with a green blackboard, wooden desks and sunny windows"
+    },
+    {
+      "name": "the school yard, outside the school",
+      "picture": "the front yard of a brick school building with a gate, trees and a footpath, sunny afternoon"
+    },
+    {
+      "name": "Adam's home in the evening",
+      "picture": "a warm family living room at home in the evening with a sofa, a table, a lamp and a savings jar"
+    }
+  ],
+  "facts": "Compound interest means each year's interest also earns interest in later years. Simple interest is paid only on the first amount.\nExample: 1,000 saved at 10% a year, compounding, becomes 1,100 after 1 year, 1,210 after 2 years, 1,611 after 5 years, 2,594 after 10 years, 6,727 after 20 years and 17,449 after 30 years.\nWith simple interest the same 1,000 becomes only 2,000 after 10 years, 3,000 after 20 years and 4,000 after 30 years.\nRule of 72: dividing 72 by the yearly rate gives roughly how many years money takes to double; at 10% about 7 years.\n10% is only an example. Real returns vary, can be lower or negative, and are not guaranteed.\nCompounding also works against borrowers: unpaid interest on a loan or credit card is added to the debt and charged again.\nGood habits: spend less than you earn, keep money for emergencies, start saving early, avoid costly debt.",
+  "chart": {
+    "title": "1,000 at 10% a year",
+    "items": [
+      {
+        "label": "10 years",
+        "value": 2594,
+        "plain": 2000
+      },
+      {
+        "label": "20 years",
+        "value": 6727,
+        "plain": 3000
+      },
+      {
+        "label": "30 years",
+        "value": 17449,
+        "plain": 4000
+      }
+    ]
+  }
+}

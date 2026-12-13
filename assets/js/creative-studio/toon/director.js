@@ -10,67 +10,12 @@
   const WIDTH = 1080;
   const HEIGHT = 1920;
   const PIXELS_PER_METRE = 560;
-  const TRACK = 0.32;
   const LEAD = 0.2;
   const TAIL = 0.7;
-
-  const lerp = (a, b, k) => a + (b - a) * k;
-  const ease = k => 1 - Math.pow(1 - Math.min(1, Math.max(0, k)), 3);
-
-  const view = (pos, look, fov, roll = 0) => ({ pos, look, fov, roll });
-
-  /**
-   * Staging for each named shot. p is progress through the beat (0 to 1) and
-   * d its length in seconds. train is the z of the engine's front.
-   */
-  const SHOTS = {
-    meet: {
-      actor: () => ({ x: -1.5, y: 0, z: -0.4 }),
-      from: view([0.2, 1.9, 7], [-2.25, 1.55, -1.4], 47), to: view([-0.4, 1.55, 5], [-2.05, 1.45, -0.6], 46),
-      train: () => -75
-    },
-    line: {
-      actor: () => ({ x: 1.9, y: 0, z: 0.6 }),
-      from: view([4.6, 1.4, 5.6], [0.5, 1.7, -2], 48, 0.025), to: view([3.3, 1.4, 6.6], [0.7, 1.7, -1.4], 48, 0.025),
-      train: p => lerp(-24, 9, p)
-    },
-    gorge: {
-      actor: () => ({ x: -0.6, y: TRACK, z: 18.4 }),
-      from: view([1.7, 4.3, 10.2], [-0.2, 0.9, 25], 52, -0.04), to: view([0.5, 3.1, 13.4], [-0.35, 1, 26], 50, -0.04),
-      train: () => -90
-    },
-    face: {
-      actor: () => ({ x: 0, y: TRACK, z: 2 }),
-      from: view([0.7, 1.75, 7.4], [0, 1.75, 2], 40), to: view([0.12, 1.72, 4.9], [0, 1.82, 2], 40, -0.05),
-      train: (p, d) => -58 + p * d * 3
-    },
-    run: {
-      actor: p => ({ x: 0, y: TRACK, z: lerp(15, 1, p) }), follow: 'actor',
-      from: view([5.4, 1.25, 1.4], [0, 1.35, -0.4], 42, -0.05), to: view([4.5, 0.85, -1.6], [0, 1.4, -0.3], 42, -0.05),
-      train: () => -80
-    },
-    swing: {
-      actor: () => ({ x: 0, y: TRACK, z: 0 }),
-      from: view([-1.2, 0.75, 7.6], [0.15, 1.9, -1], 48, 0.05), to: view([-0.55, 0.65, 5.2], [0.15, 1.85, -1], 48, 0.05),
-      train: p => lerp(-38, -15, p)
-    },
-    // An insert on the driving wheels; the camera rides with the engine.
-    brake: {
-      actor: () => ({ x: 0, y: TRACK, z: 0 }), follow: 'train',
-      from: view([4.3, 0.85, 1.4], [0.5, 1.45, -2.2], 50, -0.12), to: view([3.4, 0.7, 0.4], [0.6, 1.15, -2.4], 50, -0.07),
-      train: p => lerp(-13, -2.1, ease(p * 1.04))
-    },
-    stopped: {
-      actor: () => ({ x: 0, y: TRACK, z: 0 }),
-      from: view([3.9, 0.62, 5], [-0.15, 1.9, -0.8], 50, 0.045), to: view([2.2, 0.62, 5.7], [-0.1, 1.9, -0.8], 50, 0.045),
-      train: () => -1.25
-    },
-    end: {
-      actor: () => ({ x: 0.1, y: TRACK, z: 0.8 }),
-      from: view([-0.7, 1.4, 7], [0, 1.65, 0], 43), to: view([-0.15, 1.65, 4.2], [0.05, 1.78, 0.8], 40, 0.03),
-      train: () => -1.9
-    }
-  };
+  const GAP = 0.3;
+  const MIN_GAP = 0.08;
+  const MIN_SECONDS = 4;
+  const MAX_SECONDS = 60;
 
   const LIGHT = {
     golden: { sky: 0xcfe6ff, ground: 0x8a9c4a, fill: 1.35, sun: 0xffe2ac, power: 2.7, fog: 0xcfe0ee, actor: 0xffffff, lamp: 0.35 },
@@ -80,66 +25,95 @@
   function validate(story) {
     const { ACTIONS } = root.StudioToonRig;
     const { EXPRESSIONS } = root.StudioToonCharacter;
+    const { PLACES, FRAMINGS, TRAINS, problem } = root.StudioToonShots;
     const need = (value, list, what) => {
       if (!list.includes(value)) throw new Error(`This story needs the ${what} "${value}", which does not exist. Available: ${list.join(', ')}`);
     };
     if (!story?.beats?.length) throw new Error('The story has no beats');
-    for (const beat of story.beats) {
+    story.beats.forEach((beat, i) => {
       if (!beat.line?.trim()) throw new Error('Every beat needs a spoken line');
       need(beat.world, Object.keys(root.StudioToonWorlds.worlds), 'world');
+      need(beat.place, Object.keys(PLACES), 'place');
       need(beat.mood, Object.keys(LIGHT), 'mood');
+      need(beat.framing, Object.keys(FRAMINGS), 'framing');
       need(beat.camera, root.StudioToonCamera.MOVES, 'camera move');
-      need(beat.shot, Object.keys(SHOTS), 'shot');
+      need(beat.train, Object.keys(TRAINS), 'train');
       for (const actor of beat.actors) {
         need(actor.id, ['mabel'], 'character');
         need(actor.action, ACTIONS, 'action');
         need(actor.expression, EXPRESSIONS, 'expression');
+        need(actor.prop, ['lantern', 'none'], 'prop');
       }
       for (const effect of beat.effects || []) need(effect, root.StudioToonEffects.EFFECTS, 'effect');
-    }
+      const reason = problem(beat);
+      if (reason) throw new Error(`Line ${i + 1}: ${reason}`);
+    });
   }
 
-  /** Cuts the silence the voice model leaves before and after a line. */
+  /**
+   * Cuts the silence the voice model leaves around a line, keeping the soft start
+   * and end of words, then evens out loudness and fades the edges.
+   */
   function trim(samples) {
     let a = 0, b = samples.length;
-    while (a < b && Math.abs(samples[a]) < 0.008) a++;
-    while (b > a && Math.abs(samples[b - 1]) < 0.008) b--;
-    return samples.slice(Math.max(0, a - 960), Math.min(samples.length, b + 2400));
+    while (a < b && Math.abs(samples[a]) < 0.004) a++;
+    while (b > a && Math.abs(samples[b - 1]) < 0.004) b--;
+    const out = samples.slice(Math.max(0, a - 3840), Math.min(samples.length, b + 7200));
+
+    let sum = 0, loud = 0, peak = 0;
+    for (const value of out) {
+      if (Math.abs(value) > 0.01) { sum += value * value; loud++; }
+      peak = Math.max(peak, Math.abs(value));
+    }
+    const gain = loud ? Math.min(0.12 / Math.sqrt(sum / loud), 0.9 / peak, 4) : 1;
+    const fade = Math.min(480, out.length >> 1);
+    for (let i = 0; i < out.length; i++) out[i] *= gain * Math.min(1, i / fade, (out.length - 1 - i) / fade);
+    return out;
   }
 
-  /** Places the spoken lines on a fixed-length timeline and builds the audio track. */
-  function timeline(story, voices) {
+  /**
+   * Places the spoken lines on a timeline as long as the narration needs, up to
+   * 60 seconds, and builds the audio track.
+   */
+  function timeline(story, voices, limit = MAX_SECONDS) {
     const lines = voices.map(trim);
     const spoken = lines.reduce((sum, line) => sum + line.length / RATE, 0);
-    const gap = (story.seconds - LEAD - TAIL - spoken) / Math.max(1, lines.length - 1);
-    if (gap < 0.02) {
-      throw new Error(`The narration lasts ${spoken.toFixed(1)} s, which does not fit in ${story.seconds} s. Shorten the script.`);
+    const pauses = Math.max(1, lines.length - 1);
+    let gap = GAP;
+    if (LEAD + TAIL + spoken + gap * pauses > limit) gap = (limit - LEAD - TAIL - spoken) / pauses;
+    if (gap < MIN_GAP) {
+      const words = story.beats.reduce((sum, beat) => sum + beat.line.trim().split(/\s+/).length, 0);
+      const over = LEAD + TAIL + spoken + MIN_GAP * pauses - limit;
+      throw new Error(`The narration lasts ${spoken.toFixed(1)} s, which does not fit in ${limit} s. Remove about ${Math.ceil(over * words / spoken) + 1} words.`);
     }
-    const frames = Math.round(story.seconds * FPS);
-    const audio = new Float32Array(story.seconds * RATE);
+    const seconds = Math.min(limit, Math.max(MIN_SECONDS, LEAD + TAIL + spoken + gap * (lines.length - 1)));
+    const frames = Math.ceil(seconds * FPS - 1e-6);
+    const audio = new Float32Array(frames * RATE / FPS);
     let at = LEAD;
     const beats = story.beats.map((beat, i) => {
       const samples = lines[i];
-      audio.set(samples, Math.round(at * RATE));
+      const offset = Math.round(at * RATE);
+      audio.set(samples.subarray(0, Math.max(0, audio.length - offset)), offset);
       const words = root.StudioToonCaptions.wordTimes(beat.line, samples)
         .map(word => ({ ...word, start: word.start + at, end: word.end + at }));
       const speech = { from: at, to: at + samples.length / RATE };
       at = speech.to + gap;
-      return { ...beat, speech, captions: root.StudioToonCaptions.group(words) };
+      return { ...beat, speech, words, captions: root.StudioToonCaptions.group(words) };
     });
     beats.forEach((beat, i) => {
       // Cut just before the next line begins.
       beat.from = i ? beats[i - 1].to : 0;
       beat.to = i === beats.length - 1 ? frames : Math.round((beats[i + 1].speech.from - Math.min(0.1, gap / 2)) * FPS);
     });
-    return { frames, audio, beats, gap, spoken };
+    return { frames, seconds: frames / FPS, audio, beats, gap, spoken };
   }
 
   function createFilm(story, voices, { width = WIDTH, height = HEIGHT } = {}) {
     const THREE = root.THREE;
     if (!THREE) throw new Error('Three.js is not loaded');
     validate(story);
-    const { beats, frames, audio, gap, spoken } = timeline(story, voices);
+    let cut = timeline(story, voices);
+    let shots = cut.beats.map(beat => root.StudioToonShots.build(beat));
     const Worlds = root.StudioToonWorlds, Character = root.StudioToonCharacter;
 
     const canvas = document.createElement('canvas');
@@ -214,27 +188,32 @@
     vignette.addColorStop(0, 'rgba(30,10,40,0)');
     vignette.addColorStop(1, 'rgba(30,10,40,0.34)');
 
-    const beatAt = frame => beats.find(beat => frame < beat.to) || beats[beats.length - 1];
 
     function renderFrame(frame) {
+      const { frames, beats } = cut;
       const index = Math.min(frames - 1, Math.max(0, Math.floor(frame)));
-      const beat = beatAt(index);
+      let number = beats.findIndex(item => index < item.to);
+      if (number < 0) number = beats.length - 1;
+      const beat = beats[number], shot = shots[number];
       const time = index / FPS;
       const duration = (beat.to - beat.from) / FPS;
       const local = (index - beat.from) / FPS;
       const progress = local / duration;
-      const shot = SHOTS[beat.shot];
       const light = LIGHT[beat.mood];
       const cast = beat.actors[0];
 
       const place = shot.actor(progress, duration);
       const trainZ = shot.train(progress, duration);
-      const speed = Math.max(0, (shot.train(Math.min(1, progress + 0.02), duration) - trainZ) / (0.02 * duration));
-      train.group.position.z = trainZ;
-      for (const wheel of train.wheels) wheel.rotation.x = trainZ / wheel.userData.radius;
+      const hasTrain = trainZ !== null;
+      const speed = hasTrain ? Math.max(0, (shot.train(Math.min(1, progress + 0.02), duration) - trainZ) / (0.02 * duration)) : 0;
+      train.group.visible = hasTrain;
+      if (hasTrain) {
+        train.group.position.z = trainZ;
+        for (const wheel of train.wheels) wheel.rotation.x = trainZ / wheel.userData.radius;
+      }
 
       const framing = root.StudioToonCamera.frame(beat.camera, shot.from, shot.to, progress,
-        shot.follow ? [0, 0, shot.follow === 'train' ? trainZ : place.z] : [0, 0, 0]);
+        shot.follow === 'train' ? [0, 0, trainZ] : shot.follow === 'actor' ? [0, 0, place.z - shot.home] : [0, 0, 0]);
       const shake = (beat.effects || []).includes('shake') ? 0.09 * (1 - progress * 0.7) : 0;
       camera.position.set(framing.pos[0] + Math.sin(time * 71) * shake, framing.pos[1] + Math.sin(time * 53) * shake, framing.pos[2]);
       camera.up.set(0, 1, 0);
@@ -256,38 +235,50 @@
       sun.target.position.set(place.x, 0, place.z - 3);
       sun.position.set(place.x + Math.sin(toViewer) * 24, 17, place.z - 3 + Math.cos(toViewer) * 24);
 
-      const pose = root.StudioToonRig.pose(cast.action, local);
-      Character.draw(sheetContext, {
-        pose, expression: cast.expression, time,
-        look: Math.sin(time * 1.3) * 3
-      });
-      art.needsUpdate = true;
-      const yaw = Math.atan2(camera.position.x - place.x, camera.position.z - place.z);
-      // A small pop on each cut keeps the character lively.
-      const pop = 1 + 0.07 * Math.max(0, 1 - local / 0.18);
-      actor.position.set(place.x, place.y, place.z);
-      actor.rotation.y = yaw;
-      actor.scale.set(2 - pop, pop, 1);
-      actor.material.color.setHex(light.actor);
-      contact.position.set(place.x, place.y + 0.012, place.z);
+      actor.visible = contact.visible = Boolean(cast);
+      let lamp = null, yaw = 0, pose = null;
+      if (cast) {
+        pose = root.StudioToonRig.pose(cast.action, local);
+        if (cast.prop !== 'lantern') pose.lantern = null;
+        // A runner faces the way they travel across the screen.
+        const heading = Math.sign(shot.actor(1, duration).z - shot.actor(0, duration).z);
+        const facing = cast.action === 'run' && heading * (framing.pos[0] - place.x) > 0 ? -1 : 1;
+        Character.draw(sheetContext, { pose, expression: cast.expression, time, look: Math.sin(time * 1.3) * 3, facing });
+        art.needsUpdate = true;
+        yaw = Math.atan2(camera.position.x - place.x, camera.position.z - place.z);
+        // A small pop on each cut keeps the character lively.
+        const pop = 1 + 0.07 * Math.max(0, 1 - local / 0.18);
+        actor.position.set(place.x, place.y, place.z);
+        actor.rotation.y = yaw;
+        actor.scale.set(2 - pop, pop, 1);
+        actor.material.color.setHex(light.actor);
+        contact.position.set(place.x, place.y + 0.012, place.z);
+        lamp = Character.lanternPoint(pose, facing);
+      }
 
-      const lamp = Character.lanternPoint(pose);
-      const lx = (lamp.x - Character.ORIGIN.x) / PIXELS_PER_METRE, ly = (Character.ORIGIN.y - lamp.y) / PIXELS_PER_METRE;
-      lampGlow.position.set(place.x + Math.cos(yaw) * lx + Math.sin(yaw) * 0.06, place.y + ly, place.z - Math.sin(yaw) * lx + Math.cos(yaw) * 0.06);
-      lampLight.position.copy(lampGlow.position).add({ x: Math.sin(yaw) * 0.3, y: 0, z: Math.cos(yaw) * 0.3 });
+      lampGlow.visible = Boolean(lamp);
       const flicker = 1 + Math.sin(time * 23) * 0.06 + Math.sin(time * 37) * 0.04;
-      lampGlow.material.opacity = 0.75 * light.lamp * flicker;
-      lampGlow.scale.setScalar(cast.action === 'swing' ? 2.1 : 1.3);
-      lampLight.intensity = 7 * light.lamp * flicker;
+      if (lamp) {
+        const lx = (lamp.x - Character.ORIGIN.x) / PIXELS_PER_METRE, ly = (Character.ORIGIN.y - lamp.y) / PIXELS_PER_METRE;
+        lampGlow.position.set(place.x + Math.cos(yaw) * lx + Math.sin(yaw) * 0.06, place.y + ly, place.z - Math.sin(yaw) * lx + Math.cos(yaw) * 0.06);
+        lampLight.position.copy(lampGlow.position).add({ x: Math.sin(yaw) * 0.3, y: 0, z: Math.cos(yaw) * 0.3 });
+        lampGlow.material.opacity = 0.75 * light.lamp * flicker;
+        lampGlow.scale.setScalar(cast.action === 'swing' ? 2.1 : 1.3);
+      }
+      // Intensity, not visibility: changing the light count would recompile shaders.
+      lampLight.intensity = lamp ? 7 * light.lamp * flicker : 0;
 
-      headGlow.position.set(0, 2.96, trainZ + 0.05);
-      headGlow.scale.setScalar(trainZ < -30 ? 3.8 : 2);
-      headGlow.visible = headLight.visible = trainZ > -85;
-      headLight.position.set(0, 2.9, trainZ + 0.7);
-      smoke.group.visible = trainZ > -85;
-      smoke.update(time, { x: 0, y: 3.7, z: trainZ - 0.75 }, speed);
-      sparks.group.visible = (beat.effects || []).includes('sparks') && progress < 0.92;
-      sparks.update(local, [-1, 1].flatMap(side => [-2.15, -3.55].map(z => ({ x: side * Worlds.RAIL, y: Worlds.RAIL_TOP + 0.03, z: trainZ + z }))));
+      const near = hasTrain && trainZ > -85;
+      headGlow.visible = smoke.group.visible = near;
+      headLight.intensity = near ? 14 : 0;
+      if (near) {
+        headGlow.position.set(0, 2.96, trainZ + 0.05);
+        headGlow.scale.setScalar(trainZ < -30 ? 3.8 : 2);
+        headLight.position.set(0, 2.9, trainZ + 0.7);
+        smoke.update(time, { x: 0, y: 3.7, z: trainZ - 0.75 }, speed);
+      }
+      sparks.group.visible = hasTrain && (beat.effects || []).includes('sparks') && progress < 0.92;
+      if (sparks.group.visible) sparks.update(local, [-1, 1].flatMap(side => [-2.15, -3.55].map(z => ({ x: side * Worlds.RAIL, y: Worlds.RAIL_TOP + 0.03, z: trainZ + z }))));
 
       renderer.render(scene, camera);
       context.drawImage(canvas, 0, 0);
@@ -299,17 +290,35 @@
     }
 
     function getAudioSamples(left, right, start, count) {
-      for (let i = 0; i < count; i++) left[i] = right[i] = audio[start + i] || 0;
+      for (let i = 0; i < count; i++) left[i] = right[i] = cut.audio[start + i] || 0;
+    }
+
+    /** Re-cuts the film after a change of script or staging; the world is reused. */
+    function update(nextStory, nextVoices) {
+      validate(nextStory);
+      cut = timeline(nextStory, nextVoices);
+      shots = cut.beats.map(beat => root.StudioToonShots.build(beat));
+    }
+
+    function dispose() {
+      renderer.dispose();
+      renderer.forceContextLoss();
     }
 
     const gl = renderer.getContext();
     const info = gl.getExtension('WEBGL_debug_renderer_info');
     return {
-      width, height, fps: FPS, frames, seconds: story.seconds, audio, beats, gap, spoken,
+      width, height, fps: FPS,
+      get frames() { return cut.frames; },
+      get seconds() { return cut.seconds; },
+      get audio() { return cut.audio; },
+      get beats() { return cut.beats; },
+      get gap() { return cut.gap; },
+      get spoken() { return cut.spoken; },
       device: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER),
-      renderFrame, getAudioSamples
+      renderFrame, getAudioSamples, update, dispose
     };
   }
 
-  root.StudioToonDirector = { createFilm, validate, timeline, SHOTS, FPS, WIDTH, HEIGHT };
+  root.StudioToonDirector = { createFilm, validate, timeline, FPS, WIDTH, HEIGHT, MAX_SECONDS };
 })(globalThis);

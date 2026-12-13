@@ -83,17 +83,21 @@
   }
 
   /** Joins short neighbours so each caption shows one or two words. */
-  function group(words) {
+  /** letters, count: the longest a caption may grow, in letters and words. */
+  function group(words, letters = 10, count = 2) {
     const out = [];
     for (let i = 0; i < words.length; i++) {
-      const word = words[i], next = words[i + 1];
-      const pair = next && !/[.,;:?!]$/.test(word.text) && (word.text + next.text).length <= 10;
-      if (pair) {
-        out.push({ text: `${word.text} ${next.text}`, start: word.start, end: next.end });
+      const caption = { text: words[i].text, start: words[i].start, end: words[i].end };
+      let used = 1, size = words[i].text.length;
+      // A phrase never runs on past punctuation.
+      while (used < count && words[i + 1] && !/[.,;:?!]$/.test(words[i].text) && size + words[i + 1].text.length <= letters) {
         i++;
-      } else {
-        out.push({ text: word.text, start: word.start, end: word.end });
+        used++;
+        size += words[i].text.length;
+        caption.text += ` ${words[i].text}`;
+        caption.end = words[i].end;
       }
+      out.push(caption);
     }
     for (const caption of out) caption.start = Math.max(0, caption.start - LEAD);
     // Hold each caption until the next one, unless there is a real pause.
@@ -105,12 +109,12 @@
   }
 
   /** Bold white words with a dark outline, about 70% down the frame. */
-  function draw(ctx, caption, time, width, height) {
+  function draw(ctx, caption, time, width, height, at = 0.705, color = '#ffffff') {
     const age = time - caption.start;
     const pop = 1 + 0.16 * Math.max(0, 1 - age / 0.1);
     const text = caption.text.replace(/[.;:]$/, '');
     ctx.save();
-    ctx.translate(width / 2, height * 0.705);
+    ctx.translate(width / 2, height * at);
     ctx.scale(pop, pop);
     let size = Math.round(width * 0.087);
     const font = () => { ctx.font = `900 ${size}px "Arial Black", "Arial", sans-serif`; };
@@ -126,7 +130,7 @@
     ctx.shadowBlur = size * 0.12;
     ctx.strokeText(text, 0, 0);
     ctx.shadowColor = 'transparent';
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = color;
     ctx.fillText(text, 0, 0);
     ctx.restore();
   }

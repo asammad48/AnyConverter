@@ -299,7 +299,12 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
           // Do not allocate another raw frame while either encoder is saturated.
           while (!this.aborted && !encoderFatalError &&
                  (videoEncoder.encodeQueueSize >= 8 || audioEncoder?.encodeQueueSize >= 16)) {
-            await new Promise(resolve => setTimeout(resolve, 4));
+            // A message, not a timer: timers all but stop in a hidden tab.
+            await new Promise(resolve => {
+              const { port1, port2 } = new MessageChannel();
+              port1.onmessage = () => { port1.close(); resolve(); };
+              port2.postMessage(null);
+            });
           }
           if (encoderFatalError) {
             throw new Error(`Encoder failed: ${encoderFatalError.message || encoderFatalError}`);

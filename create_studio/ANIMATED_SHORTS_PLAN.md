@@ -1,6 +1,6 @@
 # Animated Shorts plan
 
-Date: 2026-12-10. Status: Phase 1 built and exported, awaiting owner review (`output/animated-short-proof/`). Phases 2–6 are not started.
+Date: 2026-12-10. Status: Phase 1 built and exported, awaiting owner review (`output/animated-short-proof/`). Stage A (paste a script, choose the staging per line, preview and export, railway world only) is built and awaiting owner review (`output/animated-short-stage-a/`); it covers the script-and-editor part of Phase 5. Phases 2–4 and 6 are not started.
 
 ## Goal
 

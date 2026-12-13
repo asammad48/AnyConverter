@@ -98,8 +98,9 @@ function resolveAuth(request, env) {
   if (!userName || !key || !/^[a-z0-9][a-z0-9_-]{1,60}$/i.test(userName)) {
     return { error: 'Kaggle credentials missing. Set Worker secrets or pass Kaggle username/key.', status: 401 };
   }
-  const basic = btoa(`${userName}:${key}`);
-  return { userName, authHeader: `Basic ${basic}` };
+  // Kaggle's older API keys are 32 hex digits; its newer tokens are sent as they are.
+  const authHeader = /^[0-9a-f]{32}$/i.test(key) ? `Basic ${btoa(`${userName}:${key}`)}` : `Bearer ${key}`;
+  return { userName, authHeader, ownKey: Boolean(headerUser && headerKey) };
 }
 
 function parseSlug(slugParam, fallbackUser) {
@@ -112,6 +113,121 @@ function parseSlug(slugParam, fallbackUser) {
   }
   if (!/^[a-z0-9-]{2,80}$/i.test(clean) || !fallbackUser) return null;
   return { owner: fallbackUser, kernelSlug: clean, slug: `${fallbackUser}/${clean}` };
+}
+
+const TOPIC_KERNEL = 'anyconverter-shorts';
+const BUNDLE = 'topic-bundle.json';
+// Kaggle's own copy of the writer model, attached so the job need not download it.
+const MODELS = ['qwen-lm/qwen2.5/transformers/14b-instruct/1'];
+
+/** The topic job: the same script the command line runs, with the request written into it. */
+function topicScript(template, topic, minutes, direction) {
+  const job = { topics: [topic], seed: 7, ...(minutes && { seconds: Math.round(minutes * 60) }), ...direction };
+  return template.replace('__JOB__', () => JSON.stringify(JSON.stringify(job)));
+}
+
+const plain = (value, length) => String(value || '').replace(/[\u0000-\u001f\u007f{}]+/g, ' ').replace(/ {2,}/g, ' ').trim().slice(0, length);
+const COAT_ORDER = ['blue', 'purple', 'yellow'];
+
+/** Who talks and where, as the job expects them. Returns { error } when they cannot be used. */
+function readDirection(body) {
+  const direction = {};
+  if (body?.cast !== undefined) {
+    const given = Array.isArray(body.cast) ? body.cast : [];
+    const cast = given.slice(0, 3).map((member, i) => {
+      const voice = member?.voice === 'male' ? 'male' : 'female';
+      const child = Boolean(member?.child);
+      return {
+        name: plain(member?.name, 20), role: plain(member?.role, 80), voice,
+        ...(child && { voiceName: voice === 'male' ? 'am_puck' : 'af_bella' }),
+        hat: child ? 'cap' : 'none', coat: COAT_ORDER[i], child,
+        glasses: Boolean(member?.glasses), moustache: Boolean(member?.moustache)
+      };
+    });
+    const names = new Set(cast.map(member => member.name.toLowerCase()));
+    if (given.length !== 3 || names.size !== 3 || !cast.every(member => /^\p{L}[\p{L} .'-]*$/u.test(member.name) && member.role)) {
+      return { error: 'Give three characters, each with a different name and a role' };
+    }
+    direction.cast = cast;
+  }
+  if (body?.places !== undefined) {
+    const places = (Array.isArray(body.places) ? body.places : []).map(place => plain(place, 160)).filter(Boolean).slice(0, 3);
+    if (!places.length) return { error: 'Describe at least one place' };
+    direction.places = places.map(picture => ({ name: picture, picture }));
+  }
+  if (body?.text !== undefined) {
+    // The author's own text: lines are kept, odd characters are not.
+    const text = String(body.text || '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]+/g, ' ')
+      .replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, 6000);
+    if (text && text.length < 200) return { error: 'Your own text needs at least 200 characters' };
+    if (text) direction.text = text;
+  }
+  if (body?.facts !== undefined) {
+    const facts = plain(body.facts, 800);
+    if (facts) direction.facts = facts;
+  }
+  return { direction };
+}
+
+async function startTopic(request, env, auth, apiBase, fetchFn) {
+  if (!env.TOPIC_SCRIPT) return jsonResponse({ ok: false, error: 'This relay was built without the topic job' }, 501, request);
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return jsonResponse({ ok: false, error: 'Invalid JSON request body' }, 400, request);
+  }
+  const topic = String(body?.topic || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 200);
+  const minutes = Number(body?.minutes) || 0;
+  if (topic.length < 3) return jsonResponse({ ok: false, error: 'Enter a topic' }, 400, request);
+  if (minutes < 0 || minutes > 4) return jsonResponse({ ok: false, error: 'The longest video is 4 minutes' }, 400, request);
+
+  const { direction, error } = readDirection(body);
+  if (error) return jsonResponse({ ok: false, error }, 400, request);
+  // Only the long form takes a given cast and places.
+  if ((direction.cast || direction.places) && minutes < 2) {
+    return jsonResponse({ ok: false, error: 'Characters and places need a video of 2 minutes or more' }, 400, request);
+  }
+
+  const res = await fetchFn(`${apiBase}/kernels/push`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': auth.authHeader },
+    body: JSON.stringify({
+      slug: `${auth.userName}/${TOPIC_KERNEL}`, newTitle: 'AnyConverter Shorts',
+      text: topicScript(env.TOPIC_SCRIPT, topic, minutes, direction), language: 'python', kernelType: 'script',
+      isPrivate: true, enableGpu: true, enableInternet: true, machineShape: 'NvidiaTeslaT4', modelDataSources: MODELS
+    })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.error) {
+    return jsonResponse({ ok: false, error: `Kaggle did not accept the job: ${data.error || data.message || res.status}` },
+      res.ok ? 502 : res.status, request);
+  }
+  return jsonResponse({ ok: true, slug: `${auth.userName}/${TOPIC_KERNEL}` }, 200, request);
+}
+
+/** Streams the bundle the finished job wrote. The address comes only from Kaggle. */
+async function topicResult(request, auth, apiBase, fetchFn) {
+  const query = `userName=${encodeURIComponent(auth.userName)}&kernelSlug=${TOPIC_KERNEL}`;
+  let page = '';
+  for (let pages = 0; pages < 20; pages++) {
+    const res = await fetchFn(`${apiBase}/kernels/output?${query}${page && `&pageToken=${encodeURIComponent(page)}`}`,
+      { headers: { 'Authorization': auth.authHeader } });
+    if (!res.ok) return jsonResponse({ ok: false, error: `Kaggle returned HTTP ${res.status}` }, res.status, request);
+    const output = await res.json().catch(() => ({}));
+    const found = (output.files || []).find(file => String(file.fileName).split('/').pop() === BUNDLE);
+    if (found) {
+      const download = await fetchFn(found.url);
+      if (!download.ok) return jsonResponse({ ok: false, error: 'The result could not be downloaded' }, 502, request);
+      return new Response(download.body, {
+        status: 200,
+        headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...corsHeaders(request) }
+      });
+    }
+    page = output.nextPageToken || '';
+    if (!page) break;
+  }
+  return jsonResponse({ ok: false, error: 'The job left no result' }, 404, request);
 }
 
 export async function handleRequest(request, env = {}) {
@@ -135,6 +251,15 @@ export async function handleRequest(request, env = {}) {
 
   const auth = resolveAuth(request, env);
   if (auth.error) return jsonResponse({ ok: false, error: auth.error }, auth.status, request);
+
+  if (path.startsWith('/kaggle/topic')) {
+    // A long job on the owner's account must not be open to anyone who finds the address.
+    if (!auth.ownKey && !env.STUDIO_ACCESS_PIN) {
+      return jsonResponse({ ok: false, error: 'Enter your own Kaggle user name and key' }, 401, request);
+    }
+    if (request.method === 'POST' && path === '/kaggle/topic') return startTopic(request, env, auth, apiBase, fetchFn);
+    if (request.method === 'GET' && path === '/kaggle/topic/result') return topicResult(request, auth, apiBase, fetchFn);
+  }
 
   if (request.method === 'POST' && path === '/kaggle/start') {
     let body;

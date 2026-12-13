@@ -26,7 +26,8 @@ async function startLocalProxy() {
     KAGGLE_USERNAME: envUser,
     KAGGLE_KEY: envKey,
     STUDIO_ACCESS_PIN: process.env.STUDIO_ACCESS_PIN || '',
-    KAGGLE_API_BASE: process.env.KAGGLE_API_BASE || 'https://www.kaggle.com/api/v1'
+    KAGGLE_API_BASE: process.env.KAGGLE_API_BASE || 'https://www.kaggle.com/api/v1',
+    TOPIC_SCRIPT: fs.readFileSync(path.join(__dirname, '../../scripts/toon-kaggle.py'), 'utf8')
   };
 
   const port = Number(process.env.PORT || 8787);

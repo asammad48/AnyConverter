@@ -10,7 +10,7 @@
   const HEIGHT = 1400;
   const ORIGIN = { x: 600, y: 1310 };
   const INK = '#2a1c22';
-  const EXPRESSIONS = ['calm', 'shocked', 'determined'];
+  const EXPRESSIONS = ['calm', 'shocked', 'determined', 'happy', 'curious'];
 
   function path(ctx, fill, build, line = 20) {
     ctx.beginPath();
@@ -68,8 +68,8 @@
     ctx.restore();
   }
 
-  function coat(ctx) {
-    path(ctx, '#f2b327', c => {
+  function coat(ctx, color = '#f2b327') {
+    path(ctx, color, c => {
       c.moveTo(-92, -255);
       c.bezierCurveTo(-142, -90, -150, 30, -138, 62);
       c.quadraticCurveTo(0, 100, 138, 62);
@@ -147,6 +147,22 @@
     path(ctx, '#2a1c22', c => c.roundRect(-24, -254, 24, 30, 6), 0);
   }
 
+  /** Hats for other costumes; the keeper's rain hat is drawn by hat(). */
+  function otherHat(ctx, type, color) {
+    if (type === 'cap') {
+      path(ctx, color, c => { c.moveTo(-206, -104); c.bezierCurveTo(-200, -330, 190, -330, 200, -104); c.quadraticCurveTo(0, -170, -206, -104); }, 22);
+      path(ctx, color, c => { c.moveTo(60, -150); c.quadraticCurveTo(300, -168, 318, -96); c.quadraticCurveTo(200, -118, 70, -108); c.closePath(); }, 20);
+      circle(ctx, -4, -268, 20, '#ffffff', 11);
+    } else if (type === 'explorer') {
+      path(ctx, '#c9a46a', c => { c.moveTo(-176, -126); c.bezierCurveTo(-170, -360, 170, -360, 176, -126); c.closePath(); }, 22);
+      path(ctx, '#6b3a2c', c => { c.moveTo(-170, -166); c.quadraticCurveTo(0, -196, 170, -166); c.lineTo(176, -128); c.quadraticCurveTo(0, -160, -176, -128); c.closePath(); }, 12);
+      path(ctx, '#b8915a', c => c.ellipse(0, -122, 300, 40, 0, 0, TAU), 20);
+    } else if (type === 'chef') {
+      for (const [x, y, r] of [[-104, -262, 82], [104, -262, 82], [0, -306, 100]]) circle(ctx, x, y, r, '#ffffff', 20);
+      path(ctx, '#ffffff', c => c.roundRect(-152, -228, 304, 112, 18), 20);
+    }
+  }
+
   function eyes(ctx, expression, look, blink) {
     const spots = [-62, 74];
     if (expression === 'shocked') {
@@ -158,15 +174,19 @@
       return;
     }
     const mad = expression === 'determined';
+    const open = expression === 'happy' || expression === 'curious';
     for (let i = 0; i < 2; i++) {
       const x = spots[i], side = i ? 1 : -1;
       if (blink) {
         path(ctx, null, c => { c.moveTo(x - 30, 14); c.quadraticCurveTo(x, 30, x + 30, 14); }, 16);
+      } else if (open) {
+        path(ctx, INK, c => c.ellipse(x + look, 14, 27, 36, 0, 0, TAU), 0);
+        circle(ctx, x + look + 9, 2, 10, '#fff', 0);
       } else {
         // Eye with a heavy upper lid; the lid slopes when determined.
         ctx.save();
         ctx.beginPath();
-        const lid = mad ? 14 : 2;
+        const lid = mad ? 7 : 2;
         ctx.moveTo(x - 50, -2 + (side < 0 ? -lid : lid));
         ctx.lineTo(x + 50, -2 + (side < 0 ? lid : -lid));
         ctx.lineTo(x + 50, 70);
@@ -183,35 +203,41 @@
           c.lineTo(x + 36, -2 + (side < 0 ? lid : -lid) * 0.72);
         }, 16);
       }
-      const inner = mad ? 28 : -4;
+      const inner = mad ? 13 : -4;
+      // Raised brows look friendly; one raised higher looks like a question.
+      const raise = expression === 'happy' ? -16 : expression === 'curious' ? (side > 0 ? -30 : -4) : 0;
       path(ctx, null, c => {
-        c.moveTo(x - 42, -52 + (side > 0 ? inner : 0));
-        c.quadraticCurveTo(x, -66 + (mad ? 10 : 0), x + 42, -52 + (side < 0 ? inner : 0));
-      }, mad ? 27 : 20);
+        c.moveTo(x - 42, -52 + raise + (side > 0 ? inner : 0));
+        c.quadraticCurveTo(x, -66 + raise + (mad ? 6 : 0), x + 42, -52 + raise + (side < 0 ? inner : 0));
+      }, mad ? 23 : 20);
     }
   }
 
-  function mouth(ctx, expression) {
-    if (expression === 'shocked') {
+  function mouth(ctx, expression, talk = 0, shape = 'open') {
+    if (talk > 0.18 && expression !== 'shocked') {
+      // Spread for hissing and "ee" sounds, round for "oo" and "o", open otherwise.
+      const [width, height] = shape === 'wide' ? [40 + talk * 8, 6 + talk * 14]
+        : shape === 'round' ? [15 + talk * 6, 13 + talk * 22] : [28 + talk * 10, 8 + talk * 30];
+      path(ctx, '#5c1f2b', c => c.ellipse(18, 112, width, height, 0, 0, TAU), 13);
+    } else if (expression === 'shocked') {
       path(ctx, '#5c1f2b', c => c.ellipse(16, 112, 33, 44, 0, 0, TAU), 14);
       path(ctx, '#e06a6f', c => c.ellipse(16, 136, 20, 14, 0, 0, TAU), 0);
     } else if (expression === 'determined') {
-      path(ctx, '#fff', c => {
-        c.moveTo(-34, 100);
-        c.quadraticCurveTo(16, 84, 68, 98);
-        c.quadraticCurveTo(44, 142, -2, 134);
-        c.closePath();
-      }, 14);
-      path(ctx, null, c => { c.moveTo(-20, 114); c.lineTo(55, 112); }, 8);
+      path(ctx, null, c => { c.moveTo(-14, 114); c.quadraticCurveTo(20, 120, 54, 108); }, 16);
+    } else if (expression === 'happy') {
+      path(ctx, '#5c1f2b', c => { c.moveTo(-28, 98); c.quadraticCurveTo(18, 112, 62, 96); c.quadraticCurveTo(44, 152, 14, 150); c.quadraticCurveTo(-16, 148, -28, 98); }, 13);
+    } else if (expression === 'curious') {
+      path(ctx, '#5c1f2b', c => c.ellipse(22, 114, 15, 17, 0, 0, TAU), 12);
     } else {
       path(ctx, null, c => { c.moveTo(-14, 108); c.quadraticCurveTo(20, 128, 54, 100); }, 15);
     }
   }
 
-  function head(ctx, expression, look, blink) {
+  function head(ctx, expression, look, blink, costume, talk, shape) {
+    const hair = costume?.hair || '#a4482a';
     // Hair bunches sit behind the head.
-    for (const x of [-208, 208]) {
-      circle(ctx, x, 76, 66, '#a4482a', 20);
+    for (const x of costume?.short ? [] : [-208, 208]) {
+      circle(ctx, x, 76, 66, hair, 20);
       circle(ctx, x - 16, 56, 17, 'rgba(255,190,140,0.55)', 0);
     }
     circle(ctx, 0, 0, 222, '#fffdf8', 26);
@@ -230,7 +256,7 @@
     ctx.fill();
     ctx.restore();
     // Fringe.
-    path(ctx, '#a4482a', c => {
+    path(ctx, hair, c => {
       c.moveTo(-212, -64);
       c.quadraticCurveTo(-110, -190, 40, -168);
       c.quadraticCurveTo(-4, -140, -22, -112);
@@ -245,15 +271,29 @@
       ctx.fill();
     }
     eyes(ctx, expression, look, blink);
-    mouth(ctx, expression);
-    hat(ctx);
+    mouth(ctx, expression, talk, shape);
+    if (costume?.moustache) {
+      path(ctx, hair, c => {
+        c.moveTo(18, 74);
+        c.quadraticCurveTo(-30, 62, -58, 100);
+        c.quadraticCurveTo(-14, 100, 18, 88);
+        c.quadraticCurveTo(50, 100, 94, 100);
+        c.quadraticCurveTo(66, 62, 18, 74);
+      }, 10);
+    }
+    if (costume?.glasses) {
+      for (const x of [-62, 74]) path(ctx, 'rgba(190,225,255,0.18)', c => c.arc(x + 4, 16, 56, 0, TAU), 14);
+      path(ctx, null, c => { c.moveTo(-2, 6); c.quadraticCurveTo(6, -6, 22, 6); }, 14);
+    }
+    if (!costume || costume.hat === 'rain') hat(ctx);
+    else otherHat(ctx, costume.hat, costume.coat);
   }
 
   /**
    * options: { pose, expression, time, look (pixels), facing (1 or -1) }
    * The caller supplies a WIDTH x HEIGHT context.
    */
-  function draw(ctx, { pose, expression = 'calm', time = 0, look = 0, facing = 1 }) {
+  function draw(ctx, { pose, expression = 'calm', time = 0, look = 0, facing = 1, costume, talk = 0, shape }) {
     if (!EXPRESSIONS.includes(expression)) throw new Error(`Unknown expression "${expression}". Available: ${EXPRESSIONS.join(', ')}`);
     ctx.save();
     ctx.clearRect(0, 0, WIDTH, HEIGHT);
@@ -277,14 +317,14 @@
     ctx.translate(hip.x, hip.y);
     ctx.rotate(lean);
     ctx.scale(1, pose.squash);
-    coat(ctx);
+    coat(ctx, costume?.coat);
     ctx.restore();
 
     const headAt = at(0, -462 + pose.headDrop);
     ctx.save();
     ctx.translate(headAt.x, headAt.y);
     ctx.rotate(lean * 0.6 + pose.headTilt);
-    head(ctx, expression, look, expression !== 'shocked' && (time % 3.7) > 3.58);
+    head(ctx, expression, look, expression !== 'shocked' && (time % 3.7) > 3.58, costume, talk, shape);
     ctx.restore();
 
     ctx.save();

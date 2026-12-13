@@ -1,6 +1,12 @@
 name = "anyconverter-kaggle-proxy"
-main = "src/index.js"
+main = "src/worker.js"
 compatibility_date = "2026-12-01"
+
+# The topic job is Python, bundled as text.
+[[rules]]
+type = "Text"
+globs = ["**/*.py"]
+fallthrough = true
 
 [observability]
 enabled = false

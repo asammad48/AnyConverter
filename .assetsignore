@@ -8,6 +8,9 @@
 attached_assets/
 reports/
 node_modules/
+output/
+scratch/
+test-results/
 
 # Local/runtime files
 .env
