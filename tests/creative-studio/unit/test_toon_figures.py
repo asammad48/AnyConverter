@@ -1,0 +1,50 @@
+"""The Kaggle job must not change the figures the author gave. No GPU or model is needed."""
+import json
+import pathlib
+import sys
+import types
+import unittest
+
+SOURCE = pathlib.Path(__file__).resolve().parents[3] / "scripts" / "toon-kaggle.py"
+TEXT = ("Adam deposits 1,000 dollars at 10 percent interest annually. After the first year it is 1,100 dollars, "
+        "after the second 1,210 dollars. After five years it is about 1,610.51 dollars, 610.51 of it interest.")
+
+
+def load(job):
+    """The job's functions, without running the job: everything before its last block."""
+    sys.modules.setdefault("torch", types.ModuleType("torch"))
+    code = SOURCE.read_text(encoding="utf-8").split("\nstories = []\ntry:")[0]
+    space = {"__name__": "job"}
+    exec(compile(code.replace("json.loads(__JOB__)", repr(job)), str(SOURCE), "exec"), space)
+    return space
+
+
+class Figures(unittest.TestCase):
+    def test_own_text_is_the_source_of_truth(self):
+        odd = load({"text": TEXT})["odd_figures"]
+        for line in ["After five years it is about 1,610.51 dollars.", "That is roughly 1,611 dollars.",
+                     "The rate is 10% a year.", "After year 2 it is 1,210 dollars.", "Three friends talk about it."]:
+            self.assertEqual(odd(line), [], line)
+        self.assertEqual(odd("The rate is 12 percent a year."), [12])
+        self.assertEqual(odd("Adam deposits 2,000 dollars."), [2000])
+        self.assertEqual(odd("It becomes 1,615.51 dollars."), [1615.51])
+        self.assertEqual(odd("Wait 25 years."), [25])
+        # A number that is in the text but not as a percentage is still a changed rate.
+        self.assertEqual(odd("It grows by 1,000 percent."), [1000])
+
+    def test_figures_box_alone_checks_large_numbers(self):
+        odd = load({"facts": "1,000 at 10% a year is 2,594 after 10 years"})["odd_figures"]
+        self.assertEqual(odd("After 25 years it is 2,594."), [])
+        self.assertEqual(odd("It is 9,999 dollars."), [9999])
+
+    def test_nothing_given_nothing_checked(self):
+        self.assertEqual(load({})["odd_figures"]("It is 9,999 dollars."), [])
+
+    def test_leftovers_are_reported_to_the_author(self):
+        story = {"beats": [{"line": "It is 1,100 dollars."}, {"line": "It is 5,000 dollars."}]}
+        warnings = load({"text": TEXT})["figure_warnings"](story)
+        self.assertEqual(warnings, ["line 2 has a number you did not give: 5000"])
+
+
+if __name__ == "__main__":
+    unittest.main()

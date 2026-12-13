@@ -341,12 +341,40 @@ def rename(cast):
         used[voice] += 1
 
 
+NUMBER = re.compile(r"(\d+(?:,\d{3})*(?:\.\d+)?)(\s*(?:%|percent|per cent))?", re.I)
+
+
+def numbers(text):
+    """(value, is a percentage) for every number written in digits."""
+    return {(float(m[1].replace(",", "")), bool(m[2])) for m in NUMBER.finditer(str(text))}
+
+
 def odd_figures(line):
-    """Large numbers in a line that are not among the checked figures of this video."""
-    if not JOB.get("facts"):
+    """Numbers in a line that the author did not give. With the author's own text, any
+    percentage, decimal or number from 10 up must be one of theirs (rounding is allowed).
+    With only a figures box, large numbers must be. Numbers written as words are not seen."""
+    given = "\n".join(str(JOB.get(key) or "") for key in ("facts", "text")).strip()
+    if not given:
         return []
-    figures = lambda text: {int(n.replace(",", "")) for n in re.findall(r"\d[\d,]*\d|\d", str(text))}
-    return sorted(n for n in figures(line) - figures(JOB["facts"]) if n >= 100)
+    allowed = numbers(given)
+    plain = {value for value, _ in allowed}
+    percents = {value for value, percent in allowed if percent}
+    rounded = {float(int(v)) for v in plain} | {float(int(v + 0.5)) for v in plain}
+    least = 10 if JOB.get("text") else 100
+    odd = []
+    for value, percent in numbers(line):
+        if percent and JOB.get("text"):
+            if value not in percents:
+                odd.append(value)
+        elif value not in plain and value not in rounded and (value >= least or (JOB.get("text") and value % 1)):
+            odd.append(value)
+    return sorted(int(v) if v % 1 == 0 else v for v in odd)
+
+
+def figure_warnings(story):
+    """What is left for the author to check after the writing and correcting."""
+    return [f"line {i} has a number you did not give: {', '.join(map(str, odd))}"
+            for i, beat in enumerate(story["beats"], 1) if (odd := odd_figures(beat.get("line", "")))]
 
 
 def who_is_who():
@@ -721,6 +749,7 @@ def write_stories():
                 direct_story(tokenizer, model, story, JOB["seed"])
                 if JOB.get("chart"):
                     apply_chart(story, JOB["chart"])
+                warnings += figure_warnings(story)
                 stories.append({**story, "topic": topic, "writer": writer, "sources": sources, "warnings": warnings})
             print(f"written {n + 1}/{len(JOB['topics'])}", flush=True)
             continue
@@ -753,6 +782,7 @@ def write_stories():
         else:
             warnings = correct(tokenizer, model, best[1], source, JOB["seed"])
             direct_story(tokenizer, model, best[1], JOB["seed"])
+            warnings += figure_warnings(best[1])
             stories.append({**best[1], "topic": topic, "writer": writer, "sources": sources, "warnings": warnings})
         print(f"written {n + 1}/{len(JOB['topics'])}", flush=True)
     del model, tokenizer
