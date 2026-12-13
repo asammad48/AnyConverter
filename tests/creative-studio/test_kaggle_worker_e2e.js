@@ -25,7 +25,7 @@ const LOCAL_DEV = path.join(ROOT, 'workers', 'kaggle-proxy', 'local-dev.js');
 
 const TEST_PIN = 'test-pin-4821';
 const TEST_USER = 'studio-tester';
-const TEST_KEY = 'testkey0123456789abcdef';
+const TEST_KEY = 'abcdef0123456789abcdef0123456789';
 const PROMPT = 'Explain how rooftop solar panels charge home batteries at midday and power the evening.';
 
 const MIME = {

@@ -38,6 +38,34 @@ function jsonResponse(data, status, request) {
   });
 }
 
+function originAllowed(request) {
+  const origin = request.headers.get('Origin');
+  // Command-line callers send no Origin; a browser on another site always does.
+  return !origin || ALLOWED_ORIGINS.some(rx => rx.test(origin));
+}
+
+/** The JSON body, refused when it is larger than any real request. */
+async function readBody(request) {
+  const reader = request.body?.getReader();
+  const chunks = [];
+  let size = 0;
+  while (reader) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > BODY_LIMIT) {
+      await reader.cancel();
+      throw Object.assign(new Error('The request is too large'), { status: 413 });
+    }
+    chunks.push(value);
+  }
+  try {
+    return JSON.parse(await new Blob(chunks).text());
+  } catch {
+    throw Object.assign(new Error('Invalid JSON request body'), { status: 400 });
+  }
+}
+
 function sanitizePrompt(raw) {
   return String(raw || '')
     .replace(/[\u0000-\u001f\u007f]+/g, ' ')
@@ -116,6 +144,8 @@ function parseSlug(slugParam, fallbackUser) {
 }
 
 const TOPIC_KERNEL = 'anyconverter-shorts';
+const BODY_LIMIT = 64 * 1024;
+const KAGGLE_TIMEOUT = 60000;
 const BUNDLE = 'topic-bundle.json';
 // Kaggle's own copy of the writer model, attached so the job need not download it.
 const MODELS = ['qwen-lm/qwen2.5/transformers/14b-instruct/1'];
@@ -171,12 +201,7 @@ function readDirection(body) {
 
 async function startTopic(request, env, auth, apiBase, fetchFn) {
   if (!env.TOPIC_SCRIPT) return jsonResponse({ ok: false, error: 'This relay was built without the topic job' }, 501, request);
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return jsonResponse({ ok: false, error: 'Invalid JSON request body' }, 400, request);
-  }
+  const body = await readBody(request);
   const topic = String(body?.topic || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 200);
   const minutes = Number(body?.minutes) || 0;
   if (topic.length < 3) return jsonResponse({ ok: false, error: 'Enter a topic' }, 400, request);
@@ -231,6 +256,16 @@ async function topicResult(request, auth, apiBase, fetchFn) {
 }
 
 export async function handleRequest(request, env = {}) {
+  try {
+    return await route(request, env);
+  } catch (error) {
+    // Without this a failure has no CORS headers, and the page cannot tell what went wrong.
+    if (error.status) return jsonResponse({ ok: false, error: error.message }, error.status, request);
+    return jsonResponse({ ok: false, error: 'Kaggle could not be reached. Try again.' }, 502, request);
+  }
+}
+
+async function route(request, env) {
   if (request.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: corsHeaders(request) });
   }
@@ -238,7 +273,13 @@ export async function handleRequest(request, env = {}) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, '') || '/';
   const apiBase = (env.KAGGLE_API_BASE || 'https://www.kaggle.com/api/v1').replace(/\/+$/, '');
-  const fetchFn = env.FETCHER || fetch;
+  const send = env.FETCHER || fetch;
+  // Only calls to Kaggle's API are timed; a result download may stream for longer.
+  const fetchFn = (target, options = {}) => send(target,
+    String(target).startsWith(apiBase) && !String(target).includes('/download/')
+      ? { ...options, signal: AbortSignal.timeout(KAGGLE_TIMEOUT) } : options);
+
+  if (!originAllowed(request)) return jsonResponse({ ok: false, error: 'This site may not use the relay' }, 403, request);
 
   if (request.method === 'GET' && path === '/health') {
     return jsonResponse({
@@ -251,23 +292,18 @@ export async function handleRequest(request, env = {}) {
 
   const auth = resolveAuth(request, env);
   if (auth.error) return jsonResponse({ ok: false, error: auth.error }, auth.status, request);
+  // Jobs on the owner's account must not be open to anyone who finds the address.
+  if (!auth.ownKey && !env.STUDIO_ACCESS_PIN && env.ALLOW_OWNER_KEY !== 'local') {
+    return jsonResponse({ ok: false, error: 'Enter your own Kaggle user name and key' }, 401, request);
+  }
 
   if (path.startsWith('/kaggle/topic')) {
-    // A long job on the owner's account must not be open to anyone who finds the address.
-    if (!auth.ownKey && !env.STUDIO_ACCESS_PIN) {
-      return jsonResponse({ ok: false, error: 'Enter your own Kaggle user name and key' }, 401, request);
-    }
     if (request.method === 'POST' && path === '/kaggle/topic') return startTopic(request, env, auth, apiBase, fetchFn);
     if (request.method === 'GET' && path === '/kaggle/topic/result') return topicResult(request, auth, apiBase, fetchFn);
   }
 
   if (request.method === 'POST' && path === '/kaggle/start') {
-    let body;
-    try {
-      body = await request.json();
-    } catch {
-      return jsonResponse({ ok: false, error: 'Invalid JSON request body' }, 400, request);
-    }
+    const body = await readBody(request);
     const prompt = sanitizePrompt(body?.prompt);
     if (!prompt) return jsonResponse({ ok: false, error: 'Prompt is required' }, 400, request);
 
@@ -284,6 +320,8 @@ export async function handleRequest(request, env = {}) {
       enable_gpu: true,
       enable_internet: true,
       is_private: true,
+      // The field name Kaggle's API reads; a visitor's prompt must not become a public notebook.
+      isPrivate: true,
       text: scriptText
     };
 

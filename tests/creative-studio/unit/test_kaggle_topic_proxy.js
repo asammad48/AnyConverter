@@ -77,5 +77,19 @@ const assert = require('node:assert/strict');
   assert.equal((await send('/kaggle/topic', { headers: {}, body: { topic: 'bees' }, using: owner })).status, 401);
   assert.equal(calls.length, 0);
 
+  // No route spends the owner's key for a stranger when there is no PIN.
+  for (const [path, body] of [['/kaggle/start', { prompt: 'x' }], ['/kaggle/status'], ['/kaggle/output']]) {
+    assert.equal((await send(path, { headers: {}, body, using: owner })).status, 401, path);
+  }
+  assert.equal(calls.length, 0);
+  // Another site's page is refused; an oversized body is not read.
+  assert.equal((await send('/kaggle/topic', { headers: { ...token, Origin: 'https://evil.example' }, body: { topic: 'bees' } })).status, 403);
+  assert.equal((await send('/kaggle/topic', { body: { topic: 'bees', text: 'x'.repeat(70000) } })).status, 413);
+  assert.equal(calls.length, 0);
+  // Kaggle being unreachable is an answer the page can read, not a crash.
+  const down = await send('/kaggle/status', { using: { ...env, FETCHER: async () => { throw new TypeError('offline'); } } });
+  assert.equal(down.status, 502);
+  assert.ok(down.headers.get('access-control-allow-origin'));
+
   console.log('Kaggle topic relay tests passed');
 })();

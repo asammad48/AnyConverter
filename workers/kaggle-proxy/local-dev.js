@@ -25,6 +25,8 @@ async function startLocalProxy() {
   const env = {
     KAGGLE_USERNAME: envUser,
     KAGGLE_KEY: envKey,
+    // This server listens on this computer only, so the owner's own key needs no PIN.
+    ALLOW_OWNER_KEY: 'local',
     STUDIO_ACCESS_PIN: process.env.STUDIO_ACCESS_PIN || '',
     KAGGLE_API_BASE: process.env.KAGGLE_API_BASE || 'https://www.kaggle.com/api/v1',
     TOPIC_SCRIPT: fs.readFileSync(path.join(__dirname, '../../scripts/toon-kaggle.py'), 'utf8')
