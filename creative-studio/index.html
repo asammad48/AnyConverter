@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AnyConverter Creative Studio — Free Online Design, Video & QR Studio</title>
-  <meta name="description" content="Create thumbnails, print-ready business cards with vector QR codes, 2D animations, and video edits directly in your browser. 100% client-side, zero uploads, zero login.">
+  <title>Creative Studio Online Free | AnyConverter</title>
+  <meta name="description" content="Free online Creative Studio for thumbnails, QR business cards, 2D animation and video editing. Edit in your browser; online AI features are optional.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://anyconverter.io/creative-studio/">
   <link rel="alternate" hreflang="en" href="https://anyconverter.io/creative-studio/">
@@ -36,7 +36,7 @@
         "@type": "WebApplication",
         "name": "AnyConverter Creative Studio",
         "url": "https://anyconverter.io/creative-studio/",
-        "description": "High-performance client-side creative engine for thumbnails, vector business cards, QR codes, 2D animations and video editing.",
+        "description": "Browser-based creative editor for thumbnails, vector business cards, QR codes, 2D animations and video editing.",
         "applicationCategory": "MultimediaApplication",
         "operatingSystem": "Any (Web Browser)",
         "browserRequirements": "Requires JavaScript and HTML5 Canvas",
@@ -45,9 +45,9 @@
           "YouTube thumbnail maker with presets",
           "Two-sided 300 DPI business card maker with bleed and crop marks",
           "ISO/IEC 18004 compliant scannable QR and vCard generator",
-          "Real-time canvas video rendering and WebM/MP4 export",
+          "Canvas video rendering with WebM export, and MP4 for topic videos where the browser supports it",
           "Portable .acstudio project packaging and restore",
-          "100% Client-side zero-backend privacy architecture"
+          "Editing and export run in your browser; online AI features are optional"
         ]
       },
       {
@@ -65,7 +65,7 @@
             "name": "Are my media files or designs uploaded to an external server?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. AnyConverter Creative Studio operates 100% client-side in your web browser. All canvas drawing, video frame encoding, and .acstudio project packaging happen entirely on your local hardware without sending bytes to AnyConverter servers."
+              "text": "Not for editing: canvas drawing, video encoding and .acstudio project files are handled in your browser. Online AI features are optional and send data when you use them: Topic Video sends your topic, text and Kaggle key through an AnyConverter relay to Kaggle, and AI providers you choose receive your prompts."
             }
           },
           {
@@ -206,8 +206,8 @@
         <div id="tab-settings" class="cs-tab-pane">
           <span class="cs-section-title">Client-Side Privacy</span>
           <div style="font-size: 12px; line-height: 1.5; color: var(--cs-text-muted);">
-            <p>🔒 <strong>Zero Server Storage:</strong> Your projects, API credentials, and generated images stay on your device.</p>
-            <p style="margin-top: 8px;">🔑 <strong>BYOK Vault:</strong> Keys are held in transient memory only or encrypted locally via PBKDF2 + AES-GCM.</p>
+            <p>🔒 <strong>Zero Server Storage:</strong> Your projects stay on your device. Online AI features send your prompts and keys to the service you choose. Topic Video sends them to Kaggle through an AnyConverter relay that does not store them.</p>
+            <p style="margin-top: 8px;">🔑 <strong>BYOK Vault:</strong> Vault keys are held in memory or encrypted on this device. A Kaggle key you choose to keep for Topic Video is stored unencrypted in this browser until you remove it.</p>
           </div>
         </div>
       </aside>
@@ -218,7 +218,7 @@
         <div class="cs-stage-toolbar">
           <button type="button" class="cs-btn cs-gallery-mobile" id="cs-shot-gallery-mobile" hidden>Shot gallery</button>
           <div style="display: flex; gap: 8px; align-items: center;">
-            <span id="cs-status-badge" style="font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(16, 185, 129, 0.2); color: #10b981; font-weight: 600;">100% Client-Side Engine</span>
+            <span id="cs-status-badge" style="font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(16, 185, 129, 0.2); color: #10b981; font-weight: 600;">Editing runs on your device</span>
             <!-- Card side toggle (visible only in business card mode) -->
             <div id="cs-card-side-toggle" style="display: none; border: 1px solid var(--cs-border); border-radius: 6px; overflow: hidden; margin-left: 8px;">
               <button id="cs-card-side-front" class="cs-btn" style="border: none; border-radius: 0; padding: 4px 8px; font-size: 11px;">Front</button>
@@ -454,7 +454,7 @@
   <script src="/assets/js/creative-studio/visual/shot-composition.js?v=20261210hq" defer></script>
   <script src="/assets/js/creative-studio/visual/shot-gallery.js?v=20261208" defer></script>
   <script src="/assets/js/creative-studio/visual/creative-director.js?v=20261208" defer></script>
-  <script src="/assets/js/creative-studio/render-adapter.js?v=20261211auto" defer></script>
+  <script src="/assets/js/creative-studio/render-adapter.js?v=20261213rc" defer></script>
   <script src="/assets/js/creative-studio/visual/visual-recipe.js?v=20261210hq" defer></script>
   <script src="/assets/js/creative-studio/caption-editor.js?v=20261206audio" defer></script>
   <script src="/assets/js/creative-studio/audio-pcm.js?v=20261210hq" defer></script>
@@ -478,11 +478,12 @@
   <script src="/assets/js/creative-studio/toon/story-proof.js?v=20261211fast" defer></script>
   <script src="/assets/js/creative-studio/toon/director.js?v=20261211fast" defer></script>
   <script src="/assets/js/creative-studio/toon/sound.js?v=20261211fast" defer></script>
-  <script src="/assets/js/creative-studio/toon/overlays.js?v=20261211family" defer></script>
+  <script src="/assets/js/creative-studio/toon/overlays.js?v=20261213rc" defer></script>
   <script src="/assets/js/creative-studio/toon/picture-film.js?v=20261211family" defer></script>
   <script src="/assets/js/creative-studio/toon/studio-panel.js?v=20261211fast" defer></script>
-  <script src="/assets/js/creative-studio/toon/topic-panel.js?v=20261211auto" defer></script>
-  <script src="/assets/js/creative-studio/toon/topic-create.js?v=20261213owntext2" defer></script>
+  <script src="/assets/js/creative-studio/toon/strings.js?v=20261213rc" defer></script>
+  <script src="/assets/js/creative-studio/toon/topic-panel.js?v=20261213rc" defer></script>
+  <script src="/assets/js/creative-studio/toon/topic-create.js?v=20261213rc" defer></script>
   <script src="/assets/js/creative-studio/offline-shell.js?v=20261207soundfx" defer></script>
 </body>
 </html>

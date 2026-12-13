@@ -143,6 +143,26 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
     };
   }
 
+  /** H.264 and AAC settings for an MP4 of this size. The level covers the frame size. */
+  static mp4Config(width, height, fps, bitrate) {
+    return {
+      video: { codec: width * height > 1920 * 1088 ? 'avc1.640033' : 'avc1.64002a', width, height, bitrate, framerate: fps },
+      audio: { codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 }
+    };
+  }
+
+  /** Whether this browser can encode an MP4. Chrome and Edge usually can; others often cannot. */
+  static async supportsMp4(width, height, fps) {
+    if (typeof VideoEncoder === 'undefined' || typeof AudioEncoder === 'undefined' || !globalThis.Mp4Muxer) return false;
+    const config = NativeCanvasRenderAdapter.mp4Config(width, height, fps, 5000000);
+    try {
+      return (await VideoEncoder.isConfigSupported(config.video)).supported
+        && (await AudioEncoder.isConfigSupported(config.audio)).supported;
+    } catch {
+      return false;
+    }
+  }
+
   /**
    * Helper to resolve Muxer implementation
    */
@@ -198,9 +218,15 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
       }
     }
     const caps = await this.checkCapabilities();
-    const { WebMMuxerLib } = this._resolveMuxers();
-    const offline = Boolean(caps.supportedVideoCodecs.includes('vp8') && WebMMuxerLib && typeof document !== 'undefined');
-    const canEncodeAudio = caps.audioEncoderSupported && caps.supportedAudioCodecs.includes('opus') && includeAudio;
+    const { WebMMuxerLib, Mp4MuxerLib } = this._resolveMuxers();
+    // MP4 is made only when asked for, and never silently replaced by another format.
+    const mp4 = options.container === 'mp4';
+    if (mp4 && !await NativeCanvasRenderAdapter.supportsMp4(width, height, fps)) {
+      this.isRendering = false;
+      throw new Error('MP4_UNSUPPORTED');
+    }
+    const offline = mp4 || Boolean(caps.supportedVideoCodecs.includes('vp8') && WebMMuxerLib && typeof document !== 'undefined');
+    const canEncodeAudio = includeAudio && (mp4 || (caps.audioEncoderSupported && caps.supportedAudioCodecs.includes('opus')));
     if (includeAudio && (project.audioClips?.length || options.getAudioSamples) && (!offline || !canEncodeAudio)) {
       this.isRendering = false;
       throw new Error('AUTHORED_AUDIO_UNSUPPORTED');
@@ -218,9 +244,16 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
         canvas.height = height;
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
-        const mimeType = 'video/webm;codecs=vp8';
+        const mimeType = mp4 ? 'video/mp4' : 'video/webm;codecs=vp8';
+        const bitrate = options.videoBitsPerSecond || (width * height >= 1920 * 1080 ? 12000000 : 5000000);
+        const config = mp4 ? NativeCanvasRenderAdapter.mp4Config(width, height, fps, bitrate) : null;
 
-        const muxer = new WebMMuxerLib.Muxer({
+        const muxer = mp4 ? new Mp4MuxerLib.Muxer({
+          target: new Mp4MuxerLib.ArrayBufferTarget(),
+          video: { codec: 'avc', width, height, frameRate: fps },
+          audio: canEncodeAudio ? { codec: 'aac', numberOfChannels: 2, sampleRate } : undefined,
+          fastStart: 'in-memory'
+        }) : new WebMMuxerLib.Muxer({
           target: new WebMMuxerLib.ArrayBufferTarget(),
           durationMilliseconds: totalFrames * 1000 / fps,
           video: {
@@ -252,11 +285,11 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
           }
         });
 
-        videoEncoder.configure({
+        videoEncoder.configure(mp4 ? config.video : {
           codec: 'vp8',
           width,
           height,
-          bitrate: options.videoBitsPerSecond || (width * height >= 1920 * 1080 ? 12000000 : 5000000),
+          bitrate,
           framerate: fps,
           colorSpace: {
             primaries: 'bt709',
@@ -271,6 +304,10 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
           audioEncoder = new AudioEncoder({
             output: (chunk, meta) => {
               try {
+                if (mp4) {
+                  muxer.addAudioChunk(chunk, meta);
+                  return;
+                }
                 const packet = new Uint8Array(chunk.byteLength);
                 chunk.copyTo(packet);
                 const duration = opusPacketDurationUs(packet);
@@ -285,7 +322,7 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
               encoderFatalError = e;
             }
           });
-          audioEncoder.configure({
+          audioEncoder.configure(mp4 ? config.audio : {
             codec: 'opus',
             sampleRate,
             numberOfChannels: 2,

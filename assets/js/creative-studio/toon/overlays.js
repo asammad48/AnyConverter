@@ -149,7 +149,10 @@
     const most = Math.max(...items.map(item => item.value));
     const base = height * 0.72, tall = height * 0.46, slot = width * 0.88 / items.length;
     const bar = slot * 0.36;
-    const number = value => Math.round(value).toLocaleString('en-US');
+    // Cents are part of a figure: 1,610.51 must not appear as 1,611.
+    const number = value => value.toLocaleString('en-US', {
+      minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2
+    });
     items.forEach((item, i) => {
       const grown = ease((progress - i * 0.55 / items.length) * 4 + (i ? 0 : 0.5));
       const x = width * 0.06 + slot * (i + 0.5);
@@ -162,8 +165,11 @@
       }
       text(ctx, item.label, x, base + 56, 46, slot * 0.95);
     });
-    text(ctx, 'with compounding', width / 2, height * 0.8, 52, width * 0.9, '#f2b327');
-    text(ctx, 'without compounding', width / 2, height * 0.84, 52, width * 0.9, '#b9bdd0');
+    // The two-colour key is only true when there is a second bar to compare.
+    if (items.some(item => Number.isFinite(item.plain))) {
+      text(ctx, 'with compounding', width / 2, height * 0.8, 52, width * 0.9, '#f2b327');
+      text(ctx, 'without compounding', width / 2, height * 0.84, 52, width * 0.9, '#b9bdd0');
+    }
   }
 
   /**
@@ -171,7 +177,8 @@
    * item or null. progress: 0 to 1 through the line. time: seconds.
    */
   function draw(ctx, diagram, pictures, progress, time, width, height) {
-    const items = diagram.items.slice(0, 4);
+    // A growth chart has room for a starting value and five periods.
+    const items = diagram.items.slice(0, diagram.type === 'growth' ? 6 : 4);
     const n = items.length;
     ctx.fillStyle = 'rgba(14,10,28,0.68)';
     ctx.fillRect(0, 0, width, height);
