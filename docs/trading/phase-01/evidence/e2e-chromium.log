@@ -1,0 +1,27 @@
+  ✓ empty state shown before any choice
+  ✓ three ad slots present
+  ✓ single h1
+  ✓ chart renders from provider adapter
+  ✓ freshness chip shows delayed polling
+  ✓ readout shows UTC time and exact OHLC — 2026-12-16 20:00 UTC · O 60,000.00 H 60,289.85 L 59,880.00 C 60,169.51 · Vol 37.00 · EMA9 
+  ✓ forming bar is labelled provisional
+  ✓ keyboard moves chart cursor to a closed bar
+  ✓ inspector shows regime and evidence trace
+  ✓ weekly horizon available from daily aggregation
+  ✓ 30m disabled for provider without 30m bars
+  ✓ indicator matrix has 4 decision horizons
+  ✓ CSV import reports bars and the kept gap — Imported 1199 bars, 1 gap(s) kept as missing bars (not filled). The file was read on this device only.
+  ✓ imported status chip
+  ✓ backtest runs and ledger reconciles
+  ✓ backtest reports benchmark and drawdown
+  ✓ risk refuses empty inputs (no advice defaults)
+  ✓ risk sizing matches hand calculation (18 units)
+  ✓ snapshot listed with verified hash
+  ✓ export contains snapshot and watchlist
+  ✓ watchlist persists after reload
+  ✓ restore from export brings back the watchlist
+  ✓ invalid CSV imports nothing and names the row
+  ✓ quota error state with retry
+  ✓ no uncaught page errors
+  ✓ mobile: no horizontal page overflow — overflow 0px
+26 passed, 0 failed

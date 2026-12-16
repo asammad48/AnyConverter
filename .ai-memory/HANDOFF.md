@@ -1,3 +1,9 @@
+# Trading Intelligence Studio — Phase 01, increment 1 (2026-12-16)
+
+Branch `claude/modest-noether-7wm6pf` from `main` @ `dd9558a6`. New pre-release route `/trading-studio/` (noindex, not in sitemap/nav, listed in `tools/pre-release-routes.json`). Core engine, Coinbase crypto adapter, IndexedDB storage, worker and workspace UI are in `assets/js/trading-intelligence/`. Tests: `tests/trading/` (68 unit, 13 parity, 26 Chromium browser checks); site suite unchanged at 54/58. Live provider, Firefox/Safari, journal, news/events and ES/DA pages are open. Details: [Phase 01 handoff](../docs/trading/phase-01/PHASE_HANDOFF.md). No push/merge/deploy without owner authorization.
+
+---
+
 # Local Creative Studio continuation
 
 On 2026-12-08, local `feat/phase-10` implemented and tested the unified **AI Prompt-to-Video** studio workflow at `ebba81b8cd96abb4fffc6f0e8a44f1488f2708f2` (building on `04b30a5bd82af8767cf36506af00479bd7a2b814` and `b783e41dc263c89de66a7b5f8d0c10e71d43ecef` from remote tip `706d4b758d6032d0396dcda5a36e8d9f23a1b76c`): wired `ai-provider-adapter.js`, `provider-capability-registry.js`, `notebook-workflow.js`, and `prompt-compiler.js` into EN/ES/DA HTML, added Web `DecompressionStream` Deflate ZIP unpacking (`readZipEntriesAsync`), built `AI Prompt to Video` in `storyboard-editor.js` (Free Built-In Prompt Engine + Local Voice, Hugging Face Router `hf_`, Google Gemini BYOK, Kaggle/Colab `.ipynb` + `.zip` import), and generated verified AnyConverter videos in `output/ai-prompt-video-demo/` (`anyconverter-ai-prompt-video-30s.webm`, `anyconverter-huggingface-ai-20s.webm`, `anyconverter-kaggle-zip-video.webm`, `test_ai_prompt_to_video_flow.js` exit 0; `37/37` recipe, `3/3` locales, `7/7` Phase 09 adapter/notebook tests, `56/58` repo suite with 4 missing-input regressions visible). Only external gates remain open. Do not push/PR/merge/deploy without separate explicit authorization.

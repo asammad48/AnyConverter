@@ -1,0 +1,141 @@
+#!/usr/bin/env node
+/* Browser journeys for /trading-studio/ (Playwright, Chromium by default; BROWSER=firefox for Firefox).
+ * Needs a static server on BASE_URL (default http://127.0.0.1:8765), e.g. python3 -m http.server 8765.
+ * The Coinbase journey uses a MOCKED provider response (route interception); it proves the adapter path,
+ * not live access. Live provider verification is a separate manual step (see docs). */
+'use strict';
+const path = require('path'), fs = require('fs');
+const pw = require('playwright');
+const BASE = process.env.BASE_URL || 'http://127.0.0.1:8765';
+const OUT = process.env.EVIDENCE_DIR || path.join(__dirname, '..', '..', 'docs', 'trading', 'phase-01', 'evidence');
+const FIX = path.join(__dirname, 'fixtures', 'synthetic_test_1h.csv');
+fs.mkdirSync(OUT, { recursive: true });
+let pass = 0, fail = 0; const log = [];
+function check(name, cond, detail) { (cond ? pass++ : fail++); const l = (cond ? '  ✓ ' : '  ✗ ') + name + (detail ? ' — ' + detail : ''); log.push(l); console.log(l); }
+
+function mockCandles(granularity, nowMs) {
+  const rows = []; let p = 60000; let s = granularity;
+  const end = Math.floor(nowMs / (granularity * 1000)) * granularity;
+  for (let i = 0; i < 300; i++) { s = (s * 1664525 + 1013904223) >>> 0; const o = p, c = o * (1 + ((s / 4294967296) - 0.49) * 0.02); rows.push([end - i * granularity, Math.min(o, c) * 0.998, Math.max(o, c) * 1.002, o, c, 10 + (s % 100)]); p = c; }
+  return rows; // newest first, like the provider
+}
+
+(async () => {
+  const browserType = pw[process.env.BROWSER || 'chromium'];
+  const browser = await browserType.launch();
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_|fonts\.g/.test(m.text())) errors.push(m.text()); });
+  await page.route(/api\.exchange\.coinbase\.com/, route => {
+    const g = +new URL(route.request().url()).searchParams.get('granularity');
+    route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(mockCandles(g, Date.now())) });
+  });
+  await page.route(/fonts\.(googleapis|gstatic)\.com|googletagmanager|clarity\.ms|googlesyndication/, r => r.abort());
+
+  // Journey 0: empty state, nothing fetched before a choice
+  await page.goto(BASE + '/trading-studio/', { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('#tis-state .tis-empty');
+  check('empty state shown before any choice', await page.isVisible('text=No instrument selected'));
+  check('three ad slots present', (await page.$$('.adsbygoogle')).length === 3);
+  check('single h1', (await page.$$('h1')).length === 1);
+
+  // Journey 1: live-path analysis (mocked provider)
+  await page.click('#tis-watch-list button:has-text("BTC-USD")');
+  await page.waitForSelector('#tis-chart-wrap:not([hidden])', { timeout: 15000 });
+  await page.waitForFunction(() => document.querySelector('#tis-inspector-body .tis-lbl'), null, { timeout: 15000 });
+  check('chart renders from provider adapter', await page.isVisible('#tis-canvas'));
+  check('freshness chip shows delayed polling', /Delayed/.test(await page.textContent('#tis-fresh')));
+  const readout = await page.textContent('#tis-readout');
+  check('readout shows UTC time and exact OHLC', /UTC · O .* H .* L .* C /.test(readout), readout.slice(0, 90));
+  check('forming bar is labelled provisional', /PROVISIONAL/.test(readout));
+  await page.focus('#tis-canvas'); await page.keyboard.press('ArrowLeft');
+  check('keyboard moves chart cursor to a closed bar', /closed$/.test(await page.textContent('#tis-readout')));
+  check('inspector shows regime and evidence trace', await page.isVisible('#tis-inspector-body table.tis-t'));
+  await page.screenshot({ path: path.join(OUT, 'desktop-live-mocked.png') });
+  for (const tf of ['4h', '1d', '1w']) { await page.click('#tis-tf button[data-tf="' + tf + '"]'); }
+  check('weekly horizon available from daily aggregation', /1w/.test(await page.textContent('#tis-insp-tf')));
+  const thirty = await page.getAttribute('#tis-tf button[data-tf="30m"]', 'disabled');
+  check('30m disabled for provider without 30m bars', thirty !== null);
+  await page.click('#tis-tf button[data-tf="1h"]');
+  await page.click('#tab-matrix'); await page.waitForSelector('#tis-tabpanel table');
+  check('indicator matrix has 4 decision horizons', (await page.$$eval('#tis-tabpanel thead th', ths => ths.map(t => t.textContent))).filter(t => ['1h', '4h', '1d', '1w'].includes(t)).length === 4);
+
+  // Journey 2: CSV import (synthetic test fixture), backtest, risk, snapshot
+  await page.click('#tis-open-import');
+  await page.setInputFiles('#csv-file', FIX);
+  await page.fill('#csv-symbol', 'TESTCSV'); await page.fill('#csv-venue', 'Synthetic fixture'); await page.fill('#csv-ccy', 'USD');
+  await page.click('#csv-form button[type=submit]');
+  await page.waitForFunction(() => /Imported \d+ bars/.test(document.getElementById('tis-notice-area').textContent), null, { timeout: 10000 });
+  const note = await page.textContent('#tis-notice-area');
+  check('CSV import reports bars and the kept gap', /Imported 1199 bars/.test(note) && /gap/.test(note), note.trim().slice(0, 120));
+  check('imported status chip', /Imported file/.test(await page.textContent('#tis-fresh')));
+  await page.click('#tab-backtest');
+  for (const [id, v] of [['b-fee', '10'], ['b-slip', '5'], ['b-cap', '10000'], ['b-pct', '100'], ['b-stop', '2']]) await page.fill('#' + id, v);
+  await page.click('#tis-tabpanel button:has-text("Run replay")');
+  await page.waitForSelector('#b-out .tis-kv', { timeout: 20000 });
+  const bt = await page.textContent('#b-out');
+  check('backtest runs and ledger reconciles', /Ledger reconciles/.test(bt));
+  check('backtest reports benchmark and drawdown', /Benchmark/.test(bt) && /Max drawdown/.test(bt));
+  await page.screenshot({ path: path.join(OUT, 'desktop-backtest-csv.png'), fullPage: false });
+  await page.click('#tab-risk');
+  await page.click('#tis-tabpanel button:has-text("Calculate")');
+  check('risk refuses empty inputs (no advice defaults)', /required/.test(await page.textContent('#r-out')));
+  for (const [id, v] of [['r-acct', '10000'], ['r-risk', '1'], ['r-entry', '100'], ['r-stop', '95'], ['r-fee', '10'], ['r-slip', '5']]) await page.fill('#' + id, v);
+  await page.click('#tis-tabpanel button:has-text("Calculate")');
+  check('risk sizing matches hand calculation (18 units)', /Units\s*18\.0000/.test(await page.textContent('#r-out')));
+  await page.click('#tis-snapshot');
+  await page.waitForFunction(() => /Snapshot saved/.test(document.getElementById('tis-notice-area').textContent));
+  await page.click('#tab-data');
+  await page.waitForFunction(() => /as-of/.test(document.getElementById('tis-tabpanel').textContent));
+  check('snapshot listed with verified hash', /✓ [0-9a-f]{12}/.test(await page.textContent('#tis-tabpanel')));
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#tis-tabpanel button:has-text("Export (JSON)")')]);
+  const exported = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
+  check('export contains snapshot and watchlist', exported.schema === 'tis-export-1.0' && exported.snapshots.length === 1 && exported.watchlists.length === 1);
+
+  // Persistence: reload keeps watchlist and snapshot; restore from export after erase
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('#tis-watch-list button');
+  check('watchlist persists after reload', /TESTCSV/.test(await page.textContent('#tis-watch-list')));
+  page.once('dialog', d => d.accept());
+  await page.click('#tab-data'); await page.click('#tis-tabpanel button:has-text("Erase all local data")');
+  await page.waitForFunction(() => /erased/.test(document.getElementById('tis-notice-area').textContent));
+  const tmp = path.join(OUT, '..', 'tmp-export.json'); fs.writeFileSync(tmp, JSON.stringify(exported));
+  await page.setInputFiles('#tis-import-json', tmp); fs.unlinkSync(tmp);
+  await page.waitForFunction(() => /Imported \d+ records/.test(document.getElementById('tis-notice-area').textContent));
+  check('restore from export brings back the watchlist', /TESTCSV/.test(await page.textContent('#tis-watch-list')));
+
+  // Negative: invalid CSV imports nothing
+  await page.click('#tis-open-import');
+  const bad = path.join(OUT, '..', 'tmp-bad.csv'); fs.writeFileSync(bad, 'time,open,high,low,close\n2026-01-01T00:00:00Z,1,2,1,2\n13/14/2026,1,2,1,2\n');
+  await page.setInputFiles('#csv-file', bad); await page.click('#csv-form button[type=submit]'); fs.unlinkSync(bad);
+  await page.waitForSelector('#csv-errors .tis-note.err');
+  check('invalid CSV imports nothing and names the row', /Nothing was imported.*row 3/.test(await page.textContent('#csv-errors')));
+  await page.click('#csv-cancel');
+
+  // Negative: provider failure (HTTP 429) shows a quota message, not a crash
+  await page.unroute(/api\.exchange\.coinbase\.com/);
+  await page.route(/api\.exchange\.coinbase\.com/, r => r.fulfill({ status: 429, body: '{}', headers: { 'access-control-allow-origin': '*' } }));
+  await page.click('#tis-watch-list button:has-text("ETH-USD")');
+  await page.waitForSelector('#tis-state .tis-empty[role=alert]', { timeout: 20000 });
+  check('quota error state with retry', /rate limit/.test(await page.textContent('#tis-state')));
+  check('no uncaught page errors', errors.length === 0, errors.join(' | '));
+
+  // Mobile viewport
+  const m = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: browserType === pw.chromium, hasTouch: true });
+  const mp = await m.newPage();
+  await mp.route(/api\.exchange\.coinbase\.com/, route => { const g = +new URL(route.request().url()).searchParams.get('granularity'); route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(mockCandles(g, Date.now())) }); });
+  await mp.route(/fonts\.(googleapis|gstatic)\.com|googletagmanager|clarity\.ms|googlesyndication/, r => r.abort());
+  await mp.goto(BASE + '/trading-studio/');
+  await mp.click('#tis-watch-list button:has-text("BTC-USD")');
+  await mp.waitForSelector('#tis-chart-wrap:not([hidden])');
+  await mp.waitForFunction(() => document.querySelector('#tis-inspector-body .tis-lbl'));
+  const overflow = await mp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  check('mobile: no horizontal page overflow', overflow <= 1, 'overflow ' + overflow + 'px');
+  await mp.screenshot({ path: path.join(OUT, 'mobile-live-mocked.png'), fullPage: false });
+  await browser.close();
+  fs.writeFileSync(path.join(OUT, 'e2e-' + (process.env.BROWSER || 'chromium') + '.log'), log.join('\n') + '\n' + pass + ' passed, ' + fail + ' failed\n');
+  console.log('\n' + pass + ' passed, ' + fail + ' failed');
+  process.exit(fail ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

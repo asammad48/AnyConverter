@@ -1,0 +1,13 @@
+requirement,implementation,verification,status
+P1-01 baseline + flags + route,"trading-studio/index.html; tools/pre-release-routes.json; noindex pre-release","run_all_tests baseline 54/58 before and after (same 4 pre-existing failures); e2e journeys",PARTIAL (es/da pages and release flags pending)
+P1-02 registry/adapters/OHLCV/UTC,"core/contracts.js; core/bars.js; providers/providers.js","test_trading_core: OHLC, duplicates, conflicts, gaps, zero vs missing volume, DST gap/ambiguity, epoch, CSV all-or-nothing, aggregation",PARTIAL (live provider NOT_TESTED; corporate actions need an equities source)
+P1-03 charting/watchlist/MTF,"ui/chart.js; ui/app.js","e2e: readout exact OHLC+UTC, keyboard cursor, provisional label, 1h/4h/1D/1W, mobile no overflow",PARTIAL (comparison and annotations not built)
+P1-04 indicator engine/registry,core/indicators.js,"golden vectors; warm-up; prefix no-lookahead; parity 13/13; 10k bars 32 ms p50",DONE for listed set (breadth: no data source)
+P1-05 regime/confluence,core/regime.js,"tests: one momentum vote, provisional refused, conflicts, reproducible, sensitivity",DONE
+P1-06 fundamentals/news/events,—,—,NOT STARTED (no licensed source)
+P1-07 risk lab,"core/risk.js; Risk tab","hand-calculated tests; e2e 18 units; empty inputs refused",PARTIAL (drawdown/correlation not yet surfaced in UI)
+P1-08 strategy lab,"core/backtest.js; Backtest tab","next-open, gap-through, stop-first, reconciliation, adverse execution, leakage, reproduction, walk-forward",PARTIAL (walk-forward UI and trial log not surfaced)
+P1-09 journal/paper/autopsy,—,—,NOT STARTED
+P1-10 jobs/cache/offline/failures,"compute-worker.js; job manager; IndexedDB cache; online/offline; retry/backoff","e2e: 429 quota state; unit: timeout/cancel paths in code",PARTIAL (low-memory and offline browser tests pending)
+P1-11 evidence packet/snapshot,"buildAnalysisSnapshot; Save snapshot; export/import","hash stability, exclusion of post-as-of evidence, tamper detection; e2e save/export/erase/restore",PARTIAL (Evidence-Time Machine view pending)
+P1-12 public release,—,—,AWAITING_OWNER_APPROVAL (not deployed)
