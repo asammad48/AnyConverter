@@ -1,0 +1,35 @@
+{
+  "id": "14B-psychology-concept",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 35.67,
+  "bytes": 15219159,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 1070,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.1 dB",
+  "maxVolume": "-1.4 dB",
+  "decodeErrors": "",
+  "sampledSteps": 70,
+  "stillSteps": 2,
+  "meanChange": 6.93,
+  "captionCues": 45,
+  "requiredScenes": [],
+  "deliveredScenes": [
+    "source",
+    "flow",
+    "compare",
+    "cycle"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 4,
+  "gradeMoods": [
+    "neutral",
+    "reflective"
+  ],
+  "makeSeconds": 237,
+  "pageProblems": [],
+  "contactSheet": "14B-psychology-concept-sheet.png",
+  "pass": true,
+  "failures": []
+}

@@ -1,0 +1,35 @@
+{
+  "id": "08C-ai-visualizer",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 34.97,
+  "bytes": 9783631,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 1049,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.0 dB",
+  "maxVolume": "-1.7 dB",
+  "decodeErrors": "",
+  "sampledSteps": 69,
+  "stillSteps": 0,
+  "meanChange": 5.32,
+  "captionCues": 45,
+  "requiredScenes": [],
+  "deliveredScenes": [
+    "network",
+    "line",
+    "flow",
+    "cycle"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 4,
+  "gradeMoods": [
+    "neutral",
+    "curious"
+  ],
+  "makeSeconds": 228,
+  "pageProblems": [],
+  "contactSheet": "08C-ai-visualizer-sheet.png",
+  "pass": true,
+  "failures": []
+}

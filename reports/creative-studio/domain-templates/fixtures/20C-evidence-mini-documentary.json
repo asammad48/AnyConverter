@@ -1,0 +1,37 @@
+{
+  "id": "20C-evidence-mini-documentary",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 36.9,
+  "bytes": 13167156,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 1107,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.1 dB",
+  "maxVolume": "-1.5 dB",
+  "decodeErrors": "",
+  "sampledSteps": 73,
+  "stillSteps": 2,
+  "meanChange": 4.75,
+  "captionCues": 44,
+  "requiredScenes": [
+    "source"
+  ],
+  "deliveredScenes": [
+    "source",
+    "timeline",
+    "compare",
+    "line"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 4,
+  "gradeMoods": [
+    "neutral",
+    "reflective"
+  ],
+  "makeSeconds": 252,
+  "pageProblems": [],
+  "contactSheet": "20C-evidence-mini-documentary-sheet.png",
+  "pass": true,
+  "failures": []
+}

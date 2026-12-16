@@ -1,0 +1,35 @@
+{
+  "id": "10B-economic-mechanism",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 35.63,
+  "bytes": 10467674,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 1069,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.1 dB",
+  "maxVolume": "-1.5 dB",
+  "decodeErrors": "",
+  "sampledSteps": 70,
+  "stillSteps": 1,
+  "meanChange": 8.59,
+  "captionCues": 47,
+  "requiredScenes": [],
+  "deliveredScenes": [
+    "bars",
+    "line",
+    "flow",
+    "cycle"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 4,
+  "gradeMoods": [
+    "neutral",
+    "curious"
+  ],
+  "makeSeconds": 222,
+  "pageProblems": [],
+  "contactSheet": "10B-economic-mechanism-sheet.png",
+  "pass": true,
+  "failures": []
+}

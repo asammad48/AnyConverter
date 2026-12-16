@@ -29,7 +29,8 @@ async function startLocalProxy() {
     ALLOW_OWNER_KEY: 'local',
     STUDIO_ACCESS_PIN: process.env.STUDIO_ACCESS_PIN || '',
     KAGGLE_API_BASE: process.env.KAGGLE_API_BASE || 'https://www.kaggle.com/api/v1',
-    TOPIC_SCRIPT: fs.readFileSync(path.join(__dirname, '../../scripts/toon-kaggle.py'), 'utf8')
+    TOPIC_SCRIPT: fs.readFileSync(path.join(__dirname, '../../scripts/toon-kaggle.py'), 'utf8'),
+    TOPIC_TEMPLATES: JSON.parse(fs.readFileSync(path.join(__dirname, '../../assets/js/creative-studio/toon/templates.json'), 'utf8'))
   };
 
   const port = Number(process.env.PORT || 8787);

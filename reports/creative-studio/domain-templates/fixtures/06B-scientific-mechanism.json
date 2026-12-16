@@ -1,0 +1,35 @@
+{
+  "id": "06B-scientific-mechanism",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 36.17,
+  "bytes": 10561399,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 1085,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.1 dB",
+  "maxVolume": "-1.7 dB",
+  "decodeErrors": "",
+  "sampledSteps": 71,
+  "stillSteps": 1,
+  "meanChange": 5.91,
+  "captionCues": 46,
+  "requiredScenes": [],
+  "deliveredScenes": [
+    "plot",
+    "line",
+    "flow",
+    "cycle"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 4,
+  "gradeMoods": [
+    "neutral",
+    "curious"
+  ],
+  "makeSeconds": 234,
+  "pageProblems": [],
+  "contactSheet": "06B-scientific-mechanism-sheet.png",
+  "pass": true,
+  "failures": []
+}

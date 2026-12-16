@@ -1,0 +1,34 @@
+{
+  "id": "11C-historical-story",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 28.13,
+  "bytes": 13939132,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 844,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.1 dB",
+  "maxVolume": "-1.6 dB",
+  "decodeErrors": "",
+  "sampledSteps": 55,
+  "stillSteps": 2,
+  "meanChange": 4.57,
+  "captionCues": 34,
+  "requiredScenes": [],
+  "deliveredScenes": [
+    "source",
+    "timeline"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 2,
+  "gradeMoods": [
+    "neutral",
+    "curious",
+    "reflective"
+  ],
+  "makeSeconds": 194,
+  "pageProblems": [],
+  "contactSheet": "11C-historical-story-sheet.png",
+  "pass": true,
+  "failures": []
+}

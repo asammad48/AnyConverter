@@ -1,0 +1,38 @@
+{
+  "id": "09A-business-case-study",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 43.53,
+  "bytes": 13708285,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 1306,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.1 dB",
+  "maxVolume": "-1.6 dB",
+  "decodeErrors": "",
+  "sampledSteps": 86,
+  "stillSteps": 8,
+  "meanChange": 3.48,
+  "captionCues": 51,
+  "requiredScenes": [
+    "source",
+    "timeline"
+  ],
+  "deliveredScenes": [
+    "source",
+    "timeline",
+    "table",
+    "bars"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 4,
+  "gradeMoods": [
+    "neutral",
+    "confident"
+  ],
+  "makeSeconds": 268,
+  "pageProblems": [],
+  "contactSheet": "09A-business-case-study-sheet.png",
+  "pass": true,
+  "failures": []
+}

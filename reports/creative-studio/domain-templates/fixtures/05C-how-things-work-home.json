@@ -1,0 +1,34 @@
+{
+  "id": "05C-how-things-work-home",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 24.9,
+  "bytes": 6197537,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 747,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.1 dB",
+  "maxVolume": "-1.8 dB",
+  "decodeErrors": "",
+  "sampledSteps": 49,
+  "stillSteps": 0,
+  "meanChange": 9.33,
+  "captionCues": 32,
+  "requiredScenes": [],
+  "deliveredScenes": [
+    "cycle",
+    "flow"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 2,
+  "gradeMoods": [
+    "neutral",
+    "curious",
+    "calm"
+  ],
+  "makeSeconds": 167,
+  "pageProblems": [],
+  "contactSheet": "05C-how-things-work-home-sheet.png",
+  "pass": true,
+  "failures": []
+}

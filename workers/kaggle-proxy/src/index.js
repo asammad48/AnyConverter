@@ -160,7 +160,7 @@ const plain = (value, length) => String(value || '').replace(/[\u0000-\u001f\u00
 const COAT_ORDER = ['blue', 'purple', 'yellow'];
 
 /** Who talks and where, as the job expects them. Returns { error } when they cannot be used. */
-function readDirection(body) {
+function readDirection(body, env = {}) {
   const direction = {};
   if (body?.cast !== undefined) {
     const given = Array.isArray(body.cast) ? body.cast : [];
@@ -196,10 +196,52 @@ function readDirection(body) {
     const facts = plain(body.facts, 800);
     if (facts) direction.facts = facts;
   }
+  if (body?.chart !== undefined) {
+    const chart = readChart(body.chart);
+    if (!chart) return { error: 'A chart needs a title and 2 to 6 bars with positive numbers' };
+    direction.chart = chart;
+  }
+  if (body?.template !== undefined && body.template !== null && body.template !== '') {
+    const found = readTemplate(body.template, env.TOPIC_TEMPLATES);
+    if (!found) return { error: 'Unknown template' };
+    if (found.status === 'blocked') return { error: 'This template is not available yet' };
+    direction.template = found;
+    const registry = env.TOPIC_TEMPLATES;
+    direction.visual = { moods: registry.moods, profiles: registry.profiles, limits: registry.limits, gradeBounds: registry.gradeBounds, protectBounds: registry.protectBounds, libraries: registry.libraries, gazetteer: registry.gazetteer };
+    // Optional look controls: each is checked against a short list, never passed through as text.
+    if (['draft', 'balanced', 'high'].includes(body.quality)) direction.quality = body.quality;
+    if (['low', 'normal', 'high'].includes(body.intensity)) direction.intensity = body.intensity;
+    if (body.mood === false) direction.mood = false;
+  }
   return { direction };
 }
 
-async function startTopic(request, env, auth, apiBase, fetchFn) {
+/** The part of a registered template the job uses. Only an id is accepted from the page, never instructions. */
+function readTemplate(id, registry) {
+  const template = typeof id === 'string' && /^\d\d[A-C]-[a-z-]{3,60}$/.test(id)
+    ? registry?.templates?.find(entry => entry.id === id) : null;
+  if (!template) return null;
+  const { id: key, version, name, narrative, reasoning, writing, visualDirection, sdxl, sceneTypes, narrator, narrationMode, criticalDomain, validation, characters, background, design, look, requires, status } = template;
+  return { id: key, version, name: { en: name.en }, narrative, reasoning, writing, visualDirection, sdxl, sceneTypes, narrator, narrationMode, criticalDomain, validation, characters, background, design, look, requires, status };
+}
+
+/** The author's own figures, drawn as bars. A second series needs a name for each colour. */
+function readChart(given) {
+  const title = plain(given?.title, 60);
+  const rows = Array.isArray(given?.items) ? given.items : [];
+  const number = value => typeof value === 'number' && value > 0 && value <= 1e12;
+  const pairs = rows.filter(row => row?.plain !== undefined).length;
+  const names = (Array.isArray(given?.names) ? given.names : []).slice(0, 2).map(name => plain(name, 30)).filter(Boolean);
+  if (!title || rows.length < 2 || rows.length > 6 || (pairs && (pairs !== rows.length || names.length !== 2))) return null;
+  const items = rows.map(row => ({
+    label: plain(row?.label, 16), value: row?.value, ...(pairs && { plain: row.plain })
+  }));
+  if (!items.every(item => item.label && number(item.value) && (!pairs || number(item.plain)))) return null;
+  return { title, items, ...(pairs && { names }) };
+}
+
+/** Starts the job, or with asFile only hands it back for the visitor to run in Kaggle's editor. */
+async function startTopic(request, env, auth, apiBase, fetchFn, asFile = false) {
   if (!env.TOPIC_SCRIPT) return jsonResponse({ ok: false, error: 'This relay was built without the topic job' }, 501, request);
   const body = await readBody(request);
   const topic = String(body?.topic || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 200);
@@ -207,12 +249,14 @@ async function startTopic(request, env, auth, apiBase, fetchFn) {
   if (topic.length < 3) return jsonResponse({ ok: false, error: 'Enter a topic' }, 400, request);
   if (minutes < 0 || minutes > 4) return jsonResponse({ ok: false, error: 'The longest video is 4 minutes' }, 400, request);
 
-  const { direction, error } = readDirection(body);
+  const { direction, error } = readDirection(body, env);
   if (error) return jsonResponse({ ok: false, error }, 400, request);
   // Only the long form takes a given cast and places.
   if ((direction.cast || direction.places) && minutes < 2) {
     return jsonResponse({ ok: false, error: 'Characters and places need a video of 2 minutes or more' }, 400, request);
   }
+
+  if (asFile) return jsonResponse({ ok: true, script: topicScript(env.TOPIC_SCRIPT, topic, minutes, direction) }, 200, request);
 
   const res = await fetchFn(`${apiBase}/kernels/push`, {
     method: 'POST',
@@ -286,7 +330,12 @@ async function route(request, env) {
       ok: true,
       service: 'anyconverter-kaggle-proxy',
       mode: env.KAGGLE_USERNAME ? 'worker-secrets' : 'byok-relay',
-      pinRequired: Boolean(env.STUDIO_ACCESS_PIN)
+      pinRequired: Boolean(env.STUDIO_ACCESS_PIN),
+      // Lets the page refuse to start a template job on a relay that would ignore the template.
+      ...(env.TOPIC_TEMPLATES?.templates && { templates: {
+        schema: env.TOPIC_TEMPLATES.schema, version: env.TOPIC_TEMPLATES.version, count: env.TOPIC_TEMPLATES.templates.length,
+        available: env.TOPIC_TEMPLATES.templates.filter(entry => entry.status !== 'blocked').length, visual: true
+      } })
     }, 200, request);
   }
 
@@ -299,6 +348,7 @@ async function route(request, env) {
 
   if (path.startsWith('/kaggle/topic')) {
     if (request.method === 'POST' && path === '/kaggle/topic') return startTopic(request, env, auth, apiBase, fetchFn);
+    if (request.method === 'POST' && path === '/kaggle/topic/notebook') return startTopic(request, env, auth, apiBase, fetchFn, true);
     if (request.method === 'GET' && path === '/kaggle/topic/result') return topicResult(request, auth, apiBase, fetchFn);
   }
 

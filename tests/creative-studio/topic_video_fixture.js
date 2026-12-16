@@ -113,6 +113,7 @@ async function fakeRelay(context, state) {
     const json = (status, body) => route.fulfill({ status, headers: cors, contentType: 'application/json', body: JSON.stringify(body) });
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
     if (state.offline) return route.abort('internetdisconnected');
+    if (url.pathname === '/health') return json(200, { ok: true, service: 'anyconverter-kaggle-proxy', templates: { schema: 2, version: 2, count: 60, available: 48, visual: true } });
     if (url.pathname === '/kaggle/status') {
       if (state.status === 'none') return json(404, { error: 'No such job' });
       return json(200, { ok: true, status: state.status });

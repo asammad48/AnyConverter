@@ -1,0 +1,36 @@
+{
+  "id": "20A-cinematic-biography",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 34.2,
+  "bytes": 12343563,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 1026,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.2 dB",
+  "maxVolume": "-1.3 dB",
+  "decodeErrors": "",
+  "sampledSteps": 67,
+  "stillSteps": 3,
+  "meanChange": 4.36,
+  "captionCues": 37,
+  "requiredScenes": [
+    "timeline"
+  ],
+  "deliveredScenes": [
+    "timeline",
+    "source",
+    "counter"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 3,
+  "gradeMoods": [
+    "neutral",
+    "reflective"
+  ],
+  "makeSeconds": 235,
+  "pageProblems": [],
+  "contactSheet": "20A-cinematic-biography-sheet.png",
+  "pass": true,
+  "failures": []
+}

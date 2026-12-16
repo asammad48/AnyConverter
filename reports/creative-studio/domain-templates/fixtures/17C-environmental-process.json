@@ -1,0 +1,36 @@
+{
+  "id": "17C-environmental-process",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 33.97,
+  "bytes": 9543090,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 1019,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.1 dB",
+  "maxVolume": "-1.5 dB",
+  "decodeErrors": "",
+  "sampledSteps": 67,
+  "stillSteps": 1,
+  "meanChange": 5.54,
+  "captionCues": 43,
+  "requiredScenes": [],
+  "deliveredScenes": [
+    "cycle",
+    "flow",
+    "line",
+    "donut"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 4,
+  "gradeMoods": [
+    "neutral",
+    "curious",
+    "calm"
+  ],
+  "makeSeconds": 212,
+  "pageProblems": [],
+  "contactSheet": "17C-environmental-process-sheet.png",
+  "pass": true,
+  "failures": []
+}

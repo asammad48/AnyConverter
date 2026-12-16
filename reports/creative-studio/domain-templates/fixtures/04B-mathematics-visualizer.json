@@ -1,0 +1,38 @@
+{
+  "id": "04B-mathematics-visualizer",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 38.5,
+  "bytes": 10340787,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 1155,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.1 dB",
+  "maxVolume": "-1.5 dB",
+  "decodeErrors": "",
+  "sampledSteps": 76,
+  "stillSteps": 2,
+  "meanChange": 4.12,
+  "captionCues": 47,
+  "requiredScenes": [
+    "equation",
+    "plot"
+  ],
+  "deliveredScenes": [
+    "equation",
+    "plot",
+    "table",
+    "line"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 4,
+  "gradeMoods": [
+    "neutral",
+    "curious"
+  ],
+  "makeSeconds": 342,
+  "pageProblems": [],
+  "contactSheet": "04B-mathematics-visualizer-sheet.png",
+  "pass": true,
+  "failures": []
+}

@@ -1,0 +1,34 @@
+{
+  "id": "05B-home-process-maintenance",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 25.27,
+  "bytes": 6231682,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 758,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.1 dB",
+  "maxVolume": "-1.6 dB",
+  "decodeErrors": "",
+  "sampledSteps": 50,
+  "stillSteps": 0,
+  "meanChange": 9.12,
+  "captionCues": 33,
+  "requiredScenes": [],
+  "deliveredScenes": [
+    "flow",
+    "cycle"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 2,
+  "gradeMoods": [
+    "neutral",
+    "curious",
+    "calm"
+  ],
+  "makeSeconds": 170,
+  "pageProblems": [],
+  "contactSheet": "05B-home-process-maintenance-sheet.png",
+  "pass": true,
+  "failures": []
+}

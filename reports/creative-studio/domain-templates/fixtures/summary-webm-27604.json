@@ -1,0 +1,9 @@
+[
+  {
+    "id": "04A-blackboard-classroom",
+    "pass": false,
+    "failures": [
+      "page.waitForFunction: Target crashed  [page says: ?] 404 https://fake-relay.workers.dev/kaggle/status?slug=anyconverter-shorts"
+    ]
+  }
+]

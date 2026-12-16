@@ -1,0 +1,39 @@
+{
+  "id": "03C-food-comparison-balanced",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 35.97,
+  "bytes": 10007704,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 1079,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.1 dB",
+  "maxVolume": "-1.6 dB",
+  "decodeErrors": "",
+  "sampledSteps": 71,
+  "stillSteps": 5,
+  "meanChange": 3.48,
+  "captionCues": 43,
+  "requiredScenes": [
+    "donut",
+    "split"
+  ],
+  "deliveredScenes": [
+    "donut",
+    "split",
+    "table",
+    "bars"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 4,
+  "gradeMoods": [
+    "neutral",
+    "curious",
+    "happy"
+  ],
+  "makeSeconds": 209,
+  "pageProblems": [],
+  "contactSheet": "03C-food-comparison-balanced-sheet.png",
+  "pass": true,
+  "failures": []
+}

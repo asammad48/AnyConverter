@@ -1,0 +1,35 @@
+{
+  "id": "20B-historical-scientific-documentary",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 36.2,
+  "bytes": 13112386,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 1086,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.1 dB",
+  "maxVolume": "-1.7 dB",
+  "decodeErrors": "",
+  "sampledSteps": 71,
+  "stillSteps": 4,
+  "meanChange": 4.83,
+  "captionCues": 44,
+  "requiredScenes": [],
+  "deliveredScenes": [
+    "source",
+    "timeline",
+    "flow",
+    "line"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 4,
+  "gradeMoods": [
+    "neutral",
+    "reflective"
+  ],
+  "makeSeconds": 253,
+  "pageProblems": [],
+  "contactSheet": "20B-historical-scientific-documentary-sheet.png",
+  "pass": true,
+  "failures": []
+}

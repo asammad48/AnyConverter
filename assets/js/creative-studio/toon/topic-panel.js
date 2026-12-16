@@ -32,7 +32,7 @@
   header.prepend(open);
 
   const dialog = element('dialog', { id: 'cs-topic-dialog' },
-    'margin:auto;color-scheme:dark;width:min(980px,96vw);max-height:94vh;padding:16px;border:1px solid var(--cs-border);border-radius:12px;background:var(--cs-bg-panel,#111827);color:var(--cs-text,#f3f4f6);overflow:auto');
+    'margin:auto;width:min(980px,96vw);max-height:94vh;padding:16px;border:1px solid var(--cs-border);border-radius:12px;background:var(--cs-bg-panel,#111827);color:var(--cs-text,#f3f4f6);overflow:auto');
   dialog.setAttribute('aria-labelledby', 'cs-topic-title');
   const title = element('h2', { id: 'cs-topic-title', textContent: t('Topic Video') }, 'font-size:16px;margin:0');
   const close = button('cs-topic-close', t('Close'));
@@ -186,10 +186,19 @@
     story.beats.forEach((beat, i) => list.append(lineCard(beat, i)));
   }
 
-  /** Loads a finished run: stories.json with its pictures. False while the window is busy. */
+  /** Turns a topic-bundle.json from Kaggle back into stories.json and its pictures. */
+  function unpack(bundle) {
+    const pictures = Object.entries(bundle.files || {}).map(([name, data]) =>
+      new File([Uint8Array.from(atob(data), c => c.charCodeAt(0))], name, { type: 'image/jpeg' }));
+    return [new File([JSON.stringify(bundle.stories)], 'stories.json', { type: 'application/json' }), ...pictures];
+  }
+
+  /** Loads a finished run: stories.json with its pictures, or the one bundle file. False while the window is busy. */
   async function load(chosen) {
     if (working) return false;
     try {
+      const packed = chosen.find(file => /^topic-bundle.*\.json$/i.test(file.name));
+      if (packed) chosen = unpack(JSON.parse(await packed.text()));
       const manifest = chosen.find(file => file.name === 'stories.json') || chosen.find(file => file.name.endsWith('.json'));
       if (!manifest) throw new Error(t('Select stories.json together with its pictures.'));
       const read = JSON.parse(await manifest.text());
@@ -356,5 +365,5 @@
   dialog.addEventListener('cancel', event => { if (working) event.preventDefault(); else stop(); });
   busy(false);
 
-  root.StudioToonTopicPanel = { dialog, columns, open, load, make, busy: () => working, cancel: () => controller?.abort() };
+  root.StudioToonTopicPanel = { dialog, columns, open, load, unpack, make, busy: () => working, cancel: () => controller?.abort() };
 })(globalThis);

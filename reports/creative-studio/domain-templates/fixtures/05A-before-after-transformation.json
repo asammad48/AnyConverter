@@ -1,0 +1,37 @@
+{
+  "id": "05A-before-after-transformation",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 30.5,
+  "bytes": 7893028,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 915,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.1 dB",
+  "maxVolume": "-1.6 dB",
+  "decodeErrors": "",
+  "sampledSteps": 60,
+  "stillSteps": 2,
+  "meanChange": 12.78,
+  "captionCues": 37,
+  "requiredScenes": [
+    "split"
+  ],
+  "deliveredScenes": [
+    "split",
+    "compare",
+    "flow"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 3,
+  "gradeMoods": [
+    "neutral",
+    "curious",
+    "calm"
+  ],
+  "makeSeconds": 204,
+  "pageProblems": [],
+  "contactSheet": "05A-before-after-transformation-sheet.png",
+  "pass": true,
+  "failures": []
+}

@@ -70,6 +70,102 @@
     length.append(element('option', { value, textContent: text }));
   }
   if (saved.minutes) length.value = String(saved.minutes);
+  // Video style: the original cartoon, an automatic recommendation, or one of the domain templates.
+  const LANG = String(document.documentElement.lang || 'en').slice(0, 2);
+  const named = value => value?.[LANG] || value?.en || '';
+  const style = row(t('Video style'), element('select', { id: 'cs-topic-style' }, field));
+  const styleNote = element('p', { id: 'cs-topic-style-note', textContent: '' }, 'grid-column:1/-1;margin:0;opacity:0.8;font-size:11px');
+  const stylePreview = element('canvas', { id: 'cs-topic-style-preview', width: 108, height: 192 }, 'display:none;grid-column:1/-1;border-radius:6px');
+  stylePreview.setAttribute('role', 'img');
+  grid.append(styleNote, stylePreview);
+  let registry = null;
+  style.append(element('option', { value: '', textContent: t('Original cartoon (default)') }));
+  style.append(element('option', { value: 'auto', textContent: t('Automatic (recommended)') }));
+  style.value = saved.template === 'auto' || saved.template ? saved.template : '';
+  const A = ['A', 'B', 'C'], series = [{ name: 'One', values: [2, 5, 4] }, { name: 'Two', values: [1, 3, 6] }];
+  const SAMPLES = {
+    growth: { items: [{ label: 'Y0', value: 1000, plain: 1000 }, { label: 'Y5', value: 1611, plain: 1500 }], names: ['A', 'B'] },
+    counter: { items: [{ label: 'A', value: 12 }, { label: 'B', value: 48 }] },
+    line: { labels: A, series }, area: { labels: A, series: [series[0]] }, bars: { labels: A, series },
+    donut: { items: [{ label: 'A', value: 50 }, { label: 'B', value: 30 }, { label: 'C', value: 20 }] },
+    waterfall: { items: [{ label: 'In', value: 10, kind: 'total' }, { label: 'Out', value: -4, kind: 'delta' }, { label: 'Net', value: 6, kind: 'total' }] },
+    table: { columns: ['', 'A', 'B'], rows: [['1', '2', '3'], ['4', '5', '6']] },
+    timeline: { items: [{ label: '1900 A' }, { label: '1950 B' }, { label: '2000 C' }] },
+    equation: { steps: [{ math: 'a + b = c' }, { math: 'b = c - a' }] },
+    plot: { fn: 'quadratic', params: [1, -3, 2], range: [-1, 4] },
+    array: { array: [1, 3, 5, 7, 9], target: 7, steps: [{ lo: 0, hi: 4, mid: 2 }] },
+    code: { lines: ['a = 1', 'b = 2'], trace: [{ line: 0, vars: { a: 1 } }] },
+    network: { nodes: [{ id: 'a', label: 'A', kind: 'client' }, { id: 'b', label: 'B', kind: 'service' }], edges: [{ from: 'a', to: 'b' }], packets: [{ label: 'x', path: ['a', 'b'] }] },
+    map: { view: 'world', highlight: ['Brazil', 'India'] }, anatomy: { highlight: ['heart'], flow: 'circulation' },
+    exploded: { assembly: 'piston' }, cutaway: { assembly: 'gears' }, pose: { sequence: ['stand', 'squat'], highlight: ['knee'] },
+    flow: { items: [{ label: '1' }, { label: '2' }, { label: '3' }] }, cycle: { items: [{ label: '1' }, { label: '2' }, { label: '3' }] }, compare: { items: [{ label: 'A' }, { label: 'B' }] }
+  };
+  /** A frame of the template's own main animation, drawn with sample data by the same code that makes the video. */
+  function drawPreview(template) {
+    const kind = template?.sceneTypes.preferred.find(type => SAMPLES[type]);
+    const drawing = root.StudioToonOverlays;
+    if (!kind || !drawing) { stylePreview.style.display = 'none'; return; }
+    const ctx = stylePreview.getContext('2d');
+    ctx.fillStyle = template.design?.bgTop || template.palette[0];
+    ctx.fillRect(0, 0, 108, 192);
+    ctx.save();
+    ctx.scale(0.1, 0.1);
+    const sample = { type: kind, title: '', ...SAMPLES[kind], design: template.design };
+    // Only a sample the drawing code accepts is drawn, so a preview cannot break the form.
+    try { if (drawing.usable(sample)) drawing.draw(ctx, sample, [], 0.9, 1, 1080, 1920); } catch { /* the preview stays plain */ }
+    ctx.restore();
+    stylePreview.setAttribute('aria-label', t('Sample of the animation style, drawn with sample data'));
+    stylePreview.style.display = '';
+  }
+  function describeStyle() {
+    const template = registry?.templates.find(entry => entry.id === style.value);
+    if (style.value === 'auto') styleNote.textContent = t('The best template for your topic is chosen when you press Create. With no clear match, the original cartoon is used.');
+    else if (!template) styleNote.textContent = '';
+    else {
+      const people = { none: t('No characters: one narrator over pictures and charts.'), optional: t('Narrator, with characters where they help.'), required: t('Characters talk to each other.') }[template.characters];
+      styleNote.textContent = `${named(template.description)} ${people} ${template.unreviewed ? t('Simplified schematic drawings, not reviewed by a specialist.') + ' ' : ''}${t('Experimental: not yet checked with a full real run.')}`;
+    }
+    drawPreview(template);
+  }
+  // /assets/ is cached as immutable and this file has no ?v=, so ask the server whether it changed.
+  fetch('/assets/js/creative-studio/toon/templates.json', { credentials: 'omit', cache: 'no-cache' }).then(response => (response.ok ? response.json() : null)).then(data => {
+    if (!data?.templates) return;
+    registry = { ...data, templates: data.templates.filter(item => item.status !== 'blocked') };
+    for (const domain of data.domains) {
+      const group = element('optgroup', { label: named(domain.name) });
+      // A template that still lacks a drawing primitive it needs is not offered.
+      for (const entry of data.templates.filter(item => item.domain === domain.id && item.status !== 'blocked')) group.append(element('option', { value: entry.id, textContent: named(entry.name) }));
+      style.append(group);
+    }
+    if (saved.template && saved.template !== 'auto') style.value = saved.template;
+    if (style.value !== (saved.template || '')) style.value = '';
+    describeStyle();
+  }).catch(() => { /* the original cartoon and automatic stay available */ });
+  // Optional look controls. Automatic is the default and leaves the choice to the template and the script.
+  const look = element('div', { id: 'cs-topic-look' }, 'display:none;grid-column:1/-1;gap:6px 8px;grid-template-columns:auto minmax(0,1fr)');
+  const choice = (id, label, options) => {
+    const node = element('select', { id }, field);
+    for (const [value, text] of options) node.append(element('option', { value, textContent: text }));
+    look.append(element('label', { textContent: label, htmlFor: id }), node);
+    return node;
+  };
+  const quality = choice('cs-topic-quality', t('Image quality'), [['', t('Automatic')], ['draft', t('Draft (faster)')], ['balanced', t('Balanced')], ['high', t('High (slower)')]]);
+  const mood = choice('cs-topic-mood', t('Scene mood'), [['', t('Automatic')], ['off', t('Off: neutral look')]]);
+  const intensity = choice('cs-topic-intensity', t('Mood strength'), [['', t('Normal')], ['low', t('Subtle')], ['high', t('Strong')]]);
+  grid.append(look);
+  for (const [node, name] of [[quality, 'quality'], [mood, 'mood'], [intensity, 'intensity']]) {
+    node.value = saved[name] || '';
+    node.addEventListener('change', () => note({ [name]: node.value }));
+  }
+  style.addEventListener('change', () => { note({ template: style.value }); describeStyle(); look.style.display = style.value ? 'grid' : 'none'; });
+  look.style.display = style.value ? 'grid' : 'none';
+  /** The template id this job uses: the chosen one, the recommended one, or none. */
+  function chosenTemplate(title, text) {
+    if (style.value !== 'auto') return style.value || '';
+    const found = registry && root.StudioToonTemplatePick?.recommend(registry, `${title} ${text || ''}`);
+    return found ? found.id : '';
+  }
+
   const user = row(t('Kaggle user name'), input('cs-topic-user', { type: 'text', maxLength: 60, value: saved.user || '' }));
   const key = row(t('Kaggle API key'), input('cs-topic-key', { type: 'password', maxLength: 200 }));
   const relay = row(t('Relay address'), input('cs-topic-relay', { type: 'url', maxLength: 300, value: saved.relay || RELAY, placeholder: 'https://your-relay.workers.dev' }));
@@ -119,6 +215,57 @@
     return node;
   });
 
+  const drawn = element('details', { id: 'cs-topic-chart' }, 'margin-top:8px');
+  drawn.append(element('summary', { textContent: t('Chart (optional)') }, 'cursor:pointer'));
+  drawn.append(element('p', {
+    textContent: t('Your own figures, drawn exactly as typed. One bar per line, 2 to 6 lines, such as "10 years: 2594". For two bars side by side, write "10 years: 2594 / 2000" and name both colours.')
+  }, 'margin:6px 0;opacity:0.8'));
+  const chartPart = (id, label, properties) => {
+    const node = input(id, { type: 'text', ...properties });
+    node.setAttribute('aria-label', label);
+    node.placeholder = label;
+    node.style.cssText += 'display:block;width:100%;box-sizing:border-box;margin-top:6px';
+    drawn.append(node);
+    return node;
+  };
+  const chartTitle = chartPart('cs-topic-chart-title', t('Chart title'), { maxLength: 60 });
+  const chartBars = element('textarea', { id: 'cs-topic-chart-bars', rows: 4, maxLength: 300 },
+    `${field};display:block;width:100%;box-sizing:border-box;margin-top:6px;resize:vertical;height:6em;min-height:0`);
+  chartBars.setAttribute('aria-label', t('Chart bars'));
+  chartBars.placeholder = t('Chart bars');
+  drawn.append(chartBars);
+  const chartNames = [
+    chartPart('cs-topic-chart-first', t('Name of the first colour'), { maxLength: 30 }),
+    chartPart('cs-topic-chart-second', t('Name of the second colour'), { maxLength: 30 })
+  ];
+
+  /** The typed chart, nothing when all of it is empty, or what is wrong with it. */
+  function chart() {
+    const title = chartTitle.value.trim();
+    const lines = chartBars.value.split('\n').map(line => line.trim()).filter(Boolean);
+    if (!title && !lines.length) return null;
+    if (!title) throw new Error(t('Give the chart a title.'));
+    if (lines.length < 2 || lines.length > 6) throw new Error(t('A chart needs 2 to 6 bars.'));
+    const figure = '(\\d[\\d,]*(?:\\.\\d+)?)';
+    const shape = new RegExp(`^(.{1,16}?)\\s*:\\s*${figure}(?:\\s*/\\s*${figure})?$`);
+    const value = written => Number(written.replace(/,/g, ''));
+    const items = lines.map(line => {
+      const found = shape.exec(line);
+      const item = found && { label: found[1], value: value(found[2]), ...(found[3] && { plain: value(found[3]) }) };
+      if (!item || !(item.value > 0) || (found[3] && !(item.plain > 0))) {
+        throw new Error(t('This chart line cannot be read: {0}', line));
+      }
+      return item;
+    });
+    const pairs = items.filter(item => item.plain).length;
+    if (!pairs) return { title, items };
+    const names = chartNames.map(node => node.value.trim());
+    if (pairs !== items.length || !names.every(Boolean)) {
+      throw new Error(t('With two bars, give every line two numbers and name both colours.'));
+    }
+    return { title, items, names };
+  }
+
   /** The filled-in characters and places, or what is wrong with them. */
   function direction() {
     const out = {};
@@ -134,6 +281,8 @@
     const filled = places.map(node => node.value.trim()).filter(Boolean);
     if (filled.length) out.places = filled;
     if (figures.value.trim()) out.facts = figures.value.trim();
+    const bars = chart();
+    if (bars) out.chart = bars;
     const mine = ownText.value.trim();
     if (mine) {
       const letters = mine.match(/\p{L}/gu) || [];
@@ -200,7 +349,17 @@
   const check = element('button', { type: 'button', id: 'cs-topic-create-check', className: 'cs-btn', textContent: t('Check my job') });
   const again = element('button', { type: 'button', id: 'cs-topic-create-again', className: 'cs-btn', textContent: t('Start again with the same settings') });
   const stop = element('button', { type: 'button', id: 'cs-topic-create-stop', className: 'cs-btn', textContent: t('Stop waiting') });
-  buttons.append(create, check, again, stop);
+  const notebook = element('button', { type: 'button', id: 'cs-topic-notebook', className: 'cs-btn', textContent: t("Download notebook for Kaggle's editor") });
+  buttons.append(create, check, again, stop, notebook);
+  for (const button of [create, check, again, stop, notebook]) button.style.cssText += ';white-space:normal;max-width:100%';
+  const notebookSteps = element('ol', { id: 'cs-topic-notebook-steps' }, 'display:none;margin:8px 0 0;padding-left:1.4em');
+  for (const step of [
+    t('On Kaggle, create a new notebook and paste the whole downloaded file into it.'),
+    t('In its settings choose GPU T4 and turn Internet on, then press "Run All".'),
+    t('When it finishes, download topic-bundle.json from the Output panel.'),
+    t('Choose that file below, under "Files of a topic run", then generate the voice.'),
+    t('If a job of yours is still queued on Kaggle, cancel it there, so GPU hours are not spent twice.')
+  ]) notebookSteps.append(element('li', { textContent: step }));
   const status = element('p', { id: 'cs-topic-create-status' }, 'margin:8px 0 0;min-height:1.4em');
   status.setAttribute('role', 'status');
   const bar = element('progress', { id: 'cs-topic-progress', max: 1, value: 0 }, 'width:100%;margin-top:8px;display:none');
@@ -232,7 +391,14 @@
   const stageNote = element('p', {
     textContent: t('Kaggle does not say which step a running job is on, so steps marked "estimated" follow the time passed. The others are exact.')
   }, 'margin:4px 0 0;opacity:0.7;font-size:11px');
-  box.append(help, grid, own, direct, figuresNote, figures, auto.wrap, keep.wrap, forget, buttons, bar, remaining, status, list, stageNote);
+  // Speech and export used up to 5 GB in tests. Browsers report at most 8, so only less is certain.
+  if (navigator.deviceMemory && navigator.deviceMemory < 8) {
+    help.append(' ', element('strong', {
+      id: 'cs-topic-memory',
+      textContent: t('This computer has little memory: making the video here may fail. A computer with 8 GB or more is safer.')
+    }));
+  }
+  box.append(help, grid, own, direct, figuresNote, figures, drawn, auto.wrap, keep.wrap, forget, buttons, notebookSteps, bar, remaining, status, list, stageNote);
   panel.dialog.insertBefore(box, panel.columns);
 
   const order = STAGES.map(entry => entry[0]);
@@ -338,13 +504,6 @@
    */
   const LOCK = 'anyconverter-topic-lock';
 
-  /** Turns the bundle back into the files the editor reads. */
-  function unpack(bundle) {
-    const files = Object.entries(bundle.files || {}).map(([name, data]) =>
-      new File([Uint8Array.from(atob(data), c => c.charCodeAt(0))], name, { type: 'image/jpeg' }));
-    return [new File([JSON.stringify(bundle.stories)], 'stories.json', { type: 'application/json' }), ...files];
-  }
-
   /** Tries again after a lost connection. A refused key or a missing job is reported at once. */
   async function patient(task, signal, what) {
     for (let failures = 1; ; failures++) {
@@ -375,7 +534,7 @@
     if (!bundle.stories?.length) throw restartable(t('Kaggle finished but left no result. Start the job again.'));
     // The editor cannot be replaced while it is speaking or exporting.
     let files;
-    try { files = unpack(bundle); } catch {
+    try { files = panel.unpack(bundle); } catch {
       throw restartable(t('The result from Kaggle is damaged and cannot be opened. Start the job again.'));
     }
     while (!await panel.load(files)) {
@@ -384,6 +543,11 @@
       await sleep(3000, signal);
     }
     const job = read();
+    // An older relay ignores the template field and makes the original cartoon. Say so rather than let it pass.
+    const unapplied = job.request?.template && !bundle.stories.some(story => story.template?.id);
+    const blocked = bundle.stories.flatMap(story => story.validation?.blocking || []);
+    const after = [unapplied ? t('The relay did not apply the template you chose, so this is the original cartoon. Update the relay to use templates.') : '',
+      blocked.length ? t('Checks that could not be passed: {0}', blocked.join('; ')) : ''].filter(Boolean).join(' ');
     const times = estimate(job);
     const total = times.kaggle + times.device;
     if (job.auto === false) {
@@ -392,7 +556,7 @@
       remaining.textContent = '';
       showStage('done');
       note({ done: true });
-      status.textContent = t('Loaded below. Read the script, then generate the voice.');
+      status.textContent = `${t('Loaded below. Read the script, then generate the voice.')} ${after}`.trim();
       return;
     }
     status.textContent = t('Loaded. Making the voices and the video on this computer. Keep this tab open.');
@@ -408,7 +572,7 @@
     note({ done: true });
     showStage('done');
     progress(1, '');
-    status.textContent = t('Done. The video has been downloaded. Check its facts before publishing.');
+    status.textContent = `${t('Done. The video has been downloaded. Check its facts before publishing.')} ${after}`.trim();
   }
 
   /** The step a running job is probably in. */
@@ -435,7 +599,7 @@
       if (/queued/.test(state)) {
         showStage('queue');
         progress(0, `${t('Waiting for a free GPU.')} ${about(total)}`);
-        status.textContent = t('Kaggle: queued. You can close this page; it reconnects when you come back.');
+        status.textContent = `${t('Kaggle: queued. You can close this page; it reconnects when you come back.')} ${t('To skip the queue, run the job yourself with the notebook button.')}`;
       } else {
         // The moment it was first seen running is remembered, so a reload does not start the count again.
         if (!job.running) note({ running: Date.now() });
@@ -515,6 +679,12 @@
       throw new Error(t('Could not check your account for a running job ({0}). Nothing was started. Try again.', error.message));
     });
     if (/running|queued/.test(current)) throw new Error(t('A job is already going on your account. Press "Check my job".'));
+    // A relay that does not know video styles would quietly make the original cartoon, after the GPU time is spent.
+    if (request.template) {
+      const health = await call(who, '/health', signal).catch(() => null);
+      if (health?.ok && !health.templates?.visual) throw new Error(t('This relay is too old for video styles. Update it, or choose the original cartoon. Nothing was started.'));
+      if (health?.templates && health.templates.version < (registry?.version || 0)) throw new Error(t('This relay knows an older set of video styles. Update it, or choose the original cartoon. Nothing was started.'));
+    }
     // Recorded before the request, so a crash while it is on its way still reconnects.
     const before = read();
     note({
@@ -533,14 +703,42 @@
     await follow(who, signal);
   }
 
-  create.addEventListener('click', () => run(async (who, signal) => {
+  /** The job the form describes. */
+  function formRequest() {
     const subject = topic.value.trim();
     const chosen = direction();
     // With their own text, a title is enough; without one, the first words stand in for it.
     const title = subject.length >= 3 ? subject : (chosen.text || '').replace(/\s+/g, ' ').slice(0, 80).trim();
     if (title.length < 3) throw new Error(t('Enter a topic.'));
-    await start(who, signal, { topic: title, minutes: Number(length.value), ...chosen });
-  }));
+    const template = chosenTemplate(title, chosen.text);
+    if (style.value === 'auto') {
+      const picked = registry?.templates.find(entry => entry.id === template);
+      styleNote.textContent = picked ? t('Recommended for this topic: {0}.', named(picked.name)) : t('No clear match: the original cartoon is used.');
+    }
+    return {
+      topic: title, minutes: Number(length.value), ...chosen,
+      ...(template && { template, ...(quality.value && { quality: quality.value }), ...(intensity.value && { intensity: intensity.value }), ...(mood.value === 'off' && { mood: false }) })
+    };
+  }
+  create.addEventListener('click', () => run((who, signal) => start(who, signal, formRequest())));
+
+  // The way round Kaggle's queue. It works while a job is being followed, so it takes no lock.
+  notebook.addEventListener('click', async () => {
+    notebook.disabled = true;
+    try {
+      const job = read();
+      // An unfinished job is offered as it was sent; otherwise the form is used.
+      const request = job.request && !job.done ? job.request : formRequest();
+      const answer = await call(account(), '/kaggle/topic/notebook', AbortSignal.timeout(60000), request);
+      const address = URL.createObjectURL(new Blob([answer.script], { type: 'text/x-python' }));
+      element('a', { href: address, download: 'anyconverter-kaggle-notebook.py' }).click();
+      setTimeout(() => URL.revokeObjectURL(address), 60000);
+      notebookSteps.style.display = '';
+    } catch (error) {
+      status.textContent = error.message;
+    }
+    notebook.disabled = false;
+  });
   again.addEventListener('click', () => run((who, signal) => start(who, signal, read().request)));
   check.addEventListener('click', () => run(follow));
   stop.addEventListener('click', () => waiting?.abort());

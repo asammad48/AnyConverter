@@ -1,0 +1,967 @@
+# 24. Domain-Specific AI Image Generation, Emotional Direction and Cinematic Visual Quality
+
+## 24.1 Objective
+
+The previous template implementation changes SDXL style instructions and negative prompts, but it does not provide sufficient control over image-generation quality, emotional atmosphere, lighting, colour grading, composition or scene-specific visual direction.
+
+Correct this limitation across all 20 domain packs and 60 specialized templates.
+
+The objective is not simply to generate different subjects.
+
+Every domain and template must have a meaningful visual identity, and every scene must have visual direction appropriate to its narrative purpose.
+
+Preserve the existing architecture:
+
+- Kaggle.
+- Qwen 2.5 14B Instruct.
+- Stable Diffusion XL.
+- Existing Cloudflare Worker.
+- Existing topic-bundle.json workflow.
+- Existing browser canvas renderer.
+- Existing narration architecture.
+- Existing WebM/MP4 export.
+- Existing generic cartoon template.
+
+Do not introduce a mandatory new image-generation model, external API, rendering framework or backend.
+
+Implement these improvements additively.
+
+---
+
+## 24.2 Audit Existing Image Generation
+
+Inspect the actual implementation in `scripts/toon-kaggle.py`, including:
+
+- `paint_all`.
+- STYLE.
+- AVOID.
+- Template-specific prompt composition.
+- Qwen director output.
+- SDXL initialization.
+- Model configuration.
+- Image dimensions.
+- Inference steps.
+- Guidance scale.
+- Scheduler.
+- Seeds.
+- Image generation order.
+- Background reuse.
+- Image caching.
+- Asset packaging.
+
+The latest report states that:
+
+- Inference steps are hardcoded to 20.
+- Guidance scale is hardcoded to 6.5.
+- Resolution is hardcoded to 768 × 1344.
+- Each domain generally uses one fixed style sentence.
+- Scene-specific emotional direction is absent.
+- Brightness, contrast and saturation are not adjusted after generation.
+- Actual SDXL output has not been verified across the new templates.
+
+Verify these statements against the current code.
+
+Identify all additional image-generation limitations independently.
+
+Do not assume this list is exhaustive.
+
+---
+
+## 24.3 Five-Level Visual Direction Architecture
+
+Implement five composable visual-control levels.
+
+### Level 1 — Domain Visual Identity
+
+Each domain defines its overall visual language.
+
+Include:
+
+- Default illustration style.
+- Default lighting.
+- Colour palette.
+- Saturation preference.
+- Contrast preference.
+- Colour temperature.
+- Realism level.
+- Composition principles.
+- Suitable camera perspectives.
+- Appropriate emotional range.
+- Subject-specific accuracy requirements.
+
+### Level 2 — Template Visual Identity
+
+Each of the 60 templates refines the domain's visual identity.
+
+For example, within finance:
+
+- Financial Motion Graphics: premium editorial illustration and abstract financial objects.
+- Financial Story and Comparison: illustrated people, environments and parallel scenarios.
+- Financial Dashboard: restrained backgrounds, data-focused compositions and minimal distractions.
+
+Within healthcare:
+
+- Anatomy: clean clinical anatomical illustrations.
+- Disease Mechanism: medically meaningful comparisons and affected-region highlighting.
+- Diagnostic Procedure: appropriate medical equipment and clinical environments.
+
+The three templates inside each domain must not use identical image-generation instructions where their visual objectives differ.
+
+### Level 3 — Scene-Level Creative Direction
+
+The existing Qwen director must specify what each individual scene requires.
+
+Include:
+
+- Main visual subject.
+- Narrative purpose.
+- Emotional tone.
+- Lighting.
+- Composition.
+- Camera angle.
+- Shot size.
+- Colour temperature.
+- Environmental conditions.
+- Background.
+- Foreground.
+- Required objects.
+- Continuity requirements.
+- Space reserved for browser-rendered overlays.
+
+### Level 4 — SDXL Generation Profile
+
+Allow safe, validated configuration of relevant supported generation settings.
+
+Include, where applicable:
+
+- Inference steps.
+- Guidance scale.
+- Resolution.
+- Aspect ratio.
+- Seed.
+- Scheduler.
+- Quality profile.
+- Generation constraints.
+
+### Level 5 — Browser Post-Processing
+
+Apply deterministic visual adjustments within the existing canvas renderer.
+
+Include:
+
+- Brightness.
+- Contrast.
+- Saturation.
+- Colour temperature or tint.
+- Exposure-style adjustment.
+- Optional vignette.
+- Scene transitions.
+- Supported layer-specific visual effects.
+
+These adjustments must produce consistent results in preview and final video export.
+
+---
+
+## 24.4 Extend the Existing Template Registry
+
+Add a backward-compatible, versioned visual look configuration to all existing templates.
+
+An illustrative configuration is:
+
+```json
+{
+  "look": {
+    "illustrationStyle": "premium editorial financial illustration",
+    "lighting": "soft directional studio lighting",
+    "colorTemperature": "neutral",
+    "saturation": "controlled",
+    "contrast": "medium",
+    "realism": "stylized",
+    "composition": "clear focal subject with overlay space",
+    "allowedMoods": [
+      "neutral",
+      "curious",
+      "serious",
+      "concerned",
+      "hopeful",
+      "confident"
+    ],
+    "defaultMood": "neutral",
+    "generationProfile": "balanced",
+    "grading": {
+      "brightness": 1.0,
+      "contrast": 1.0,
+      "saturation": 1.0
+    }
+  }
+}
+```
+
+This schema is illustrative.
+
+Inspect and extend the actual registry and bundle schema rather than introducing an incompatible replacement.
+
+Use bounded and validated numeric parameters.
+
+Do not allow arbitrary executable instructions from the frontend or Qwen.
+
+Preserve the existing Worker-side template lookup and rejection of untrusted page-supplied prompt instructions.
+
+---
+
+## 24.5 Visual Profiles for All 20 Domains
+
+Implement the following original visual directions.
+
+| Domain | Lighting and colour | Illustration and composition | Appropriate emotional range |
+|---|---|---|---|
+| Medical | Bright, neutral, clean | Clinical illustrations, anatomy, clear subjects | Neutral, reassuring, serious |
+| Finance | Controlled contrast, sophisticated colours | Editorial finance illustrations, financial objects, clean compositions | Neutral, confident, concerned, hopeful |
+| Nutrition | Natural bright light, fresh colours | Food illustrations, ingredients and nutrient representations | Friendly, curious, positive |
+| School | Balanced light, strong readability | Educational boards, diagrams, experiments | Curious, focused, encouraging |
+| Home | Warm daylight, soft shadows | Interiors, household objects and practical environments | Calm, welcoming, satisfied |
+| Science | Controlled lighting appropriate to scale | Scientific structures, particles and environments | Curious, analytical, awe |
+| Engineering | Crisp industrial lighting | Technical objects, component detail, consistent perspectives | Focused, analytical, serious |
+| Computer science | Clean digital lighting, restrained glow | Devices, systems and technical illustrations | Curious, analytical, confident |
+| Business | Professional editorial lighting | Workplaces, operations and business scenarios | Confident, concerned, hopeful |
+| Economics | Neutral editorial colours | Institutions, markets and economic scenarios | Analytical, neutral, serious |
+| History | Period-appropriate and contextual lighting | Historical reconstructions and artefacts | Reflective, tense, solemn, hopeful |
+| Geography | Natural atmospheric lighting | Landscapes, terrain and geographical context | Curious, awe, calm |
+| Fitness | Bright controlled studio lighting | Anatomical silhouettes and validated movement | Energetic, focused, determined |
+| Psychology | Emotionally appropriate soft lighting | Human situations and conceptual imagery | Reflective, concerned, calm, hopeful |
+| Law | Formal and balanced lighting | Institutional and document-oriented imagery | Neutral, serious, analytical |
+| Cooking | Warm appetizing lighting | Ingredients, utensils and food preparation | Friendly, energetic, satisfied |
+| Agriculture | Natural environmental lighting | Soil, plants, machinery and ecosystems | Calm, curious, hopeful |
+| Marketing | Product-specific commercial lighting | Product-focused composition and brand identity | Energetic, confident, aspirational |
+| Children | Bright warm colours and soft lighting | Expressive original characters and environments | Happy, curious, gentle sadness, excitement |
+| Documentary | Contextual cinematic lighting | Evidence-oriented editorial and historical scenes | Reflective, solemn, tense, hopeful, triumphant |
+
+These are defaults, not rigid restrictions.
+
+Do not force every medical image to be bright white or every documentary image to be dark.
+
+Choose lighting according to the actual scene.
+
+Do not use emotional colouring to distort scientific evidence, financial outcomes or medical conditions.
+
+---
+
+## 24.6 Scene-Level Emotional Intelligence
+
+Extend the existing Qwen director output so every meaningful scene has a structured emotional and visual direction.
+
+Support appropriate moods such as:
+
+- Neutral.
+- Curious.
+- Happy.
+- Hopeful.
+- Confident.
+- Calm.
+- Concerned.
+- Serious.
+- Sad.
+- Reflective.
+- Tense.
+- Determined.
+- Energetic.
+- Celebratory.
+- Awe.
+- Solemn.
+- Suspenseful.
+
+The selected mood must be appropriate to the domain, audience and narration.
+
+For example:
+
+A documentary about financial hardship may use muted colours and subdued lighting.
+
+A subsequent recovery scene may gradually introduce warmer tones.
+
+A scene describing success may use brighter and more open compositions.
+
+A children's educational story may use playful colours, while a moment of disappointment uses softer expressions and restrained lighting.
+
+A healthcare explanation may maintain neutral clinical colours even when describing a serious disease.
+
+Do not automatically translate every negative word into a dark image.
+
+Determine the emotional intent of the complete scene rather than relying solely on sentiment keywords.
+
+---
+
+## 24.7 Mood-to-Visual Direction Mapping
+
+Create a maintainable mapping from supported moods to visual properties.
+
+| Mood | Lighting | Colour treatment | Composition |
+|---|---|---|---|
+| Neutral | Balanced | Natural | Clear focal point |
+| Curious | Soft directional | Moderate saturation | Reveal or close-up |
+| Happy | Bright and warm | Moderately vibrant | Open composition |
+| Hopeful | Warm natural light | Gentle golden tones | Open perspective |
+| Serious | Controlled lighting | Restrained saturation | Stable composition |
+| Sad | Soft subdued lighting | Moderately muted | Reflective framing |
+| Tense | Directional lighting | Controlled contrast | Focused composition |
+| Reflective | Soft atmospheric lighting | Muted or warm-neutral | Deliberate framing |
+| Determined | Focused directional light | Balanced contrast | Strong subject focus |
+| Energetic | Bright dynamic lighting | Controlled vibrant colours | Dynamic composition |
+| Celebratory | Bright welcoming light | Rich but controlled colours | Expansive framing |
+| Solemn | Restrained soft lighting | Muted natural colours | Respectful composition |
+
+These mappings must be configurable and domain-aware.
+
+They must not override factual accuracy or accessibility.
+
+For example, do not alter the medically significant colour of tissue or blood, the true appearance of food, safety indicators, or the meaning of chart colours merely to communicate a mood.
+
+---
+
+## 24.8 Scene-Specific SDXL Prompt Composition
+
+Replace the current fixed domain-style instruction with composable scene-specific prompts.
+
+The final SDXL prompt should combine:
+
+1. Actual scene subject.
+2. Relevant narration context.
+3. Domain visual identity.
+4. Selected template visual identity.
+5. Scene mood.
+6. Lighting.
+7. Colour direction.
+8. Shot size.
+9. Camera perspective.
+10. Composition.
+11. Environmental context.
+12. Character continuity.
+13. Object continuity.
+14. Overlay-safe regions.
+15. Relevant quality instructions.
+
+The final negative prompt should combine:
+
+1. Shared negative instructions.
+2. Domain-specific negative instructions.
+3. Template-specific restrictions.
+4. Scene-specific defects to avoid.
+
+Example finance scene:
+
+Subject: a small stack of coins representing an initial savings deposit.
+
+Visual direction: premium original financial editorial illustration, clearly isolated coins, controlled studio lighting, subtle metallic reflections, neutral background, clean composition with sufficient space for browser-rendered figures.
+
+Do not ask SDXL to render the actual account balance, mathematical formula or chart labels.
+
+Example documentary scene:
+
+Subject: a fictional entrepreneur experiencing a period of financial difficulty.
+
+Visual direction: consistent character appearance, modest interior, soft overcast window light, subdued natural colours, reflective posture, cinematic medium shot.
+
+Example medical scene:
+
+Subject: a conceptual illustration of pulmonary circulation.
+
+Visual direction: clean clinical background, clear anatomical focus, neutral lighting and space for validated browser-rendered labels.
+
+Use validated anatomical assets for authoritative anatomy rather than assuming that an SDXL prompt guarantees accuracy.
+
+Every generated image must serve the current scene's explanatory purpose.
+
+---
+
+## 24.9 Image Composition and Overlay Awareness
+
+SDXL-generated images must be designed for the browser's final composition.
+
+The Qwen director should determine whether a scene requires:
+
+- Full-screen illustration.
+- Background image.
+- Character background.
+- Isolated object.
+- Close-up.
+- Technical illustration.
+- Split-screen comparison.
+- Upper-area visual.
+- Lower-area visual.
+- Left or right visual.
+- Illustration with chart overlay.
+- Illustration with captions.
+- Illustration with labels.
+- Layered scene.
+
+Reserve suitable space for:
+
+- Titles.
+- Narration captions.
+- Charts.
+- Mathematical equations.
+- Labels.
+- Numerical counters.
+- Characters.
+- Directional arrows.
+
+Do not generate an important visual subject underneath a region that will later be covered by captions or charts.
+
+Verify composition in the final supported aspect ratio.
+
+Avoid accidental cropping of important subjects.
+
+Use actual asset dimensions and coordinate-aware browser placement.
+
+---
+
+## 24.10 Image Quality Profiles
+
+Introduce configurable image-generation quality profiles.
+
+Suggested profiles:
+
+### Draft
+
+Suitable for:
+
+- Development tests.
+- Layout verification.
+- Quick template previews.
+- Low-resource generation.
+
+### Balanced
+
+Suitable for:
+
+- Ordinary explanatory videos.
+- Standard educational content.
+- Efficient production generation.
+
+### High Quality
+
+Suitable for:
+
+- Detailed medical conceptual illustrations.
+- Technical illustrations.
+- Documentary environments.
+- Marketing assets.
+- Important close-ups.
+
+Investigate the appropriate settings for each profile.
+
+Benchmark candidate inference-step counts, guidance scales, resolutions and supported schedulers.
+
+Use the current 20-step, 6.5-guidance configuration as a comparison baseline.
+
+Do not arbitrarily increase inference steps across every template.
+
+Do not assume that higher guidance produces better images.
+
+Do not introduce settings that exceed the available Kaggle GPU memory.
+
+Measure:
+
+- Image quality.
+- Prompt adherence.
+- Generation duration.
+- Peak VRAM.
+- Visual consistency.
+- Artifact size.
+- Browser memory impact.
+
+Select defaults based on actual output evidence.
+
+Retain the existing settings as a safe fallback where appropriate.
+
+---
+
+## 24.11 Resolution and Image Sharpness
+
+Review the current 768 × 1344 generation resolution relative to the final 1080 × 1920 video.
+
+Investigate:
+
+- Effective sharpness in the final export.
+- Aspect-ratio differences.
+- Cropping.
+- Upscaling quality.
+- Texture quality.
+- Detail preservation.
+- GPU memory requirements.
+- Generation duration.
+
+Use SDXL-compatible dimensions.
+
+Do not distort images through non-proportional stretching.
+
+Use the existing renderer to scale and crop appropriately.
+
+Investigate whether certain scene types benefit from different source resolutions, such as close-up illustrations, full-frame backgrounds and isolated objects.
+
+Do not make an additional upscaling model a mandatory dependency.
+
+Do not claim that upscaling creates genuine missing detail.
+
+---
+
+## 24.12 Character, Object and Environment Continuity
+
+A scene mood change must not randomly change the identity of the subject.
+
+Preserve continuity across:
+
+- Character appearance.
+- Clothing.
+- Facial characteristics.
+- Age.
+- Body proportions.
+- Important objects.
+- Furniture.
+- Room layout.
+- Machinery.
+- Medical illustrations.
+- Environmental conditions where appropriate.
+- Illustration style.
+
+Use the current canvas character engine for existing cartoon characters.
+
+For SDXL-generated characters and objects, investigate existing compatible methods such as:
+
+- Consistent subject descriptions.
+- Controlled seeds.
+- Reusing approved assets.
+- Consistent scene prompts.
+- Existing supported reference-image mechanisms, if available.
+
+A consistent seed alone does not guarantee character identity.
+
+Do not claim perfect character consistency unless it has been verified.
+
+For before-and-after comparisons, preserve relevant underlying geometry and subject identity.
+
+For documentary biographies, distinguish illustrative reconstructions from authentic footage or photographs.
+
+---
+
+## 24.13 Deterministic Browser Colour Grading
+
+Implement lightweight visual grading within the existing browser-rendering engine.
+
+Support bounded adjustments for:
+
+- Brightness.
+- Contrast.
+- Saturation.
+- Colour temperature or tint.
+- Exposure-style adjustments.
+- Optional vignette.
+- Controlled shadow treatment.
+
+Where appropriate, allow gradual transitions between scene grades.
+
+Important requirements:
+
+- Apply grading to intended image layers.
+- Do not unintentionally alter chart labels.
+- Do not reduce caption readability.
+- Do not distort mathematical graphics.
+- Do not alter semantic financial chart colours.
+- Do not alter medically significant colours.
+- Do not obscure important technical details.
+- Do not introduce clipping in highlights or shadows.
+- Do not unnecessarily increase browser memory consumption.
+
+Keep filters isolated using the appropriate canvas state-management mechanisms.
+
+Ensure visual processing does not accidentally affect subsequent scenes.
+
+Verify equivalent appearance between:
+
+- Interactive preview.
+- Frame rendering.
+- WebM export.
+- MP4 export where supported.
+
+Test the actual supported browsers.
+
+Provide an appropriate fallback if a browser does not support the selected canvas effects.
+
+The same validated image and visual grading configuration should produce repeatable output.
+
+---
+
+## 24.14 Scene Transition and Emotional Continuity
+
+Avoid abrupt and unexplained changes in visual style.
+
+For adjacent scenes:
+
+- Preserve the chosen illustration family.
+- Maintain appropriate colour continuity.
+- Maintain consistent character identity.
+- Use intentional lighting transitions.
+- Avoid abrupt exposure changes.
+- Avoid excessive changes in saturation.
+- Avoid random camera perspectives.
+- Avoid unnecessary visual effects.
+
+When the narrative changes emotionally, reflect that change gradually where appropriate.
+
+Example:
+
+A biography moves from struggle to determination to achievement.
+
+The visual atmosphere may progress from subdued cool lighting to focused warm lighting and finally a brighter open composition.
+
+Do not make every scene look like a completely different video.
+
+---
+
+## 24.15 Automated Image Quality Validation
+
+Introduce practical automated checks using the existing environment and lightweight compatible dependencies where necessary.
+
+Check for:
+
+- Missing image files.
+- Corrupted image files.
+- Incorrect dimensions.
+- Invalid aspect ratios.
+- Excessive blur.
+- Excessive darkness.
+- Excessive brightness.
+- Highlight clipping.
+- Shadow clipping.
+- Duplicate images.
+- Nearly identical consecutive backgrounds.
+- Excessive saturation.
+- Insufficient contrast.
+- Incorrect asset references.
+- Missing scene assets.
+
+Investigate appropriate prompt-adherence and semantic-validation mechanisms already available in the authorized environment.
+
+Do not introduce another mandatory large model without approval.
+
+Distinguish technical image quality from semantic accuracy.
+
+An image can pass brightness, contrast and sharpness checks while showing incorrect anatomy or an impossible mechanical component.
+
+Do not classify technically valid images as factually verified without appropriate evidence.
+
+---
+
+## 24.16 Bounded Automatic Image Correction
+
+Where an image fails an applicable quality requirement:
+
+1. Identify the failure.
+2. Determine whether browser grading can correct it safely.
+3. Determine whether cropping or composition adjustments can correct it.
+4. If necessary, refine the SDXL prompt.
+5. Regenerate the affected asset within a bounded retry limit.
+6. Revalidate the asset.
+7. Preserve all successfully generated assets.
+
+Do not regenerate the entire video because one image failed.
+
+Do not run unlimited image-generation retries.
+
+Do not silently substitute an unrelated image.
+
+If a required image cannot be produced accurately, report the limitation.
+
+For critical medical, technical and safety-related representations, use a validated alternative or block the affected template's verification.
+
+---
+
+## 24.17 User Interface Controls
+
+Extend the existing Creative Studio interface with optional visual controls.
+
+Suggested controls:
+
+- Automatic visual direction.
+- Visual style.
+- Emotional atmosphere.
+- Image quality profile.
+- Lighting preference.
+- Colour temperature.
+- Saturation preference.
+- Cinematic intensity.
+- Automatic scene mood adjustment.
+
+The default experience must remain simple.
+
+Users should be able to select a topic and template and press Create without configuring individual image settings.
+
+Advanced controls should remain optional.
+
+Do not expose unsupported options.
+
+Provide complete English, Spanish and Danish localization.
+
+Keep template configuration independent of narration language.
+
+---
+
+## 24.18 Performance and Compute Budget
+
+The current Kaggle workflow already experiences significant execution time and queue delays.
+
+These improvements must not unnecessarily increase total processing time.
+
+Prioritize:
+
+- Better prompts.
+- Scene-specific direction.
+- Existing asset reuse.
+- Deterministic browser grading.
+- Targeted image regeneration.
+- Efficient quality profiles.
+- Procedural data scenes.
+- Avoiding unnecessary SDXL requests.
+
+Reuse existing successfully generated assets.
+
+Do not generate new backgrounds merely to change brightness or colour temperature if deterministic grading can achieve the required result safely.
+
+Measure the cost of each improvement separately.
+
+Report:
+
+- Baseline generation duration.
+- Enhanced generation duration.
+- Additional Qwen direction time.
+- Additional SDXL generation time.
+- Additional validation time.
+- Browser grading time.
+- Peak RAM.
+- Peak VRAM.
+- Number of image requests.
+- Number of retries.
+- Number of reused assets.
+
+Do not claim that the improvements are computationally inexpensive without measurements.
+
+---
+
+## 24.19 Mandatory Visual Test Matrix
+
+First execute local fixture tests for all 60 templates using suitable representative assets.
+
+Verify each template's:
+
+- Visual profile.
+- Scene mood mapping.
+- Prompt composition.
+- Grading.
+- Layout.
+- Preview.
+- Actual video export.
+
+Then execute genuine SDXL tests within authorized compute quotas.
+
+At minimum, compare actual generated images across all 20 domains.
+
+For priority domains, test different emotional or visual directions within the same template.
+
+### Finance
+
+- Neutral financial explanation.
+- Financial hardship.
+- Long-term growth.
+- Professional financial dashboard.
+
+### Medical
+
+- Bright clinical illustration.
+- Serious disease mechanism.
+- Calm educational explanation.
+
+### Nutrition
+
+- Fresh ingredients.
+- Food composition.
+- Digestive process.
+
+### School
+
+- Friendly classroom.
+- Focused mathematics explanation.
+- Scientific experiment.
+
+### History
+
+- Period-appropriate historical environment.
+- Solemn historical event.
+- Reflective documentary scene.
+
+### Children
+
+- Happy scene.
+- Gentle sadness.
+- Curiosity.
+- Achievement.
+
+### Documentary
+
+- Neutral introduction.
+- Struggle.
+- Determination.
+- Hopeful conclusion.
+
+Generate controlled comparisons using the same subject and consistent seeds where appropriate.
+
+Demonstrate that scene direction meaningfully changes the output while preserving relevant subject consistency.
+
+Do not treat prepared fixture images as genuine SDXL-generated evidence.
+
+Integrate these tests into the previously required 60-template and 20-domain verification plan to avoid unnecessarily duplicating expensive runs.
+
+---
+
+## 24.20 Before-and-After Comparison
+
+For representative templates, produce four distinct evidence stages:
+
+1. Previous fixed-style SDXL image.
+2. New template-aware SDXL image.
+3. New scene-aware SDXL image.
+4. Final browser-graded and composed video frame.
+
+Document what changed at each stage.
+
+Evaluate:
+
+- Visual relevance.
+- Professional composition.
+- Lighting.
+- Colour quality.
+- Emotional appropriateness.
+- Subject consistency.
+- Sharpness.
+- Clarity.
+- Factual representation.
+- Caption compatibility.
+- Chart compatibility.
+- Overall presentation.
+
+Include actual generated video sequences showing the changes over time.
+
+Do not limit visual evaluation to isolated screenshots.
+
+---
+
+## 24.21 Required Evidence
+
+Add the following reports to the existing evidence directory:
+
+- DOMAIN_VISUAL_IDENTITY_REGISTRY.md
+- TEMPLATE_IMAGE_STYLE_MATRIX.md
+- SCENE_MOOD_DIRECTION_REPORT.md
+- SDXL_GENERATION_PROFILE_REPORT.md
+- SDXL_PARAMETER_BENCHMARK.md
+- IMAGE_QUALITY_VALIDATION_REPORT.md
+- IMAGE_COMPOSITION_REPORT.md
+- CHARACTER_AND_ASSET_CONTINUITY_REPORT.md
+- BROWSER_COLOR_GRADING_REPORT.md
+- PREVIEW_EXPORT_VISUAL_PARITY_REPORT.md
+- IMAGE_GENERATION_PERFORMANCE_REPORT.md
+- BEFORE_AFTER_IMAGE_QUALITY_REPORT.md
+- REMAINING_VISUAL_GENERATION_GAPS.md
+
+Include:
+
+- Actual Qwen scene direction.
+- Final SDXL prompts.
+- Negative prompts.
+- Generation parameters.
+- Original generated images.
+- Graded images.
+- Before-and-after frames.
+- Actual exported videos.
+- Technical validation results.
+- Performance measurements.
+- Known limitations.
+
+Update the existing evidence index and SHA-256 manifest.
+
+Do not fabricate unavailable visual evidence.
+
+---
+
+## 24.22 Final Acceptance Requirements
+
+The image-generation extension is not complete unless:
+
+- All 20 domains have meaningful visual profiles.
+- All 60 templates have appropriate visual configuration.
+- Qwen provides validated scene-specific visual direction.
+- SDXL prompts vary according to actual scene requirements.
+- Mood control produces meaningful verified changes.
+- Character and object continuity are appropriately maintained.
+- Browser colour grading works in actual exports.
+- Critical factual representations are not distorted.
+- Unsupported image-generation capabilities are disclosed.
+- Existing generic cartoon functionality remains intact.
+- Local fixture videos have been exported.
+- Real SDXL generation has been verified within authorized scope.
+- Performance impact has been measured.
+- All required localization remains functional.
+
+Do not classify a template as visually verified merely because its look configuration exists.
+
+---
+
+## 24.23 Final Independent Questions
+
+Answer:
+
+1. How does each template actually change SDXL image generation?
+2. Which changes affect real model output and which affect browser rendering?
+3. Are all 60 templates visually distinct where intended?
+4. Does emotional direction meaningfully affect generated images?
+5. Can the system depict sadness, concern, excitement and hope appropriately?
+6. Are lighting changes scene-specific?
+7. Which SDXL parameters improve quality in actual tests?
+8. What is the impact on generation time?
+9. Does browser colour grading affect final export consistently?
+10. Can character identity remain consistent across changing moods?
+11. Which image defects are automatically detected?
+12. Which defects still require independent review?
+13. What remains limited by SDXL?
+14. What remains limited by the current browser engine?
+15. What cannot be achieved without additional models or assets?
+16. What additional visual quality problems did you discover?
+17. What remains incomplete before production?
+
+Answer using actual generated evidence.
+
+---
+
+## 24.24 Execution Instructions
+
+Integrate this extension into the previous correction task.
+
+Complete the existing missing primitives, professional visual design, automatic script validation, template verification and production safeguards.
+
+Do not create a separate architecture.
+
+Do not introduce another development branch unnecessarily.
+
+Do not replace the existing Kaggle generation workflow.
+
+Do not add paid services.
+
+Do not deploy the live Worker or production website without explicit approval.
+
+Finish all available local corrections first.
+
+Execute genuine GPU tests only within authorized credentials and compute quotas.
+
+Report remaining external blockers in one consolidated handoff.
+
+The final objective is a professional explanatory video system whose script, images, emotional atmosphere, typography, animation, narration and visual presentation are appropriate to the selected domain and individual scene.
+
+Do not declare completion based solely on additional JSON fields, longer prompts or static sample frames.

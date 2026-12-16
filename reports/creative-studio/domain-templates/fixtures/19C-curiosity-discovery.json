@@ -1,0 +1,33 @@
+{
+  "id": "19C-curiosity-discovery",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 26.2,
+  "bytes": 33967216,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 786,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.1 dB",
+  "maxVolume": "-1.7 dB",
+  "decodeErrors": "",
+  "sampledSteps": 51,
+  "stillSteps": 0,
+  "meanChange": 11.4,
+  "captionCues": 33,
+  "requiredScenes": [],
+  "deliveredScenes": [
+    "cycle",
+    "flow"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 2,
+  "gradeMoods": [
+    "happy",
+    "curious"
+  ],
+  "makeSeconds": 207,
+  "pageProblems": [],
+  "contactSheet": "19C-curiosity-discovery-sheet.png",
+  "pass": true,
+  "failures": []
+}

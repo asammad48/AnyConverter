@@ -42,11 +42,21 @@ function token() {
 }
 
 async function kaggle(url, body) {
-  const response = await fetch(`${API}/${url}`, {
-    method: body ? 'POST' : 'GET',
-    headers: { Authorization: `Bearer ${token()}`, ...(body && { 'Content-Type': 'application/json' }) },
-    body: body && JSON.stringify(body)
-  });
+  let response;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      response = await fetch(`${API}/${url}`, {
+        method: body ? 'POST' : 'GET',
+        headers: { Authorization: `Bearer ${token()}`, ...(body && { 'Content-Type': 'application/json' }) },
+        body: body && JSON.stringify(body)
+      });
+      break;
+    } catch (error) {
+      // Reads are safe to repeat through a network blip; a push is not, as it may have arrived.
+      if (body || attempt >= 6) throw new Error(`Kaggle ${url.split('?')[0]}: ${error.message} (${error.cause?.code || 'network'})`);
+      await new Promise(resolve => setTimeout(resolve, attempt * 10000));
+    }
+  }
   const data = await response.json().catch(() => ({}));
   if (!response.ok || data.error) throw new Error(`Kaggle ${url.split('?')[0]}: ${data.error || data.message || response.status}`);
   return data;
@@ -59,23 +69,49 @@ async function userName() {
   return String(first.ref).replace(/^\/?(code\/)?/, '').split('/')[0];
 }
 
+/**
+ * --template=<id or prefix such as 02A>, --quality=draft|balanced|high, --intensity=low|normal|high, --no-mood.
+ * The job carries the registry's own entry and bounds, as the relay would send them.
+ */
+function templateOptions(argv) {
+  const value = name => argv.find(arg => arg.startsWith(`--${name}=`))?.split('=')[1];
+  const wanted = value('template');
+  if (!wanted) return {};
+  const registry = JSON.parse(fs.readFileSync(path.join(REPO, 'assets', 'js', 'creative-studio', 'toon', 'templates.json'), 'utf8'));
+  const found = registry.templates.find(entry => entry.id === wanted || entry.id.startsWith(`${wanted}-`));
+  if (!found) throw new Error(`No template ${wanted}`);
+  if (found.status === 'blocked') throw new Error(`${found.id} is blocked: it needs ${found.blockedBy.join(', ')}`);
+  const options = {
+    template: found,
+    visual: { moods: registry.moods, profiles: registry.profiles, limits: registry.limits, gradeBounds: registry.gradeBounds, protectBounds: registry.protectBounds, libraries: registry.libraries, gazetteer: registry.gazetteer }
+  };
+  if (['draft', 'balanced', 'high'].includes(value('quality'))) options.quality = value('quality');
+  if (['low', 'normal', 'high'].includes(value('intensity'))) options.intensity = value('intensity');
+  if (argv.includes('--no-mood')) options.mood = false;
+  return options;
+}
+
 /** The Python for one job, with the job written into it. */
 function notebook(job, script = 'toon-kaggle.py') {
   return fs.readFileSync(path.join(__dirname, script), 'utf8').replace('__JOB__', () => JSON.stringify(JSON.stringify(job)));
 }
 
 /** Starts one GPU job and downloads what it made into the folder. */
-async function runJob(job, folder, script = 'toon-kaggle.py') {
+async function runJob(job, folder, script = 'toon-kaggle.py', { kernel = KERNEL, title = 'AnyConverter Shorts', hours = 3 } = {}) {
   const user = await userName();
   const source = notebook(job, script);
   await kaggle('kernels/push', {
-    slug: `${user}/${KERNEL}`, newTitle: 'AnyConverter Shorts', text: source, language: 'python',
+    slug: `${user}/${kernel}`, newTitle: title, text: source, language: 'python',
     kernelType: 'script', isPrivate: true, enableGpu: true, enableInternet: true,
     // Naming the GPU matters: a job that does not can wait in Kaggle's queue for an hour or more.
     machineShape: 'NvidiaTeslaT4', modelDataSources: MODELS
   });
   say('Kaggle job started.');
-  const query = `userName=${user}&kernelSlug=${KERNEL}`;
+  await waitFor(`userName=${user}&kernelSlug=${kernel}`, folder, hours);
+}
+
+/** Waits for a job that is already on Kaggle and downloads what it made. */
+async function waitFor(query, folder, hours) {
   // Time spent waiting in Kaggle's queue does not count against the run.
   const queueLimit = Date.now() + 6 * 60 * 60 * 1000;
   let started = 0;
@@ -92,7 +128,7 @@ async function runJob(job, folder, script = 'toon-kaggle.py') {
       throw new Error(`The Kaggle job failed: ${state.failureMessage || status}. See ${path.join(folder, 'kaggle.log')}`);
     }
     if (/running/.test(status)) started ||= Date.now();
-    if (started && Date.now() - started > 180 * 60 * 1000) throw new Error('The Kaggle job did not finish in 3 hours');
+    if (started && Date.now() - started > hours * 60 * 60 * 1000) throw new Error(`The Kaggle job did not finish in ${hours} hours`);
     if (!started && Date.now() > queueLimit) throw new Error('The Kaggle job stayed queued for 6 hours');
   }
   await download(query, folder);
@@ -299,7 +335,25 @@ async function main(argv) {
   const values = argv.filter(arg => !arg.startsWith('--'));
   let folder;
 
-  if (flags.has('--render') || flags.has('--paint')) {
+  // Several template videos in one job: --batch=list.json, [{"template": "03C", "topic": "...", "minutes": 3}, ...].
+  // If this computer lost the job half way, --attach <folder> waits for it again and renders it.
+  const batchFile = argv.find(arg => arg.startsWith('--batch='))?.slice(8);
+  // Kaggle runs two GPU jobs at once; --slot=2 uses a second notebook so two batches do not overwrite each other.
+  const batchKernel = argv.includes('--slot=2')
+    ? { kernel: 'anyconverter-shorts', title: 'AnyConverter Shorts', hours: 9 }
+    : { kernel: 'anyconverter-genres', title: 'AnyConverter Genres', hours: 9 };
+  if (flags.has('--attach')) {
+    folder = path.resolve(values[0] || '');
+    await waitFor(`userName=${await userName()}&kernelSlug=${batchKernel.kernel}`, folder, batchKernel.hours);
+  } else if (batchFile) {
+    const list = JSON.parse(fs.readFileSync(batchFile, 'utf8'));
+    const jobs = list.map(item => ({ topics: [item.topic], seed: 7, seconds: Math.round((item.minutes || 3) * 60), ...templateOptions([`--template=${item.template}`]) }));
+    const source = fs.readFileSync(path.join(__dirname, 'toon-kaggle.py'), 'utf8').replace(/\r\n/g, '\n');
+    folder = path.join(REPO, 'output', 'shorts', `genres-${path.basename(batchFile, '.json')}`);
+    fs.mkdirSync(folder, { recursive: true });
+    say(`Folder: ${folder}`);
+    await runJob({ jobs, source: Buffer.from(source).toString('base64') }, folder, 'toon-kaggle-batch.py', batchKernel);
+  } else if (flags.has('--render') || flags.has('--paint')) {
     folder = path.resolve(values[0] || '');
     if (!fs.existsSync(path.join(folder, 'stories.json'))) throw new Error('Give the folder of an earlier run');
     if (flags.has('--paint')) {
@@ -314,7 +368,7 @@ async function main(argv) {
     if (briefFile && !minutes) throw new Error('A brief needs --minutes');
     if (brief.cast && brief.cast.length !== 3) throw new Error('A brief names exactly three characters');
     const { topic: briefTopic, ...direction } = brief;
-    const length = { ...direction, ...(minutes && { seconds: Math.round(minutes * 60) }) };
+    const length = { ...direction, ...(minutes && { seconds: Math.round(minutes * 60) }), ...templateOptions(argv) };
     const topics = flags.has('--file')
       ? fs.readFileSync(values[0], 'utf8').split(/\r?\n/).map(line => line.trim()).filter(Boolean)
       : values.length ? values : [briefTopic].filter(Boolean);

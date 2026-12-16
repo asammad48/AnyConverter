@@ -1,0 +1,30 @@
+{
+  "id": "19B-illustrated-storybook",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 14.77,
+  "bytes": 3463836,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 443,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.1 dB",
+  "maxVolume": "-1.6 dB",
+  "decodeErrors": "",
+  "sampledSteps": 29,
+  "stillSteps": 0,
+  "meanChange": 2.55,
+  "captionCues": 19,
+  "requiredScenes": [],
+  "deliveredScenes": [],
+  "missingScenes": [],
+  "sceneBeats": 0,
+  "gradeMoods": [
+    "happy",
+    "curious"
+  ],
+  "makeSeconds": 107,
+  "pageProblems": [],
+  "contactSheet": "19B-illustrated-storybook-sheet.png",
+  "pass": true,
+  "failures": []
+}

@@ -1,0 +1,147 @@
+{
+ "cases": 15,
+ "shouldFlag": 10,
+ "shouldPass": 5,
+ "falseNegatives": 0,
+ "falsePositives": 0,
+ "rows": [
+  {
+   "case": "contradicting rate",
+   "expectedFlag": true,
+   "flagged": true,
+   "notes": [
+    "line 2: contradicts line 1: interest rate is 5 there and 6 here",
+    "the figures are not labelled as a hypothetical example"
+   ],
+   "critical": [
+    "line 2: contradicts line 1: interest rate is 5 there and 6 here"
+   ]
+  },
+  {
+   "case": "years out of order (later)",
+   "expectedFlag": true,
+   "flagged": true,
+   "notes": [
+    "line 1: the order of the years 1500 and 1440 does not match the words between them"
+   ],
+   "critical": []
+  },
+  {
+   "case": "years out of order (before)",
+   "expectedFlag": true,
+   "flagged": true,
+   "notes": [
+    "line 1: the order of the years 1500 and 1440 does not match the words between them"
+   ],
+   "critical": []
+  },
+  {
+   "case": "shares above the whole",
+   "expectedFlag": true,
+   "flagged": true,
+   "notes": [
+    "line 1: the shares add up to 120 percent, more than the whole"
+   ],
+   "critical": [
+    "line 1: the shares add up to 120 percent, more than the whole"
+   ]
+  },
+  {
+   "case": "rate written as money",
+   "expectedFlag": true,
+   "flagged": true,
+   "notes": [
+    "line 1: a rate is written as an amount of money, or an amount as a percentage"
+   ],
+   "critical": [
+    "line 1: a rate is written as an amount of money, or an amount as a percentage"
+   ]
+  },
+  {
+   "case": "wrong arithmetic",
+   "expectedFlag": true,
+   "flagged": true,
+   "notes": [
+    "line 1: wrong arithmetic: 12 x 4 is not 50"
+   ],
+   "critical": [
+    "line 1: wrong arithmetic: 12 x 4 is not 50"
+   ]
+  },
+  {
+   "case": "guaranteed return",
+   "expectedFlag": true,
+   "flagged": true,
+   "notes": [
+    "line 1: promises a financial outcome (no-guaranteed-returns)"
+   ],
+   "critical": [
+    "line 1: promises a financial outcome (no-guaranteed-returns)"
+   ]
+  },
+  {
+   "case": "same point twice",
+   "expectedFlag": true,
+   "flagged": true,
+   "notes": [
+    "line 2: says much the same as line 1"
+   ],
+   "critical": []
+  },
+  {
+   "case": "same figures again",
+   "expectedFlag": true,
+   "flagged": true,
+   "notes": [
+    "line 2: repeats the figures of line 1"
+   ],
+   "critical": []
+  },
+  {
+   "case": "missing assumptions",
+   "expectedFlag": true,
+   "flagged": true,
+   "notes": [
+    "an assumption is missing: how often the interest is added",
+    "the figures are not labelled as a hypothetical example"
+   ],
+   "critical": []
+  },
+  {
+   "case": "fine: staged balances",
+   "expectedFlag": false,
+   "flagged": false,
+   "notes": [],
+   "critical": []
+  },
+  {
+   "case": "fine: changing rate by year",
+   "expectedFlag": false,
+   "flagged": false,
+   "notes": [],
+   "critical": []
+  },
+  {
+   "case": "fine: shares total 100",
+   "expectedFlag": false,
+   "flagged": false,
+   "notes": [],
+   "critical": []
+  },
+  {
+   "case": "fine: years in order",
+   "expectedFlag": false,
+   "flagged": false,
+   "notes": [],
+   "critical": []
+  },
+  {
+   "case": "fine: plain narration",
+   "expectedFlag": false,
+   "flagged": false,
+   "notes": [],
+   "critical": []
+  }
+ ],
+ "limits": "Constructed by the check's author; says nothing about real model output. A claim in plain words with no number is not tested here."
+}

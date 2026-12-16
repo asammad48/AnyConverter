@@ -7,7 +7,10 @@
   'use strict';
 
   const TAU = Math.PI * 2;
-  const TYPES = ['flow', 'cycle', 'compare', 'growth'];
+  const TYPES = ['flow', 'cycle', 'compare', 'growth', 'counter', 'line', 'donut', 'timeline', 'equation'];
+  const ADDED = ['counter', 'line', 'donut', 'timeline', 'equation'];
+  const DATA = ['growth', 'counter', 'line', 'donut', 'timeline', 'equation'];
+  const SLICE = ['#f2b327', '#5bc0eb', '#9bc53d', '#fa7921', '#e55934', '#c3b1e1'];
   const clamp = v => Math.max(0, Math.min(1, v));
   const ease = v => { const k = clamp(v); return k * k * (3 - 2 * k); };
 
@@ -145,7 +148,7 @@
    * Money over time as pairs of bars. items: [{ label, value, plain }], where
    * value is with compounding and plain is without it.
    */
-  function growth(ctx, items, progress, width, height) {
+  function growth(ctx, items, progress, width, height, names) {
     const most = Math.max(...items.map(item => item.value));
     const base = height * 0.72, tall = height * 0.46, slot = width * 0.88 / items.length;
     const bar = slot * 0.36;
@@ -161,24 +164,173 @@
         const high = Math.max(10, tall * value / most * grown);
         ctx.fillStyle = color;
         ctx.fillRect(x + offset - bar / 2, base - high, bar, high);
-        if (grown > 0.9) text(ctx, number(value), x + offset, base - high - (color === '#f2b327' ? 44 : 22), 44, bar * 1.7, color);
+        if (grown <= 0.9) continue;
+        let at = base - high - (color === '#f2b327' ? 44 : 22);
+        // The two numbers of a pair are wider than their bars, so they are never level.
+        if (color === '#f2b327' && Number.isFinite(item.plain)) at = Math.min(at, base - Math.max(10, tall * item.plain / most * grown) - 72);
+        text(ctx, number(value), x + offset, at, 44, bar * 1.7, color);
       }
       text(ctx, item.label, x, base + 56, 46, slot * 0.95);
     });
     // The two-colour key is only true when there is a second bar to compare.
     if (items.some(item => Number.isFinite(item.plain))) {
-      text(ctx, 'with compounding', width / 2, height * 0.8, 52, width * 0.9, '#f2b327');
-      text(ctx, 'without compounding', width / 2, height * 0.84, 52, width * 0.9, '#b9bdd0');
+      text(ctx, names?.[0] || 'with compounding', width / 2, height * 0.8, 52, width * 0.9, '#f2b327');
+      text(ctx, names?.[1] || 'without compounding', width / 2, height * 0.84, 52, width * 0.9, '#b9bdd0');
     }
+  }
+
+
+  const figure = value => value.toLocaleString('en-US', {
+    minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2
+  });
+
+  /** Big numbers that count up to their value, one row per figure. */
+  function counter(ctx, items, progress, width, height) {
+    const row = height * 0.62 / items.length;
+    items.forEach((item, i) => {
+      const k = ease((progress - i * 0.5 / items.length) * 3);
+      if (k <= 0) return;
+      const y = height * 0.2 + row * (i + 0.5);
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, k * 2);
+      text(ctx, item.label, width / 2, y - row * 0.28, 50, width * 0.9, '#ffffff');
+      text(ctx, figure(k >= 1 ? item.value : Math.round(item.value * k * 100) / 100), width / 2, y + row * 0.16, 104, width * 0.9, '#f2b327');
+      ctx.restore();
+    });
+  }
+
+  /** A line through the values, drawn left to right with a dot on each point. */
+  function line(ctx, items, progress, width, height) {
+    const left = width * 0.16, right = width * 0.78, base = height * 0.7, tall = height * 0.42;
+    const top = Math.max(...items.map(item => item.value)), n = items.length;
+    const point = i => ({ x: left + (right - left) * (n === 1 ? 0.5 : i / (n - 1)), y: base - tall * items[i].value / top });
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+    ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(left, base); ctx.lineTo(right, base); ctx.stroke();
+    const reach = ease(progress * 1.4) * (n - 1);
+    ctx.strokeStyle = '#f2b327';
+    ctx.lineWidth = 14;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const p = point(i);
+      if (i > reach + 1) break;
+      if (i === 0) ctx.moveTo(p.x, p.y);
+      else if (i <= reach) ctx.lineTo(p.x, p.y);
+      else { const q = point(i - 1), f = reach - (i - 1); ctx.lineTo(q.x + (p.x - q.x) * f, q.y + (p.y - q.y) * f); }
+    }
+    ctx.stroke();
+    ctx.restore();
+    items.forEach((it, i) => {
+      if (i > reach) return;
+      const p = point(i);
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(p.x, p.y, 18, 0, TAU); ctx.fill();
+      ctx.restore();
+      text(ctx, figure(it.value), p.x, p.y - 56, 44, (right - left) / n * 1.4, '#f2b327');
+      text(ctx, it.label, p.x, base + 56, 40, (right - left) / n * 1.4);
+    });
+  }
+
+  /** Shares of a whole as a ring that sweeps round, with the shares written beside it. */
+  function donut(ctx, items, progress, width, height) {
+    const total = items.reduce((sum, it) => sum + it.value, 0);
+    const cx = width / 2, cy = height * 0.4, outer = width * 0.3, inner = outer * 0.58;
+    let from = -Math.PI / 2;
+    const sweep = ease(progress * 1.6) * TAU;
+    items.forEach((it, i) => {
+      const span = TAU * it.value / total;
+      const drawn = Math.max(0, Math.min(span, sweep - (from + Math.PI / 2)));
+      if (drawn > 0) {
+        ctx.save();
+        ctx.fillStyle = SLICE[i % SLICE.length];
+        ctx.beginPath();
+        ctx.arc(cx, cy, outer, from, from + drawn);
+        ctx.arc(cx, cy, inner, from + drawn, from, true);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      from += span;
+    });
+    const rows = items.length, step = height * 0.3 / rows;
+    items.forEach((it, i) => {
+      if (sweep < TAU * (i + 1) / rows * 0.5) return;
+      const y = height * 0.66 + step * (i + 0.5);
+      ctx.save();
+      ctx.fillStyle = SLICE[i % SLICE.length];
+      ctx.fillRect(width * 0.1, y - 22, 44, 44);
+      ctx.restore();
+      text(ctx, `${it.label}: ${figure(Math.round(it.value / total * 1000) / 10)}%`, width * 0.58, y, 52, width * 0.78);
+    });
+  }
+
+  /** Events along a vertical line, each appearing in turn. The date is part of the label. */
+  function timeline(ctx, items, progress, width, height) {
+    const x = width * 0.2, top = height * 0.2, bottom = height * 0.82, n = items.length;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+    ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, top + (bottom - top) * ease(progress * 1.5)); ctx.stroke();
+    ctx.restore();
+    items.forEach((it, i) => {
+      const k = ease((progress - i * 0.6 / n) * 5 + 0.3);
+      if (k <= 0) return;
+      const y = top + (bottom - top) * (n === 1 ? 0.5 : i / (n - 1));
+      ctx.save();
+      ctx.globalAlpha = k;
+      ctx.fillStyle = '#f2b327';
+      ctx.beginPath(); ctx.arc(x, y, 24, 0, TAU); ctx.fill();
+      ctx.restore();
+      ctx.save();
+      ctx.globalAlpha = k;
+      text(ctx, it.label, width * 0.6, y, 54, width * 0.66);
+      ctx.restore();
+    });
+  }
+
+  /** Written steps, one under another; the newest is bright, earlier ones are dimmer. */
+  function equation(ctx, items, progress, width, height) {
+    const n = items.length, row = height * 0.6 / n;
+    const now = Math.min(n - 1, Math.floor(progress * n * 1.15));
+    items.forEach((it, i) => {
+      if (i > now) return;
+      ctx.save();
+      ctx.globalAlpha = i === now ? 1 : 0.6;
+      text(ctx, it.label, width / 2, height * 0.22 + row * (i + 0.5), 78, width * 0.9, i === now ? '#ffe36e' : '#ffffff');
+      ctx.restore();
+    });
   }
 
   /**
    * diagram: { type, title, items: [{ label }] }, 2 to 4 items. pictures: one per
    * item or null. progress: 0 to 1 through the line. time: seconds.
    */
+  let kit = null;
+  /** The designed explainer types (charts.js). Legacy flow, cycle and compare stay here; growth stays legacy unless a design is given. */
+  const register = charts => {
+    kit = { TYPES: { ...(kit?.TYPES || {}), ...charts.TYPES } };
+    for (const name of charts.NAMES) if (!TYPES.includes(name)) TYPES.push(name);
+  };
+  const designed = diagram => Boolean(kit?.TYPES[diagram.type]) && (!['growth', 'flow', 'cycle', 'compare'].includes(diagram.type) || Boolean(diagram.design));
+
   function draw(ctx, diagram, pictures, progress, time, width, height) {
+    if (designed(diagram)) {
+      const K = root.StudioToonKit, T = K.tokens(diagram.design);
+      K.setLanguage(diagram.lang);
+      ctx.save();
+      // In a template film the painted scene stays visible under the chart.
+      if (diagram.backdrop) ctx.globalAlpha = 0.84;
+      K.background(ctx, T, width, height);
+      ctx.globalAlpha = 1;
+      kit.TYPES[diagram.type].draw(ctx, diagram, T, Math.max(0, Math.min(1, progress)), time, width, height);
+      ctx.restore();
+      return;
+    }
     // A growth chart has room for a starting value and five periods.
-    const items = diagram.items.slice(0, diagram.type === 'growth' ? 6 : 4);
+    const items = diagram.items.slice(0, DATA.includes(diagram.type) ? 6 : 4);
     const n = items.length;
     ctx.fillStyle = 'rgba(14,10,28,0.68)';
     ctx.fillRect(0, 0, width, height);
@@ -188,7 +340,17 @@
     const travel = time * 0.8;
 
     if (diagram.type === 'growth') {
-      growth(ctx, items, progress, width, height);
+      growth(ctx, items, progress, width, height, diagram.names);
+    } else if (diagram.type === 'counter') {
+      counter(ctx, items, progress, width, height);
+    } else if (diagram.type === 'line') {
+      line(ctx, items, progress, width, height);
+    } else if (diagram.type === 'donut') {
+      donut(ctx, items, progress, width, height);
+    } else if (diagram.type === 'timeline') {
+      timeline(ctx, items, progress, width, height);
+    } else if (diagram.type === 'equation') {
+      equation(ctx, items, progress, width, height);
     } else if (diagram.type === 'flow') {
       const spots = items.map((item, i) => ({ x: width * 0.3, y: height * (n === 1 ? 0.5 : 0.22 + 0.58 * i / (n - 1)) }));
       const radius = n > 3 ? 120 : 150;
@@ -233,9 +395,14 @@
   }
 
   /** True when a line's diagram has what is needed to draw it. */
-  const usable = diagram => Boolean(diagram && TYPES.includes(diagram.type) && Array.isArray(diagram.items)
+  const usable = diagram => (diagram && designed(diagram) ? Boolean(kit.TYPES[diagram.type].check(diagram)) : legacyUsable(diagram));
+  const legacyUsable = diagram => Boolean(diagram && TYPES.includes(diagram.type) && Array.isArray(diagram.items)
     && diagram.items.length >= 2 && diagram.items.every(item => item && typeof item.label === 'string' && item.label
-      && (diagram.type !== 'growth' || item.value > 0)));
+      && (!['growth', 'donut'].includes(diagram.type) || item.value > 0)
+      && (!['counter', 'line'].includes(diagram.type) || (Number.isFinite(item.value) && item.value >= 0))
+      && (diagram.type !== 'line' || diagram.items.some(entry => entry.value > 0))
+      && (!ADDED.includes(diagram.type) || item.label.length <= 80))
+    && (!ADDED.includes(diagram.type) || diagram.items.length <= 6));
 
-  root.StudioToonOverlays = { TYPES, cutout, draw, usable };
+  root.StudioToonOverlays = { TYPES, cutout, draw, usable, register };
 })(globalThis);

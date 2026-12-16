@@ -1,0 +1,36 @@
+{
+  "id": "07C-process-system-flow",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 35.77,
+  "bytes": 12162798,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 1073,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.1 dB",
+  "maxVolume": "-1.6 dB",
+  "decodeErrors": "",
+  "sampledSteps": 71,
+  "stillSteps": 2,
+  "meanChange": 5.63,
+  "captionCues": 43,
+  "requiredScenes": [],
+  "deliveredScenes": [
+    "flow",
+    "cycle",
+    "line",
+    "counter"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 4,
+  "gradeMoods": [
+    "neutral",
+    "curious",
+    "serious"
+  ],
+  "makeSeconds": 243,
+  "pageProblems": [],
+  "contactSheet": "07C-process-system-flow-sheet.png",
+  "pass": true,
+  "failures": []
+}

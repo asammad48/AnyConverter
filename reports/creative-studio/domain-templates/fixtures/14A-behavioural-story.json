@@ -1,0 +1,33 @@
+{
+  "id": "14A-behavioural-story",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 26.3,
+  "bytes": 31547812,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 789,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.1 dB",
+  "maxVolume": "-1.7 dB",
+  "decodeErrors": "",
+  "sampledSteps": 52,
+  "stillSteps": 0,
+  "meanChange": 7.36,
+  "captionCues": 32,
+  "requiredScenes": [],
+  "deliveredScenes": [
+    "compare",
+    "flow"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 2,
+  "gradeMoods": [
+    "neutral",
+    "reflective"
+  ],
+  "makeSeconds": 216,
+  "pageProblems": [],
+  "contactSheet": "14A-behavioural-story-sheet.png",
+  "pass": true,
+  "failures": []
+}

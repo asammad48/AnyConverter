@@ -37,6 +37,38 @@ class Figures(unittest.TestCase):
         self.assertEqual(odd("After 25 years it is 2,594."), [])
         self.assertEqual(odd("It is 9,999 dollars."), [9999])
 
+    def test_spelled_numbers_are_seen(self):
+        odd = load({"text": TEXT})["odd_figures"]
+        self.assertEqual(odd("The rate is twelve percent."), [12])
+        self.assertEqual(odd("Wait twenty-five years."), [25])
+        self.assertEqual(odd("It becomes two thousand five hundred dollars."), [2500])
+        for line in ["The rate is ten percent.", "Three friends, one idea, a hundred questions.",
+                     "After the first year it is one thousand one hundred dollars."]:
+            self.assertEqual(odd(line), [], line)
+
+    def test_chart_figures_are_the_authors(self):
+        chart = {"title": "Savings", "names": ["saved", "spent"],
+                 "items": [{"label": "May", "value": 1500, "plain": 900}, {"label": "June", "value": 2500, "plain": 800}]}
+        job = load({"chart": chart})
+        self.assertIn("June: saved 2,500; spent 800", job["figures_given"]())
+        self.assertEqual(job["odd_figures"]("In June she saved 2,500."), [])
+        self.assertEqual(job["odd_figures"]("In June she saved 7,000."), [7000])
+        story = {"beats": [{"line": f"line about years {i}"} for i in range(12)]}
+        job["apply_chart"](story, chart)
+        drawn = [b["diagram"] for b in story["beats"] if b.get("kind") == "diagram"]
+        self.assertTrue(drawn and all(d["names"] == ["saved", "spent"] for d in drawn))
+
+    def test_reasoning_without_a_conclusion_is_usable(self):
+        # A real reply from the writer on Kaggle: valid, but it left out "conclusion".
+        reply = {"summary": "Sara saves.", "points": [{"claim": f"c{i}", "because": "b"} for i in range(4)],
+                 "example": {"setup": "s", "steps": ["a", "b"], "result": "r"}, "mistakes": ["m"]}
+        job = load({})
+        self.assertTrue(job["logic_ok"](reply))
+        self.assertNotIn("Conclusion", job["brief_text"](reply))
+        self.assertFalse(job["logic_ok"]({**reply, "points": reply["points"][:3]}))
+        self.assertFalse(job["logic_ok"]({**reply, "example": {**reply["example"], "steps": ["a"]}}))
+        self.assertFalse(job["logic_ok"]({**reply, "conclusion": 5}))
+
     def test_nothing_given_nothing_checked(self):
         self.assertEqual(load({})["odd_figures"]("It is 9,999 dollars."), [])
 

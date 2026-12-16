@@ -54,13 +54,14 @@
   }
   </script>
 
-  <link rel="stylesheet" href="/assets/css/style.css?v=20261109">
-  <link rel="stylesheet" href="/assets/css/creative-studio.css?v=20261207audiolanes">
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261217ui">
+  <link rel="stylesheet" href="/assets/css/creative-studio.css?v=20261217ui">
 </head>
 <body>
   <header id="site-header" class="site-header"></header>
 
   <main id="main-content" class="cs-app-container">
+    <h1 class="cs-visually-hidden">Creative Studio online gratis</h1>
     <!-- Studio Header Command Bar -->
     <div class="cs-header">
       <div class="cs-header-left">
@@ -131,9 +132,9 @@
         <div id="tab-shots" class="cs-tab-pane active">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
             <span class="cs-section-title" style="margin: 0;">Tomas Cinemáticas</span>
-            <span id="cs-shots-count-badge" style="font-size: 11px; font-weight: 600; background: rgba(56, 189, 248, 0.18); color: #38bdf8; padding: 2px 7px; border-radius: 4px;">5 Tomas</span>
+            <span id="cs-shots-count-badge" style="font-size: 11px; font-weight: 600; background: rgba(56, 189, 248, 0.18); padding: 2px 7px; border-radius: 4px;">5 Tomas</span>
           </div>
-          <button type="button" class="cs-btn" id="cs-shot-gallery-open">Galería de planos</button>
+          <button type="button" class="cs-btn" id="cs-shot-gallery-open">Galería de tomas</button>
           <div id="cs-shots-list" class="cs-layers-list"></div>
         </div>
 
@@ -170,8 +171,8 @@
         <div id="tab-settings" class="cs-tab-pane">
           <span class="cs-section-title">Privacidad en el Navegador</span>
           <div style="font-size: 12px; line-height: 1.5; color: var(--cs-text-muted);">
-            <p>🔒 <strong>Cero Almacenamiento en Servidor:</strong> Tus proyectos, credenciales y videos permanecen exclusivamente en tu dispositivo.</p>
-            <p style="margin-top: 8px;">🔑 <strong>Bóveda Local:</strong> Las claves residen en memoria volátil o cifradas localmente con PBKDF2 + AES-GCM.</p>
+            <p>🔒 <strong>Cero Almacenamiento en Servidor:</strong> Tus proyectos permanecen en tu dispositivo. Las funciones de IA en línea envían tus indicaciones y claves al servicio que elijas. Vídeo por tema las envía a Kaggle a través de un relé de AnyConverter que no las almacena.</p>
+            <p style="margin-top: 8px;">🔑 <strong>Bóveda Local:</strong> Las claves de la bóveda se guardan en memoria o cifradas en este dispositivo. Si decides conservar una clave de Kaggle para Vídeo por tema, se guarda sin cifrar en este navegador hasta que la elimines.</p>
           </div>
         </div>
       </aside>
@@ -180,32 +181,34 @@
       <section class="cs-stage">
         <!-- Viewport Toolbar -->
         <div class="cs-stage-toolbar">
-          <button type="button" class="cs-btn cs-gallery-mobile" id="cs-shot-gallery-mobile" hidden>Galería de planos</button>
+          <button type="button" class="cs-btn cs-gallery-mobile" id="cs-shot-gallery-mobile" hidden>Galería de tomas</button>
           <div style="display: flex; gap: 8px; align-items: center;">
-            <span id="cs-status-badge" style="font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(16, 185, 129, 0.2); color: #10b981; font-weight: 600;">La edición se hace en tu equipo</span>
+            <span id="cs-status-badge" style="font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(16, 185, 129, 0.2); font-weight: 600;">La edición se hace en tu equipo</span>
+            <!-- Card side toggle (visible only in business card mode) -->
             <div id="cs-card-side-toggle" style="display: none; border: 1px solid var(--cs-border); border-radius: 6px; overflow: hidden; margin-left: 8px;">
               <button id="cs-card-side-front" class="cs-btn" style="border: none; border-radius: 0; padding: 4px 8px; font-size: 11px;">Frente</button>
               <button id="cs-card-side-back" class="cs-btn" style="border: none; border-radius: 0; padding: 4px 8px; font-size: 11px;">Dorso (QR)</button>
             </div>
           </div>
-          <div style="display: flex; gap: 6px; align-items: center;">
-            <span id="cs-frame-display" style="font-family: monospace; font-size: 11px; color: var(--cs-text-muted);">00:00 / 00:24</span>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <button id="cs-btn-zoom-fit" class="cs-btn cs-btn-icon" title="Ajustar a la pantalla">🔍 Ajustar</button>
           </div>
         </div>
 
-        <!-- Responsive Canvas Container -->
+        <!-- Interactive Canvas Viewport -->
         <div class="cs-viewport">
           <div class="cs-canvas-wrapper">
             <canvas id="cs-canvas" width="1280" height="720"></canvas>
           </div>
         </div>
 
-        <!-- Bottom Timeline Editor -->
-        <div class="cs-timeline-container">
-          <div class="cs-timeline-toolbar">
-            <div style="display: flex; gap: 4px; align-items: center;">
-              <button id="cs-btn-play-pause" class="cs-btn cs-btn-primary" style="padding: 2px 10px; font-size: 12px;">▶ Reproducir</button>
-              <button id="cs-btn-split-clip" class="cs-btn" style="padding: 2px 8px; font-size: 11px;">✂️ Dividir</button>
+        <!-- Timeline / Multi-Scene & Audio Panel -->
+        <div class="cs-timeline-panel">
+          <div class="cs-timeline-header">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <button id="cs-btn-play-pause" class="cs-btn" style="font-size: 12px; padding: 4px 10px;">▶️ Reproducir</button>
+              <span id="cs-frame-display" style="font-size: 12px; font-family: monospace; color: var(--cs-text-muted);">Fotograma 0 / 150 (0.00s)</span>
+              <button id="cs-btn-split-clip" class="cs-btn" style="font-size: 12px; padding: 4px 8px;" title="Dividir el clip en el cabezal">✂️ Dividir</button>
             </div>
             <div id="cs-scenes-tabs" style="display: flex; gap: 4px;">
               <button class="cs-btn cs-btn-primary" style="font-size: 11px; padding: 2px 8px;">Escena 1</button>
@@ -214,10 +217,10 @@
           </div>
           <div class="cs-timeline-body">
             <div class="cs-timeline-ruler">
-              <input type="range" id="cs-timeline-scrubber" min="0" max="719" value="0" style="width: 100%; height: 100%; opacity: 0; cursor: pointer; position: absolute; z-index: 10;">
+              <input type="range" id="cs-timeline-scrubber" min="0" max="719" value="0" style="width: 100%; height: 100%; cursor: pointer; position: absolute; z-index: 10;">
             </div>
             <div id="cs-timeline-video-track" class="cs-timeline-track" style="display: flex; gap: 2px; height: 38px; padding: 2px; position: relative;">
-              <!-- Bloques dinámicos de tomas -->
+              <!-- Populated with dynamic shot blocks -->
             </div>
             <div id="cs-motion-caption-track" class="cs-timeline-track" aria-label="Subtítulos" hidden></div>
             <div id="cs-motion-audio-track" class="cs-timeline-track" aria-label="Audio" hidden></div>
@@ -230,7 +233,6 @@
         </div>
       </section>
 
-      <!-- Right Sidebar: Properties Inspector -->
       <aside class="cs-sidebar-right" id="cs-sidebar-right">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
           <span class="cs-section-title" style="margin: 0;">Inspector de Propiedades</span>
@@ -285,7 +287,7 @@
           </select>
 
           <!-- Semantic Suitability Alert -->
-          <div id="cs-shot-suitability-alert" style="display: none; padding: 6px 10px; margin-bottom: 8px; border-radius: 6px; font-size: 11px; line-height: 1.4; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5;">
+          <div id="cs-shot-suitability-alert" style="display: none; padding: 6px 10px; margin-bottom: 8px; border-radius: 6px; font-size: 11px; line-height: 1.4; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4);">
             ⚠️ <strong>DESAJUSTE DE CONCEPTO:</strong> <span id="cs-shot-suitability-msg">El texto describe seguridad pero el gráfico muestra conversión de archivos. Cambie el motivo o use un marcador.</span>
           </div>
 
@@ -335,15 +337,15 @@
               <input type="number" id="cs-prop-x" class="cs-input" value="100">
             </div>
             <div class="cs-form-group">
-              <label class="cs-prop-y">Posición Y</label>
+              <label class="cs-form-label" for="cs-prop-y">Posición Y</label>
               <input type="number" id="cs-prop-y" class="cs-input" value="100">
             </div>
             <div class="cs-form-group">
-              <label class="cs-prop-w">Ancho</label>
+              <label class="cs-form-label" for="cs-prop-w">Ancho</label>
               <input type="number" id="cs-prop-w" class="cs-input" value="300">
             </div>
             <div class="cs-form-group">
-              <label class="cs-prop-h">Alto</label>
+              <label class="cs-form-label" for="cs-prop-h">Alto</label>
               <input type="number" id="cs-prop-h" class="cs-input" value="100">
             </div>
           </div>
@@ -364,7 +366,7 @@
   <footer id="site-footer" class="site-footer"></footer>
 
   <!-- Vendor and Engine Scripts -->
-  <script src="/assets/js/shared.js?v=20261109" defer></script>
+  <script src="/assets/js/shared.js?v=20261217ui" defer></script>
   <script src="/assets/js/vendor/qrcode.bundle.js?v=20261125" defer></script>
   <script src="/assets/js/vendor/webm-muxer.js?v=20261129" defer></script>
   <script src="/assets/js/vendor/mp4-muxer.js?v=20261125" defer></script>
@@ -414,7 +416,7 @@
   <script src="/assets/js/creative-studio/visual/local-media.js?v=20261204recovery" defer></script>
   <script src="/assets/js/creative-studio/visual/model-poster.js?v=20261208" defer></script>
   <script src="/assets/js/creative-studio/visual/shot-composition.js?v=20261210hq" defer></script>
-  <script src="/assets/js/creative-studio/visual/shot-gallery.js?v=20261208" defer></script>
+  <script src="/assets/js/creative-studio/visual/shot-gallery.js?v=20261217ui" defer></script>
   <script src="/assets/js/creative-studio/visual/creative-director.js?v=20261208" defer></script>
   <script src="/assets/js/creative-studio/render-adapter.js?v=20261213rc" defer></script>
   <script src="/assets/js/creative-studio/visual/visual-recipe.js?v=20261210hq" defer></script>
@@ -428,7 +430,7 @@
   <script src="/assets/js/creative-studio/prompt-compiler.js?v=20261210hq" defer></script>
   <script src="/assets/js/creative-studio/kokoro-voice.js?v=20261211roles" defer></script>
   <script src="/assets/js/creative-studio/visual/storyboard-editor.js?v=20261210hq" defer></script>
-  <script src="/assets/js/creative-studio/studio-app.js?v=20261208" defer></script>
+  <script src="/assets/js/creative-studio/studio-app.js?v=20261217ui" defer></script>
   <script src="/assets/js/creative-studio/toon/rig.js?v=20261213rc" defer></script>
   <script src="/assets/js/creative-studio/toon/characters.js?v=20261213rc" defer></script>
   <script src="/assets/js/creative-studio/toon/worlds.js?v=20261213rc" defer></script>
@@ -436,13 +438,22 @@
   <script src="/assets/js/creative-studio/toon/captions.js?v=20261213rc" defer></script>
   <script src="/assets/js/creative-studio/toon/effects.js?v=20261213rc" defer></script>
   <script src="/assets/js/creative-studio/toon/shots.js?v=20261213rc" defer></script>
+  <script src="/assets/js/creative-studio/toon/planner.js?v=20261211fast" defer></script>
+  <script src="/assets/js/creative-studio/toon/story-proof.js?v=20261211fast" defer></script>
   <script src="/assets/js/creative-studio/toon/director.js?v=20261213rc" defer></script>
   <script src="/assets/js/creative-studio/toon/sound.js?v=20261213rc" defer></script>
-  <script src="/assets/js/creative-studio/toon/overlays.js?v=20261213rc" defer></script>
-  <script src="/assets/js/creative-studio/toon/picture-film.js?v=20261213rc" defer></script>
-  <script src="/assets/js/creative-studio/toon/strings.js?v=20261213rc" defer></script>
-  <script src="/assets/js/creative-studio/toon/topic-panel.js?v=20261213rc" defer></script>
-  <script src="/assets/js/creative-studio/toon/topic-create.js?v=20261213rc" defer></script>
+  <script src="/assets/js/creative-studio/toon/visual-kit.js?v=20261215domains" defer></script>
+  <script src="/assets/js/creative-studio/toon/overlays.js?v=20261215domains" defer></script>
+  <script src="/assets/js/creative-studio/toon/charts.js?v=20261215domains" defer></script>
+  <script src="/assets/js/creative-studio/toon/geo.js?v=20261215domains" defer></script>
+  <script src="/assets/js/creative-studio/toon/diagrams.js?v=20261215domains" defer></script>
+  <script src="/assets/js/creative-studio/toon/look.js?v=20261215domains" defer></script>
+  <script src="/assets/js/creative-studio/toon/template-pick.js?v=20261215domains" defer></script>
+  <script src="/assets/js/creative-studio/toon/picture-film.js?v=20261217cache" defer></script>
+  <script src="/assets/js/creative-studio/toon/studio-panel.js?v=20261217ui" defer></script>
+  <script src="/assets/js/creative-studio/toon/strings.js?v=20261215domains" defer></script>
+  <script src="/assets/js/creative-studio/toon/topic-panel.js?v=20261217ui" defer></script>
+  <script src="/assets/js/creative-studio/toon/topic-create.js?v=20261217cache" defer></script>
   <script src="/assets/js/creative-studio/offline-shell.js?v=20261207soundfx" defer></script>
 </body>
 </html>

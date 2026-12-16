@@ -1,0 +1,34 @@
+{
+  "id": "15C-legal-process",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 35.83,
+  "bytes": 11639939,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 1075,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.1 dB",
+  "maxVolume": "-1.4 dB",
+  "decodeErrors": "",
+  "sampledSteps": 71,
+  "stillSteps": 5,
+  "meanChange": 7.88,
+  "captionCues": 43,
+  "requiredScenes": [],
+  "deliveredScenes": [
+    "source",
+    "table",
+    "flow",
+    "timeline"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 4,
+  "gradeMoods": [
+    "neutral"
+  ],
+  "makeSeconds": 228,
+  "pageProblems": [],
+  "contactSheet": "15C-legal-process-sheet.png",
+  "pass": true,
+  "failures": []
+}

@@ -1,0 +1,260 @@
+{
+  "schema": 1,
+  "version": 1,
+  "policy": "An asset may be used by a template only if it is listed here with a source, a licence that allows commercial use, attribution text where one is required, and a validation status. Anatomy, scientific diagrams, maps, exercise poses and similar authoritative assets must be reviewed by someone qualified before their status can be 'validated'. SDXL output is never an authoritative asset.",
+  "assets": [
+    {
+      "id": "icon-coin",
+      "kind": "icon",
+      "source": "drawn in code: assets/js/creative-studio/toon/charts.js ICONS.coin",
+      "licence": "project-original",
+      "commercialUse": true,
+      "attribution": "",
+      "validation": "validated",
+      "validatedBy": "visual check in exported video, 2026-12-15",
+      "version": 1,
+      "domains": [
+        "financial",
+        "economics",
+        "business"
+      ]
+    },
+    {
+      "id": "icon-book",
+      "kind": "icon",
+      "source": "drawn in code: charts.js ICONS.book",
+      "licence": "project-original",
+      "commercialUse": true,
+      "attribution": "",
+      "validation": "validated",
+      "validatedBy": "visual check in exported video, 2026-12-15",
+      "version": 1,
+      "domains": [
+        "history",
+        "school",
+        "children"
+      ]
+    },
+    {
+      "id": "icon-gear",
+      "kind": "icon",
+      "source": "drawn in code: charts.js ICONS.gear",
+      "licence": "project-original",
+      "commercialUse": true,
+      "attribution": "",
+      "validation": "validated",
+      "validatedBy": "visual check in exported video, 2026-12-15",
+      "version": 1,
+      "domains": [
+        "engineering",
+        "technical",
+        "history"
+      ]
+    },
+    {
+      "id": "icon-flag",
+      "kind": "icon",
+      "source": "drawn in code: charts.js ICONS.flag",
+      "licence": "project-original",
+      "commercialUse": true,
+      "attribution": "",
+      "validation": "validated",
+      "validatedBy": "drawn in a timeline fixture",
+      "version": 1,
+      "domains": [
+        "history",
+        "geography",
+        "documentary"
+      ]
+    },
+    {
+      "id": "icon-star",
+      "kind": "icon",
+      "source": "drawn in code: charts.js ICONS.star",
+      "licence": "project-original",
+      "commercialUse": true,
+      "attribution": "",
+      "validation": "validated",
+      "validatedBy": "drawn in a timeline fixture",
+      "version": 1,
+      "domains": [
+        "children",
+        "marketing"
+      ]
+    },
+    {
+      "id": "icon-document",
+      "kind": "icon",
+      "source": "drawn in code: charts.js ICONS.document",
+      "licence": "project-original",
+      "commercialUse": true,
+      "attribution": "",
+      "validation": "validated",
+      "validatedBy": "drawn in a timeline fixture",
+      "version": 1,
+      "domains": [
+        "legal",
+        "documentary",
+        "business"
+      ]
+    },
+    {
+      "id": "icon-building",
+      "kind": "icon",
+      "source": "drawn in code: charts.js ICONS.building",
+      "licence": "project-original",
+      "commercialUse": true,
+      "attribution": "",
+      "validation": "validated",
+      "validatedBy": "visual check in exported video, 2026-12-15",
+      "version": 1,
+      "domains": [
+        "economics",
+        "legal",
+        "history"
+      ]
+    },
+    {
+      "id": "icon-flask",
+      "kind": "icon",
+      "source": "drawn in code: charts.js ICONS.flask",
+      "licence": "project-original",
+      "commercialUse": true,
+      "attribution": "",
+      "validation": "validated",
+      "validatedBy": "drawn in a timeline fixture",
+      "version": 1,
+      "domains": [
+        "scientific",
+        "school"
+      ]
+    },
+    {
+      "id": "icon-bulb",
+      "kind": "icon",
+      "source": "drawn in code: charts.js ICONS.bulb",
+      "licence": "project-original",
+      "commercialUse": true,
+      "attribution": "",
+      "validation": "validated",
+      "validatedBy": "drawn in a timeline fixture",
+      "version": 1,
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "id": "icon-clock",
+      "kind": "icon",
+      "source": "drawn in code: charts.js ICONS.clock",
+      "licence": "project-original",
+      "commercialUse": true,
+      "attribution": "",
+      "validation": "validated",
+      "validatedBy": "drawn in a timeline fixture",
+      "version": 1,
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "id": "map-natural-earth-110m",
+      "kind": "map-data",
+      "source": "Natural Earth 110m admin-0 countries and populated places, https://www.naturalearthdata.com (built by scripts/build-geo.js into geo.js)",
+      "licence": "public domain",
+      "commercialUse": true,
+      "attribution": "Optional; the video cites 'Natural Earth (public domain), simplified'",
+      "validation": "validated",
+      "validatedBy": "licence read on the project's repository (LICENSE.md: everything is public domain); coarse 110m generalisation noted: not for small-country borders or disputed areas",
+      "version": 1,
+      "domains": [
+        "geography",
+        "history",
+        "economics"
+      ]
+    },
+    {
+      "id": "anatomy-torso-schematic",
+      "kind": "anatomy",
+      "source": "drawn in code: diagrams.js ORGANS and organShape()",
+      "licence": "project-original",
+      "commercialUse": true,
+      "attribution": "",
+      "validation": "pending",
+      "validatedBy": "not clinically reviewed: simplified schematic, labelled 'not for diagnosis' on screen",
+      "version": 1,
+      "domains": [
+        "medical",
+        "nutrition",
+        "fitness"
+      ]
+    },
+    {
+      "id": "mechanism-piston-and-gears",
+      "kind": "mechanical-cutaway",
+      "source": "drawn in code: diagrams.js ASSEMBLIES (piston engine cylinder, gear train)",
+      "licence": "project-original",
+      "commercialUse": true,
+      "attribution": "",
+      "validation": "pending",
+      "validatedBy": "not engineer-reviewed: simplified schematic",
+      "version": 1,
+      "domains": [
+        "engineering",
+        "technical"
+      ]
+    },
+    {
+      "id": "pose-side-view-schematic",
+      "kind": "exercise-pose",
+      "source": "drawn in code: diagrams.js POSES (five side-view stick poses)",
+      "licence": "project-original",
+      "commercialUse": true,
+      "attribution": "",
+      "validation": "pending",
+      "validatedBy": "not reviewed by a trainer or physiotherapist; the video says to ask a qualified trainer",
+      "version": 1,
+      "domains": [
+        "fitness"
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "anatomy-review",
+      "neededBy": [
+        "01A",
+        "01B",
+        "01C",
+        "03B",
+        "13A"
+      ],
+      "reason": "The torso schematic is original and simplified. A clinician must review it, and a richer licensed anatomy set would be better, before the medical templates leave 'unreviewed'."
+    },
+    {
+      "kind": "mechanism-review",
+      "neededBy": [
+        "07A",
+        "07B"
+      ],
+      "reason": "Only two simple assemblies exist (piston cylinder, gear train). Other machines need new drawings and an engineer's review."
+    },
+    {
+      "kind": "pose-review",
+      "neededBy": [
+        "13B"
+      ],
+      "reason": "Five side-view poses exist; a trainer or physiotherapist must review technique, and more poses are needed."
+    },
+    {
+      "kind": "map-detail",
+      "neededBy": [
+        "10C",
+        "11B",
+        "12A",
+        "12C"
+      ],
+      "reason": "The map data is 110m: fine for world and region views, not for small-country borders, city plans or historical borders."
+    }
+  ]
+}

@@ -321,6 +321,15 @@
       }
     }
 
+    /** The line's grade, eased from the previous line's over the first part of the cut so exposure never jumps. */
+    function gradeAt(number, local) {
+      const Look = root.StudioToonLook;
+      const own = Look.clean(acted[number].look?.grade);
+      if (number === 0 || !acted[number - 1].look?.grade) return own;
+      const k = Math.min(1, local / 0.5);
+      return k >= 1 ? own : Look.mix(Look.clean(acted[number - 1].look.grade), own, k * k * (3 - 2 * k));
+    }
+
     function renderFrame(frame) {
       const index = Math.min(cut.frames - 1, Math.max(0, Math.floor(frame)));
       let number = cut.beats.findIndex(beat => index < beat.to);
@@ -345,10 +354,13 @@
       places.sort((a, b) => (a.who === speakers[number]) - (b.who === speakers[number]));
       for (const place of places) drawCharacter(place, number, time, local, index);
       context.restore();
+      // The atmosphere is applied to the picture and the characters only; charts and captions keep their own colours.
+      if (root.StudioToonLook && story.template?.mood !== false) root.StudioToonLook.apply(context, gradeAt(number, local), WIDTH, HEIGHT);
 
       const diagram = beat.kind === 'diagram' && bare(beat);
       if (diagram) {
-        root.StudioToonOverlays.draw(context, beat.diagram, extras[number]?.items || [], progress, time, WIDTH, HEIGHT);
+        const drawn = { ...beat.diagram, ...(story.template?.design && !beat.diagram.design && { design: story.template.design }), ...(story.template && { backdrop: true }), ...(!beat.diagram.lang && { lang: story.lang || String(root.document?.documentElement?.lang || 'en').slice(0, 2) }) };
+        root.StudioToonOverlays.draw(context, drawn, extras[number]?.items || [], progress, time, WIDTH, HEIGHT);
       }
 
       const caption = beat.captions.find(c => time >= c.start && time < c.end);

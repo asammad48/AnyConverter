@@ -1,0 +1,37 @@
+{
+  "id": "11A-historical-timeline",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 32.33,
+  "bytes": 15953577,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 970,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.2 dB",
+  "maxVolume": "-1.6 dB",
+  "decodeErrors": "",
+  "sampledSteps": 64,
+  "stillSteps": 1,
+  "meanChange": 8.08,
+  "captionCues": 38,
+  "requiredScenes": [
+    "timeline"
+  ],
+  "deliveredScenes": [
+    "timeline",
+    "source",
+    "compare"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 3,
+  "gradeMoods": [
+    "neutral",
+    "curious",
+    "reflective"
+  ],
+  "makeSeconds": 219,
+  "pageProblems": [],
+  "contactSheet": "11A-historical-timeline-sheet.png",
+  "pass": true,
+  "failures": []
+}
