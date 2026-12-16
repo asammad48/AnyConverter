@@ -605,6 +605,7 @@ async function main() {
       await page.locator('#cs-card-side-back').click();
       const pngCardBack = await saveDownload(page, page.locator('#cs-btn-export-png'), 'p16-card-back.png');
       const pdfCard = await saveDownload(page, page.locator('#cs-btn-export-pdf'), 'p16-card.pdf');
+      await page.locator('#cs-vcard-name').fill('QA Person');
       const qrCard = await saveDownload(page, page.locator('#cs-btn-export-qr'), 'p16-card-qr.svg');
       assert.ok((await fs.stat(pngThumbnail)).size > 500);
       assert.ok((await fs.stat(pngCardFront)).size > 500);

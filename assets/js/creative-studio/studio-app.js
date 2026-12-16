@@ -129,6 +129,7 @@
       this.shotGallery = window.StudioShotGallery ? new window.StudioShotGallery(this) : null;
       this.storyboardEditor = window.StudioStoryboardEditor ? new window.StudioStoryboardEditor(this) : null;
       this.bindEvents();
+      this.initScreenHelpers();
       window.StudioFonts?.prepare().then(() => {
         this.typographyEditor?.sync();
         this.render();
@@ -224,6 +225,11 @@
       if (this.dom.titleInput) {
         this.dom.titleInput.addEventListener('input', (e) => {
           this.project.title = e.target.value || 'Untitled Project';
+        });
+        this.dom.titleInput.addEventListener('change', (e) => {
+          if (e.target.value.trim()) return;
+          e.target.value = e.target.defaultValue || t({ en: 'My Creative Project', es: 'Mi proyecto creativo', da: 'Mit kreative projekt' });
+          this.project.title = e.target.value;
         });
       }
 
@@ -378,12 +384,14 @@
       if (this.dom.shotHeadline) {
         this.dom.shotHeadline.addEventListener('input', (e) => {
           this.updateActiveShot('headline', e.target.value);
+          this.previewActiveShotText();
           this.checkActiveShotSuitability();
         });
       }
       if (this.dom.shotSubhead) {
         this.dom.shotSubhead.addEventListener('input', (e) => {
           this.updateActiveShot('subhead', e.target.value);
+          this.previewActiveShotText();
           this.updateMotionTimeline(this.totalFrames);
           this.checkActiveShotSuitability();
         });
@@ -392,7 +400,21 @@
         this.dom.shotAccent.addEventListener('input', (e) => this.updateActiveShot('accentColor', e.target.value));
       }
       if (this.dom.shotDuration) {
-        this.dom.shotDuration.addEventListener('input', (e) => this.updateActiveShot('durationFrames', parseInt(e.target.value, 10) || 60));
+        this.dom.shotDuration.addEventListener('input', (e) => {
+          // Apply only usable values while typing; out-of-range input is corrected on change.
+          const value = parseInt(e.target.value, 10);
+          const { min, max } = this.shotDurationLimits();
+          if (value >= min && value <= max) this.updateActiveShot('durationFrames', value);
+        });
+        this.dom.shotDuration.addEventListener('change', (e) => {
+          const shot = this.project.shots?.[this.activeShotIndex];
+          if (!shot) return;
+          const { min, max } = this.shotDurationLimits();
+          const parsed = parseInt(e.target.value, 10);
+          const value = Number.isFinite(parsed) ? Math.max(min, Math.min(max, parsed)) : shot.durationFrames;
+          if (value !== shot.durationFrames) this.updateActiveShot('durationFrames', value);
+          e.target.value = shot.durationFrames;
+        });
       }
       if (this.dom.shotMotifSelect) {
         this.dom.shotMotifSelect.addEventListener('change', (e) => {
@@ -445,6 +467,170 @@
           if (target) target.classList.add('active');
         });
       });
+    }
+
+    shotDurationLimits() {
+      const shot = this.project.shots?.[this.activeShotIndex];
+      // Split shots can be shorter than the default minimum; gallery shots can be much longer.
+      const composition = shot && window.StudioShotComposition?.dataFor(shot);
+      const split = shot?.customData?.continuousSplit;
+      return { min: split ? 1 : 30, max: composition ? 18000 : Math.max(600, split ? shot.durationFrames : 0) };
+    }
+
+    previewActiveShotText() {
+      // Text animates in, so frame 0 of a shot shows none of it.
+      const shot = this.project.shots?.[this.activeShotIndex];
+      if (!shot || this.isPlaying || this.currentMode !== 'video') return;
+      const local = this.currentFrame - shot.startFrame;
+      const settled = Math.min(shot.durationFrames - 1, Math.round(shot.durationFrames * 0.6));
+      if (local >= settled && local < shot.durationFrames) return;
+      this.seekFrame(shot.startFrame + settled, { preserveShot: true });
+    }
+
+    setMobilePanels(open) {
+      const panel = document.querySelector('.cs-sidebar-left');
+      if (!panel) return;
+      panel.classList.toggle('mobile-open', open);
+      this.dom.btnMobilePanels?.setAttribute('aria-expanded', String(open));
+      (open ? this.dom.btnClosePanels : this.dom.btnMobilePanels)?.focus();
+    }
+
+    syncTabState() {
+      document.querySelectorAll('.cs-tab-btn').forEach(tab => {
+        const selected = tab.classList.contains('active');
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+      });
+    }
+
+    initScreenHelpers() {
+      // Sidebar tabs: roles, selected state and arrow-key navigation.
+      const tabs = [...document.querySelectorAll('.cs-tab-btn')];
+      tabs[0]?.parentElement.setAttribute('role', 'tablist');
+      tabs.forEach(tab => {
+        const id = tab.dataset.target;
+        tab.id ||= 'cs-' + id + '-btn';
+        tab.type = 'button';
+        tab.setAttribute('role', 'tab');
+        tab.setAttribute('aria-controls', id);
+        const pane = document.getElementById(id);
+        pane?.setAttribute('role', 'tabpanel');
+        pane?.setAttribute('aria-labelledby', tab.id);
+        tab.addEventListener('click', () => this.syncTabState());
+        tab.addEventListener('keydown', event => {
+          const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+          if (!step) return;
+          const shown = tabs.filter(item => item.getClientRects().length);
+          const next = shown[(shown.indexOf(tab) + step + shown.length) % shown.length];
+          event.preventDefault();
+          next.click();
+          next.focus();
+        });
+      });
+      this.syncTabState();
+
+      // Placeholder-only vCard fields need an accessible name.
+      for (const [id, label] of [
+        ['cs-vcard-name', { en: 'Full name', es: 'Nombre completo', da: 'Fulde navn' }],
+        ['cs-vcard-email', { en: 'Email address', es: 'Correo electrónico', da: 'E-mailadresse' }],
+        ['cs-vcard-phone', { en: 'Phone number', es: 'Teléfono', da: 'Telefonnummer' }]
+      ]) document.getElementById(id)?.setAttribute('aria-label', t(label));
+
+      // Small screens: the left sidebar opens as a drawer.
+      const panel = document.querySelector('.cs-sidebar-left');
+      const toolbar = document.querySelector('.cs-stage-toolbar');
+      if (panel && toolbar) {
+        panel.id ||= 'cs-sidebar-left';
+        const open = document.createElement('button');
+        open.type = 'button';
+        open.id = 'cs-btn-mobile-panels';
+        open.className = 'cs-btn cs-panels-toggle';
+        open.setAttribute('aria-controls', panel.id);
+        open.setAttribute('aria-expanded', 'false');
+        open.textContent = '☰ ' + t({ en: 'Panels', es: 'Paneles', da: 'Paneler' });
+        open.addEventListener('click', () => this.setMobilePanels(true));
+        toolbar.prepend(open);
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'cs-btn cs-panels-close';
+        close.textContent = '✕ ' + t({ en: 'Close', es: 'Cerrar', da: 'Luk' });
+        close.addEventListener('click', () => this.setMobilePanels(false));
+        panel.prepend(close);
+        panel.addEventListener('keydown', event => {
+          if (event.key === 'Escape' && panel.classList.contains('mobile-open')) this.setMobilePanels(false);
+        });
+        this.dom.btnMobilePanels = open;
+        this.dom.btnClosePanels = close;
+      }
+
+      // Undo / redo shortcuts. Text fields and dialogs keep their own.
+      document.addEventListener('keydown', event => {
+        if (!(event.ctrlKey || event.metaKey) || event.altKey || event.defaultPrevented) return;
+        const target = event.target;
+        if (target.closest?.('input, textarea, select, dialog, [contenteditable=""], [contenteditable="true"]')) return;
+        if (document.querySelector('dialog[open]')) return;
+        const key = event.key.toLowerCase();
+        if (key === 'z' && !event.shiftKey) { event.preventDefault(); this.undo(); }
+        else if (key === 'y' || (key === 'z' && event.shiftKey)) { event.preventDefault(); this.redo(); }
+      });
+
+      // Empty state shown over the canvas when a mode has nothing to display.
+      const viewport = document.querySelector('.cs-viewport');
+      if (viewport) {
+        const box = document.createElement('div');
+        box.className = 'cs-empty-state';
+        box.hidden = true;
+        const title = document.createElement('strong');
+        const text = document.createElement('p');
+        const action = document.createElement('button');
+        action.type = 'button';
+        action.className = 'cs-btn cs-btn-primary';
+        box.append(title, text, action);
+        viewport.append(box);
+        this.dom.emptyState = { box, title, text, action };
+      }
+    }
+
+    updateEmptyState() {
+      const view = this.dom.emptyState;
+      if (!view) return;
+      let copy = null;
+      if (this.currentMode === '3d') {
+        copy = {
+          title: { en: 'Add a 3D model', es: 'Añade un modelo 3D', da: 'Tilføj en 3D-model' },
+          text: { en: '3D models (.glb or .gltf) are placed in a video shot. Open the Shot gallery, pick a shot with media and import your model there.',
+            es: 'Los modelos 3D (.glb o .gltf) se colocan en una toma de vídeo. Abre la galería de planos, elige un plano con medios e importa ahí tu modelo.',
+            da: '3D-modeller (.glb eller .gltf) placeres i en videoscene. Åbn klipgalleriet, vælg et klip med medier, og importér modellen der.' },
+          action: { en: 'Open Shot gallery', es: 'Abrir galería de planos', da: 'Åbn klipgalleriet' },
+          run: () => {
+            this.dom.modeSelect.value = 'video';
+            this.switchMode('video');
+            document.getElementById('cs-shot-gallery-open')?.click();
+          }
+        };
+      } else if (this.currentMode === 'business-card' && this.graphics.layers.length === 0) {
+        copy = this.activeCardSide === 'back' ? {
+          title: { en: 'The back of your card is empty', es: 'El dorso de la tarjeta está vacío', da: 'Bagsiden af kortet er tom' },
+          text: { en: 'Enter your name in the vCard details, then add a scannable QR code.',
+            es: 'Escribe tu nombre en los datos vCard y luego añade un código QR escaneable.',
+            da: 'Skriv dit navn i vCard-oplysningerne, og tilføj derefter en QR-kode, der kan scannes.' },
+          action: { en: 'Add QR code', es: 'Añadir código QR', da: 'Tilføj QR-kode' },
+          run: () => this.addQrLayer()
+        } : {
+          title: { en: 'The front of your card is empty', es: 'El frente de la tarjeta está vacío', da: 'Forsiden af kortet er tom' },
+          text: { en: 'Add your name, role or company, then drag the text into place.',
+            es: 'Añade tu nombre, cargo o empresa y arrastra el texto a su sitio.',
+            da: 'Tilføj dit navn, din titel eller virksomhed, og træk teksten på plads.' },
+          action: { en: 'Add text', es: 'Añadir texto', da: 'Tilføj tekst' },
+          run: () => this.addTextLayer()
+        };
+      }
+      view.box.hidden = !copy;
+      if (!copy) return;
+      view.title.textContent = t(copy.title);
+      view.text.textContent = t(copy.text);
+      view.action.textContent = t(copy.action);
+      view.action.onclick = copy.run;
     }
 
     setMobileInspector(open) {
@@ -912,7 +1098,7 @@
       this.dom.shotsList.innerHTML = '';
       const countBadge = document.getElementById('cs-shots-count-badge');
       if (countBadge) {
-        const unit = t({ en: 'Shots', es: 'Planos', da: 'Klip' });
+        const unit = t({ en: 'Shots', es: 'Tomas', da: 'Scener' });
         countBadge.textContent = this.project.shots.length + ' ' + unit;
       }
       const totalCount = this.project.shots.length;
@@ -921,16 +1107,24 @@
         item.className = 'cs-shot-item' + (idx === this.activeShotIndex ? ' active' : '');
         item.style.position = 'relative';
         item.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-weight:600;font-size:12px;color:var(--cs-text-main, #f8fafc);" data-shot-title></span>
-            <div style="display:flex;align-items:center;gap:4px;">
-              <span class="cs-badge" style="font-size:10px;padding:1px 5px;">${Number(s.durationFrames)}f</span>
-              <button type="button" class="cs-btn cs-btn-icon cs-shot-move-up-item" data-index="${idx}" title="Move Shot Up" style="width:20px;height:20px;font-size:10px;padding:0;line-height:1;${idx === 0 ? 'opacity:0.3;cursor:not-allowed;' : ''}" ${idx === 0 ? 'disabled' : ''}>▲</button>
-              <button type="button" class="cs-btn cs-btn-icon cs-shot-move-down-item" data-index="${idx}" title="Move Shot Down" style="width:20px;height:20px;font-size:10px;padding:0;line-height:1;${idx === totalCount - 1 ? 'opacity:0.3;cursor:not-allowed;' : ''}" ${idx === totalCount - 1 ? 'disabled' : ''}>▼</button>
-            </div>
+          <button type="button" class="cs-shot-select-btn">
+            <span class="cs-shot-title" data-shot-title></span>
+            <span class="cs-shot-headline" data-shot-headline></span>
+          </button>
+          <div class="cs-shot-meta">
+            <span class="cs-badge">${Number(s.durationFrames)}f</span>
+            <button type="button" class="cs-btn cs-btn-icon cs-shot-move-up-item" data-index="${idx}" ${idx === 0 ? 'disabled' : ''}>▲</button>
+            <button type="button" class="cs-btn cs-btn-icon cs-shot-move-down-item" data-index="${idx}" ${idx === totalCount - 1 ? 'disabled' : ''}>▼</button>
           </div>
-          <div style="font-size:11px;color:var(--cs-text-muted, #94a3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;" data-shot-headline></div>
         `;
+        const moveUpLabel = t({ en: 'Move shot up', es: 'Subir toma', da: 'Flyt scene op' });
+        const moveDownLabel = t({ en: 'Move shot down', es: 'Bajar toma', da: 'Flyt scene ned' });
+        for (const [selector, label] of [['.cs-shot-move-up-item', moveUpLabel], ['.cs-shot-move-down-item', moveDownLabel]]) {
+          const control = item.querySelector(selector);
+          control.title = label;
+          control.setAttribute('aria-label', label + ' (' + shotLabel(s, idx) + ')');
+        }
+        if (idx === this.activeShotIndex) item.querySelector('.cs-shot-select-btn').setAttribute('aria-current', 'true');
 
         item.querySelector('[data-shot-title]').textContent = shotLabel(s, idx);
         item.querySelector('[data-shot-headline]').textContent = s.headline || '';
@@ -1000,6 +1194,14 @@
           e.stopPropagation();
           this.selectShot(idx);
         });
+        block.setAttribute('role', 'button');
+        block.tabIndex = 0;
+        block.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          e.preventDefault();
+          this.selectShot(idx);
+          this.dom.timelineVideoTrack.querySelectorAll('.cs-shot-block')[idx]?.focus();
+        });
         this.dom.timelineVideoTrack.appendChild(block);
       });
       this.updateMotionTimeline(totalF);
@@ -1053,6 +1255,7 @@
     render() {
       if (!this.dom.ctx || !this.dom.canvas) return;
 
+      this.updateEmptyState();
       const cinematic = this.currentMode === 'video' && window.CreativeDirector?.isCreativeProject(this.project);
       const { width, height } = cinematic ? this.project.canvas : this.graphics;
 
@@ -1194,13 +1397,7 @@
         }
 
         const btnDel = item.querySelector('[data-action="delete"]');
-        if (btnDel) {
-          btnDel.addEventListener('click', () => {
-            this.graphics.removeLayer(layer.id);
-            if (this.selectedLayerId === layer.id) this.selectedLayerId = null;
-            this.render();
-          });
-        }
+        if (btnDel) btnDel.addEventListener('click', () => this.deleteLayer(layer.id));
 
         this.dom.layersList.appendChild(item);
       });
@@ -1215,7 +1412,7 @@
         content: `Editable Text ${count}`,
         fontSize: 40,
         fontWeight: 600,
-        fill: '#ffffff',
+        fill: this.currentMode === 'business-card' ? '#111827' : '#ffffff',
         width: 320,
         height: 60,
         transform: { x: 120 + count * 20, y: 120 + count * 20, scaleX: 1, scaleY: 1, rotationDeg: 0 }
@@ -1315,9 +1512,31 @@
 
     deleteSelectedLayer() {
       if (!this.selectedLayerId) return;
-      this.graphics.removeLayer(this.selectedLayerId);
-      this.selectedLayerId = null;
-      this.render();
+      this.deleteLayer(this.selectedLayerId);
+    }
+
+    deleteLayer(id) {
+      // Modes and card sides swap graphics.layers, so keep the list this layer belongs to.
+      const layers = this.graphics.layers;
+      const index = layers.findIndex(item => item.id === id);
+      if (index < 0) return;
+      const layer = layers[index];
+      const remove = () => {
+        const at = layers.indexOf(layer);
+        if (at >= 0) layers.splice(at, 1);
+        this.graphics.selectedLayerIds.delete(id);
+        if (this.selectedLayerId === id) this.selectedLayerId = null;
+        this.render();
+        this.scheduleAutosave();
+      };
+      const restore = () => {
+        if (!layers.includes(layer)) layers.splice(Math.min(index, layers.length), 0, layer);
+        if (layers === this.graphics.layers) this.selectLayer(id);
+        else this.render();
+        this.scheduleAutosave();
+      };
+      if (this.commands) this.commands.execute({ name: 'DELETE_LAYER', execute: remove, undo: restore });
+      else remove();
     }
 
     applyPreset(presetKey) {
@@ -1357,12 +1576,23 @@
       } else if (mode === 'video') {
         this.applyPreset('youtube-thumbnail');
       }
+      this.render();
       this.scheduleAutosave();
     }
 
     updateModeUI(mode) {
       const isVideo = (mode === 'video');
       const isCard = (mode === 'business-card');
+      const container = document.getElementById('main-content');
+      if (container) container.dataset.mode = mode;
+      this.dom.btnExportPng?.classList.toggle('cs-btn-primary', !isVideo);
+      this.dom.btnExportVideo?.classList.toggle('cs-btn-primary', isVideo);
+      if (!isVideo) {
+        if (this.isPlaying) this.togglePlayback();
+        if (this.dom.tabBtnShots?.classList.contains('active')) {
+          document.querySelector('.cs-tab-btn[data-target="tab-layers"]')?.click();
+        }
+      }
       if (this.shotGallery) this.shotGallery.mobile.hidden = !isVideo;
 
       if (this.dom.presetContainer) {
@@ -1448,10 +1678,21 @@
 
     exportQr() {
       try {
+        const field = id => document.getElementById(id)?.value.trim();
+        const fullName = field('cs-vcard-name');
+        if (!fullName) {
+          if (this.dom.exportStatus) this.dom.exportStatus.textContent = t({
+            en: 'Enter your name in the vCard details to export a QR code.',
+            es: 'Escribe tu nombre en los datos vCard para exportar un código QR.',
+            da: 'Skriv dit navn i vCard-oplysningerne for at eksportere en QR-kode.'
+          });
+          if (window.matchMedia('(max-width: 1024px)').matches) this.setMobileInspector(true);
+          document.getElementById('cs-vcard-name')?.focus();
+          return;
+        }
+        if (this.dom.exportStatus) this.dom.exportStatus.textContent = '';
         const vcard = this.qrEngine.formatVcard({
-          fullName: 'AnyConverter Studio User',
-          organization: 'AnyConverter',
-          url: 'https://anyconverter.io/creative-studio/'
+          fullName, email: field('cs-vcard-email'), phone: field('cs-vcard-phone')
         });
         const res = this.qrEngine.generateQrSvg(vcard, { size: 300 });
         const blob = new Blob([res.svg], { type: 'image/svg+xml' });

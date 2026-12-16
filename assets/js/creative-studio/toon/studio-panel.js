@@ -20,11 +20,11 @@
   const button = (id, label, className = 'cs-btn') => element('button', { type: 'button', id, className, textContent: label });
   const field = 'background:var(--cs-bg,#0b1220);color:inherit;border:1px solid var(--cs-border);border-radius:6px;font:inherit';
 
-  const open = button('cs-btn-toon', '🎭 Animated Short');
+  const open = button('cs-btn-toon', { es: '🎭 Corto animado (en inglés)', da: '🎭 Animeret kortfilm (på engelsk)' }[document.documentElement.lang.slice(0, 2)] || '🎭 Animated Short');
   header.prepend(open);
 
   const dialog = element('dialog', { id: 'cs-toon-dialog' },
-    'margin:auto;color-scheme:dark;width:min(980px,96vw);max-height:94vh;padding:16px;border:1px solid var(--cs-border);border-radius:12px;background:var(--cs-bg-panel,#111827);color:var(--cs-text,#f3f4f6);overflow:auto');
+    'margin:auto;width:min(980px,96vw);max-height:94vh;padding:16px;border:1px solid var(--cs-border);border-radius:12px;background:var(--cs-bg-panel,#111827);color:var(--cs-text,#f3f4f6);overflow:auto');
   dialog.setAttribute('aria-labelledby', 'cs-toon-title');
   const title = element('h2', { id: 'cs-toon-title', textContent: 'Animated Short' }, 'font-size:16px;margin:0');
   const close = button('cs-toon-close', 'Close');

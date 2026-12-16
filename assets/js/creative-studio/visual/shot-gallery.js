@@ -3,7 +3,7 @@
   const registry = root.StudioShotRegistry;
   const composition = root.StudioShotComposition;
   const copy = {
-    open: ['Shot gallery', 'Galería de planos', 'Klipgalleri'],
+    open: ['Shot gallery', 'Galería de tomas', 'Klipgalleri'],
     edit: ['Shot layers', 'Capas del plano', 'Kliplag'],
     search: ['Search shots', 'Buscar planos', 'Søg efter klip'],
     purpose: ['Purpose', 'Propósito', 'Formål'],

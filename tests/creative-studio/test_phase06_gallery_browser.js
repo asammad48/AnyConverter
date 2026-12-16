@@ -491,7 +491,7 @@ async function main() {
 
   async function crossCheck(engine, instance) {
     const result = { version: instance.version(), locales: {} };
-    for (const [language, name, search] of [['en','Shot gallery','Search shots'],['es','Galería de planos','Buscar planos'],['da','Klipgalleri','Søg efter klip']]) {
+    for (const [language, name, search] of [['en','Shot gallery','Search shots'],['es','Galería de tomas','Buscar planos'],['da','Klipgalleri','Søg efter klip']]) {
       const context = await instance.newContext({viewport:{width:1440,height:960}});
       const localePage = await context.newPage();
       await enter(localePage, language === 'en' ? '' : '/' + language);

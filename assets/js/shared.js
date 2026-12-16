@@ -2221,15 +2221,16 @@
   }
 
   function applyStoredTheme() {
-    var theme = getEffectiveTheme();
-    if (document.documentElement && document.documentElement.classList) {
-      if (theme === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
-    }
+    setThemeClass(getEffectiveTheme() === 'dark');
     updateThemeToggleBtn();
+  }
+
+  // `.light` lets the stylesheet's OS-preference rules stand down when Light is in effect.
+  function setThemeClass(isDark) {
+    var root = document.documentElement;
+    if (!root || !root.classList) return;
+    root.classList.add(isDark ? 'dark' : 'light');
+    root.classList.remove(isDark ? 'light' : 'dark');
   }
 
   function initThemeToggle() {
@@ -2238,13 +2239,7 @@
       updateThemeToggleBtn();
       btn.addEventListener('click', function () {
         const nowDark = document.documentElement && document.documentElement.classList ? !document.documentElement.classList.contains('dark') : false;
-        if (document.documentElement && document.documentElement.classList) {
-          if (nowDark) {
-            document.documentElement.classList.add('dark');
-          } else {
-            document.documentElement.classList.remove('dark');
-          }
-        }
+        setThemeClass(nowDark);
         try {
           localStorage.setItem('ac_theme', nowDark ? 'dark' : 'light');
         } catch (_e) {}
@@ -2260,13 +2255,7 @@
           try {
             var stored = localStorage.getItem('ac_theme');
             if (stored !== 'dark' && stored !== 'light') {
-              if (document.documentElement && document.documentElement.classList) {
-                if (e.matches) {
-                  document.documentElement.classList.add('dark');
-                } else {
-                  document.documentElement.classList.remove('dark');
-                }
-              }
+              setThemeClass(e.matches);
               updateThemeToggleBtn();
             }
           } catch (_e) {}
@@ -3075,10 +3064,7 @@
           themeBtn.click();
         } else {
           var nowDark = document.documentElement && document.documentElement.classList ? !document.documentElement.classList.contains('dark') : false;
-          if (document.documentElement && document.documentElement.classList) {
-            if (nowDark) document.documentElement.classList.add('dark');
-            else document.documentElement.classList.remove('dark');
-          }
+          setThemeClass(nowDark);
           try { localStorage.setItem('ac_theme', nowDark ? 'dark' : 'light'); } catch (_e) {}
           if (typeof updateThemeToggleBtn === 'function') updateThemeToggleBtn();
         }
