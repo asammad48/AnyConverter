@@ -1,0 +1,38 @@
+{
+  "id": "03A-food-nutrient-breakdown",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 33.07,
+  "bytes": 9417779,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 992,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.1 dB",
+  "maxVolume": "-1.5 dB",
+  "decodeErrors": "",
+  "sampledSteps": 65,
+  "stillSteps": 3,
+  "meanChange": 3.33,
+  "captionCues": 40,
+  "requiredScenes": [
+    "counter",
+    "donut"
+  ],
+  "deliveredScenes": [
+    "counter",
+    "donut",
+    "table"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 3,
+  "gradeMoods": [
+    "neutral",
+    "curious",
+    "happy"
+  ],
+  "makeSeconds": 172,
+  "pageProblems": [],
+  "contactSheet": "03A-food-nutrient-breakdown-sheet.png",
+  "pass": true,
+  "failures": []
+}

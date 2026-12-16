@@ -1,0 +1,11 @@
+# Planner decision model
+
+The selected intent chooses six narrative functions. Launch uses introduction, context, explanation, demonstration, comparison and conclusion. Education inserts a mechanism. Business selects a quantitative evidence shot. Technology inserts network and mechanism, operations inserts process and hierarchy, and history emphasizes chronology. Normalized brief fields and seed drive reproducible choices among approved treatments. Facts remain supplied text. Business values use explicitly supplied label/value lines. Relationship edges use explicit source-to-target notation. Without adequate input, the renderer marks unresolved material as draft and the production gate distinguishes draft export. The planner has no arbitrary natural-language fact extraction.
+
+## Publication audit
+
+The original path had six fixed role sequences selected explicitly by the user. The seed and shot index chose from each role’s allowed registry subset. It did not dispatch on a hardcoded topic or infer intent from general prose. Two unrelated briefs with the same selected intent and seed could therefore produce identical component sequences even when their content differed. That remains true in explicit mode where the user is deliberately selecting structure.
+
+The new **Match structured facts** mode uses equivalent structured evidence across topics. Two label/value observations select a chart, two year/event lines select chronology, arrows supply actual graph relationships, and paired before/after or cause/effect field labels select relevant comparison or mechanism compositions. English, Spanish and Danish field markers are handled explicitly. The rules do not search the topic or purpose for keywords such as “launch.” The mode reports ambiguity when more than one structure matches and requests explicit selection when no pattern matches. It has no general-language understanding, unsupported visualization synthesis or hidden external service. User-selected templates remain available.
+
+Generation uses the same native approved payloads. Explicit facts and their order take priority in educational sequences, while chart titles reflect the brief topic. [Evaluation inputs, normalization, decisions and native results](logs/blind-generalization.json)

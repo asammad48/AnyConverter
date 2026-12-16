@@ -1,0 +1,18 @@
+circulation completed
+induction completed
+network completed
+warehouse completed
+locator.click: Error: strict mode violation: locator('#cs-shot-gallery-editor').locator('[data-phase08-chart]').locator('summary') resolved to 2 elements:
+    1) <summary>Animated chart</summary> aka getByText('Animated chart')
+    2) <summary>Chart data and source</summary> aka getByText('Chart data and source')
+
+Call log:
+[2m  - waiting for locator('#cs-shot-gallery-editor').locator('[data-phase08-chart]').locator('summary')[22m
+
+    at chartEditor (/workspace/AnyConverter-phase08/tests/creative-studio/phase08_creative_examples_production.js:18:33)
+    at async render (/workspace/AnyConverter-phase08/tests/creative-studio/phase08_creative_examples_production.js:72:10)
+    at async /workspace/AnyConverter-phase08/tests/creative-studio/phase08_creative_examples_production.js:91:43 {
+  log: [
+    "  - waiting for locator('#cs-shot-gallery-editor').locator('[data-phase08-chart]').locator('summary')"
+  ]
+}

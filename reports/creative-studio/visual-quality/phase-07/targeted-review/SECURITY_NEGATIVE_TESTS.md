@@ -1,0 +1,7 @@
+# Security and privacy negative tests
+
+The Phase 07 suites cover rejection of SVG scripts, event attributes, external references and foreign content. PNG dimensions are checked before decode. Invalid model and video signatures must leave the previous asset intact. Archive tests cover traversal, duplicate paths, oversized declared output and invalid checksums. ZIP bounds are checked before decompression and output sizes and CRC are verified. The package test also confirms credits survive archive writing.
+
+The browser workflow exercises simulated rate limiting, blocked responses and malformed JSON, plus actual offline mode. New required layers with unresolved or restricted rights block production export. The file picker offers PNG re-encoding to remove photo metadata and apply the decoded orientation. The only new network destination in the app code is Iconify for user-initiated catalog operations. [Media results](checks/media-security.json) · [Discovery results](checks/asset-factory.json)
+
+The source-oriented JPEG test imported a 120 × 60 file with EXIF rotation and obtained 60 × 120 decoded pixels. Metadata-free import retained the orientation in the PNG and removed the EXIF chunk. Two large images were attached and the next attachment was rejected at the project's decoded pixel budget. Rapidly queuing a large raster followed by a small SVG left the latest selection active. [Import budget, EXIF and replacement result](checks/import-budget.json)

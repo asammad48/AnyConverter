@@ -1,0 +1,42 @@
+{
+  "version": "156.0.8078.79",
+  "before": {
+    "id": "sha256:b7d044074f21ac1b120a11b7e40fb42c06384f1f59e347f75671780ff7471e3a",
+    "vector": true,
+    "red": [
+      238,
+      0,
+      16,
+      255
+    ],
+    "blue": [
+      39,
+      0,
+      215,
+      255
+    ],
+    "clipped": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "masked": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "reopenedHash": "b7d044074f21ac1b120a11b7e40fb42c06384f1f59e347f75671780ff7471e3a",
+  "rejected": [
+    "external",
+    "missing",
+    "wrongTarget",
+    "nestedReference",
+    "duplicate",
+    "linkedGradient",
+    "badViewBox"
+  ],
+  "errors": []
+}

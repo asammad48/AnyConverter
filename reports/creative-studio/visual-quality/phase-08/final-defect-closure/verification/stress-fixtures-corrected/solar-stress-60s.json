@@ -1,0 +1,10 @@
+{
+  "seconds": 60,
+  "completeRepeats": 1,
+  "remainderFrames": 300,
+  "totalFrames": 1800,
+  "shots": 8,
+  "lastShotEnd": 1800,
+  "transitions": 7,
+  "audioClips": 1
+}

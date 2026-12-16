@@ -444,7 +444,7 @@ ${cardsHtml}
   <meta name="twitter:description" content="${loc.twitterDesc}">
   <meta name="twitter:image" content="https://anyconverter.io/assets/img/og-image.png">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/css/style.css?v=20261109">
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261217ui">
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
 </head>
 <body>
@@ -466,7 +466,7 @@ ${faqsHtml}
     </section>
   </main>
   <footer id="site-footer" class="site-footer"></footer>
-  <script src="/assets/js/shared.js?v=20261109" defer></script>
+  <script src="/assets/js/shared.js?v=20261217ui" defer></script>
 </body>
 </html>
 `;

@@ -1,0 +1,36 @@
+[
+  {
+    "id": "15B-government-structure",
+    "fixture": true,
+    "format": "webm",
+    "durationSeconds": 35.13,
+    "bytes": 11554067,
+    "video": "vp8 1080x1920 30/1",
+    "frames": 1054,
+    "audio": "opus 48000 Hz 2 ch",
+    "meanVolume": "-18.1 dB",
+    "maxVolume": "-1.7 dB",
+    "decodeErrors": "",
+    "sampledSteps": 69,
+    "stillSteps": 4,
+    "meanChange": 8.3,
+    "captionCues": 44,
+    "requiredScenes": [],
+    "deliveredScenes": [
+      "source",
+      "timeline",
+      "flow",
+      "cycle"
+    ],
+    "missingScenes": [],
+    "sceneBeats": 4,
+    "gradeMoods": [
+      "neutral"
+    ],
+    "makeSeconds": 207,
+    "pageProblems": [],
+    "contactSheet": "15B-government-structure-sheet.png",
+    "pass": true,
+    "failures": []
+  }
+]

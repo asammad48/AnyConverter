@@ -1,0 +1,17 @@
+=============================================================
+=== CREATIVE STUDIO RESPONSIVE VIEWPORT & MULTILINGUAL QA ===
+=============================================================
+
+RESPONSIVE VIEWPORT TEST FAILED: browserType.launch: Executable doesn't exist at /home/agent/.cache/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-linux64/chrome-headless-shell
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+    at runResponsiveViewportTests (/workspace/AnyConverter-phase08/reports/creative-studio/visual-quality/phase-01/scripts/test_responsive_viewports.js:78:34) {
+  log: [],
+  name: 'Error'
+}

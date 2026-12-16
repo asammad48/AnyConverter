@@ -1,0 +1,477 @@
+{
+  "frames": 1500,
+  "shots": [
+    {
+      "id": "shot-ae8364c3-c518-4687-81da-61c7dd463283",
+      "startFrame": 0,
+      "durationFrames": 210,
+      "title": "Sunlight reaches the panel",
+      "diagram": {
+        "version": 1,
+        "type": "flowchart",
+        "direction": "horizontal",
+        "style": "cards",
+        "overviewFocus": true,
+        "nodes": [
+          {
+            "id": "step-1",
+            "label": "Sunlight",
+            "role": "source",
+            "symbol": "sunlight"
+          },
+          {
+            "id": "step-2",
+            "label": "Incoming energy",
+            "role": "step",
+            "symbol": "energy-flow"
+          },
+          {
+            "id": "step-3",
+            "label": "Panel surface",
+            "role": "step",
+            "symbol": "solar-panel"
+          },
+          {
+            "id": "step-4",
+            "label": "PV cells",
+            "role": "step",
+            "symbol": "pv-cell"
+          },
+          {
+            "id": "step-5",
+            "label": "Absorbed energy",
+            "role": "result",
+            "symbol": "charge"
+          }
+        ],
+        "edges": [
+          {
+            "id": "edge-1",
+            "from": "step-1",
+            "to": "step-2",
+            "route": "orthogonal"
+          },
+          {
+            "id": "edge-2",
+            "from": "step-2",
+            "to": "step-3",
+            "route": "orthogonal"
+          },
+          {
+            "id": "edge-3",
+            "from": "step-3",
+            "to": "step-4",
+            "route": "orthogonal"
+          },
+          {
+            "id": "edge-4",
+            "from": "step-4",
+            "to": "step-5",
+            "route": "orthogonal"
+          }
+        ],
+        "revealOrder": [
+          "step-1",
+          "edge-1",
+          "step-2",
+          "edge-2",
+          "step-3",
+          "edge-3",
+          "step-4",
+          "edge-4",
+          "step-5"
+        ],
+        "accessibilityDescription": "Five-step process diagram."
+      }
+    },
+    {
+      "id": "shot-0610f195-b6ff-4c1d-8a5d-bf772d281f5e",
+      "startFrame": 210,
+      "durationFrames": 270,
+      "title": "A cell separates charge",
+      "diagram": {
+        "version": 1,
+        "type": "process",
+        "direction": "vertical",
+        "style": "cards",
+        "overviewFocus": true,
+        "nodes": [
+          {
+            "id": "step-1",
+            "label": "Incoming light",
+            "role": "source",
+            "symbol": "sunlight"
+          },
+          {
+            "id": "step-2",
+            "label": "PV material",
+            "role": "step",
+            "symbol": "pv-cell"
+          },
+          {
+            "id": "step-3",
+            "label": "Charge carriers",
+            "role": "step",
+            "symbol": "particle-field"
+          },
+          {
+            "id": "step-4",
+            "label": "Internal field",
+            "role": "step",
+            "symbol": "energy-flow"
+          },
+          {
+            "id": "step-5",
+            "label": "Separated charge",
+            "role": "result",
+            "symbol": "charge"
+          }
+        ],
+        "edges": [
+          {
+            "id": "edge-1",
+            "from": "step-1",
+            "to": "step-2",
+            "route": "orthogonal"
+          },
+          {
+            "id": "edge-2",
+            "from": "step-2",
+            "to": "step-3",
+            "route": "orthogonal"
+          },
+          {
+            "id": "edge-3",
+            "from": "step-3",
+            "to": "step-4",
+            "route": "orthogonal"
+          },
+          {
+            "id": "edge-4",
+            "from": "step-4",
+            "to": "step-5",
+            "route": "orthogonal"
+          }
+        ],
+        "revealOrder": [
+          "step-1",
+          "edge-1",
+          "step-2",
+          "edge-2",
+          "step-3",
+          "edge-3",
+          "step-4",
+          "edge-4",
+          "step-5"
+        ],
+        "accessibilityDescription": "Five-step process diagram."
+      }
+    },
+    {
+      "id": "shot-2e9d6e5d-e7ff-4080-b726-f62388d206bc",
+      "startFrame": 480,
+      "durationFrames": 240,
+      "title": "Cells combine into DC output",
+      "diagram": {
+        "version": 1,
+        "type": "process",
+        "direction": "horizontal",
+        "style": "cards",
+        "overviewFocus": true,
+        "nodes": [
+          {
+            "id": "step-1",
+            "label": "Cell 1",
+            "role": "source",
+            "symbol": "pv-cell"
+          },
+          {
+            "id": "step-2",
+            "label": "Cell 2",
+            "role": "step",
+            "symbol": "pv-cell"
+          },
+          {
+            "id": "step-3",
+            "label": "Cell string",
+            "role": "step",
+            "symbol": "solar-panel"
+          },
+          {
+            "id": "step-4",
+            "label": "Conductor",
+            "role": "step",
+            "symbol": "conductor"
+          },
+          {
+            "id": "step-5",
+            "label": "DC output",
+            "role": "result",
+            "symbol": "dc-output"
+          }
+        ],
+        "edges": [
+          {
+            "id": "edge-1",
+            "from": "step-1",
+            "to": "step-2",
+            "route": "orthogonal"
+          },
+          {
+            "id": "edge-2",
+            "from": "step-2",
+            "to": "step-3",
+            "route": "orthogonal"
+          },
+          {
+            "id": "edge-3",
+            "from": "step-3",
+            "to": "step-4",
+            "route": "orthogonal"
+          },
+          {
+            "id": "edge-4",
+            "from": "step-4",
+            "to": "step-5",
+            "route": "orthogonal"
+          }
+        ],
+        "revealOrder": [
+          "step-1",
+          "edge-1",
+          "step-2",
+          "edge-2",
+          "step-3",
+          "edge-3",
+          "step-4",
+          "edge-4",
+          "step-5"
+        ],
+        "accessibilityDescription": "Five-step process diagram."
+      }
+    },
+    {
+      "id": "shot-f8c973bb-4470-4cbb-8941-0561be102602",
+      "startFrame": 720,
+      "durationFrames": 240,
+      "title": "The inverter changes DC to AC",
+      "diagram": {
+        "version": 1,
+        "type": "comparison",
+        "direction": "horizontal",
+        "style": "cards",
+        "overviewFocus": true,
+        "nodes": [
+          {
+            "id": "step-1",
+            "label": "Direct current",
+            "role": "source",
+            "symbol": "dc-output"
+          },
+          {
+            "id": "step-2",
+            "label": "DC waveform",
+            "role": "step",
+            "symbol": "conductor"
+          },
+          {
+            "id": "step-3",
+            "label": "Inverter",
+            "role": "step",
+            "symbol": "inverter"
+          },
+          {
+            "id": "step-4",
+            "label": "AC waveform",
+            "role": "step",
+            "symbol": "ac-wave"
+          },
+          {
+            "id": "step-5",
+            "label": "Alternating current",
+            "role": "result",
+            "symbol": "energy-flow"
+          }
+        ],
+        "edges": [
+          {
+            "id": "edge-1",
+            "from": "step-1",
+            "to": "step-2",
+            "route": "orthogonal"
+          },
+          {
+            "id": "edge-2",
+            "from": "step-2",
+            "to": "step-3",
+            "route": "orthogonal"
+          },
+          {
+            "id": "edge-3",
+            "from": "step-3",
+            "to": "step-4",
+            "route": "orthogonal"
+          },
+          {
+            "id": "edge-4",
+            "from": "step-4",
+            "to": "step-5",
+            "route": "orthogonal"
+          }
+        ],
+        "revealOrder": [
+          "step-1",
+          "edge-1",
+          "step-2",
+          "edge-2",
+          "step-3",
+          "edge-3",
+          "step-4",
+          "edge-4",
+          "step-5"
+        ],
+        "accessibilityDescription": "Five-step process diagram."
+      }
+    },
+    {
+      "id": "shot-bec3e113-9269-41a0-a9b4-e2bac5dd2138",
+      "startFrame": 960,
+      "durationFrames": 240,
+      "title": "Power serves a home or the grid",
+      "diagram": {
+        "version": 1,
+        "type": "branch",
+        "direction": "horizontal",
+        "style": "cards",
+        "overviewFocus": true,
+        "nodes": [
+          {
+            "id": "step-1",
+            "label": "Solar array",
+            "role": "source",
+            "symbol": "solar-panel"
+          },
+          {
+            "id": "step-2",
+            "label": "Inverter",
+            "role": "step",
+            "symbol": "inverter"
+          },
+          {
+            "id": "step-3",
+            "label": "Branch point",
+            "role": "step",
+            "symbol": "branch-flow"
+          },
+          {
+            "id": "step-4",
+            "label": "Home loads",
+            "role": "step",
+            "symbol": "home-energy"
+          },
+          {
+            "id": "step-5",
+            "label": "Grid connection",
+            "role": "result",
+            "symbol": "power-grid"
+          }
+        ],
+        "edges": [
+          {
+            "id": "edge-1",
+            "from": "step-1",
+            "to": "step-2",
+            "route": "orthogonal"
+          },
+          {
+            "id": "edge-2",
+            "from": "step-2",
+            "to": "step-3",
+            "route": "orthogonal"
+          },
+          {
+            "id": "edge-3",
+            "from": "step-3",
+            "to": "step-4",
+            "route": "orthogonal"
+          },
+          {
+            "id": "edge-4",
+            "from": "step-3",
+            "to": "step-5",
+            "route": "orthogonal"
+          }
+        ],
+        "revealOrder": [
+          "step-1",
+          "edge-1",
+          "step-2",
+          "edge-2",
+          "step-3",
+          "edge-3",
+          "step-4",
+          "edge-4",
+          "step-5"
+        ],
+        "accessibilityDescription": "Five-step process diagram."
+      }
+    },
+    {
+      "id": "shot-bb662c79-af84-495f-8275-5434f4b337a2",
+      "startFrame": 1200,
+      "durationFrames": 300,
+      "title": "Global solar electricity generation",
+      "chart": {
+        "version": 1,
+        "type": "bar",
+        "title": "World solar electricity generation",
+        "categories": [
+          2021,
+          2022,
+          2023,
+          2024,
+          2025
+        ],
+        "series": [
+          {
+            "id": "generation",
+            "label": "Solar electricity",
+            "values": [
+              1053.99,
+              1333.12,
+              1664.14,
+              2142.65,
+              2778.64
+            ],
+            "pattern": "solid"
+          }
+        ],
+        "units": "TWh",
+        "range": {
+          "min": 0,
+          "max": 3000
+        },
+        "source": {
+          "label": "Ember via Our World in Data · 2026 vintage",
+          "classification": "documented",
+          "url": "https://ourworldindata.org/grapher/solar-energy-consumption",
+          "retrievalDate": "2026-12-02",
+          "license": "Ember CC BY 4.0; World solar subset via OWID, 2026-06-30 vintage"
+        },
+        "style": "columns",
+        "reveal": "category",
+        "axisType": "numeric"
+      }
+    }
+  ],
+  "audio": [
+    {
+      "clipId": "gallery-instrumental",
+      "startSample": 0,
+      "durationSamples": 2400000,
+      "theme": "saas",
+      "volume": 0.55
+    }
+  ],
+  "timelineLabel": "Frame 1200 / 1500 (40.00s)"
+}

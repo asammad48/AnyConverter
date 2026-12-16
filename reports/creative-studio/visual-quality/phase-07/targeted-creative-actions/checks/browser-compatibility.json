@@ -1,0 +1,41 @@
+{
+  "chromium": {
+    "version": "156.0.8078.79",
+    "checks": {
+      "authoring": "media, typography, motion",
+      "recovery": "pixel-identical",
+      "export": "downloaded .webm"
+    },
+    "native": {
+      "VideoEncoder": "function",
+      "AudioEncoder": "function",
+      "MediaRecorder": "function"
+    }
+  },
+  "firefox": {
+    "version": "157.0",
+    "checks": {
+      "authoring": "media, typography, motion",
+      "recovery": "pixel-identical",
+      "export": "downloaded .webm"
+    },
+    "native": {
+      "VideoEncoder": "function",
+      "AudioEncoder": "function",
+      "MediaRecorder": "function"
+    }
+  },
+  "webkit": {
+    "version": "27.2",
+    "checks": {
+      "authoring": "media, typography, motion",
+      "recovery": "pixel-identical",
+      "export": "downloaded .webm"
+    },
+    "native": {
+      "VideoEncoder": "function",
+      "AudioEncoder": "function",
+      "MediaRecorder": "undefined"
+    }
+  }
+}

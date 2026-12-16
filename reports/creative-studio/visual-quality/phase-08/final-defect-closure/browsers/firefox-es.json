@@ -1,0 +1,22 @@
+{
+  "engine": "firefox",
+  "locale": "es",
+  "route": "/es/creative-studio/",
+  "errors": [],
+  "dialogs": [],
+  "version": "157.0",
+  "validation": "El modelo es válido",
+  "model": {
+    "valid": true,
+    "description": "Five-step process diagram.",
+    "videoEncoder": "function",
+    "locale": "es"
+  },
+  "offlineRecovery": true,
+  "export": true,
+  "exportResult": {
+    "success": true,
+    "mimeType": "video/webm;codecs=vp8",
+    "frameAccurate": true
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "denied": [
+    "script.svg",
+    "event.svg",
+    "external.svg",
+    "active.svg",
+    "oversized.png",
+    "invalid.glb",
+    "codec.webm"
+  ],
+  "rights": [
+    "unknown",
+    "NC",
+    "ND",
+    "unconfirmed SA"
+  ],
+  "privacy": "local-metadata-stripped",
+  "atlas": [
+    "grid validation",
+    "edge preview",
+    "replacement clears atlas"
+  ],
+  "scrub": [
+    "first frame",
+    "backward seek",
+    "rapid direction change",
+    "last frame held for shorter clip",
+    "source audio explicitly silent"
+  ],
+  "vfr": [
+    "first sample",
+    "forward VFR sample",
+    "repeat first sample"
+  ]
+}

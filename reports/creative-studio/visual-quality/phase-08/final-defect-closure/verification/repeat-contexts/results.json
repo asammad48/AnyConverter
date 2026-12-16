@@ -1,0 +1,62 @@
+{
+  "sameSession": [
+    {
+      "mode": "same-session",
+      "index": 1,
+      "elapsedMs": 14345,
+      "bytes": 6555493,
+      "beforeRssKiB": 709644,
+      "afterRssKiB": 723124,
+      "frames": 1800,
+      "export": {
+        "success": true,
+        "frameAccurate": true
+      },
+      "consoleErrors": []
+    },
+    {
+      "mode": "same-session",
+      "index": 2,
+      "elapsedMs": 15378,
+      "bytes": 6555493,
+      "beforeRssKiB": 718172,
+      "afterRssKiB": 766296,
+      "frames": 1800,
+      "export": {
+        "success": true,
+        "frameAccurate": true
+      },
+      "consoleErrors": []
+    }
+  ],
+  "freshContexts": [
+    {
+      "mode": "fresh-context",
+      "index": 1,
+      "elapsedMs": 13934,
+      "bytes": 6555493,
+      "beforeRssKiB": 718056,
+      "afterRssKiB": 767196,
+      "frames": 1800,
+      "export": {
+        "success": true,
+        "frameAccurate": true
+      },
+      "consoleErrors": []
+    },
+    {
+      "mode": "fresh-context",
+      "index": 2,
+      "elapsedMs": 14196,
+      "bytes": 6555493,
+      "beforeRssKiB": 708908,
+      "afterRssKiB": 781872,
+      "frames": 1800,
+      "export": {
+        "success": true,
+        "frameAccurate": true
+      },
+      "consoleErrors": []
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "suggestions": [
+    {
+      "concept": "password safety and verification",
+      "matches": [
+        "Two factors",
+        "Checklist",
+        "Padlock",
+        "Shield",
+        "Key"
+      ]
+    },
+    {
+      "concept": "organization workflow delivery",
+      "matches": [
+        "Workflow",
+        "Organization",
+        "Roadmap"
+      ]
+    },
+    {
+      "concept": "data table chart filter",
+      "matches": [
+        "Column chart",
+        "Table",
+        "Funnel",
+        "Scatter plot",
+        "Network"
+      ]
+    }
+  ],
+  "provider": {
+    "id": "sha256:b36b8743b0d4d8b0efa4fd8722c2b44ab95c81454d795ccf839b8364d234da3f",
+    "mimeType": "image/svg+xml",
+    "originalFileName": "lock.svg",
+    "source": "import",
+    "sizeBytes": 341,
+    "width": 24,
+    "height": 24,
+    "extractionMethod": "iconify-selected",
+    "rights": {
+      "licenseId": "MIT",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/tabler/tabler-icons/blob/main/LICENSE",
+      "creator": "Paweł Kuna and Tabler contributors",
+      "attribution": "Tabler Icons, copyright Paweł Kuna",
+      "attributionRequired": true,
+      "commercialUse": true,
+      "redistribution": true,
+      "shareAlike": false,
+      "modifications": "Iconify color set to pale teal during retrieval",
+      "sourceUrl": "https://tabler.io/icons/icon/lock/",
+      "confirmed": true,
+      "retrievedAt": "2026-12-03T10:59:46.259Z"
+    },
+    "cache": {
+      "cached": 942,
+      "budget": 67108864,
+      "persistent": true,
+      "quota": 10737491968
+    }
+  },
+  "curated": {
+    "id": "sha256:dadd1f9b8205d41badb3adee747099d1f0cbdddc98e2c79a0fd76d1c0f73601b",
+    "mimeType": "image/svg+xml",
+    "originalFileName": "sand-dunes.svg",
+    "source": "import",
+    "sizeBytes": 342,
+    "width": 640,
+    "height": 400,
+    "extractionMethod": "curated",
+    "rights": {
+      "licenseId": "LicenseRef-AnyConverter-Project",
+      "license": "Original AnyConverter project artwork",
+      "creator": "AnyConverter",
+      "attribution": "Original artwork produced for AnyConverter",
+      "commercialUse": true,
+      "confirmed": true
+    }
+  },
+  "negative": {
+    "rate": "Provider rate limit reached. Try later or use a built-in visual.",
+    "cors": "Provider unavailable or the browser blocked the request. Try later, use a built-in visual or upload a file.",
+    "malformed": "Provider data was invalid. Choose another asset or upload a file.",
+    "cancelled": true,
+    "offline": "You are offline. Use a built-in visual or a cached file."
+  },
+  "errors": [],
+  "requests": [
+    "net::ERR_BLOCKED_BY_RESPONSE",
+    "net::ERR_ABORTED"
+  ]
+}

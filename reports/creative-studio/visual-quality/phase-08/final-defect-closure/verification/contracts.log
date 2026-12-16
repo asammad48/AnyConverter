@@ -1,0 +1,136 @@
+
+phase04_motion_and_pose
+Motion and pose regression passed: 10 presets × 5 patterns, typed curves, seeks, hierarchy, reduced preview, atlas and eight actions.
+exit=0
+
+phase05_transitions
+Transition timing, hard-cut boundaries, roll, audio anchors, reorder and shared ownership passed.
+Opus packet durations, multiple descriptors, missing counterparts, delayed entrance and endpoint ownership passed.
+Incomplete and duplicate descriptors and renderer compatibility regression passed.
+exit=0
+
+phase06_shot_registry
+22 registered shot patterns validated across three aspects, including stable layer IDs, copy limits, fallback slots and archive version checks.
+Intent-specific validation, edit revalidation and published version 1 archive compatibility passed.
+exit=0
+
+phase07_archive_limits
+Credits round trip and four archive rejection cases passed.
+exit=0
+
+phase07_mockup_bounds
+Laptop lid, deck, notch and screen fit all six media boxes.
+exit=0
+
+phase07_scene_actions
+Per-frame pivots, reach references, visibility, cue bounds, budget math and archive compatibility passed.
+exit=0
+
+phase07_precision
+Drawn wing endpoints match target contact on every authored frame in all three aspects. Unreachable and collision fixtures detected.
+exit=0
+
+phase07_asset_factory
+browserType.launch: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,AvoidCorsURLLoaderRestartOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --no-sandbox --user-data-dir=/tmp/playwright_chromiumdev_profile-Fgvtfm --remote-debugging-pipe --no-startup-window
+<launched> pid=53144
+[pid=53144][err] [53144:53144:1203/190301.997336:ERROR:third_party/crashpad/crashpad/util/linux/socket.cc:45] setsockopt: Operation not permitted (1)
+Call log:
+[2m  - <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,AvoidCorsURLLoaderRestartOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --no-sandbox --user-data-dir=/tmp/playwright_chromiumdev_profile-Fgvtfm --remote-debugging-pipe --no-startup-window[22m
+[2m  - <launched> pid=53144[22m
+[2m  - [pid=53144][err] [53144:53144:1203/190301.997336:ERROR:third_party/crashpad/crashpad/util/linux/socket.cc:45] setsockopt: Operation not permitted (1)[22m
+[2m  - [pid=53144] <gracefully close start>[22m
+[2m  - [pid=53144] <kill>[22m
+[2m  - [pid=53144] <will force kill>[22m
+[2m  - [pid=53144] <process did exit: exitCode=null, signal=SIGTRAP>[22m
+[2m  - [pid=53144] starting temporary directories cleanup[22m
+[2m  - [pid=53144] finished temporary directories cleanup[22m
+[2m  - [pid=53144] <gracefully close end>[22m
+
+    at main (/workspace/AnyConverter-phase08/tests/creative-studio/test_phase07_asset_factory.js:15:34)
+    at Object.<anonymous> (/workspace/AnyConverter-phase08/tests/creative-studio/test_phase07_asset_factory.js:176:1) {
+  log: [
+    '  - <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,AvoidCorsURLLoaderRestartOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --no-sandbox --user-data-dir=/tmp/playwright_chromiumdev_profile-Fgvtfm --remote-debugging-pipe --no-startup-window',
+    '  - <launched> pid=53144',
+    '  - [pid=53144][err] [53144:53144:1203/190301.997336:ERROR:third_party/crashpad/crashpad/util/linux/socket.cc:45] setsockopt: Operation not permitted (1)',
+    '  - [pid=53144] <gracefully close start>',
+    '  - [pid=53144] <kill>',
+    '  - [pid=53144] <will force kill>',
+    '  - [pid=53144] <process did exit: exitCode=null, signal=SIGTRAP>',
+    '  - [pid=53144] starting temporary directories cleanup',
+    '  - [pid=53144] finished temporary directories cleanup',
+    '  - [pid=53144] <gracefully close end>'
+  ]
+}
+exit=1
+
+phase07_svg_quality
+browserType.launch: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,AvoidCorsURLLoaderRestartOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --no-sandbox --user-data-dir=/tmp/playwright_chromiumdev_profile-VGQhdI --remote-debugging-pipe --no-startup-window
+<launched> pid=53303
+[pid=53303][err] [53303:53303:1203/190304.238555:ERROR:third_party/crashpad/crashpad/util/linux/socket.cc:45] setsockopt: Operation not permitted (1)
+Call log:
+[2m  - <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,AvoidCorsURLLoaderRestartOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --no-sandbox --user-data-dir=/tmp/playwright_chromiumdev_profile-VGQhdI --remote-debugging-pipe --no-startup-window[22m
+[2m  - <launched> pid=53303[22m
+[2m  - [pid=53303][err] [53303:53303:1203/190304.238555:ERROR:third_party/crashpad/crashpad/util/linux/socket.cc:45] setsockopt: Operation not permitted (1)[22m
+[2m  - [pid=53303] <gracefully close start>[22m
+[2m  - [pid=53303] <kill>[22m
+[2m  - [pid=53303] <will force kill>[22m
+[2m  - [pid=53303] <process did exit: exitCode=null, signal=SIGTRAP>[22m
+[2m  - [pid=53303] starting temporary directories cleanup[22m
+[2m  - [pid=53303] finished temporary directories cleanup[22m
+[2m  - [pid=53303] <gracefully close end>[22m
+
+    at main (/workspace/AnyConverter-phase08/tests/creative-studio/test_phase07_svg_quality.js:15:42) {
+  log: [
+    '  - <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,AvoidCorsURLLoaderRestartOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --no-sandbox --user-data-dir=/tmp/playwright_chromiumdev_profile-VGQhdI --remote-debugging-pipe --no-startup-window',
+    '  - <launched> pid=53303',
+    '  - [pid=53303][err] [53303:53303:1203/190304.238555:ERROR:third_party/crashpad/crashpad/util/linux/socket.cc:45] setsockopt: Operation not permitted (1)',
+    '  - [pid=53303] <gracefully close start>',
+    '  - [pid=53303] <kill>',
+    '  - [pid=53303] <will force kill>',
+    '  - [pid=53303] <process did exit: exitCode=null, signal=SIGTRAP>',
+    '  - [pid=53303] starting temporary directories cleanup',
+    '  - [pid=53303] finished temporary directories cleanup',
+    '  - [pid=53303] <gracefully close end>'
+  ]
+}
+exit=1
+
+phase08_diagrams_charts
+Phase 08 diagram/chart contract: 22 assertions passed
+Phase 08 correction: 25 additional diagram/chart assertions passed
+exit=0
+
+phase08_creative_primitives
+✔ scientific compositions validate and survive archive packaging (71.920603ms)
+✔ responsive overrides resolve from the frame aspect and remain deterministic (1.251871ms)
+✔ bounded geometry rejects out-of-range points, non-finite values and excessive particles (0.770737ms)
+✔ obstacle-aware auto routes clear an intervening card (5.58454ms)
+✔ area charts require disclosure when zero is outside the domain (0.684732ms)
+✔ series remain distinguishable when authors choose the same pattern (9.876935ms)
+✔ inverse kinematics maintains segment lengths and reaches the authored switch (84.983214ms)
+✔ narrow chart annotations fit through textual shortening rather than squeezing glyphs (10.228986ms)
+✔ maximum-density graph with long localized labels fits its normalized stage (15.842453ms)
+✔ diagnostics report crossing routes with separate endpoints (1.671702ms)
+✔ shared anchors allow a point join but report overlapping segments (7.558403ms)
+✔ horizontal and vertical routes report intersection in three aspects (0.661026ms)
+✔ cross-route labels, group labels and caption intersections are reported (3.474504ms)
+✔ induction display is zero at rest and reverses polarity with motion (0.544491ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 273.004767
+exit=0
+
+phase08_dataset
+Phase 08 dataset: source bytes, five plotted values, units, range and provenance match
+exit=0

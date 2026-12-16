@@ -1,0 +1,35 @@
+====================================================
+  SPRINT S20: A11Y KEYBOARD + ARIA VERIFICATION SUITE
+====================================================
+
+Discovered 478 HTML files across the platform.
+
+[CHECK 1] PASS: Skip link (<a href="#main-content" class="skip-link">) and <main id="main-content"> landmark verified.
+[CHECK 2] PASS: High-contrast :focus-visible outlines (2px solid #B04A45 / #C85A54) and .sr-only utility verified.
+[CHECK 3] PASS: Centralized keyboard event listener for role="switch" and role="button" elements verified in shared.js.
+[CHECK 4] PASS: Screen reader live regions (role="alert" / role="status", aria-live) verified for toast messages.
+node:assert:152
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: Found 6 icon buttons missing label/title: [{"file":"creative-studio/index.html","btn":"<button type=\"button\" class=\"cs-btn\" id=\"cs-shot-gallery-open\">","text":""},{"file":"creative-studio/index.html","btn":"<button type=\"button\" class=\"cs-btn cs-gallery-mobile\" id=\"cs-shot-gallery-mobile\" hidden>","text":""},{"file":"da/creative-studio/index.html","btn":"<button type=\"button\" class=\"cs-btn\" id=\"cs-shot-gallery-open\">","text":""},{"file":"da/creative-studio/index.html","btn":"<button type=\"button\" class=\"cs-btn cs-gallery-mobile\" id=\"cs-shot-gallery-mobile\" hidden>","text":""},{"file":"es/creative-studio/index.html","btn":"<button type=\"button\" class=\"cs-btn\" id=\"cs-shot-gallery-open\">","text":""},{"file":"es/creative-studio/index.html","btn":"<button type=\"button\" class=\"cs-btn cs-gallery-mobile\" id=\"cs-shot-gallery-mobile\" hidden>","text":""}]
+
+6 !== 0
+
+    at Object.<anonymous> (/workspace/AnyConverter/tests/test_s20_a11y_keyboard_aria.js:106:8)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 6,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

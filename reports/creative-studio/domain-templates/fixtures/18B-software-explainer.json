@@ -1,0 +1,35 @@
+{
+  "id": "18B-software-explainer",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 32.73,
+  "bytes": 9088184,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 982,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.1 dB",
+  "maxVolume": "-1.5 dB",
+  "decodeErrors": "",
+  "sampledSteps": 64,
+  "stillSteps": 0,
+  "meanChange": 6.13,
+  "captionCues": 43,
+  "requiredScenes": [],
+  "deliveredScenes": [
+    "bars",
+    "line",
+    "flow",
+    "cycle"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 4,
+  "gradeMoods": [
+    "neutral",
+    "confident"
+  ],
+  "makeSeconds": 207,
+  "pageProblems": [],
+  "contactSheet": "18B-software-explainer-sheet.png",
+  "pass": true,
+  "failures": []
+}

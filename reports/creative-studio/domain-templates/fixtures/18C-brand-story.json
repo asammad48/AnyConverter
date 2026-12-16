@@ -1,0 +1,35 @@
+{
+  "id": "18C-brand-story",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 33.27,
+  "bytes": 9470067,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 998,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.1 dB",
+  "maxVolume": "-1.7 dB",
+  "decodeErrors": "",
+  "sampledSteps": 66,
+  "stillSteps": 2,
+  "meanChange": 5.6,
+  "captionCues": 39,
+  "requiredScenes": [],
+  "deliveredScenes": [
+    "title",
+    "counter",
+    "compare",
+    "flow"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 4,
+  "gradeMoods": [
+    "neutral",
+    "confident"
+  ],
+  "makeSeconds": 213,
+  "pageProblems": [],
+  "contactSheet": "18C-brand-story-sheet.png",
+  "pass": true,
+  "failures": []
+}

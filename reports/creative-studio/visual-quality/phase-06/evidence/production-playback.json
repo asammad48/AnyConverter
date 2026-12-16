@@ -1,0 +1,25 @@
+{
+  "finalSourcePixelMatches": [
+    "corridor",
+    "silhouette",
+    "shadow",
+    "master-shadow",
+    "master-feature"
+  ],
+  "playback": {
+    "duration": 40,
+    "ended": true,
+    "currentTime": 40,
+    "playbackRate": 2,
+    "quality": {
+      "totalFrames": 1200,
+      "droppedFrames": 0
+    },
+    "browserHeroBackgroundRGBA": [
+      16,
+      38,
+      31,
+      255
+    ]
+  }
+}

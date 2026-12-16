@@ -1,0 +1,33 @@
+{
+  "id": "15A-legal-concept",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 31.33,
+  "bytes": 9618891,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 940,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.1 dB",
+  "maxVolume": "-1.6 dB",
+  "decodeErrors": "",
+  "sampledSteps": 62,
+  "stillSteps": 1,
+  "meanChange": 12.77,
+  "captionCues": 39,
+  "requiredScenes": [],
+  "deliveredScenes": [
+    "source",
+    "compare",
+    "flow"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 3,
+  "gradeMoods": [
+    "neutral"
+  ],
+  "makeSeconds": 200,
+  "pageProblems": [],
+  "contactSheet": "15A-legal-concept-sheet.png",
+  "pass": true,
+  "failures": []
+}

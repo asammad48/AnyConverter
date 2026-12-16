@@ -1,0 +1,30 @@
+{
+  "actions-webkit.webm": {
+    "samples": 95688,
+    "seconds": 1.9935,
+    "peakDbFS": -9.25,
+    "firstActiveSample": 60809,
+    "clippedSamples": 0
+  },
+  "actions-firefox.webm": {
+    "samples": 96648,
+    "seconds": 2.0135,
+    "peakDbFS": -9.23,
+    "firstActiveSample": 60808,
+    "clippedSamples": 0
+  },
+  "actions-chromium.webm": {
+    "samples": 96648,
+    "seconds": 2.0135,
+    "peakDbFS": -9.25,
+    "firstActiveSample": 60809,
+    "clippedSamples": 0
+  },
+  "candidate.webm": {
+    "samples": 1920648,
+    "seconds": 40.0135,
+    "peakDbFS": -5.74,
+    "firstActiveSample": 600,
+    "clippedSamples": 0
+  }
+}

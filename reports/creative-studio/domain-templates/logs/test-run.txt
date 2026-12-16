@@ -1,0 +1,66 @@
+== test_domain_templates
+ok: 60 templates, 20 domains, 163 template/primitive combinations drawn deterministically
+asset library: 10 assets, 4 missing kinds explained
+contrast: 0 findings in domains none
+== test_template_pick
+domain right: 23/24
+How subscription businesses make money -> null
+== test_kaggle_topic_proxy
+Kaggle topic relay tests passed
+== test_toon_short
+Animated short unit tests passed
+== test_toon_strings
+Topic Video wording: 197 phrases complete in Spanish and Danish
+== test_voice_over
+TAP version 13
+# Subtest: speaks long text in pieces and returns 48 kHz audio
+ok 1 - speaks long text in pieces and returns 48 kHz audio
+  ---
+  duration_ms: 24.2889
+  type: 'test'
+  ...
+# Subtest: lays the voice over quieter music
+ok 2 - lays the voice over quieter music
+  ---
+  duration_ms: 276.446
+  type: 'test'
+  ...
+# Subtest: cancelling stops narration
+ok 3 - cancelling stops narration
+  ---
+  duration_ms: 0.7196
+  type: 'test'
+  ...
+# Subtest: is offered for English only
+ok 4 - is offered for English only
+  ---
+  duration_ms: 0.146
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 311.6858
+== test_look
+look grade tests passed
+== test_template_checks
+Ran 15 tests in 4.806s
+
+OK
+== test_toon_figures
+Ran 7 tests in 0.394s
+
+OK
+== test_visual_direction
+Ran 19 tests in 1.893s
+
+OK
+== test_validation_benchmark
+Ran 2 tests in 0.702s
+
+OK

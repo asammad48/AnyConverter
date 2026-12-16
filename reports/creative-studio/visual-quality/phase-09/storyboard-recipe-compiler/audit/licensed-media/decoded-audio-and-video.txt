@@ -1,0 +1,26 @@
+licensed-media-replaced.webm
+stream|codec_name=vp8|width=1280|height=720|r_frame_rate=30/1|nb_read_frames=240
+stream|codec_name=opus|r_frame_rate=0/0|nb_read_frames=401
+format|duration=8.000000
+Sample window begins at 0s
+[Parsed_volumedetect_0 @ 0x7f6298001d40] mean_volume: -91.0 dB
+[Parsed_volumedetect_0 @ 0x7f6298001d40] max_volume: -91.0 dB
+Sample window begins at 1.2s
+[Parsed_volumedetect_0 @ 0x7fa280001d40] mean_volume: -25.9 dB
+[Parsed_volumedetect_0 @ 0x7fa280001d40] max_volume: -15.7 dB
+Sample window begins at 3.5s
+[Parsed_volumedetect_0 @ 0x7f3138001d40] mean_volume: -91.0 dB
+[Parsed_volumedetect_0 @ 0x7f3138001d40] max_volume: -91.0 dB
+licensed-media.webm
+stream|codec_name=vp8|width=1280|height=720|r_frame_rate=30/1|nb_read_frames=240
+stream|codec_name=opus|r_frame_rate=0/0|nb_read_frames=401
+format|duration=8.000000
+Sample window begins at 0s
+[Parsed_volumedetect_0 @ 0x7fd0b0001d40] mean_volume: -91.0 dB
+[Parsed_volumedetect_0 @ 0x7fd0b0001d40] max_volume: -91.0 dB
+Sample window begins at 1.2s
+[Parsed_volumedetect_0 @ 0x7f3b48001d40] mean_volume: -25.9 dB
+[Parsed_volumedetect_0 @ 0x7f3b48001d40] max_volume: -15.7 dB
+Sample window begins at 3.5s
+[Parsed_volumedetect_0 @ 0x7f5e00001d40] mean_volume: -91.0 dB
+[Parsed_volumedetect_0 @ 0x7f5e00001d40] max_volume: -91.0 dB

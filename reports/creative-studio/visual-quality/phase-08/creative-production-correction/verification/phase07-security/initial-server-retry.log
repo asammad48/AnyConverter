@@ -1,0 +1,11 @@
+page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/creative-studio/
+Call log:
+[2m  - navigating to "http://localhost:3000/creative-studio/", waiting until "load"[22m
+
+    at main (/workspace/AnyConverter-phase08/tests/creative-studio/test_phase07_media_security.js:14:16) {
+  log: [
+    '  - navigating to "http://localhost:3000/creative-studio/", waiting until "load"'
+  ],
+  name: 'Error'
+}
+Phase 07 media security exit status 1

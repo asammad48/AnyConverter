@@ -22,6 +22,7 @@ module.exports = defineConfig({
     baseURL: 'http://localhost:5000',
     browserName: 'chromium',
     channel: 'chrome',
+    launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROME_EXECUTABLE },
     headless: true,
     ignoreHTTPSErrors: true,
     screenshot: 'only-on-failure',

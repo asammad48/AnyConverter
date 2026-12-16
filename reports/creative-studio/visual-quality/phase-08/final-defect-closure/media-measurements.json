@@ -1,0 +1,259 @@
+{
+  "production/solar-16x9.webm": {
+    "fps": "30/1",
+    "codec": "vp8",
+    "audioCodec": "opus",
+    "width": 1280,
+    "height": 720,
+    "decodedFrames": 1500,
+    "videoPackets": 1500,
+    "duration": 50.0,
+    "nativeFrames": [
+      180,
+      440,
+      680,
+      920,
+      1160,
+      1450
+    ],
+    "stripIntervalFrames": 60,
+    "bytes": 5309586,
+    "signal": {
+      "mean_volume": "-20.5 dB",
+      "max_volume": "-10.4 dB"
+    }
+  },
+  "production/solar-1x1.webm": {
+    "fps": "30/1",
+    "codec": "vp8",
+    "audioCodec": "opus",
+    "width": 960,
+    "height": 960,
+    "decodedFrames": 1500,
+    "videoPackets": 1500,
+    "duration": 50.0,
+    "nativeFrames": [
+      180,
+      440,
+      680,
+      920,
+      1160,
+      1450
+    ],
+    "stripIntervalFrames": 60,
+    "bytes": 5710738,
+    "signal": {
+      "mean_volume": "-20.5 dB",
+      "max_volume": "-10.4 dB"
+    }
+  },
+  "production/solar-9x16.webm": {
+    "fps": "30/1",
+    "codec": "vp8",
+    "audioCodec": "opus",
+    "width": 720,
+    "height": 1280,
+    "decodedFrames": 1500,
+    "videoPackets": 1500,
+    "duration": 50.0,
+    "nativeFrames": [
+      180,
+      440,
+      680,
+      920,
+      1160,
+      1450
+    ],
+    "stripIntervalFrames": 60,
+    "bytes": 6056331,
+    "signal": {
+      "mean_volume": "-20.5 dB",
+      "max_volume": "-10.4 dB"
+    }
+  },
+  "generalisation/assembly.webm": {
+    "fps": "30/1",
+    "codec": "vp8",
+    "audioCodec": "opus",
+    "width": 1280,
+    "height": 720,
+    "decodedFrames": 180,
+    "videoPackets": 180,
+    "duration": 6.0,
+    "nativeFrames": [
+      24,
+      60,
+      92,
+      125,
+      155
+    ],
+    "stripIntervalFrames": 12,
+    "bytes": 492903,
+    "signal": {
+      "mean_volume": "-91.0 dB",
+      "max_volume": "-91.0 dB"
+    }
+  },
+  "generalisation/circulation.webm": {
+    "fps": "30/1",
+    "codec": "vp8",
+    "audioCodec": "opus",
+    "width": 1280,
+    "height": 720,
+    "decodedFrames": 180,
+    "videoPackets": 180,
+    "duration": 6.0,
+    "nativeFrames": [
+      24,
+      60,
+      92,
+      125,
+      155
+    ],
+    "stripIntervalFrames": 12,
+    "bytes": 742209,
+    "signal": {
+      "mean_volume": "-91.0 dB",
+      "max_volume": "-91.0 dB"
+    }
+  },
+  "generalisation/financial.webm": {
+    "fps": "30/1",
+    "codec": "vp8",
+    "audioCodec": "opus",
+    "width": 1280,
+    "height": 720,
+    "decodedFrames": 180,
+    "videoPackets": 180,
+    "duration": 6.0,
+    "nativeFrames": [
+      24,
+      60,
+      92,
+      125,
+      155
+    ],
+    "stripIntervalFrames": 12,
+    "bytes": 580689,
+    "signal": {
+      "mean_volume": "-91.0 dB",
+      "max_volume": "-91.0 dB"
+    }
+  },
+  "generalisation/induction.webm": {
+    "fps": "30/1",
+    "codec": "vp8",
+    "audioCodec": "opus",
+    "width": 1280,
+    "height": 720,
+    "decodedFrames": 180,
+    "videoPackets": 180,
+    "duration": 6.0,
+    "nativeFrames": [
+      24,
+      60,
+      92,
+      125,
+      155
+    ],
+    "stripIntervalFrames": 12,
+    "bytes": 809557,
+    "signal": {
+      "mean_volume": "-91.0 dB",
+      "max_volume": "-91.0 dB"
+    }
+  },
+  "generalisation/network.webm": {
+    "fps": "30/1",
+    "codec": "vp8",
+    "audioCodec": "opus",
+    "width": 1280,
+    "height": 720,
+    "decodedFrames": 180,
+    "videoPackets": 180,
+    "duration": 6.0,
+    "nativeFrames": [
+      24,
+      60,
+      92,
+      125,
+      155
+    ],
+    "stripIntervalFrames": 12,
+    "bytes": 662817,
+    "signal": {
+      "mean_volume": "-91.0 dB",
+      "max_volume": "-91.0 dB"
+    }
+  },
+  "generalisation/warehouse.webm": {
+    "fps": "30/1",
+    "codec": "vp8",
+    "audioCodec": "opus",
+    "width": 1280,
+    "height": 720,
+    "decodedFrames": 180,
+    "videoPackets": 180,
+    "duration": 6.0,
+    "nativeFrames": [
+      24,
+      60,
+      92,
+      125,
+      155
+    ],
+    "stripIntervalFrames": 12,
+    "bytes": 633314,
+    "signal": {
+      "mean_volume": "-91.0 dB",
+      "max_volume": "-91.0 dB"
+    }
+  },
+  "suspense/last-light.webm": {
+    "fps": "30/1",
+    "codec": "vp8",
+    "audioCodec": "opus",
+    "width": 1280,
+    "height": 720,
+    "decodedFrames": 180,
+    "videoPackets": 180,
+    "duration": 6.0,
+    "nativeFrames": [
+      24,
+      60,
+      92,
+      125,
+      155
+    ],
+    "stripIntervalFrames": 12,
+    "bytes": 868526,
+    "signal": {
+      "mean_volume": "-38.1 dB",
+      "max_volume": "-11.9 dB"
+    }
+  },
+  "reopen/solar-scene3-edited.webm": {
+    "fps": "30/1",
+    "codec": "vp8",
+    "audioCodec": "opus",
+    "width": 1280,
+    "height": 720,
+    "decodedFrames": 1500,
+    "videoPackets": 1500,
+    "duration": 50.0,
+    "nativeFrames": [
+      180,
+      440,
+      680,
+      920,
+      1160,
+      1450
+    ],
+    "stripIntervalFrames": 60,
+    "bytes": 5307813,
+    "signal": {
+      "mean_volume": "-20.5 dB",
+      "max_volume": "-10.4 dB"
+    }
+  }
+}

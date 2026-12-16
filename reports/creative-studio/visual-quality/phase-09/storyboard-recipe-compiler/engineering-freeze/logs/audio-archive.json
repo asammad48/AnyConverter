@@ -1,0 +1,28 @@
+{
+  "clips": [
+    {
+      "clipId": "storyboard-cues",
+      "startSample": 0,
+      "durationSamples": 2160000,
+      "volume": 0.72,
+      "assetId": "sha256:47812ff02fde921345d7868097efe6a9ea603215d9aaee2e3814fcbb20babe07",
+      "trimSample": 0,
+      "fadeInSamples": 480,
+      "fadeOutSamples": 480
+    }
+  ],
+  "sourceSha256": "47812ff02fde921345d7868097efe6a9ea603215d9aaee2e3814fcbb20babe07",
+  "embeddedSha256": "47812ff02fde921345d7868097efe6a9ea603215d9aaee2e3814fcbb20babe07",
+  "bytes": 4320044,
+  "projectAssets": [
+    {
+      "id": "sha256:47812ff02fde921345d7868097efe6a9ea603215d9aaee2e3814fcbb20babe07",
+      "mimeType": "audio/wav",
+      "originalFileName": "storyboard-cues.wav",
+      "rights": {
+        "userOwned": true,
+        "confirmed": true
+      }
+    }
+  ]
+}

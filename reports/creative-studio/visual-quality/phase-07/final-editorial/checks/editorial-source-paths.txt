@@ -1,0 +1,5 @@
+reports/creative-studio/visual-quality/phase-07/final-editorial/authoring/export.cjs
+reports/creative-studio/visual-quality/phase-07/final-editorial/authoring/scenes.cjs
+reports/creative-studio/visual-quality/phase-07/precision-quality/EVIDENCE_INDEX.md
+reports/creative-studio/visual-quality/phase-07/precision-quality/PHASE_HANDOFF.md
+reports/creative-studio/visual-quality/phase-07/precision-quality/SHA256SUMS

@@ -1,0 +1,4172 @@
+{
+  "latch": [
+    {
+      "objective": "Show an unsuccessful lift",
+      "cue": {
+        "frame": 38,
+        "kind": "tap"
+      },
+      "frames": [
+        {
+          "frame": 0,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 1,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 2,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 3,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 4,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 5,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 6,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 7,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 8,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 9,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 10,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 11,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 12,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 13,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 14,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 15,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 16,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 17,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 18,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 19,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 20,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 21,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 22,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 23,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 24,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 25,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 26,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 27,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 28,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 29,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 30,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 31,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 32,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 33,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 34,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 35,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 36,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 37,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 38,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 39,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 40,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 41,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 42,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 43,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 44,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 45,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 46,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 47,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 48,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 49,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 50,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 51,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 52,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 53,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 54,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 55,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 56,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 57,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "warning"
+        },
+        {
+          "frame": 58,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 59,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 60,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 61,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 62,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 63,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 64,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 65,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 66,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 67,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 68,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 69,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 70,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 71,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 72,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 73,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 74,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 75,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 76,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 77,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 78,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 79,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 80,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 81,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 82,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 83,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 84,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 85,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 86,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 87,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 88,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 89,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 90,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 91,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 92,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 93,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 94,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 95,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 96,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 97,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 98,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 99,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 100,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 101,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 102,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 103,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 104,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 105,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 106,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 107,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 108,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 109,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 110,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 111,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 112,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 113,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 114,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 115,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 116,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 117,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 118,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        },
+        {
+          "frame": 119,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "warning"
+        }
+      ]
+    },
+    {
+      "objective": "Turn the latch around its hinge",
+      "cue": null,
+      "frames": [
+        {
+          "frame": 0,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 1,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 2,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 3,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 4,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 5,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 6,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 7,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 8,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 9,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 10,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 11,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 12,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 13,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 14,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 15,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 16,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 17,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 18,
+          "hingeAngle": 0,
+          "leverAnchor": [
+            0.605,
+            0.51
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 19,
+          "hingeAngle": -1.0869565217391304,
+          "leverAnchor": [
+            0.6050008997172849,
+            0.5101391121029178
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 20,
+          "hingeAngle": -2.1739130434782608,
+          "leverAnchor": [
+            0.605003598545343,
+            0.5102781741412104
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 21,
+          "hingeAngle": -3.260869565217391,
+          "leverAnchor": [
+            0.6050080955129016,
+            0.5104171360682696
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 22,
+          "hingeAngle": -4.3478260869565215,
+          "leverAnchor": [
+            0.6050143890015609,
+            0.5105559478735165
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 23,
+          "hingeAngle": -5.434782608695652,
+          "leverAnchor": [
+            0.6050224767463763,
+            0.5106945596003989
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 24,
+          "hingeAngle": -6.521739130434782,
+          "leverAnchor": [
+            0.6050323558366749,
+            0.5108329213643702
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 25,
+          "hingeAngle": -7.608695652173914,
+          "leverAnchor": [
+            0.6050440227171008,
+            0.510970983370842
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 26,
+          "hingeAngle": -8.695652173913043,
+          "leverAnchor": [
+            0.6050574731888968,
+            0.511108695933105
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 27,
+          "hingeAngle": -9.782608695652174,
+          "leverAnchor": [
+            0.605072702411414,
+            0.5112460094902103
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 28,
+          "hingeAngle": -10.869565217391305,
+          "leverAnchor": [
+            0.6050897049038544,
+            0.5113828746248053
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 29,
+          "hingeAngle": -11.956521739130434,
+          "leverAnchor": [
+            0.6051084745472437,
+            0.511519242080919
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 30,
+          "hingeAngle": -13.043478260869565,
+          "leverAnchor": [
+            0.6051290045866325,
+            0.5116550627816889
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 31,
+          "hingeAngle": -14.130434782608695,
+          "leverAnchor": [
+            0.6051512876335288,
+            0.5117902878470219
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 32,
+          "hingeAngle": -15.217391304347828,
+          "leverAnchor": [
+            0.6051753156685551,
+            0.5119248686111864
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 33,
+          "hingeAngle": -16.304347826086957,
+          "leverAnchor": [
+            0.6052010800443361,
+            0.5120587566403266
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 34,
+          "hingeAngle": -17.391304347826086,
+          "leverAnchor": [
+            0.6052285714886105,
+            0.5121919037498931
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 35,
+          "hingeAngle": -18.47826086956522,
+          "leverAnchor": [
+            0.605257780107567,
+            0.5123242620219833
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 36,
+          "hingeAngle": -19.565217391304348,
+          "leverAnchor": [
+            0.6052886953894059,
+            0.5124557838225873
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 37,
+          "hingeAngle": -20.652173913043477,
+          "leverAnchor": [
+            0.6053213062081217,
+            0.5125864218187299
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 38,
+          "hingeAngle": -21.73913043478261,
+          "leverAnchor": [
+            0.6053556008275077,
+            0.512716128995506
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 39,
+          "hingeAngle": -22.826086956521742,
+          "leverAnchor": [
+            0.6053915669053789,
+            0.5128448586730001
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 40,
+          "hingeAngle": -23.913043478260867,
+          "leverAnchor": [
+            0.6054291914980148,
+            0.5129725645230856
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 41,
+          "hingeAngle": -25,
+          "leverAnchor": [
+            0.6054684610648167,
+            0.5130992005860985
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 42,
+          "hingeAngle": -26.08695652173913,
+          "leverAnchor": [
+            0.6055093614731816,
+            0.5132247212873766
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 43,
+          "hingeAngle": -27.17391304347826,
+          "leverAnchor": [
+            0.6055518780035873,
+            0.5133490814536623
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 44,
+          "hingeAngle": -28.26086956521739,
+          "leverAnchor": [
+            0.6055959953548915,
+            0.5134722363293591
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 45,
+          "hingeAngle": -29.347826086956523,
+          "leverAnchor": [
+            0.6056416976498362,
+            0.5135941415926388
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 46,
+          "hingeAngle": -30.434782608695656,
+          "leverAnchor": [
+            0.6056889684407639,
+            0.5137147533713924
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 47,
+          "hingeAngle": -31.52173913043478,
+          "leverAnchor": [
+            0.6057377907155354,
+            0.513834028259019
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 48,
+          "hingeAngle": -32.608695652173914,
+          "leverAnchor": [
+            0.6057881469036529,
+            0.5139519233300476
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 49,
+          "hingeAngle": -33.69565217391305,
+          "leverAnchor": [
+            0.6058400188825833,
+            0.5140683961555846
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 50,
+          "hingeAngle": -34.78260869565217,
+          "leverAnchor": [
+            0.6058933879842802,
+            0.5141834048185846
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 51,
+          "hingeAngle": -35.869565217391305,
+          "leverAnchor": [
+            0.6059482350019021,
+            0.5142969079289345
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 52,
+          "hingeAngle": -36.95652173913044,
+          "leverAnchor": [
+            0.6060045401967252,
+            0.5144088646383503
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 53,
+          "hingeAngle": -38.04347826086957,
+          "leverAnchor": [
+            0.6060622833052469,
+            0.5145192346550774
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 54,
+          "hingeAngle": -39.130434782608695,
+          "leverAnchor": [
+            0.6061214435464779,
+            0.514627978258391
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 55,
+          "hingeAngle": -40.21739130434783,
+          "leverAnchor": [
+            0.6061819996294214,
+            0.5147350563128914
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 56,
+          "hingeAngle": -41.30434782608695,
+          "leverAnchor": [
+            0.6062439297607358,
+            0.514840430282588
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 57,
+          "hingeAngle": -42.391304347826086,
+          "leverAnchor": [
+            0.6063072116525774,
+            0.514944062244768
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 58,
+          "hingeAngle": -43.47826086956522,
+          "leverAnchor": [
+            0.6063718225306209,
+            0.5150459149036443
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 59,
+          "hingeAngle": -44.565217391304344,
+          "leverAnchor": [
+            0.6064377391422574,
+            0.5151459516037777
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 60,
+          "hingeAngle": -45.652173913043484,
+          "leverAnchor": [
+            0.6065049377649605,
+            0.5152441363432694
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 61,
+          "hingeAngle": -46.73913043478261,
+          "leverAnchor": [
+            0.6065733942148256,
+            0.5153404337867158
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 62,
+          "hingeAngle": -47.826086956521735,
+          "leverAnchor": [
+            0.606643083855272,
+            0.5154348092779277
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 63,
+          "hingeAngle": -48.91304347826087,
+          "leverAnchor": [
+            0.6067139816059101,
+            0.5155272288524007
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 64,
+          "hingeAngle": -50,
+          "leverAnchor": [
+            0.6067860619515673,
+            0.5156176592495392
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 65,
+          "hingeAngle": -51.08695652173913,
+          "leverAnchor": [
+            0.6068592989514704,
+            0.5157060679246268
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 66,
+          "hingeAngle": -52.17391304347826,
+          "leverAnchor": [
+            0.6069336662485815,
+            0.5157924230605382
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 67,
+          "hingeAngle": -53.2608695652174,
+          "leverAnchor": [
+            0.6070091370790833,
+            0.51587669357919
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 68,
+          "hingeAngle": -54.34782608695652,
+          "leverAnchor": [
+            0.607085684282012,
+            0.5159588491527252
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 69,
+          "hingeAngle": -55.43478260869565,
+          "leverAnchor": [
+            0.6071632803090309,
+            0.5160388602144282
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 70,
+          "hingeAngle": -56.52173913043478,
+          "leverAnchor": [
+            0.6072418972343447,
+            0.5161166979693649
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 71,
+          "hingeAngle": -57.608695652173914,
+          "leverAnchor": [
+            0.6073215067647516,
+            0.5161923344047459
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 72,
+          "hingeAngle": -58.69565217391305,
+          "leverAnchor": [
+            0.6074020802498228,
+            0.5162657423000075
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 73,
+          "hingeAngle": -59.78260869565217,
+          "leverAnchor": [
+            0.6074835886922156,
+            0.5163368952366094
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 74,
+          "hingeAngle": -60.86956521739131,
+          "leverAnchor": [
+            0.6075660027581082,
+            0.5164057676075405
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 75,
+          "hingeAngle": -61.95652173913044,
+          "leverAnchor": [
+            0.6076492927877568,
+            0.5164723346265357
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 76,
+          "hingeAngle": -63.04347826086956,
+          "leverAnchor": [
+            0.6077334288061697,
+            0.5165365723369962
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 77,
+          "hingeAngle": -64.1304347826087,
+          "leverAnchor": [
+            0.6078183805338946,
+            0.5165984576206105
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 78,
+          "hingeAngle": -65.21739130434783,
+          "leverAnchor": [
+            0.6079041173979167,
+            0.5166579682056748
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 79,
+          "hingeAngle": -66.30434782608695,
+          "leverAnchor": [
+            0.6079906085426604,
+            0.5167150826751084
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 80,
+          "hingeAngle": -67.3913043478261,
+          "leverAnchor": [
+            0.6080778228410947,
+            0.5167697804741611
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 81,
+          "hingeAngle": -68.47826086956522,
+          "leverAnchor": [
+            0.6081657289059348,
+            0.5168220419178108
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 82,
+          "hingeAngle": -69.56521739130434,
+          "leverAnchor": [
+            0.6082542951009382,
+            0.5168718481978478
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 83,
+          "hingeAngle": -70.65217391304347,
+          "leverAnchor": [
+            0.6083434895522905,
+            0.5169191813896438
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 84,
+          "hingeAngle": -71.73913043478261,
+          "leverAnchor": [
+            0.6084332801600756,
+            0.5169640244586023
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 85,
+          "hingeAngle": -72.82608695652173,
+          "leverAnchor": [
+            0.608523634609829,
+            0.5170063612662898
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 86,
+          "hingeAngle": -73.91304347826087,
+          "leverAnchor": [
+            0.6086145203841665,
+            0.5170461765762431
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 87,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 88,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 89,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 90,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 91,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 92,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 93,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 94,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 95,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 96,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 97,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 98,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 99,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 100,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 101,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 102,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 103,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 104,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 105,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 106,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 107,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 108,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 109,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 110,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 111,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 112,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 113,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 114,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 115,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 116,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 117,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 118,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 119,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 120,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 121,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 122,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 123,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 124,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 125,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 126,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 127,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 128,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 129,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 130,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        }
+      ]
+    },
+    {
+      "objective": "Lift the latch and show the reaction",
+      "cue": null,
+      "frames": [
+        {
+          "frame": 0,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 1,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 2,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 3,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 4,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 5,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 6,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 7,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 8,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 9,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 10,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 11,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 12,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 13,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 14,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 15,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 16,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5170834560594532
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 17,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5121854968757797
+          ],
+          "doorX": 0.72,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 18,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5072875376921062
+          ],
+          "doorX": 0.7231578947368421,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 19,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.5023895785084328
+          ],
+          "doorX": 0.7263157894736841,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 20,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.49749161932475927
+          ],
+          "doorX": 0.7294736842105263,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 21,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.49259366014108585
+          ],
+          "doorX": 0.7326315789473684,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 22,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.4876957009574123
+          ],
+          "doorX": 0.7357894736842105,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 23,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.4827977417737389
+          ],
+          "doorX": 0.7389473684210526,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 24,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.4778997825900654
+          ],
+          "doorX": 0.7421052631578947,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 25,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.47300182340639196
+          ],
+          "doorX": 0.7452631578947368,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 26,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.46810386422271855
+          ],
+          "doorX": 0.7484210526315789,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 27,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.463205905039045
+          ],
+          "doorX": 0.751578947368421,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 28,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.4583079458553716
+          ],
+          "doorX": 0.7547368421052632,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 29,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.4534099866716981
+          ],
+          "doorX": 0.7578947368421053,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 30,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.44851202748802466
+          ],
+          "doorX": 0.7610526315789473,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 31,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.44361406830435113
+          ],
+          "doorX": 0.7642105263157895,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 32,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.4387161091206777
+          ],
+          "doorX": 0.7673684210526316,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 33,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.4338181499370042
+          ],
+          "doorX": 0.7705263157894737,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 34,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.42892019075333077
+          ],
+          "doorX": 0.7736842105263158,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 35,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.42402223156965724
+          ],
+          "doorX": 0.7768421052631579,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 36,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.4191242723859838
+          ],
+          "doorX": 0.78,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 37,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.4142263132023103
+          ],
+          "doorX": 0.783157894736842,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 38,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.4093283540186369
+          ],
+          "doorX": 0.7863157894736842,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 39,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.40443039483496335
+          ],
+          "doorX": 0.7894736842105263,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 40,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.39953243565128993
+          ],
+          "doorX": 0.7926315789473684,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 41,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.3946344764676164
+          ],
+          "doorX": 0.7957894736842105,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 42,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.389736517283943
+          ],
+          "doorX": 0.7989473684210526,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 43,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.38483855810026957
+          ],
+          "doorX": 0.8021052631578948,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 44,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.37994059891659604
+          ],
+          "doorX": 0.8052631578947368,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 45,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.3750426397329226
+          ],
+          "doorX": 0.8084210526315789,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 46,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.3701446805492491
+          ],
+          "doorX": 0.8115789473684211,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 47,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.36524672136557557
+          ],
+          "doorX": 0.8147368421052632,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 48,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.36034876218190215
+          ],
+          "doorX": 0.8178947368421052,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 49,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.35545080299822873
+          ],
+          "doorX": 0.8210526315789474,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 50,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.3505528438145552
+          ],
+          "doorX": 0.8242105263157895,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 51,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.3456548846308818
+          ],
+          "doorX": 0.8273684210526315,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 52,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.34075692544720826
+          ],
+          "doorX": 0.8305263157894737,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 53,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.33585896626353484
+          ],
+          "doorX": 0.8336842105263158,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 54,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.3309610070798613
+          ],
+          "doorX": 0.8368421052631579,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 55,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.3260630478961879
+          ],
+          "doorX": 0.84,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 56,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.32116508871251437
+          ],
+          "doorX": 0.8431578947368421,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 57,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.31626712952884095
+          ],
+          "doorX": 0.8463157894736842,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 58,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.31136917034516753
+          ],
+          "doorX": 0.8494736842105264,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 59,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.306471211161494
+          ],
+          "doorX": 0.8526315789473684,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 60,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.3015732519778205
+          ],
+          "doorX": 0.8557894736842105,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 61,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.29667529279414706
+          ],
+          "doorX": 0.8589473684210527,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 62,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.29177733361047353
+          ],
+          "doorX": 0.8621052631578947,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 63,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.2868793744268001
+          ],
+          "doorX": 0.8652631578947368,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 64,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.2819814152431267
+          ],
+          "doorX": 0.868421052631579,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 65,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.871578947368421,
+          "contact": true,
+          "actorState": "normal"
+        },
+        {
+          "frame": 66,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.8747368421052631,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 67,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.8778947368421053,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 68,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.8810526315789474,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 69,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.8842105263157894,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 70,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.8873684210526316,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 71,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.8905263157894737,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 72,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.8936842105263159,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 73,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.8968421052631579,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 74,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 75,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 76,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "normal"
+        },
+        {
+          "frame": 77,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 78,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 79,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 80,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 81,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 82,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 83,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 84,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 85,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 86,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 87,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 88,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 89,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 90,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 91,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 92,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 93,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 94,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 95,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 96,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 97,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 98,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 99,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 100,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 101,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 102,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 103,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 104,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 105,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 106,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 107,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 108,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 109,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 110,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 111,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 112,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 113,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 114,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 115,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 116,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 117,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 118,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 119,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 120,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 121,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 122,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        },
+        {
+          "frame": 123,
+          "hingeAngle": -75,
+          "leverAnchor": [
+            0.6087059047744874,
+            0.27708345605945317
+          ],
+          "doorX": 0.9,
+          "contact": false,
+          "actorState": "complete"
+        }
+      ]
+    }
+  ],
+  "counts": [
+    {
+      "price": 3,
+      "quantity": 4,
+      "total": 12
+    },
+    {
+      "price": 4,
+      "quantity": 3,
+      "total": 12
+    }
+  ],
+  "csv": [
+    {
+      "name": "tea",
+      "qty": "2"
+    },
+    {
+      "name": "coffee",
+      "qty": "1"
+    }
+  ]
+}

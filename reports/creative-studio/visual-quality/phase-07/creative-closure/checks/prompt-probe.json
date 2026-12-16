@@ -1,0 +1,14 @@
+{
+  "brief": "Show a reusable workflow and checklist for a team dispatching returned parcels.",
+  "cards": [
+    "Workflow",
+    "Organization",
+    "Checklist"
+  ],
+  "chosen": {
+    "id": "workflow",
+    "version": 1,
+    "count": 3
+  },
+  "mode": "selected procedural asset in the default gallery feature shot"
+}

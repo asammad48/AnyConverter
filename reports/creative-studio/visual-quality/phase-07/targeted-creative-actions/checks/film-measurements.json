@@ -1,0 +1,1160 @@
+{
+  "csv-16x9": {
+    "streams": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "vp8",
+          "width": 1280,
+          "height": 720,
+          "color_range": "pc",
+          "color_space": "bt709",
+          "nb_read_frames": "372"
+        },
+        {
+          "codec_name": "opus",
+          "nb_read_frames": "621"
+        }
+      ],
+      "format": {
+        "duration": "12.400000"
+      },
+      "video": {
+        "codec_name": "vp8",
+        "width": 1280,
+        "height": 720,
+        "color_range": "pc",
+        "color_space": "bt709",
+        "nb_read_frames": "372"
+      }
+    },
+    "chronologicalFrames": [
+      0,
+      30,
+      60,
+      90,
+      120,
+      150,
+      180,
+      210,
+      240,
+      270,
+      300,
+      330,
+      360,
+      371
+    ],
+    "selectedFrames": [
+      91,
+      230,
+      343
+    ],
+    "previewFrame": 76,
+    "parity": {
+      "meanRGB": 1.165,
+      "p95": 3,
+      "passes3and10": true
+    },
+    "assetHashes": {
+      "assets/f49893690705c0fd82b104e49b78aee788dffc510a419d9b8a5d2bc5e643a94c.png": {
+        "sha256": "f49893690705c0fd82b104e49b78aee788dffc510a419d9b8a5d2bc5e643a94c",
+        "bytes": 9770
+      }
+    },
+    "retainedOriginalPayloads": 1,
+    "removedOriginalPayloads": [],
+    "audio": {
+      "decodedMonoSamples": 595848,
+      "peak": 0.0,
+      "peakDbFS": null,
+      "activeFromSample": null,
+      "activeThroughSample": null,
+      "decodedClippedSamples": 0,
+      "authoredCues": []
+    },
+    "motionFrames": [
+      20,
+      30,
+      40,
+      50,
+      60,
+      70,
+      80,
+      90,
+      100
+    ]
+  },
+  "inflation-9x16": {
+    "streams": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "vp8",
+          "width": 720,
+          "height": 1280,
+          "color_range": "pc",
+          "color_space": "bt709",
+          "nb_read_frames": "356"
+        },
+        {
+          "codec_name": "opus",
+          "nb_read_frames": "594"
+        }
+      ],
+      "format": {
+        "duration": "11.866666"
+      },
+      "video": {
+        "codec_name": "vp8",
+        "width": 720,
+        "height": 1280,
+        "color_range": "pc",
+        "color_space": "bt709",
+        "nb_read_frames": "356"
+      }
+    },
+    "chronologicalFrames": [
+      0,
+      30,
+      60,
+      90,
+      120,
+      150,
+      180,
+      210,
+      240,
+      270,
+      300,
+      330,
+      355
+    ],
+    "selectedFrames": [
+      73,
+      193,
+      320
+    ],
+    "previewFrame": 61,
+    "parity": {
+      "meanRGB": 1.701,
+      "p95": 2,
+      "passes3and10": true
+    },
+    "assetHashes": {},
+    "retainedOriginalPayloads": 0,
+    "removedOriginalPayloads": [],
+    "audio": {
+      "decodedMonoSamples": 569928,
+      "peak": 0.0,
+      "peakDbFS": null,
+      "activeFromSample": null,
+      "activeThroughSample": null,
+      "decodedClippedSamples": 0,
+      "authoredCues": []
+    },
+    "motionFrames": [
+      128,
+      140,
+      152,
+      164,
+      176,
+      188,
+      200,
+      212,
+      224
+    ]
+  },
+  "library-16x9": {
+    "streams": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "vp8",
+          "width": 1280,
+          "height": 720,
+          "color_range": "pc",
+          "color_space": "bt709",
+          "nb_read_frames": "415"
+        },
+        {
+          "codec_name": "opus",
+          "nb_read_frames": "692"
+        }
+      ],
+      "format": {
+        "duration": "13.833333"
+      },
+      "video": {
+        "codec_name": "vp8",
+        "width": 1280,
+        "height": 720,
+        "color_range": "pc",
+        "color_space": "bt709",
+        "nb_read_frames": "415"
+      }
+    },
+    "chronologicalFrames": [
+      0,
+      30,
+      60,
+      90,
+      120,
+      150,
+      180,
+      210,
+      240,
+      270,
+      300,
+      330,
+      360,
+      390,
+      414
+    ],
+    "selectedFrames": [
+      107,
+      253,
+      381
+    ],
+    "previewFrame": 89,
+    "parity": {
+      "meanRGB": 1.343,
+      "p95": 2,
+      "passes3and10": true
+    },
+    "assetHashes": {},
+    "retainedOriginalPayloads": 0,
+    "removedOriginalPayloads": [],
+    "audio": {
+      "decodedMonoSamples": 664008,
+      "peak": 0.3456997275352478,
+      "peakDbFS": -9.23,
+      "activeFromSample": 297609,
+      "activeThroughSample": 305279,
+      "decodedClippedSamples": 0,
+      "authoredCues": [
+        {
+          "clipId": "gallery-scene-tap",
+          "theme": "door-hit",
+          "startSample": 297600,
+          "durationSamples": 7680,
+          "offsetFrames": 37
+        }
+      ]
+    },
+    "motionFrames": [
+      170,
+      176,
+      182,
+      188,
+      194,
+      200,
+      206,
+      218,
+      230,
+      242,
+      254,
+      266
+    ]
+  },
+  "media-feature-16x9": {
+    "streams": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "vp8",
+          "width": 1280,
+          "height": 720,
+          "color_range": "pc",
+          "color_space": "bt709",
+          "nb_read_frames": "750"
+        },
+        {
+          "codec_name": "opus",
+          "nb_read_frames": "1251"
+        }
+      ],
+      "format": {
+        "duration": "25.000000"
+      },
+      "video": {
+        "codec_name": "vp8",
+        "width": 1280,
+        "height": 720,
+        "color_range": "pc",
+        "color_space": "bt709",
+        "nb_read_frames": "750"
+      }
+    },
+    "chronologicalFrames": [
+      0,
+      30,
+      60,
+      90,
+      120,
+      150,
+      180,
+      210,
+      240,
+      270,
+      300,
+      330,
+      360,
+      390,
+      420,
+      450,
+      480,
+      510,
+      540,
+      570,
+      600,
+      630,
+      660,
+      690,
+      720,
+      749
+    ],
+    "selectedFrames": [
+      89,
+      229,
+      399,
+      575,
+      714
+    ],
+    "previewFrame": 75,
+    "parity": {
+      "meanRGB": 2.021,
+      "p95": 8,
+      "passes3and10": true
+    },
+    "assetHashes": {
+      "assets/a68408d781f529434e210cf261c43fb529754659e300bbc9385a71441ecc0a83.jpg": {
+        "sha256": "a68408d781f529434e210cf261c43fb529754659e300bbc9385a71441ecc0a83",
+        "bytes": 181294
+      },
+      "assets/9d9d10107c8c6c2e8dbb414a3713e8a696bf400289dadd6627efc69932b97543.png": {
+        "sha256": "9d9d10107c8c6c2e8dbb414a3713e8a696bf400289dadd6627efc69932b97543",
+        "bytes": 17804
+      },
+      "assets/45bece9e4ed1e90b67c52c354ef8e33e3a0ffd90badd58d68003064ebb64c251.webm": {
+        "sha256": "45bece9e4ed1e90b67c52c354ef8e33e3a0ffd90badd58d68003064ebb64c251",
+        "bytes": 331434
+      },
+      "assets/512568cdfa50d81138b7e66952b8154d09f5c57586e9140b2d2ae4de194db74f.webm": {
+        "sha256": "512568cdfa50d81138b7e66952b8154d09f5c57586e9140b2d2ae4de194db74f",
+        "bytes": 344268
+      },
+      "assets/6211c3675096684b4958c19993effeaaadb35e90f5787a061d4d26aae5fa5016.png": {
+        "sha256": "6211c3675096684b4958c19993effeaaadb35e90f5787a061d4d26aae5fa5016",
+        "bytes": 66893
+      },
+      "assets/f75919eb13d67b66bd8e35941d4d1671d6916b0d36308d95a2679bfc96ddc5c9.png": {
+        "sha256": "f75919eb13d67b66bd8e35941d4d1671d6916b0d36308d95a2679bfc96ddc5c9",
+        "bytes": 37131
+      },
+      "assets/364bce6988c9d462b68676c30bef50a85d7ab4c210ed6d30ec3b1f0b9f8557da.png": {
+        "sha256": "364bce6988c9d462b68676c30bef50a85d7ab4c210ed6d30ec3b1f0b9f8557da",
+        "bytes": 416273
+      }
+    },
+    "retainedOriginalPayloads": 6,
+    "removedOriginalPayloads": [],
+    "audio": {
+      "decodedMonoSamples": 1200648,
+      "peak": 0.4166926443576813,
+      "peakDbFS": -7.6,
+      "activeFromSample": 600,
+      "activeThroughSample": 1199347,
+      "decodedClippedSamples": 0,
+      "authoredCues": [
+        {
+          "clipId": "gallery-instrumental",
+          "theme": "saas",
+          "startSample": 0,
+          "durationSamples": 1200000
+        }
+      ]
+    },
+    "motionFrames": [
+      140,
+      152,
+      164,
+      176,
+      188,
+      200,
+      212,
+      224,
+      236,
+      248,
+      260,
+      268
+    ]
+  },
+  "media-feature-1x1": {
+    "streams": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "vp8",
+          "width": 960,
+          "height": 960,
+          "color_range": "pc",
+          "color_space": "bt709",
+          "nb_read_frames": "750"
+        },
+        {
+          "codec_name": "opus",
+          "nb_read_frames": "1251"
+        }
+      ],
+      "format": {
+        "duration": "25.000000"
+      },
+      "video": {
+        "codec_name": "vp8",
+        "width": 960,
+        "height": 960,
+        "color_range": "pc",
+        "color_space": "bt709",
+        "nb_read_frames": "750"
+      }
+    },
+    "chronologicalFrames": [
+      0,
+      30,
+      60,
+      90,
+      120,
+      150,
+      180,
+      210,
+      240,
+      270,
+      300,
+      330,
+      360,
+      390,
+      420,
+      450,
+      480,
+      510,
+      540,
+      570,
+      600,
+      630,
+      660,
+      690,
+      720,
+      749
+    ],
+    "selectedFrames": [
+      89,
+      229,
+      399,
+      575,
+      714
+    ],
+    "previewFrame": 75,
+    "parity": {
+      "meanRGB": 2.413,
+      "p95": 10,
+      "passes3and10": true
+    },
+    "assetHashes": {
+      "assets/a68408d781f529434e210cf261c43fb529754659e300bbc9385a71441ecc0a83.jpg": {
+        "sha256": "a68408d781f529434e210cf261c43fb529754659e300bbc9385a71441ecc0a83",
+        "bytes": 181294
+      },
+      "assets/9d9d10107c8c6c2e8dbb414a3713e8a696bf400289dadd6627efc69932b97543.png": {
+        "sha256": "9d9d10107c8c6c2e8dbb414a3713e8a696bf400289dadd6627efc69932b97543",
+        "bytes": 17804
+      },
+      "assets/45bece9e4ed1e90b67c52c354ef8e33e3a0ffd90badd58d68003064ebb64c251.webm": {
+        "sha256": "45bece9e4ed1e90b67c52c354ef8e33e3a0ffd90badd58d68003064ebb64c251",
+        "bytes": 331434
+      },
+      "assets/512568cdfa50d81138b7e66952b8154d09f5c57586e9140b2d2ae4de194db74f.webm": {
+        "sha256": "512568cdfa50d81138b7e66952b8154d09f5c57586e9140b2d2ae4de194db74f",
+        "bytes": 344268
+      },
+      "assets/6211c3675096684b4958c19993effeaaadb35e90f5787a061d4d26aae5fa5016.png": {
+        "sha256": "6211c3675096684b4958c19993effeaaadb35e90f5787a061d4d26aae5fa5016",
+        "bytes": 66893
+      },
+      "assets/f75919eb13d67b66bd8e35941d4d1671d6916b0d36308d95a2679bfc96ddc5c9.png": {
+        "sha256": "f75919eb13d67b66bd8e35941d4d1671d6916b0d36308d95a2679bfc96ddc5c9",
+        "bytes": 37131
+      },
+      "assets/364bce6988c9d462b68676c30bef50a85d7ab4c210ed6d30ec3b1f0b9f8557da.png": {
+        "sha256": "364bce6988c9d462b68676c30bef50a85d7ab4c210ed6d30ec3b1f0b9f8557da",
+        "bytes": 416273
+      }
+    },
+    "retainedOriginalPayloads": 6,
+    "removedOriginalPayloads": [],
+    "audio": {
+      "decodedMonoSamples": 1200648,
+      "peak": 0.4166926443576813,
+      "peakDbFS": -7.6,
+      "activeFromSample": 600,
+      "activeThroughSample": 1199347,
+      "decodedClippedSamples": 0,
+      "authoredCues": [
+        {
+          "clipId": "gallery-instrumental",
+          "theme": "saas",
+          "startSample": 0,
+          "durationSamples": 1200000
+        }
+      ]
+    }
+  },
+  "media-feature-9x16": {
+    "streams": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "vp8",
+          "width": 720,
+          "height": 1280,
+          "color_range": "pc",
+          "color_space": "bt709",
+          "nb_read_frames": "750"
+        },
+        {
+          "codec_name": "opus",
+          "nb_read_frames": "1251"
+        }
+      ],
+      "format": {
+        "duration": "25.000000"
+      },
+      "video": {
+        "codec_name": "vp8",
+        "width": 720,
+        "height": 1280,
+        "color_range": "pc",
+        "color_space": "bt709",
+        "nb_read_frames": "750"
+      }
+    },
+    "chronologicalFrames": [
+      0,
+      30,
+      60,
+      90,
+      120,
+      150,
+      180,
+      210,
+      240,
+      270,
+      300,
+      330,
+      360,
+      390,
+      420,
+      450,
+      480,
+      510,
+      540,
+      570,
+      600,
+      630,
+      660,
+      690,
+      720,
+      749
+    ],
+    "selectedFrames": [
+      89,
+      229,
+      399,
+      575,
+      714
+    ],
+    "previewFrame": 75,
+    "parity": {
+      "meanRGB": 2.603,
+      "p95": 10,
+      "passes3and10": true
+    },
+    "assetHashes": {
+      "assets/a68408d781f529434e210cf261c43fb529754659e300bbc9385a71441ecc0a83.jpg": {
+        "sha256": "a68408d781f529434e210cf261c43fb529754659e300bbc9385a71441ecc0a83",
+        "bytes": 181294
+      },
+      "assets/9d9d10107c8c6c2e8dbb414a3713e8a696bf400289dadd6627efc69932b97543.png": {
+        "sha256": "9d9d10107c8c6c2e8dbb414a3713e8a696bf400289dadd6627efc69932b97543",
+        "bytes": 17804
+      },
+      "assets/45bece9e4ed1e90b67c52c354ef8e33e3a0ffd90badd58d68003064ebb64c251.webm": {
+        "sha256": "45bece9e4ed1e90b67c52c354ef8e33e3a0ffd90badd58d68003064ebb64c251",
+        "bytes": 331434
+      },
+      "assets/512568cdfa50d81138b7e66952b8154d09f5c57586e9140b2d2ae4de194db74f.webm": {
+        "sha256": "512568cdfa50d81138b7e66952b8154d09f5c57586e9140b2d2ae4de194db74f",
+        "bytes": 344268
+      },
+      "assets/6211c3675096684b4958c19993effeaaadb35e90f5787a061d4d26aae5fa5016.png": {
+        "sha256": "6211c3675096684b4958c19993effeaaadb35e90f5787a061d4d26aae5fa5016",
+        "bytes": 66893
+      },
+      "assets/f75919eb13d67b66bd8e35941d4d1671d6916b0d36308d95a2679bfc96ddc5c9.png": {
+        "sha256": "f75919eb13d67b66bd8e35941d4d1671d6916b0d36308d95a2679bfc96ddc5c9",
+        "bytes": 37131
+      },
+      "assets/364bce6988c9d462b68676c30bef50a85d7ab4c210ed6d30ec3b1f0b9f8557da.png": {
+        "sha256": "364bce6988c9d462b68676c30bef50a85d7ab4c210ed6d30ec3b1f0b9f8557da",
+        "bytes": 416273
+      }
+    },
+    "retainedOriginalPayloads": 6,
+    "removedOriginalPayloads": [],
+    "audio": {
+      "decodedMonoSamples": 1200648,
+      "peak": 0.4166926443576813,
+      "peakDbFS": -7.6,
+      "activeFromSample": 600,
+      "activeThroughSample": 1199347,
+      "decodedClippedSamples": 0,
+      "authoredCues": [
+        {
+          "clipId": "gallery-instrumental",
+          "theme": "saas",
+          "startSample": 0,
+          "durationSamples": 1200000
+        }
+      ]
+    }
+  },
+  "parrot-1x1": {
+    "streams": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "vp8",
+          "width": 960,
+          "height": 960,
+          "color_range": "pc",
+          "color_space": "bt709",
+          "nb_read_frames": "375"
+        },
+        {
+          "codec_name": "opus",
+          "nb_read_frames": "626"
+        }
+      ],
+      "format": {
+        "duration": "12.500000"
+      },
+      "video": {
+        "codec_name": "vp8",
+        "width": 960,
+        "height": 960,
+        "color_range": "pc",
+        "color_space": "bt709",
+        "nb_read_frames": "375"
+      }
+    },
+    "chronologicalFrames": [
+      0,
+      30,
+      60,
+      90,
+      120,
+      150,
+      180,
+      210,
+      240,
+      270,
+      300,
+      330,
+      360,
+      374
+    ],
+    "selectedFrames": [
+      86,
+      214,
+      340
+    ],
+    "previewFrame": 72,
+    "parity": {
+      "meanRGB": 1.347,
+      "p95": 2,
+      "passes3and10": true
+    },
+    "assetHashes": {
+      "assets/b4c2289d73dd43038e3a1672dee2821d00b67f9b2595b011f5b870026e09cf4a.svg": {
+        "sha256": "b4c2289d73dd43038e3a1672dee2821d00b67f9b2595b011f5b870026e09cf4a",
+        "bytes": 575
+      },
+      "assets/f75919eb13d67b66bd8e35941d4d1671d6916b0d36308d95a2679bfc96ddc5c9.png": {
+        "sha256": "f75919eb13d67b66bd8e35941d4d1671d6916b0d36308d95a2679bfc96ddc5c9",
+        "bytes": 37131
+      }
+    },
+    "retainedOriginalPayloads": 2,
+    "removedOriginalPayloads": [],
+    "audio": {
+      "decodedMonoSamples": 600648,
+      "peak": 0.3446400761604309,
+      "peakDbFS": -9.25,
+      "activeFromSample": 60809,
+      "activeThroughSample": 68500,
+      "decodedClippedSamples": 0,
+      "authoredCues": [
+        {
+          "clipId": "gallery-scene-tap",
+          "theme": "door-hit",
+          "startSample": 60800,
+          "durationSamples": 7680,
+          "offsetFrames": 38
+        }
+      ]
+    },
+    "motionFrames": [
+      24,
+      30,
+      36,
+      42,
+      48,
+      54,
+      144,
+      156,
+      168,
+      180,
+      192,
+      204,
+      275,
+      285,
+      295,
+      305,
+      315,
+      327
+    ]
+  },
+  "productivity-1x1": {
+    "streams": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "vp8",
+          "width": 960,
+          "height": 960,
+          "color_range": "pc",
+          "color_space": "bt709",
+          "nb_read_frames": "342"
+        },
+        {
+          "codec_name": "opus",
+          "nb_read_frames": "571"
+        }
+      ],
+      "format": {
+        "duration": "11.400000"
+      },
+      "video": {
+        "codec_name": "vp8",
+        "width": 960,
+        "height": 960,
+        "color_range": "pc",
+        "color_space": "bt709",
+        "nb_read_frames": "342"
+      }
+    },
+    "chronologicalFrames": [
+      0,
+      30,
+      60,
+      90,
+      120,
+      150,
+      180,
+      210,
+      240,
+      270,
+      300,
+      330,
+      341
+    ],
+    "selectedFrames": [
+      86,
+      204,
+      312
+    ],
+    "previewFrame": 72,
+    "parity": {
+      "meanRGB": 1.444,
+      "p95": 3,
+      "passes3and10": true
+    },
+    "assetHashes": {},
+    "retainedOriginalPayloads": 0,
+    "removedOriginalPayloads": [],
+    "audio": {
+      "decodedMonoSamples": 547848,
+      "peak": 0.0,
+      "peakDbFS": null,
+      "activeFromSample": null,
+      "activeThroughSample": null,
+      "decodedClippedSamples": 0,
+      "authoredCues": []
+    },
+    "motionFrames": [
+      13,
+      23,
+      33,
+      43,
+      53,
+      63,
+      73,
+      83,
+      93
+    ]
+  },
+  "selected-icon-16x9": {
+    "streams": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "vp8",
+          "width": 1280,
+          "height": 720,
+          "color_range": "pc",
+          "color_space": "bt709",
+          "nb_read_frames": "540"
+        },
+        {
+          "codec_name": "opus",
+          "nb_read_frames": "901"
+        }
+      ],
+      "format": {
+        "duration": "18.000000"
+      },
+      "video": {
+        "codec_name": "vp8",
+        "width": 1280,
+        "height": 720,
+        "color_range": "pc",
+        "color_space": "bt709",
+        "nb_read_frames": "540"
+      }
+    },
+    "chronologicalFrames": [
+      0,
+      30,
+      60,
+      90,
+      120,
+      150,
+      180,
+      210,
+      240,
+      270,
+      300,
+      330,
+      360,
+      390,
+      420,
+      450,
+      480,
+      510,
+      539
+    ],
+    "selectedFrames": [
+      77,
+      185,
+      293,
+      401,
+      509
+    ],
+    "previewFrame": 64,
+    "parity": {
+      "meanRGB": 1.802,
+      "p95": 3,
+      "passes3and10": true
+    },
+    "assetHashes": {
+      "assets/b36b8743b0d4d8b0efa4fd8722c2b44ab95c81454d795ccf839b8364d234da3f.svg": {
+        "sha256": "b36b8743b0d4d8b0efa4fd8722c2b44ab95c81454d795ccf839b8364d234da3f",
+        "bytes": 341
+      }
+    },
+    "retainedOriginalPayloads": 1,
+    "removedOriginalPayloads": [],
+    "audio": {
+      "decodedMonoSamples": 864648,
+      "peak": 0.0,
+      "peakDbFS": null,
+      "activeFromSample": null,
+      "activeThroughSample": null,
+      "decodedClippedSamples": 0,
+      "authoredCues": []
+    },
+    "motionFrames": [
+      5,
+      15,
+      25,
+      35,
+      45,
+      55,
+      65,
+      75,
+      85
+    ]
+  },
+  "selected-icon-1x1": {
+    "streams": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "vp8",
+          "width": 960,
+          "height": 960,
+          "color_range": "pc",
+          "color_space": "bt709",
+          "nb_read_frames": "540"
+        },
+        {
+          "codec_name": "opus",
+          "nb_read_frames": "901"
+        }
+      ],
+      "format": {
+        "duration": "18.000000"
+      },
+      "video": {
+        "codec_name": "vp8",
+        "width": 960,
+        "height": 960,
+        "color_range": "pc",
+        "color_space": "bt709",
+        "nb_read_frames": "540"
+      }
+    },
+    "chronologicalFrames": [
+      0,
+      30,
+      60,
+      90,
+      120,
+      150,
+      180,
+      210,
+      240,
+      270,
+      300,
+      330,
+      360,
+      390,
+      420,
+      450,
+      480,
+      510,
+      539
+    ],
+    "selectedFrames": [
+      77,
+      185,
+      293,
+      401,
+      509
+    ],
+    "previewFrame": 64,
+    "parity": {
+      "meanRGB": 1.782,
+      "p95": 2,
+      "passes3and10": true
+    },
+    "assetHashes": {
+      "assets/b36b8743b0d4d8b0efa4fd8722c2b44ab95c81454d795ccf839b8364d234da3f.svg": {
+        "sha256": "b36b8743b0d4d8b0efa4fd8722c2b44ab95c81454d795ccf839b8364d234da3f",
+        "bytes": 341
+      }
+    },
+    "retainedOriginalPayloads": 1,
+    "removedOriginalPayloads": [],
+    "audio": {
+      "decodedMonoSamples": 864648,
+      "peak": 0.0,
+      "peakDbFS": null,
+      "activeFromSample": null,
+      "activeThroughSample": null,
+      "decodedClippedSamples": 0,
+      "authoredCues": []
+    }
+  },
+  "selected-icon-9x16": {
+    "streams": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "vp8",
+          "width": 720,
+          "height": 1280,
+          "color_range": "pc",
+          "color_space": "bt709",
+          "nb_read_frames": "540"
+        },
+        {
+          "codec_name": "opus",
+          "nb_read_frames": "901"
+        }
+      ],
+      "format": {
+        "duration": "18.000000"
+      },
+      "video": {
+        "codec_name": "vp8",
+        "width": 720,
+        "height": 1280,
+        "color_range": "pc",
+        "color_space": "bt709",
+        "nb_read_frames": "540"
+      }
+    },
+    "chronologicalFrames": [
+      0,
+      30,
+      60,
+      90,
+      120,
+      150,
+      180,
+      210,
+      240,
+      270,
+      300,
+      330,
+      360,
+      390,
+      420,
+      450,
+      480,
+      510,
+      539
+    ],
+    "selectedFrames": [
+      77,
+      185,
+      293,
+      401,
+      509
+    ],
+    "previewFrame": 64,
+    "parity": {
+      "meanRGB": 1.811,
+      "p95": 2,
+      "passes3and10": true
+    },
+    "assetHashes": {
+      "assets/b36b8743b0d4d8b0efa4fd8722c2b44ab95c81454d795ccf839b8364d234da3f.svg": {
+        "sha256": "b36b8743b0d4d8b0efa4fd8722c2b44ab95c81454d795ccf839b8364d234da3f",
+        "bytes": 341
+      }
+    },
+    "retainedOriginalPayloads": 1,
+    "removedOriginalPayloads": [],
+    "audio": {
+      "decodedMonoSamples": 864648,
+      "peak": 0.0,
+      "peakDbFS": null,
+      "activeFromSample": null,
+      "activeThroughSample": null,
+      "decodedClippedSamples": 0,
+      "authoredCues": []
+    }
+  },
+  "sky-9x16": {
+    "streams": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "vp8",
+          "width": 720,
+          "height": 1280,
+          "color_range": "pc",
+          "color_space": "bt709",
+          "nb_read_frames": "387"
+        },
+        {
+          "codec_name": "opus",
+          "nb_read_frames": "646"
+        }
+      ],
+      "format": {
+        "duration": "12.900000"
+      },
+      "video": {
+        "codec_name": "vp8",
+        "width": 720,
+        "height": 1280,
+        "color_range": "pc",
+        "color_space": "bt709",
+        "nb_read_frames": "387"
+      }
+    },
+    "chronologicalFrames": [
+      0,
+      30,
+      60,
+      90,
+      120,
+      150,
+      180,
+      210,
+      240,
+      270,
+      300,
+      330,
+      360,
+      386
+    ],
+    "selectedFrames": [
+      78,
+      217,
+      350
+    ],
+    "previewFrame": 66,
+    "parity": {
+      "meanRGB": 1.688,
+      "p95": 2,
+      "passes3and10": true
+    },
+    "assetHashes": {},
+    "retainedOriginalPayloads": 0,
+    "removedOriginalPayloads": [],
+    "audio": {
+      "decodedMonoSamples": 619848,
+      "peak": 0.0,
+      "peakDbFS": null,
+      "activeFromSample": null,
+      "activeThroughSample": null,
+      "decodedClippedSamples": 0,
+      "authoredCues": []
+    },
+    "motionFrames": [
+      18,
+      28,
+      38,
+      48,
+      58,
+      68,
+      78,
+      88,
+      98
+    ]
+  }
+}

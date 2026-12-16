@@ -1,0 +1,28 @@
+✔ generation and compilation are deterministic and fill exactly 45 seconds (8.717729ms)
+✔ only the selected native shot changes during regeneration (2.07941ms)
+✔ domains differ and business observations require supplied numbers (5.996865ms)
+✔ fails closed with UNSUPPORTED_VERSION (1.038298ms)
+✔ fails closed with UNKNOWN_FIELD (0.453697ms)
+✔ fails closed with UNSUPPORTED_COMPONENT (0.46893ms)
+✔ fails closed with INVALID_ID (0.475379ms)
+✔ fails closed with INVALID_TIMING (0.488478ms)
+✔ fails closed with INVALID_TRANSITION (0.770234ms)
+✔ fails closed with UNSAFE_TEXT (0.852976ms)
+✔ fails closed with UNSAFE_TEXT (0.484523ms)
+✔ fails closed with UNSAFE_KEY (0.496461ms)
+✔ fails closed with INVALID_NUMBER (0.431314ms)
+✔ fails closed with INVALID_FRAME_BOUNDARIES (0.738917ms)
+✔ fails closed with INVALID_COPY (0.456652ms)
+✔ fails closed with UNKNOWN_FIELD (0.660301ms)
+✔ bounded import, local asset diagnostics and fade scheduling (1.269658ms)
+✔ licensed local media resolve through native gallery slots (1.387752ms)
+✔ native reverse exchange preserves shot identities and rejects silent audio loss (2.294726ms)
+✔ rejects nested hostile or invalid native payloads before compilation (1.939094ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 38.45549

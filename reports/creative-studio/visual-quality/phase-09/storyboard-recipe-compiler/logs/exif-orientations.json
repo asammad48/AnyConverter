@@ -1,0 +1,700 @@
+{
+  "engine": "chromium",
+  "browser": "156.0.8078.79",
+  "viewport": {
+    "width": 1440,
+    "height": 960
+  },
+  "fixtures": "original four-color quadrants, synthetic EXIF",
+  "findings": [
+    {
+      "orientation": 1,
+      "originalHash": "1bae1372c11dc54d21f37b34ec4ea7b0f598f812b00f5768d30cd0873965f214",
+      "variants": [
+        {
+          "id": "sha256:1bae1372c11dc54d21f37b34ec4ea7b0f598f812b00f5768d30cd0873965f214",
+          "dimensions": [
+            96,
+            64
+          ],
+          "metadataDimensions": [
+            96,
+            64
+          ],
+          "pixels": [
+            [
+              254,
+              0,
+              0,
+              255
+            ],
+            [
+              0,
+              255,
+              1,
+              255
+            ],
+            [
+              0,
+              0,
+              254,
+              255
+            ],
+            [
+              255,
+              255,
+              0,
+              255
+            ]
+          ],
+          "mime": "image/jpeg",
+          "method": "local-file",
+          "hasExif": true
+        },
+        {
+          "id": "sha256:5f63b716236be41633bd0e4ab56a9ea53562a65bb3e165538a11b6a12ed955d6",
+          "dimensions": [
+            96,
+            64
+          ],
+          "metadataDimensions": [
+            96,
+            64
+          ],
+          "pixels": [
+            [
+              254,
+              0,
+              0,
+              255
+            ],
+            [
+              0,
+              255,
+              1,
+              255
+            ],
+            [
+              0,
+              0,
+              254,
+              255
+            ],
+            [
+              255,
+              255,
+              0,
+              255
+            ]
+          ],
+          "mime": "image/png",
+          "method": "local-metadata-stripped",
+          "hasExif": false
+        }
+      ]
+    },
+    {
+      "orientation": 2,
+      "originalHash": "2c5afd0af5567eeea9c4ce46d01984ec14d20ce338b94ff3541a1d03ed63bf73",
+      "variants": [
+        {
+          "id": "sha256:2c5afd0af5567eeea9c4ce46d01984ec14d20ce338b94ff3541a1d03ed63bf73",
+          "dimensions": [
+            96,
+            64
+          ],
+          "metadataDimensions": [
+            96,
+            64
+          ],
+          "pixels": [
+            [
+              0,
+              255,
+              1,
+              255
+            ],
+            [
+              254,
+              0,
+              0,
+              255
+            ],
+            [
+              255,
+              255,
+              0,
+              255
+            ],
+            [
+              0,
+              0,
+              254,
+              255
+            ]
+          ],
+          "mime": "image/jpeg",
+          "method": "local-file",
+          "hasExif": true
+        },
+        {
+          "id": "sha256:01e675626bbd4f95c7baa8517a4b4bdb97d6cb147666cb7242186a67ba6ad1c6",
+          "dimensions": [
+            96,
+            64
+          ],
+          "metadataDimensions": [
+            96,
+            64
+          ],
+          "pixels": [
+            [
+              0,
+              255,
+              1,
+              255
+            ],
+            [
+              254,
+              0,
+              0,
+              255
+            ],
+            [
+              255,
+              255,
+              0,
+              255
+            ],
+            [
+              0,
+              0,
+              254,
+              255
+            ]
+          ],
+          "mime": "image/png",
+          "method": "local-metadata-stripped",
+          "hasExif": false
+        }
+      ]
+    },
+    {
+      "orientation": 3,
+      "originalHash": "49db2888f101fa116ffca0dca2760e49e689f40568f9e0194e786a51d96a1df8",
+      "variants": [
+        {
+          "id": "sha256:49db2888f101fa116ffca0dca2760e49e689f40568f9e0194e786a51d96a1df8",
+          "dimensions": [
+            96,
+            64
+          ],
+          "metadataDimensions": [
+            96,
+            64
+          ],
+          "pixels": [
+            [
+              255,
+              255,
+              0,
+              255
+            ],
+            [
+              0,
+              0,
+              254,
+              255
+            ],
+            [
+              0,
+              255,
+              1,
+              255
+            ],
+            [
+              254,
+              0,
+              0,
+              255
+            ]
+          ],
+          "mime": "image/jpeg",
+          "method": "local-file",
+          "hasExif": true
+        },
+        {
+          "id": "sha256:e37b20988769f628f3c375329036901219d07ddee1cc5ff673e88144d796c2ff",
+          "dimensions": [
+            96,
+            64
+          ],
+          "metadataDimensions": [
+            96,
+            64
+          ],
+          "pixels": [
+            [
+              255,
+              255,
+              0,
+              255
+            ],
+            [
+              0,
+              0,
+              254,
+              255
+            ],
+            [
+              0,
+              255,
+              1,
+              255
+            ],
+            [
+              254,
+              0,
+              0,
+              255
+            ]
+          ],
+          "mime": "image/png",
+          "method": "local-metadata-stripped",
+          "hasExif": false
+        }
+      ]
+    },
+    {
+      "orientation": 4,
+      "originalHash": "55b496e019b03b3ac5d82b467a62d053fb033d1c260a56fe7bf6e151c1ec6401",
+      "variants": [
+        {
+          "id": "sha256:55b496e019b03b3ac5d82b467a62d053fb033d1c260a56fe7bf6e151c1ec6401",
+          "dimensions": [
+            96,
+            64
+          ],
+          "metadataDimensions": [
+            96,
+            64
+          ],
+          "pixels": [
+            [
+              0,
+              0,
+              254,
+              255
+            ],
+            [
+              255,
+              255,
+              0,
+              255
+            ],
+            [
+              254,
+              0,
+              0,
+              255
+            ],
+            [
+              0,
+              255,
+              1,
+              255
+            ]
+          ],
+          "mime": "image/jpeg",
+          "method": "local-file",
+          "hasExif": true
+        },
+        {
+          "id": "sha256:29962b6077e861afe848a2e8bdb9704cf655790edac0a332a17624ce7cb79a84",
+          "dimensions": [
+            96,
+            64
+          ],
+          "metadataDimensions": [
+            96,
+            64
+          ],
+          "pixels": [
+            [
+              0,
+              0,
+              254,
+              255
+            ],
+            [
+              255,
+              255,
+              0,
+              255
+            ],
+            [
+              254,
+              0,
+              0,
+              255
+            ],
+            [
+              0,
+              255,
+              1,
+              255
+            ]
+          ],
+          "mime": "image/png",
+          "method": "local-metadata-stripped",
+          "hasExif": false
+        }
+      ]
+    },
+    {
+      "orientation": 5,
+      "originalHash": "88885363eba9f773d1a3be41cd27b64a1bb26a96b4f63f4c646ebeab1f7e76ae",
+      "variants": [
+        {
+          "id": "sha256:88885363eba9f773d1a3be41cd27b64a1bb26a96b4f63f4c646ebeab1f7e76ae",
+          "dimensions": [
+            64,
+            96
+          ],
+          "metadataDimensions": [
+            64,
+            96
+          ],
+          "pixels": [
+            [
+              254,
+              0,
+              0,
+              255
+            ],
+            [
+              0,
+              0,
+              254,
+              255
+            ],
+            [
+              0,
+              255,
+              1,
+              255
+            ],
+            [
+              255,
+              255,
+              0,
+              255
+            ]
+          ],
+          "mime": "image/jpeg",
+          "method": "local-file",
+          "hasExif": true
+        },
+        {
+          "id": "sha256:6f2bee405d2d8f43433a5979c23b5000ffd85df4890554b1ad6c62e7fad679d3",
+          "dimensions": [
+            64,
+            96
+          ],
+          "metadataDimensions": [
+            64,
+            96
+          ],
+          "pixels": [
+            [
+              254,
+              0,
+              0,
+              255
+            ],
+            [
+              0,
+              0,
+              254,
+              255
+            ],
+            [
+              0,
+              255,
+              1,
+              255
+            ],
+            [
+              255,
+              255,
+              0,
+              255
+            ]
+          ],
+          "mime": "image/png",
+          "method": "local-metadata-stripped",
+          "hasExif": false
+        }
+      ]
+    },
+    {
+      "orientation": 6,
+      "originalHash": "ac52181c0a485a0b321306a3bed87e23f03d8ea022622582680758a28a14c4ee",
+      "variants": [
+        {
+          "id": "sha256:ac52181c0a485a0b321306a3bed87e23f03d8ea022622582680758a28a14c4ee",
+          "dimensions": [
+            64,
+            96
+          ],
+          "metadataDimensions": [
+            64,
+            96
+          ],
+          "pixels": [
+            [
+              0,
+              0,
+              254,
+              255
+            ],
+            [
+              254,
+              0,
+              0,
+              255
+            ],
+            [
+              255,
+              255,
+              0,
+              255
+            ],
+            [
+              0,
+              255,
+              1,
+              255
+            ]
+          ],
+          "mime": "image/jpeg",
+          "method": "local-file",
+          "hasExif": true
+        },
+        {
+          "id": "sha256:9ddce4110a54bc5295144a26d859f65d8aba884a5211a7db3ba4a64f4f4c0bf5",
+          "dimensions": [
+            64,
+            96
+          ],
+          "metadataDimensions": [
+            64,
+            96
+          ],
+          "pixels": [
+            [
+              0,
+              0,
+              254,
+              255
+            ],
+            [
+              254,
+              0,
+              0,
+              255
+            ],
+            [
+              255,
+              255,
+              0,
+              255
+            ],
+            [
+              0,
+              255,
+              1,
+              255
+            ]
+          ],
+          "mime": "image/png",
+          "method": "local-metadata-stripped",
+          "hasExif": false
+        }
+      ]
+    },
+    {
+      "orientation": 7,
+      "originalHash": "2b6660c100d1f32ddc36be090f69b68ed3bb9fff7dceae175bd8db3bf701b785",
+      "variants": [
+        {
+          "id": "sha256:2b6660c100d1f32ddc36be090f69b68ed3bb9fff7dceae175bd8db3bf701b785",
+          "dimensions": [
+            64,
+            96
+          ],
+          "metadataDimensions": [
+            64,
+            96
+          ],
+          "pixels": [
+            [
+              255,
+              255,
+              0,
+              255
+            ],
+            [
+              0,
+              255,
+              1,
+              255
+            ],
+            [
+              0,
+              0,
+              254,
+              255
+            ],
+            [
+              254,
+              0,
+              0,
+              255
+            ]
+          ],
+          "mime": "image/jpeg",
+          "method": "local-file",
+          "hasExif": true
+        },
+        {
+          "id": "sha256:7f3e74588333464621ef92ea4e60a15fd0b4e0c901506f6a538d5768ad1c07b5",
+          "dimensions": [
+            64,
+            96
+          ],
+          "metadataDimensions": [
+            64,
+            96
+          ],
+          "pixels": [
+            [
+              255,
+              255,
+              0,
+              255
+            ],
+            [
+              0,
+              255,
+              1,
+              255
+            ],
+            [
+              0,
+              0,
+              254,
+              255
+            ],
+            [
+              254,
+              0,
+              0,
+              255
+            ]
+          ],
+          "mime": "image/png",
+          "method": "local-metadata-stripped",
+          "hasExif": false
+        }
+      ]
+    },
+    {
+      "orientation": 8,
+      "originalHash": "529af3b7e8d772f530cda12d326ff5101573388a0a7711acf277077bb7035760",
+      "variants": [
+        {
+          "id": "sha256:529af3b7e8d772f530cda12d326ff5101573388a0a7711acf277077bb7035760",
+          "dimensions": [
+            64,
+            96
+          ],
+          "metadataDimensions": [
+            64,
+            96
+          ],
+          "pixels": [
+            [
+              0,
+              255,
+              1,
+              255
+            ],
+            [
+              255,
+              255,
+              0,
+              255
+            ],
+            [
+              254,
+              0,
+              0,
+              255
+            ],
+            [
+              0,
+              0,
+              254,
+              255
+            ]
+          ],
+          "mime": "image/jpeg",
+          "method": "local-file",
+          "hasExif": true
+        },
+        {
+          "id": "sha256:810583d26c512a0ce4d72d91da7e15b290d206ec11ab6081fdd66beed6b73890",
+          "dimensions": [
+            64,
+            96
+          ],
+          "metadataDimensions": [
+            64,
+            96
+          ],
+          "pixels": [
+            [
+              0,
+              255,
+              1,
+              255
+            ],
+            [
+              255,
+              255,
+              0,
+              255
+            ],
+            [
+              254,
+              0,
+              0,
+              255
+            ],
+            [
+              0,
+              0,
+              254,
+              255
+            ]
+          ],
+          "mime": "image/png",
+          "method": "local-metadata-stripped",
+          "hasExif": false
+        }
+      ]
+    }
+  ],
+  "pageErrors": []
+}

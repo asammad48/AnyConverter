@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "plannerVersion": 1,
+  "seed": 0,
+  "intent": "launch",
+  "topic": "AnyConverter Creative Studio",
+  "purpose": "Build videos from an editable storyboard",
+  "audience": "Independent video creators",
+  "locale": "en",
+  "aspect": "16:9",
+  "styleId": "product",
+  "durationFrames": 1350,
+  "shots": [
+    {
+      "id": "shot-1",
+      "purpose": "introduction",
+      "componentId": "hero",
+      "payload": {
+        "content": {
+          "eyebrow": "",
+          "title": "AnyConverter Creative Studio",
+          "caption": "Build videos from an editable storyboard"
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-2",
+      "purpose": "context",
+      "componentId": "comparison",
+      "payload": {
+        "content": {
+          "title": "Describe the video you want to make",
+          "label0": "Describe the video you want to make",
+          "item0": "Describe the video you want to make",
+          "label1": "Review the suggested shot sequence",
+          "item1": "Review the suggested shot sequence",
+          "caption": "Review the suggested shot sequence"
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-3",
+      "purpose": "explanation",
+      "componentId": "diagram",
+      "payload": {
+        "content": {
+          "title": "Review each scene before exporting",
+          "item0": "Review the suggested shot sequence",
+          "item1": "Adjust the visual treatment",
+          "item2": "Export a playable film",
+          "caption": "Adjust the visual treatment"
+        },
+        "diagram": {
+          "version": 1,
+          "type": "process",
+          "direction": "horizontal",
+          "nodes": [
+            {
+              "id": "step-1",
+              "label": "Review the suggested shot sequence"
+            },
+            {
+              "id": "step-2",
+              "label": "Adjust the visual treatment"
+            },
+            {
+              "id": "step-3",
+              "label": "Export a playable film"
+            }
+          ],
+          "edges": [
+            {
+              "id": "edge-1",
+              "from": "step-1",
+              "to": "step-2",
+              "route": "auto"
+            },
+            {
+              "id": "edge-2",
+              "from": "step-2",
+              "to": "step-3",
+              "route": "auto"
+            }
+          ]
+        },
+        "styleId": "corporate"
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 1
+    },
+    {
+      "id": "shot-4",
+      "purpose": "demonstration",
+      "componentId": "feature",
+      "payload": {
+        "content": {
+          "title": "Adjust the visual treatment",
+          "item0": "Adjust the visual treatment",
+          "item1": "Export a playable film",
+          "caption": "Export a playable film"
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-5",
+      "purpose": "comparison",
+      "componentId": "comparison",
+      "payload": {
+        "content": {
+          "title": "Export a playable film",
+          "label0": "Export a playable film",
+          "item0": "Export a playable film",
+          "label1": "Keep the editable project for later",
+          "item1": "Keep the editable project for later",
+          "caption": "Keep the editable project for later"
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-6",
+      "purpose": "conclusion",
+      "componentId": "hero",
+      "payload": {
+        "content": {
+          "eyebrow": "",
+          "title": "Build videos from an editable storyboard",
+          "caption": "Keep the editable project for later"
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "hardware": "Cloud VM",
+  "results": [
+    {
+      "seconds": 60,
+      "expectedFrames": 1800,
+      "initializedMs": 2010,
+      "openedMs": 2786,
+      "seekMs": 15952,
+      "seekSamples": [
+        {
+          "frame": 0,
+          "elapsedMs": 45
+        },
+        {
+          "frame": 900,
+          "elapsedMs": 79
+        },
+        {
+          "frame": 1799,
+          "elapsedMs": 79
+        }
+      ],
+      "export": {
+        "file": "/workspace/AnyConverter-phase08/reports/creative-studio/visual-quality/phase-08/final-defect-closure/verification/stress-results/solar-stress-60s.webm",
+        "bytes": 6555493,
+        "elapsedMs": 14942,
+        "metadata": {
+          "success": true,
+          "frameAccurate": true,
+          "mimeType": "video/webm;codecs=vp8"
+        }
+      },
+      "exportError": null,
+      "archiveReopenMs": 804,
+      "peakBrowserRssKiB": 859236,
+      "consoleErrors": []
+    },
+    {
+      "seconds": 180,
+      "expectedFrames": 5400,
+      "initializedMs": 1186,
+      "openedMs": 2877,
+      "seekMs": 43013,
+      "seekSamples": [
+        {
+          "frame": 0,
+          "elapsedMs": 99
+        },
+        {
+          "frame": 2700,
+          "elapsedMs": 82
+        },
+        {
+          "frame": 5399,
+          "elapsedMs": 93
+        }
+      ],
+      "export": {
+        "file": "/workspace/AnyConverter-phase08/reports/creative-studio/visual-quality/phase-08/final-defect-closure/verification/stress-results/solar-stress-180s.webm",
+        "bytes": 19014530,
+        "elapsedMs": 40997,
+        "metadata": {
+          "success": true,
+          "frameAccurate": true,
+          "mimeType": "video/webm;codecs=vp8"
+        }
+      },
+      "exportError": null,
+      "archiveReopenMs": 1738,
+      "peakBrowserRssKiB": 897132,
+      "consoleErrors": []
+    },
+    {
+      "seconds": 300,
+      "expectedFrames": 9000,
+      "initializedMs": 1538,
+      "openedMs": 4245,
+      "seekMs": 68599,
+      "seekSamples": [
+        {
+          "frame": 0,
+          "elapsedMs": 84
+        },
+        {
+          "frame": 4500,
+          "elapsedMs": 82
+        },
+        {
+          "frame": 8999,
+          "elapsedMs": 108
+        }
+      ],
+      "export": {
+        "file": "/workspace/AnyConverter-phase08/reports/creative-studio/visual-quality/phase-08/final-defect-closure/verification/stress-results/solar-stress-300s.webm",
+        "bytes": 31108766,
+        "elapsedMs": 65898,
+        "metadata": {
+          "success": true,
+          "frameAccurate": true,
+          "mimeType": "video/webm;codecs=vp8"
+        }
+      },
+      "exportError": null,
+      "archiveReopenMs": 2422,
+      "peakBrowserRssKiB": 991804,
+      "consoleErrors": []
+    },
+    {
+      "seconds": 600,
+      "expectedFrames": 18000,
+      "initializedMs": 1457,
+      "openedMs": 6562,
+      "seekMs": 151025,
+      "seekSamples": [
+        {
+          "frame": 0,
+          "elapsedMs": 59
+        },
+        {
+          "frame": 9000,
+          "elapsedMs": 127
+        },
+        {
+          "frame": 17999,
+          "elapsedMs": 137
+        }
+      ],
+      "export": {
+        "file": "/workspace/AnyConverter-phase08/reports/creative-studio/visual-quality/phase-08/final-defect-closure/verification/stress-results/solar-stress-600s.webm",
+        "bytes": 62067607,
+        "elapsedMs": 145895,
+        "metadata": {
+          "success": true,
+          "frameAccurate": true,
+          "mimeType": "video/webm;codecs=vp8"
+        }
+      },
+      "exportError": null,
+      "archiveReopenMs": 4797,
+      "peakBrowserRssKiB": 1193368,
+      "consoleErrors": []
+    }
+  ]
+}

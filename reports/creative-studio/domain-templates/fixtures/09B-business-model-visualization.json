@@ -1,0 +1,35 @@
+{
+  "id": "09B-business-model-visualization",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 36.47,
+  "bytes": 11020077,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 1094,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.1 dB",
+  "maxVolume": "-1.7 dB",
+  "decodeErrors": "",
+  "sampledSteps": 72,
+  "stillSteps": 1,
+  "meanChange": 8.06,
+  "captionCues": 48,
+  "requiredScenes": [],
+  "deliveredScenes": [
+    "moneyflow",
+    "bars",
+    "flow",
+    "cycle"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 4,
+  "gradeMoods": [
+    "neutral",
+    "confident"
+  ],
+  "makeSeconds": 229,
+  "pageProblems": [],
+  "contactSheet": "09B-business-model-visualization-sheet.png",
+  "pass": true,
+  "failures": []
+}

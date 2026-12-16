@@ -1,0 +1,25 @@
+{
+  "name": "long-hidden",
+  "format": "mp4",
+  "device": "gpu",
+  "visibilityDuringWork": "hidden",
+  "visibilityAtEnd": "visible",
+  "makeSeconds": 782,
+  "peakBrowserMB": 5161,
+  "bytes": 220038694,
+  "duration": 295.808,
+  "video": "h264 1080x1920 30/1",
+  "frames": 8874,
+  "audio": "aac 48000 Hz 2 ch 295.81 s",
+  "decodeErrors": "",
+  "black": 0,
+  "frozen": 0,
+  "longSilences": 0,
+  "meanVolume": "-18.5 dB",
+  "maxVolume": "-1.7 dB",
+  "pageProblems": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "\u001b[0;93m2026-12-14 01:21:44.926899 [W:onnxruntime:, session_state.cc:1280 VerifyEachNodeIsAssignedToAnEp] Some nodes were not assigned to the preferred execution providers which may or may not have an negative impact on performance. e.g. ORT explicitly assigns shape related ops to CPU to improve perf",
+    "\u001b[0;93m2026-12-14 01:21:44.928899 [W:onnxruntime:, session_state.cc:1282 VerifyEachNodeIsAssignedToAnEp] Rerunning with verbose output on a non-minimal build will show node assignments.\u001b[m"
+  ]
+}

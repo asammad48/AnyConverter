@@ -1,0 +1,152 @@
+{
+  "parrot-1x1": {
+    "decodedSamples": 600648,
+    "sampleRate": 48000,
+    "decodedSeconds": 12.5135,
+    "firstActiveSample": 60809,
+    "integratedLufs": -26.5,
+    "truePeakDbTP": -12.3,
+    "clippedMonoSamples": 0,
+    "authoredCues": [
+      {
+        "clipId": "gallery-scene-tap",
+        "theme": "door-hit",
+        "startSample": 60800,
+        "durationSamples": 7680,
+        "offsetFrames": 38
+      }
+    ],
+    "cueOffsetErrorSamples": 9
+  },
+  "library-16x9": {
+    "decodedSamples": 664008,
+    "sampleRate": 48000,
+    "decodedSeconds": 13.8335,
+    "firstActiveSample": 297609,
+    "integratedLufs": -25.6,
+    "truePeakDbTP": -12.2,
+    "clippedMonoSamples": 0,
+    "authoredCues": [
+      {
+        "clipId": "gallery-scene-tap",
+        "theme": "door-hit",
+        "startSample": 297600,
+        "durationSamples": 7680,
+        "offsetFrames": 37
+      }
+    ],
+    "cueOffsetErrorSamples": 9
+  },
+  "media-feature-9x16": {
+    "decodedSamples": 1200648,
+    "sampleRate": 48000,
+    "decodedSeconds": 25.0135,
+    "firstActiveSample": 600,
+    "integratedLufs": -18.8,
+    "truePeakDbTP": -10.6,
+    "clippedMonoSamples": 0,
+    "authoredCues": [
+      {
+        "clipId": "gallery-instrumental",
+        "theme": "saas",
+        "startSample": 0,
+        "durationSamples": 1200000
+      }
+    ],
+    "cueOffsetErrorSamples": null
+  },
+  "selected-icon-16x9": {
+    "decodedSamples": 864648,
+    "sampleRate": 48000,
+    "decodedSeconds": 18.0135,
+    "firstActiveSample": null,
+    "integratedLufs": null,
+    "truePeakDbTP": null,
+    "clippedMonoSamples": 0,
+    "authoredCues": [],
+    "cueOffsetErrorSamples": null
+  },
+  "phase06-16x9": {
+    "decodedSamples": 1920648,
+    "sampleRate": 48000,
+    "decodedSeconds": 40.0135,
+    "firstActiveSample": 600,
+    "integratedLufs": -19.0,
+    "truePeakDbTP": -8.5,
+    "clippedMonoSamples": 0,
+    "authoredCues": [
+      {
+        "clipId": "gallery-reveal",
+        "theme": "gallery-reveal",
+        "startSample": 1545600,
+        "durationSamples": 32640,
+        "offsetFrames": 36
+      },
+      {
+        "clipId": "gallery-instrumental",
+        "theme": "saas",
+        "startSample": 0,
+        "durationSamples": 1920000
+      },
+      {
+        "clipId": "gallery-scene-tap",
+        "theme": "door-hit",
+        "startSample": 1416000,
+        "durationSamples": 7680,
+        "offsetFrames": 75
+      }
+    ],
+    "cueOffsetErrorSamples": null
+  },
+  "actions-webkit": {
+    "decodedSamples": 95688,
+    "sampleRate": 48000,
+    "decodedSeconds": 1.9935,
+    "firstActiveSample": 60809,
+    "integratedLufs": -26.5,
+    "truePeakDbTP": -12.3,
+    "clippedMonoSamples": 0,
+    "authoredCues": [
+      {
+        "clipId": "gallery-scene-tap",
+        "startSample": 60800,
+        "durationSamples": 7680
+      }
+    ],
+    "cueOffsetErrorSamples": 9
+  },
+  "actions-firefox": {
+    "decodedSamples": 96648,
+    "sampleRate": 48000,
+    "decodedSeconds": 2.0135,
+    "firstActiveSample": 60808,
+    "integratedLufs": -26.5,
+    "truePeakDbTP": -12.2,
+    "clippedMonoSamples": 0,
+    "authoredCues": [
+      {
+        "clipId": "gallery-scene-tap",
+        "startSample": 60800,
+        "durationSamples": 7680
+      }
+    ],
+    "cueOffsetErrorSamples": 8
+  },
+  "actions-chromium": {
+    "decodedSamples": 96648,
+    "sampleRate": 48000,
+    "decodedSeconds": 2.0135,
+    "firstActiveSample": 60809,
+    "integratedLufs": -26.5,
+    "truePeakDbTP": -12.3,
+    "clippedMonoSamples": 0,
+    "authoredCues": [
+      {
+        "clipId": "gallery-scene-tap",
+        "startSample": 60800,
+        "durationSamples": 7680
+      }
+    ],
+    "cueOffsetErrorSamples": 9
+  }
+}

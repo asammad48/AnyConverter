@@ -1,0 +1,26 @@
+✔ scientific compositions validate and survive archive packaging (13.646977ms)
+✔ responsive overrides resolve from the frame aspect and remain deterministic (33.223864ms)
+✔ bounded geometry rejects out-of-range points, non-finite values and excessive particles (0.709714ms)
+✔ obstacle-aware auto routes clear an intervening card (1.578343ms)
+✔ area charts require disclosure when zero is outside the domain (0.903709ms)
+✔ series remain distinguishable when authors choose the same pattern (2.959313ms)
+✔ inverse kinematics maintains segment lengths and reaches the authored switch (17.385122ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 82.243156
+Phase 08 diagram/chart contract: 22 assertions passed
+Phase 08 correction: 25 additional diagram/chart assertions passed
+Per-frame pivots, reach references, visibility, cue bounds, budget math and archive compatibility passed.
+Drawn wing endpoints match target contact on every authored frame in all three aspects. Unreachable and collision fixtures detected.
+22 registered shot patterns validated across three aspects, including stable layer IDs, copy limits, fallback slots and archive version checks.
+Intent-specific validation, edit revalidation and published version 1 archive compatibility passed.
+Transition timing, hard-cut boundaries, roll, audio anchors, reorder and shared ownership passed.
+Opus packet durations, multiple descriptors, missing counterparts, delayed entrance and endpoint ownership passed.
+Incomplete and duplicate descriptors and renderer compatibility regression passed.
+Motion and pose regression passed: 10 presets × 5 patterns, typed curves, seeks, hierarchy, reduced preview, atlas and eight actions.
+44 preset and format combinations, deterministic geometry, cycles, safe fallback, snapping and palette contrast passed.

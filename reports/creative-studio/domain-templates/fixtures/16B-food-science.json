@@ -1,0 +1,35 @@
+{
+  "id": "16B-food-science",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 33.23,
+  "bytes": 9134198,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 997,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.1 dB",
+  "maxVolume": "-1.6 dB",
+  "decodeErrors": "",
+  "sampledSteps": 65,
+  "stillSteps": 2,
+  "meanChange": 12.28,
+  "captionCues": 42,
+  "requiredScenes": [],
+  "deliveredScenes": [
+    "flow",
+    "cycle",
+    "compare",
+    "line"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 4,
+  "gradeMoods": [
+    "happy",
+    "curious"
+  ],
+  "makeSeconds": 209,
+  "pageProblems": [],
+  "contactSheet": "16B-food-science-sheet.png",
+  "pass": true,
+  "failures": []
+}

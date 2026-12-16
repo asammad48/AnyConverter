@@ -1,0 +1,1 @@
+validate_story over a 40-line script, 20 runs, CPU only, no model: median 7.4 ms, max 8.9 ms

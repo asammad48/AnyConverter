@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Creative Studio Online Free | AnyConverter</title>
+  <meta name="description" content="Free online Creative Studio for thumbnails, QR business cards, 2D animation and video editing. Edit in your browser; online AI features are optional.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://anyconverter.io/creative-studio/">
+  <link rel="alternate" hreflang="en" href="https://anyconverter.io/creative-studio/">
+  <link rel="alternate" hreflang="es" href="https://anyconverter.io/es/creative-studio/">
+  <link rel="alternate" hreflang="da" href="https://anyconverter.io/da/creative-studio/">
+  <link rel="alternate" hreflang="x-default" href="https://anyconverter.io/creative-studio/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AnyConverter">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:url" content="https://anyconverter.io/creative-studio/">
+  <meta property="og:title" content="AnyConverter Creative Studio — In-Browser Design & Video Editor">
+  <meta property="og:description" content="Design thumbnails, business cards with QR codes, 2D animations and video edits locally in your browser.">
+  <meta property="og:image" content="https://anyconverter.io/assets/img/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AnyConverter Creative Studio">
+  <meta name="twitter:description" content="Free browser-based visual studio for graphics, print cards, QR codes, and video rendering.">
+  <meta name="twitter:image" content="https://anyconverter.io/assets/img/og-image.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap" rel="stylesheet">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "AnyConverter Creative Studio",
+        "url": "https://anyconverter.io/creative-studio/",
+        "description": "Browser-based creative editor for thumbnails, vector business cards, QR codes, 2D animations and video editing.",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Any (Web Browser)",
+        "browserRequirements": "Requires JavaScript and HTML5 Canvas",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "featureList": [
+          "YouTube thumbnail maker with presets",
+          "Two-sided 300 DPI business card maker with bleed and crop marks",
+          "ISO/IEC 18004 compliant scannable QR and vCard generator",
+          "Canvas video rendering with WebM export, and MP4 for topic videos where the browser supports it",
+          "Portable .acstudio project packaging and restore",
+          "Editing and export run in your browser; online AI features are optional"
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://anyconverter.io/" },
+          { "@type": "ListItem", "position": 2, "name": "Creative Studio", "item": "https://anyconverter.io/creative-studio/" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Are my media files or designs uploaded to an external server?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Not for editing: canvas drawing, video encoding and .acstudio project files are handled in your browser. Online AI features are optional and send data when you use them: Topic Video sends your topic, text and Kaggle key through an AnyConverter relay to Kaggle, and AI providers you choose receive your prompts."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I export real print-ready business cards?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The business card engine generates vector two-page PDF documents (front and back) at exact 300 DPI European or US standard dimensions with 3mm bleed margins and precise corner crop marks."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does video rendering work without a cloud backend?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Video frames are rendered deterministically using HTML5 Canvas, Web Audio, and hardware-accelerated browser encoders (MediaRecorder / WebCodecs). The resulting video file downloads straight from browser memory to your disk."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261217ui">
+  <link rel="stylesheet" href="/assets/css/creative-studio.css?v=20261217ui">
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main-content" class="cs-app-container">
+    <h1 class="cs-visually-hidden">Creative Studio Online Free</h1>
+    <!-- Studio Header Command Bar -->
+    <div class="cs-header">
+      <div class="cs-header-left">
+        <input type="text" id="cs-project-title" class="cs-project-title-input" value="My Creative Project" title="Project Title" aria-label="Project Title">
+        <span id="cs-preset-container" style="display: none;">
+          <select id="cs-preset-select" class="cs-select" aria-label="Preset Canvas Geometry">
+            <option value="youtube-thumbnail">YouTube Thumbnail (1280×720)</option>
+            <option value="social-square">Social Square (1080×1080)</option>
+            <option value="social-story">Story / Reel (1080×1920)</option>
+            <option value="card-standard-eu">EU Business Card (85×55mm)</option>
+            <option value="card-standard-us">US Business Card (3.5×2.0in)</option>
+            <option value="social-banner">Banner (1200×630)</option>
+          </select>
+        </span>
+        <select id="cs-mode-select" class="cs-select" aria-label="Studio Mode">
+          <option value="thumbnail">Graphics & Thumbnails</option>
+          <option value="business-card">Print Business Card</option>
+          <option value="video" selected>Cinematic Video & Animation</option>
+          <option value="3d">3D glTF Model</option>
+        </select>
+        <select id="cs-direction-select" class="cs-select" aria-label="Art Direction Preset" title="Art Direction Preset">
+          <option value="cinematic-saas" selected>Cinematic SaaS (24s / 5-Shot)</option>
+          <option value="character-comedy">Parrot Character Comedy (9s Pilot)</option>
+          <option value="minimal-suspense">Minimal Noir Suspense (9s Pilot)</option>
+          <option value="motion-showreel">Motion showreel (20s)</option>
+          <option value="transition-story">Closing Time (30s)</option>
+          <option value="shot-gallery">Gallery sequence</option>
+        </select>
+        <select id="cs-render-mode-select" class="cs-select" aria-label="Render Quality Mode" title="Render Quality Mode">
+          <option value="production" selected>Mode: Production Quality</option>
+          <option value="diagnostics">Mode: Diagnostics Overlay</option>
+        </select>
+      </div>
+
+      <div class="cs-header-center">
+        <button id="cs-btn-undo" class="cs-btn cs-btn-icon" title="Undo (Ctrl+Z)" aria-label="Undo">↩️</button>
+        <button id="cs-btn-redo" class="cs-btn cs-btn-icon" title="Redo (Ctrl+Y)" aria-label="Redo">↪️</button>
+        <span style="width: 1px; height: 20px; background: var(--cs-border); margin: 0 4px;"></span>
+        <button id="cs-btn-mobile-inspector" aria-controls="cs-sidebar-right" aria-expanded="false" class="cs-btn cs-mobile-only" title="Open Shot Editor">🎬 Edit Shot</button>
+        <button id="cs-btn-save-project" class="cs-btn" title="Save Project (.acstudio)">💾 Save .acstudio</button>
+        <button type="button" class="cs-btn" data-studio-offline>Prepare offline editor</button>
+        <button id="cs-btn-open-project" class="cs-btn" title="Open Project (.acstudio)">📂 Open Project</button>
+        <input type="file" id="cs-file-input" accept=".acstudio,application/zip" style="display: none;" aria-hidden="true">
+      </div>
+
+      <div class="cs-header-right">
+        <button id="cs-btn-export-png" class="cs-btn cs-btn-primary" title="Export PNG image">Export PNG</button>
+        <button id="cs-btn-export-pdf" class="cs-btn" title="Export 300DPI Print PDF">Export PDF</button>
+        <button id="cs-btn-export-qr" class="cs-btn" title="Export Vector QR Code">Export QR</button>
+        <button id="cs-btn-export-draft" class="cs-btn" title="Export Storyboard Draft (Allows Placeholders)">Export Draft</button>
+        <button id="cs-btn-export-video" class="cs-btn" title="Render Video (WebM/MP4)">Export Video</button>
+      </div>
+    </div>
+
+    <!-- Main Studio Workspace Grid -->
+    <div class="cs-workspace">
+      <!-- Left Sidebar: Panels & Layers -->
+      <aside class="cs-sidebar-left">
+        <div class="cs-tabs-header">
+          <button class="cs-tab-btn active" data-target="tab-shots" id="cs-tab-btn-shots">Shots</button>
+          <button class="cs-tab-btn" data-target="tab-layers">Layers</button>
+          <button class="cs-tab-btn" data-target="tab-add">Add</button>
+          <button class="cs-tab-btn" data-target="tab-assets">Assets</button>
+          <button class="cs-tab-btn" data-target="tab-settings">Settings</button>
+        </div>
+
+        <!-- Tab 0: Cinematic Shots List -->
+        <div id="tab-shots" class="cs-tab-pane active">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <span class="cs-section-title" style="margin: 0;">Cinematic Shots</span>
+            <span id="cs-shots-count-badge" style="font-size: 11px; font-weight: 600; background: rgba(56, 189, 248, 0.18); padding: 2px 7px; border-radius: 4px;">5 Shots</span>
+          </div>
+          <button type="button" class="cs-btn" id="cs-shot-gallery-open">Shot gallery</button>
+          <div id="cs-shots-list" class="cs-layers-list"></div>
+        </div>
+
+        <!-- Tab 1: Layers -->
+        <div id="tab-layers" class="cs-tab-pane">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="cs-section-title" style="margin: 0;">Scene Layers</span>
+            <button id="cs-btn-delete-layer" class="cs-btn cs-btn-icon" title="Delete selected layer">🗑️</button>
+          </div>
+          <div id="cs-layers-list" class="cs-layers-list"></div>
+        </div>
+
+        <!-- Tab 2: Add Components -->
+        <div id="tab-add" class="cs-tab-pane">
+          <span class="cs-section-title">Insert Element</span>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <button id="cs-btn-add-text" class="cs-btn">✍️ Text</button>
+            <button id="cs-btn-add-shape" class="cs-btn">🟦 Shape</button>
+            <button id="cs-btn-add-image" class="cs-btn">🖼️ Image</button>
+            <button id="cs-btn-add-qr" class="cs-btn">📱 vCard QR</button>
+          </div>
+        </div>
+
+        <!-- Tab 3: Media Assets -->
+        <div id="tab-assets" class="cs-tab-pane">
+          <span class="cs-section-title">Media Library</span>
+          <p style="font-size: 12px; color: var(--cs-text-muted);">Imported images, audio stems, and glTF 3D models stored strictly in browser memory.</p>
+          <div id="cs-assets-grid" style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--cs-text-muted);">
+            <em>No external media imported yet.</em>
+          </div>
+        </div>
+
+        <!-- Tab 4: BYOK & Security Settings -->
+        <div id="tab-settings" class="cs-tab-pane">
+          <span class="cs-section-title">Client-Side Privacy</span>
+          <div style="font-size: 12px; line-height: 1.5; color: var(--cs-text-muted);">
+            <p>🔒 <strong>Zero Server Storage:</strong> Your projects stay on your device. Online AI features send your prompts and keys to the service you choose. Topic Video sends them to Kaggle through an AnyConverter relay that does not store them.</p>
+            <p style="margin-top: 8px;">🔑 <strong>BYOK Vault:</strong> Vault keys are held in memory or encrypted on this device. A Kaggle key you choose to keep for Topic Video is stored unencrypted in this browser until you remove it.</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Stage: Canvas & Timeline -->
+      <section class="cs-stage">
+        <!-- Viewport Toolbar -->
+        <div class="cs-stage-toolbar">
+          <button type="button" class="cs-btn cs-gallery-mobile" id="cs-shot-gallery-mobile" hidden>Shot gallery</button>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <span id="cs-status-badge" style="font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(16, 185, 129, 0.2); font-weight: 600;">Editing runs on your device</span>
+            <!-- Card side toggle (visible only in business card mode) -->
+            <div id="cs-card-side-toggle" style="display: none; border: 1px solid var(--cs-border); border-radius: 6px; overflow: hidden; margin-left: 8px;">
+              <button id="cs-card-side-front" class="cs-btn" style="border: none; border-radius: 0; padding: 4px 8px; font-size: 11px;">Front</button>
+              <button id="cs-card-side-back" class="cs-btn" style="border: none; border-radius: 0; padding: 4px 8px; font-size: 11px;">Back (QR)</button>
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <button id="cs-btn-zoom-fit" class="cs-btn cs-btn-icon" title="Fit to Screen">🔍 Fit</button>
+          </div>
+        </div>
+
+        <!-- Interactive Canvas Viewport -->
+        <div class="cs-viewport">
+          <div class="cs-canvas-wrapper">
+            <canvas id="cs-canvas" width="1280" height="720"></canvas>
+          </div>
+        </div>
+
+        <!-- Timeline / Multi-Scene & Audio Panel -->
+        <div class="cs-timeline-panel">
+          <div class="cs-timeline-header">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <button id="cs-btn-play-pause" class="cs-btn" style="font-size: 12px; padding: 4px 10px;">▶️ Play</button>
+              <span id="cs-frame-display" style="font-size: 12px; font-family: monospace; color: var(--cs-text-muted);">Frame 0 / 150 (0.00s)</span>
+              <button id="cs-btn-split-clip" class="cs-btn" style="font-size: 12px; padding: 4px 8px;" title="Split clip at playhead">✂️ Split</button>
+            </div>
+            <div id="cs-scenes-tabs" style="display: flex; gap: 4px;">
+              <button class="cs-btn cs-btn-primary" style="font-size: 11px; padding: 2px 8px;">Scene 1</button>
+              <button id="cs-btn-add-scene" class="cs-btn" style="font-size: 11px; padding: 2px 8px;">+ Scene</button>
+            </div>
+          </div>
+          <div class="cs-timeline-body">
+            <div class="cs-timeline-ruler">
+              <input type="range" id="cs-timeline-scrubber" min="0" max="719" value="0" style="width: 100%; height: 100%; cursor: pointer; position: absolute; z-index: 10;">
+            </div>
+            <div id="cs-timeline-video-track" class="cs-timeline-track" style="display: flex; gap: 2px; height: 38px; padding: 2px; position: relative;">
+              <!-- Populated with dynamic shot blocks -->
+            </div>
+            <div id="cs-motion-caption-track" class="cs-timeline-track" aria-label="Captions" hidden></div>
+            <div id="cs-motion-audio-track" class="cs-timeline-track" aria-label="Audio" hidden></div>
+            <div class="cs-timeline-track cs-legacy-audio-track" style="height: 32px;">
+              <div class="cs-clip" style="left: 0; width: 100%; background: rgba(16, 185, 129, 0.35); border-color: #34d399; font-size: 11px; display: flex; align-items: center; padding-left: 8px;">
+                🎵 Synthesized Audio Master (Stereo 48kHz PCM)
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Sidebar: Properties Inspector -->
+      <aside class="cs-sidebar-right" id="cs-sidebar-right">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <span class="cs-section-title" style="margin: 0;">Properties Inspector</span>
+          <button id="cs-btn-close-inspector" class="cs-btn cs-btn-icon cs-mobile-only" title="Close Inspector">✕</button>
+        </div>
+
+        <!-- Mode Group 1: Cinematic Shot Editor (Top Priority in Video Mode) -->
+        <div id="cs-inspector-video-group" class="cs-form-group" style="margin-top: 4px;">
+          <details id="cs-layout-editor"></details>
+          <details id="cs-shot-gallery-editor" hidden></details>
+          <span class="cs-section-title">Cinematic Shot Editor</span>
+          <p style="font-size: 11px; color: var(--cs-text-muted); margin-bottom: 6px;">Edit active shot headline, narrative subhead, and brand accent.</p>
+          <label class="cs-form-label" for="cs-shot-select">Active Shot</label>
+          <select id="cs-shot-select" class="cs-select" style="width: 100%; margin-bottom: 8px;">
+            <option value="0">Shot 1: The Hook</option>
+            <option value="1">Shot 2: The Problem</option>
+            <option value="2">Shot 3: The Solution</option>
+            <option value="3">Shot 4: The Benefit</option>
+            <option value="4">Shot 5: The Payoff</option>
+          </select>
+          <div style="display: flex; gap: 6px; margin-bottom: 8px;">
+            <button type="button" id="cs-btn-shot-move-up" class="cs-btn" style="flex: 1; padding: 5px 8px; font-size: 11px;" title="Move active shot earlier in sequence">⬆ Move Up</button>
+            <button type="button" id="cs-btn-shot-move-down" class="cs-btn" style="flex: 1; padding: 5px 8px; font-size: 11px;" title="Move active shot later in sequence">⬇ Move Down</button>
+          </div>
+          <label class="cs-form-label" for="cs-shot-headline">Headline</label>
+          <textarea rows="2" id="cs-shot-headline" class="cs-input" placeholder="Shot headline" style="margin-bottom: 8px;"></textarea>
+          <label class="cs-form-label" for="cs-shot-subhead">Subhead / Narrative</label>
+          <textarea id="cs-shot-subhead" class="cs-input" rows="2" placeholder="Shot narrative subhead" style="margin-bottom: 8px; resize: vertical;"></textarea>
+          <details id="cs-typography-editor"></details>
+          <details id="cs-motion-editor"></details>
+          <details id="cs-transition-editor"></details>
+          
+          <label class="cs-form-label" for="cs-shot-motif-select">Visual Graphic Motif</label>
+          <select id="cs-shot-motif-select" class="cs-select" style="width: 100%; margin-bottom: 8px;">
+            <option value="default">Auto (Follow Shot Stage)</option>
+            <optgroup label="SaaS & Data Processing">
+              <option value="data-chaos">Chaos Data Stream (Unparsed Files)</option>
+              <option value="latency-bottleneck">Latency Bottleneck (Cloud Latency)</option>
+              <option value="wasm-pipeline">WASM Pipeline (Deterministic Stages)</option>
+              <option value="metric-counter">Metrics Counter (0 Dropped Frames)</option>
+              <option value="branded-payoff">AnyConverter Studio (Branded Payoff)</option>
+            </optgroup>
+            <optgroup label="Security & Cryptography">
+              <option value="security-lock">Security Key & Padlock (PBKDF2/Derivation)</option>
+              <option value="encrypted-vault">Encrypted Vault (Salt Funnel -> AES-GCM)</option>
+              <option value="shield-protection">Cyber Shield (Zero-Knowledge RAM)</option>
+              <option value="unbranded-conclusion">Neutral Payoff (Unbranded Call-To-Action)</option>
+            </optgroup>
+            <optgroup label="Fallback & Deferral">
+              <option value="placeholder">Unsupported Topic (Hatched Placeholder)</option>
+            </optgroup>
+          </select>
+
+          <!-- Semantic Suitability Alert -->
+          <div id="cs-shot-suitability-alert" style="display: none; padding: 6px 10px; margin-bottom: 8px; border-radius: 6px; font-size: 11px; line-height: 1.4; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4);">
+            ⚠️ <strong>CONCEPT MISMATCH:</strong> <span id="cs-shot-suitability-msg">Copy discusses security but visual displays file conversion. Switch motif or use placeholder.</span>
+          </div>
+
+          <div class="cs-grid-2">
+            <div>
+              <label class="cs-form-label" for="cs-shot-accent">Accent Color</label>
+              <input type="color" id="cs-shot-accent" class="cs-input" value="#38bdf8" style="height: 35px; padding: 2px;">
+            </div>
+            <div>
+              <label class="cs-form-label" for="cs-shot-duration">Duration (frames)</label>
+              <input type="number" id="cs-shot-duration" class="cs-input" value="120" min="30" max="600">
+            </div>
+          </div>
+
+          <div style="margin-top: 8px;">
+            <label class="cs-form-label" for="cs-brand-mode">Brand Conclusion Mode</label>
+            <select id="cs-brand-mode" class="cs-select" style="width: 100%;">
+              <option value="branded">Branded (AnyConverter Studio)</option>
+              <option value="unbranded">Unbranded (Neutral / Third-Party)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Mode Group 2: 2D Graphic Layer Properties (Active in Graphic / Thumbnail Mode) -->
+        <div id="cs-inspector-layer-group" style="display: none;">
+          <span class="cs-section-title" style="margin-top: 6px;">Layer Properties</span>
+          <div class="cs-form-group">
+            <label class="cs-form-label" for="cs-prop-content">Text / Content</label>
+            <input type="text" id="cs-prop-content" class="cs-input" placeholder="Layer text or content">
+          </div>
+
+          <div class="cs-grid-2">
+            <div class="cs-form-group">
+              <label class="cs-form-label" for="cs-prop-font-size">Font Size (px)</label>
+              <input type="number" id="cs-prop-font-size" class="cs-input" value="36" min="8" max="200">
+            </div>
+            <div class="cs-form-group">
+              <label class="cs-form-label" for="cs-prop-fill">Color</label>
+              <input type="color" id="cs-prop-fill" class="cs-input" value="#ffffff" style="height: 35px; padding: 2px;">
+            </div>
+          </div>
+
+          <span class="cs-section-title" style="margin-top: 10px;">Transform & Alignment</span>
+          <div class="cs-grid-2">
+            <div class="cs-form-group">
+              <label class="cs-form-label" for="cs-prop-x">Position X</label>
+              <input type="number" id="cs-prop-x" class="cs-input" value="100">
+            </div>
+            <div class="cs-form-group">
+              <label class="cs-form-label" for="cs-prop-y">Position Y</label>
+              <input type="number" id="cs-prop-y" class="cs-input" value="100">
+            </div>
+            <div class="cs-form-group">
+              <label class="cs-form-label" for="cs-prop-w">Width</label>
+              <input type="number" id="cs-prop-w" class="cs-input" value="300">
+            </div>
+            <div class="cs-form-group">
+              <label class="cs-form-label" for="cs-prop-h">Height</label>
+              <input type="number" id="cs-prop-h" class="cs-input" value="100">
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode Group 3: vCard QR Details (Active in Business Card Mode) -->
+        <div id="cs-inspector-vcard-group" class="cs-form-group" style="margin-top: 10px; display: none;">
+          <span class="cs-section-title">vCard QR Details</span>
+          <p style="font-size: 11px; color: var(--cs-text-muted); margin-bottom: 6px;">Generates ISO/IEC 18004 compliant scannable QR matrix.</p>
+          <input type="text" id="cs-vcard-name" class="cs-input" placeholder="Full Name (e.g. Sara Connor)" style="margin-bottom: 6px;">
+          <input type="email" id="cs-vcard-email" class="cs-input" placeholder="Email Address" style="margin-bottom: 6px;">
+          <input type="tel" id="cs-vcard-phone" class="cs-input" placeholder="Phone Number">
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <!-- Vendor and Engine Scripts -->
+  <script src="/assets/js/shared.js?v=20261217ui" defer></script>
+  <script src="/assets/js/vendor/qrcode.bundle.js?v=20261125" defer></script>
+  <script src="/assets/js/vendor/webm-muxer.js?v=20261129" defer></script>
+  <script src="/assets/js/vendor/mp4-muxer.js?v=20261125" defer></script>
+  <script src="/assets/js/vendor/fix-webm-duration.js?v=20261125" defer></script>
+  <script src="/assets/js/vendor/three.bundle.js?v=20261125" defer></script>
+  <script src="/assets/js/creative-studio/archive.js?v=20261208ai" defer></script>
+  <script src="/assets/js/creative-studio/graphics-canvas.js?v=20261206print" defer></script>
+  <script src="/assets/js/creative-studio/business-card.js?v=20261206print" defer></script>
+  <script src="/assets/js/creative-studio/qr-vcard.js?v=20261125" defer></script>
+  <script src="/assets/js/creative-studio/timeline-editor.js?v=20261125" defer></script>
+  <script src="/assets/js/creative-studio/three-scene-adapter.js?v=20261207actions" defer></script>
+  <script src="/assets/js/creative-studio/command-engine.js?v=20261125" defer></script>
+  <script src="/assets/js/creative-studio/animation-engine.js?v=20261125" defer></script>
+  <script src="/assets/js/creative-studio/visual/reference-shot.js?v=20261125" defer></script>
+  <script src="/assets/js/creative-studio/visual/design-tokens.js" defer></script>
+  <script src="/assets/js/creative-studio/visual/layout-solver.js" defer></script>
+  <script src="/assets/js/creative-studio/visual/font-manager.js" defer></script>
+  <script src="/assets/js/creative-studio/visual/kinetic-type.js?v=20261130c" defer></script>
+  <script src="/assets/js/creative-studio/visual/text-layout.js?v=20261207occurrence" defer></script>
+  <script src="/assets/js/creative-studio/visual/typography-editor.js?v=20261130d" defer></script>
+  <script src="/assets/js/creative-studio/visual/easings.js" defer></script>
+  <script src="/assets/js/creative-studio/visual/motion-graph.js?v=20261130d" defer></script>
+  <script src="/assets/js/creative-studio/visual/puppet.js?v=20261201precision" defer></script>
+  <script src="/assets/js/creative-studio/visual/motion-editor.js?v=20261206history" defer></script>
+  <script src="/assets/js/creative-studio/visual/motion-showreel.js" defer></script>
+  <script src="/assets/js/creative-studio/visual/layout-composition.js?v=20261208" defer></script>
+  <script src="/assets/js/creative-studio/visual/layout-editor.js?v=20261206history" defer></script>
+  <script src="/assets/js/creative-studio/visual/mask-engine.js" defer></script>
+  <script src="/assets/js/creative-studio/visual/choreography.js" defer></script>
+  <script src="/assets/js/creative-studio/visual/transition-engine.js" defer></script>
+  <script src="/assets/js/creative-studio/visual/transition-story.js" defer></script>
+  <script src="/assets/js/creative-studio/visual/transition-editor.js?v=20261130c" defer></script>
+  <script src="/assets/js/creative-studio/visual/shot-components/compositions.js?v=20261210hq" defer></script>
+  <script src="/assets/js/creative-studio/visual/shot-components/illustrations.js" defer></script>
+  <script src="/assets/js/creative-studio/visual/focal-crop.js?v=20261201" defer></script>
+  <script src="/assets/js/creative-studio/visual/subject-focus.js?v=20261208" defer></script>
+  <script src="/assets/js/creative-studio/visual/mockups.js?v=20261201creative" defer></script>
+  <script src="/assets/js/creative-studio/visual/media-presenter.js?v=20261208" defer></script>
+  <script src="/assets/js/creative-studio/visual/pose-atlas.js?v=20261201v3" defer></script>
+  <script src="/assets/js/creative-studio/visual/assets/procedural-catalog.js?v=20261210hq" defer></script>
+  <script src="/assets/js/creative-studio/visual/assets/asset-registry.js?v=20261204recovery" defer></script>
+  <script src="/assets/js/creative-studio/visual/assets/asset-tray.js?v=20261204recovery" defer></script>
+  <script src="/assets/js/creative-studio/visual/diagram-layout.js?v=20261205freeze" defer></script>
+  <script src="/assets/js/creative-studio/visual/chart-components.js?v=20261204recovery" defer></script>
+  <script src="/assets/js/creative-studio/visual/shot-components/scene-actions.js?v=20261204recovery" defer></script>
+  <script src="/assets/js/creative-studio/visual/shot-registry.js?v=20261210hq" defer></script>
+  <script src="/assets/js/creative-studio/visual/local-media.js?v=20261204recovery" defer></script>
+  <script src="/assets/js/creative-studio/visual/model-poster.js?v=20261208" defer></script>
+  <script src="/assets/js/creative-studio/visual/shot-composition.js?v=20261210hq" defer></script>
+  <script src="/assets/js/creative-studio/visual/shot-gallery.js?v=20261217ui" defer></script>
+  <script src="/assets/js/creative-studio/visual/creative-director.js?v=20261208" defer></script>
+  <script src="/assets/js/creative-studio/render-adapter.js?v=20261213rc" defer></script>
+  <script src="/assets/js/creative-studio/visual/visual-recipe.js?v=20261210hq" defer></script>
+  <script src="/assets/js/creative-studio/caption-editor.js?v=20261206audio" defer></script>
+  <script src="/assets/js/creative-studio/audio-pcm.js?v=20261210hq" defer></script>
+  <script src="/assets/js/creative-studio/storage-manager.js?v=20261208" defer></script>
+  <script src="/assets/js/creative-studio/provider-capability-registry.js?v=20261208ai" defer></script>
+  <script src="/assets/js/creative-studio/ai-provider-adapter.js?v=20261208ai" defer></script>
+  <script src="/assets/js/creative-studio/gpu-script.js?v=20261210hq" defer></script>
+  <script src="/assets/js/creative-studio/notebook-workflow.js?v=20261210hq" defer></script>
+  <script src="/assets/js/creative-studio/prompt-compiler.js?v=20261210hq" defer></script>
+  <script src="/assets/js/creative-studio/kokoro-voice.js?v=20261211roles" defer></script>
+  <script src="/assets/js/creative-studio/visual/storyboard-editor.js?v=20261210hq" defer></script>
+  <script src="/assets/js/creative-studio/studio-app.js?v=20261217ui" defer></script>
+  <script src="/assets/js/creative-studio/toon/rig.js?v=20261211fast" defer></script>
+  <script src="/assets/js/creative-studio/toon/characters.js?v=20261211family" defer></script>
+  <script src="/assets/js/creative-studio/toon/worlds.js?v=20261211fast" defer></script>
+  <script src="/assets/js/creative-studio/toon/camera.js?v=20261211fast" defer></script>
+  <script src="/assets/js/creative-studio/toon/captions.js?v=20261211fast" defer></script>
+  <script src="/assets/js/creative-studio/toon/effects.js?v=20261211fast" defer></script>
+  <script src="/assets/js/creative-studio/toon/shots.js?v=20261211fast" defer></script>
+  <script src="/assets/js/creative-studio/toon/planner.js?v=20261211fast" defer></script>
+  <script src="/assets/js/creative-studio/toon/story-proof.js?v=20261211fast" defer></script>
+  <script src="/assets/js/creative-studio/toon/director.js?v=20261211fast" defer></script>
+  <script src="/assets/js/creative-studio/toon/sound.js?v=20261211fast" defer></script>
+  <script src="/assets/js/creative-studio/toon/visual-kit.js?v=20261215domains" defer></script>
+  <script src="/assets/js/creative-studio/toon/overlays.js?v=20261215domains" defer></script>
+  <script src="/assets/js/creative-studio/toon/charts.js?v=20261215domains" defer></script>
+  <script src="/assets/js/creative-studio/toon/geo.js?v=20261215domains" defer></script>
+  <script src="/assets/js/creative-studio/toon/diagrams.js?v=20261215domains" defer></script>
+  <script src="/assets/js/creative-studio/toon/look.js?v=20261215domains" defer></script>
+  <script src="/assets/js/creative-studio/toon/template-pick.js?v=20261215domains" defer></script>
+  <script src="/assets/js/creative-studio/toon/picture-film.js?v=20261217cache" defer></script>
+  <script src="/assets/js/creative-studio/toon/studio-panel.js?v=20261217ui" defer></script>
+  <script src="/assets/js/creative-studio/toon/strings.js?v=20261215domains" defer></script>
+  <script src="/assets/js/creative-studio/toon/topic-panel.js?v=20261217ui" defer></script>
+  <script src="/assets/js/creative-studio/toon/topic-create.js?v=20261217cache" defer></script>
+  <script src="/assets/js/creative-studio/offline-shell.js?v=20261207soundfx" defer></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "samples": 120,
+  "node": "v24.22.3",
+  "architecture": "x64",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "timings": {
+    "normalizeAndGenerate": {
+      "medianMs": 0.2936510000000112,
+      "p95Ms": 0.9703150000000278,
+      "maxMs": 7.016173999999978
+    },
+    "parseAndValidate": {
+      "medianMs": 0.18583300000000236,
+      "p95Ms": 0.36126100000001315,
+      "maxMs": 0.5345649999999864
+    },
+    "validateAndCompile": {
+      "medianMs": 0.23179999999996426,
+      "p95Ms": 0.47538800000000947,
+      "maxMs": 1.1744550000000231
+    },
+    "regenerate": {
+      "medianMs": 0.2392409999999927,
+      "p95Ms": 0.5417360000000144,
+      "maxMs": 1.0818289999999706
+    }
+  }
+}

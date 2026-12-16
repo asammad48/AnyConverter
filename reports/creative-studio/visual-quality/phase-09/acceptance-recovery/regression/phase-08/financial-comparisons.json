@@ -1,0 +1,31 @@
+{
+  "frame": 179,
+  "beforeAfter": {
+    "meanRGB": 0.0,
+    "p95RGB": 0,
+    "maxRGB": 0,
+    "changedBounds": null
+  },
+  "previewDecoded": {
+    "meanRGB": 0.7561595775462964,
+    "p95RGB": 2,
+    "maxRGB": 94,
+    "changedBounds": [
+      0,
+      0,
+      1280,
+      720
+    ]
+  },
+  "editedPreviewDelta": {
+    "meanRGB": 0.16768482349537037,
+    "p95RGB": 0,
+    "maxRGB": 214,
+    "changedBounds": [
+      274,
+      260,
+      303,
+      390
+    ]
+  }
+}

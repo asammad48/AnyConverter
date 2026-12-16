@@ -1,0 +1,10 @@
+page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3001/creative-studio/
+Call log:
+[2m  - navigating to "http://localhost:3001/creative-studio/", waiting until "domcontentloaded"[22m
+
+    at main (/workspace/AnyConverter-phase08/tests/creative-studio/test_phase06_gallery_browser.js:471:18) {
+  log: [
+    '  - navigating to "http://localhost:3001/creative-studio/", waiting until "domcontentloaded"'
+  ],
+  name: 'Error'
+}

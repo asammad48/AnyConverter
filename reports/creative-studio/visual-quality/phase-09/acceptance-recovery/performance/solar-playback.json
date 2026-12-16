@@ -1,0 +1,103 @@
+{
+  "hardware": "Managed Linux Cloud VM with concurrent stress and media-export processes",
+  "sequential": {
+    "mode": "sequential",
+    "results": [
+      {
+        "id": "solar-16x9",
+        "width": 1280,
+        "height": 720,
+        "duration": 50,
+        "elapsedSeconds": 61.07979999999702,
+        "before": {
+          "total": 4,
+          "dropped": 0
+        },
+        "after": {
+          "total": 1500,
+          "dropped": 197
+        }
+      },
+      {
+        "id": "solar-9x16",
+        "width": 720,
+        "height": 1280,
+        "duration": 50,
+        "elapsedSeconds": 58.11090000000596,
+        "before": {
+          "total": 4,
+          "dropped": 0
+        },
+        "after": {
+          "total": 1504,
+          "dropped": 0
+        }
+      },
+      {
+        "id": "solar-1x1",
+        "width": 960,
+        "height": 960,
+        "duration": 50,
+        "elapsedSeconds": 63.30910000000149,
+        "before": {
+          "total": 4,
+          "dropped": 0
+        },
+        "after": {
+          "total": 1504,
+          "dropped": 0
+        }
+      }
+    ]
+  },
+  "concurrent": {
+    "mode": "concurrent",
+    "results": [
+      {
+        "id": "solar-16x9",
+        "width": 1280,
+        "height": 720,
+        "duration": 50,
+        "elapsedSeconds": 64.40920000000298,
+        "before": {
+          "total": 4,
+          "dropped": 0
+        },
+        "after": {
+          "total": 1500,
+          "dropped": 112
+        }
+      },
+      {
+        "id": "solar-9x16",
+        "width": 720,
+        "height": 1280,
+        "duration": 50,
+        "elapsedSeconds": 64.43440000000597,
+        "before": {
+          "total": 4,
+          "dropped": 0
+        },
+        "after": {
+          "total": 1500,
+          "dropped": 0
+        }
+      },
+      {
+        "id": "solar-1x1",
+        "width": 960,
+        "height": 960,
+        "duration": 50,
+        "elapsedSeconds": 64.4345,
+        "before": {
+          "total": 4,
+          "dropped": 0
+        },
+        "after": {
+          "total": 1500,
+          "dropped": 0
+        }
+      }
+    ]
+  }
+}

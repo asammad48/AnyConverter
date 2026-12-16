@@ -1,0 +1,122 @@
+[
+  {
+    "item_id": "I001",
+    "item": "Notebook",
+    "stock": "11"
+  },
+  {
+    "item_id": "I002",
+    "item": "Pencil",
+    "stock": "18"
+  },
+  {
+    "item_id": "I003",
+    "item": "Eraser",
+    "stock": "25"
+  },
+  {
+    "item_id": "I004",
+    "item": "Folder",
+    "stock": "10"
+  },
+  {
+    "item_id": "I005",
+    "item": "Label sheet",
+    "stock": "17"
+  },
+  {
+    "item_id": "I006",
+    "item": "Ruler",
+    "stock": "24"
+  },
+  {
+    "item_id": "I007",
+    "item": "Paper clips",
+    "stock": "9"
+  },
+  {
+    "item_id": "I008",
+    "item": "Binder",
+    "stock": "16"
+  },
+  {
+    "item_id": "I009",
+    "item": "Stapler",
+    "stock": "23"
+  },
+  {
+    "item_id": "I010",
+    "item": "Envelope",
+    "stock": "8"
+  },
+  {
+    "item_id": "I011",
+    "item": "Index cards",
+    "stock": "15"
+  },
+  {
+    "item_id": "I012",
+    "item": "Desk tray",
+    "stock": "22"
+  },
+  {
+    "item_id": "I013",
+    "item": "Marker",
+    "stock": "7"
+  },
+  {
+    "item_id": "I014",
+    "item": "Highlighter",
+    "stock": "14"
+  },
+  {
+    "item_id": "I015",
+    "item": "Tape roll",
+    "stock": "21"
+  },
+  {
+    "item_id": "I016",
+    "item": "Sticky notes",
+    "stock": "6"
+  },
+  {
+    "item_id": "I017",
+    "item": "File box",
+    "stock": "13"
+  },
+  {
+    "item_id": "I018",
+    "item": "Clipboard",
+    "stock": "20"
+  },
+  {
+    "item_id": "I019",
+    "item": "Scissors",
+    "stock": "5"
+  },
+  {
+    "item_id": "I020",
+    "item": "Graph paper",
+    "stock": "12"
+  },
+  {
+    "item_id": "I021",
+    "item": "Stamp pad",
+    "stock": "19"
+  },
+  {
+    "item_id": "I022",
+    "item": "Rubber bands",
+    "stock": "4"
+  },
+  {
+    "item_id": "I023",
+    "item": "Sheet protectors",
+    "stock": "11"
+  },
+  {
+    "item_id": "I024",
+    "item": "Divider tabs",
+    "stock": "18"
+  }
+]

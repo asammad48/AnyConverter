@@ -1,0 +1,5 @@
+# Independent review guide
+
+Open each exact candidate from the [evidence index](EVIDENCE_INDEX.md). Play all three aspect ratios continuously at normal speed and verify sound availability. These files contain silent Opus. Record an audio deficiency where audible production material is required. Review layout at the native dimensions, caption reading effort, transition clarity, pacing and composition. For each finding record filename, aspect, playback time, observation, severity, rationale and score category. Use the [original scorecard](CREATIVE_SCORECARD.md). Separately request qualified education/science, screen-reader and low-vision, EN/ES/DA, and physical laptop and phone verification. Use the [inherited owner review package](../acceptance-recovery/OWNER_VISUAL_REVIEW_GUIDE.md) for Phases 06–08.
+
+Review the corrected education and business films in addition to the original six, and use the [timestamped inspection](CREATIVE_EVIDENCE_INSPECTION.md) as a starting point. Use the [audio fixture](AUDIO_AND_MEDIA_VERIFICATION.md) for technical playback checks only. Its test soundtrack does not confer audiovisual quality on the six films.

@@ -1,0 +1,178 @@
+{
+  "plan": [
+    30,
+    750,
+    [
+      [
+        0,
+        150
+      ],
+      [
+        150,
+        150
+      ],
+      [
+        300,
+        180
+      ],
+      [
+        480,
+        120
+      ],
+      [
+        600,
+        150
+      ]
+    ],
+    [
+      [
+        "gallery-instrumental",
+        0,
+        1200000
+      ],
+      [
+        "gallery-chirp",
+        809600,
+        17760
+      ]
+    ]
+  ],
+  "result": {
+    "mime": "video/webm;codecs=vp8",
+    "precise": true
+  },
+  "reopened": [
+    {
+      "frame": 70,
+      "pngExact": true
+    },
+    {
+      "frame": 226,
+      "pngExact": true
+    },
+    {
+      "frame": 320,
+      "pngExact": true
+    },
+    {
+      "frame": 365,
+      "pngExact": true
+    },
+    {
+      "frame": 454,
+      "pngExact": true
+    },
+    {
+      "frame": 540,
+      "pngExact": true
+    },
+    {
+      "frame": 675,
+      "pngExact": true
+    }
+  ],
+  "manifest": [
+    {
+      "id": "sha256:a68408d781f529434e210cf261c43fb529754659e300bbc9385a71441ecc0a83",
+      "mimeType": "image/jpeg",
+      "originalFileName": "earth.jpg",
+      "source": "import",
+      "sizeBytes": 181294,
+      "width": 1280,
+      "height": 1280,
+      "extractionMethod": "local-file",
+      "rights": {
+        "license": "Public domain (NASA imagery)",
+        "attribution": "NASA / Apollo 17 crew",
+        "sourceUrl": "https://images.nasa.gov/details/as17-148-22727",
+        "licenseId": "PDM-1.0",
+        "confirmed": true
+      },
+      "hashMatches": true
+    },
+    {
+      "id": "sha256:773515af4f9905f08479e2d7376afcb04cc029321e9fa97a3dcb46f66b4ea7b5",
+      "mimeType": "image/png",
+      "originalFileName": "converter-screen.png",
+      "source": "import",
+      "sizeBytes": 40345,
+      "width": 900,
+      "height": 650,
+      "extractionMethod": "local-file",
+      "rights": {
+        "license": "Original capture of AnyConverter",
+        "attribution": "AnyConverter",
+        "sourceUrl": "",
+        "userOwned": true,
+        "confirmed": true
+      },
+      "hashMatches": true
+    },
+    {
+      "id": "sha256:45bece9e4ed1e90b67c52c354ef8e33e3a0ffd90badd58d68003064ebb64c251",
+      "mimeType": "video/webm",
+      "originalFileName": "first-take.webm",
+      "source": "import",
+      "sizeBytes": 331434,
+      "width": 900,
+      "height": 660,
+      "extractionMethod": "local-file",
+      "durationSeconds": 6,
+      "rights": {
+        "license": "Original capture of AnyConverter",
+        "attribution": "AnyConverter",
+        "sourceUrl": "",
+        "userOwned": true,
+        "confirmed": true
+      },
+      "hashMatches": true
+    },
+    {
+      "id": "sha256:512568cdfa50d81138b7e66952b8154d09f5c57586e9140b2d2ae4de194db74f",
+      "mimeType": "video/webm",
+      "originalFileName": "converter-take.webm",
+      "source": "import",
+      "sizeBytes": 344268,
+      "width": 900,
+      "height": 660,
+      "extractionMethod": "local-file",
+      "durationSeconds": 6,
+      "rights": {
+        "license": "Original capture of AnyConverter",
+        "attribution": "AnyConverter",
+        "sourceUrl": "",
+        "userOwned": true,
+        "confirmed": true
+      },
+      "hashMatches": true
+    },
+    {
+      "id": "sha256:6211c3675096684b4958c19993effeaaadb35e90f5787a061d4d26aae5fa5016",
+      "mimeType": "image/png",
+      "originalFileName": "parrot-strip.png",
+      "source": "import",
+      "sizeBytes": 66893,
+      "width": 2048,
+      "height": 256,
+      "extractionMethod": "local-file",
+      "rights": {
+        "license": "Original AnyConverter artwork",
+        "attribution": "AnyConverter",
+        "sourceUrl": "",
+        "userOwned": true,
+        "confirmed": true
+      },
+      "hashMatches": true
+    },
+    {
+      "id": "sha256:f75919eb13d67b66bd8e35941d4d1671d6916b0d36308d95a2679bfc96ddc5c9",
+      "mimeType": "image/png",
+      "sizeBytes": 37131,
+      "source": "native",
+      "originalFileName": "parrot-atlas.png",
+      "storageRef": "assets/f75919eb13d67b66bd8e35941d4d1671d6916b0d36308d95a2679bfc96ddc5c9.png",
+      "hashMatches": true
+    }
+  ],
+  "errors": []
+}

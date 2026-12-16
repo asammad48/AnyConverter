@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "plannerVersion": 1,
+  "seed": 0,
+  "intent": "launch",
+  "topic": "Existing converter controls",
+  "purpose": "Explain the input controls",
+  "audience": "First-time users",
+  "locale": "en",
+  "aspect": "16:9",
+  "styleId": "product",
+  "durationFrames": 240,
+  "shots": [
+    {
+      "id": "shot-1",
+      "purpose": "introduction",
+      "componentId": "hero",
+      "payload": {
+        "content": {
+          "eyebrow": "",
+          "title": "Existing converter controls",
+          "caption": "Explain the input controls"
+        }
+      },
+      "durationFrames": 40,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-2",
+      "purpose": "context",
+      "componentId": "comparison",
+      "payload": {
+        "content": {
+          "title": "Select a source",
+          "label0": "Select a source",
+          "item0": "Select a source",
+          "label1": "Review the interface",
+          "item1": "Review the interface",
+          "caption": "Review the interface"
+        }
+      },
+      "durationFrames": 40,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-3",
+      "purpose": "explanation",
+      "componentId": "diagram",
+      "payload": {
+        "content": {
+          "title": "Review the interface",
+          "item0": "Review the interface",
+          "item1": "Choose the output",
+          "item2": "Select a source",
+          "caption": "Choose the output"
+        },
+        "diagram": {
+          "version": 1,
+          "type": "process",
+          "direction": "horizontal",
+          "nodes": [
+            {
+              "id": "step-1",
+              "label": "Review the interface"
+            },
+            {
+              "id": "step-2",
+              "label": "Choose the output"
+            },
+            {
+              "id": "step-3",
+              "label": "Select a source"
+            }
+          ],
+          "edges": [
+            {
+              "id": "edge-1",
+              "from": "step-1",
+              "to": "step-2",
+              "route": "auto"
+            },
+            {
+              "id": "edge-2",
+              "from": "step-2",
+              "to": "step-3",
+              "route": "auto"
+            }
+          ]
+        }
+      },
+      "durationFrames": 40,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-4",
+      "purpose": "demonstration",
+      "componentId": "product",
+      "payload": {
+        "content": {
+          "title": "Choose the output",
+          "caption": "Select a source"
+        }
+      },
+      "durationFrames": 40,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {
+        "visual": "sha256:9d9d10107c8c6c2e8dbb414a3713e8a696bf400289dadd6627efc69932b97543"
+      },
+      "alternative": 0
+    },
+    {
+      "id": "shot-5",
+      "purpose": "comparison",
+      "componentId": "comparison",
+      "payload": {
+        "content": {
+          "title": "Select a source",
+          "label0": "Select a source",
+          "item0": "Select a source",
+          "label1": "Review the interface",
+          "item1": "Review the interface",
+          "caption": "Review the interface"
+        }
+      },
+      "durationFrames": 40,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-6",
+      "purpose": "conclusion",
+      "componentId": "hero",
+      "payload": {
+        "content": {
+          "eyebrow": "",
+          "title": "Explain the input controls",
+          "caption": "Choose the output"
+        }
+      },
+      "durationFrames": 40,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    }
+  ]
+}

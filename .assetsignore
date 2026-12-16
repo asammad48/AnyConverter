@@ -8,6 +8,9 @@
 attached_assets/
 reports/
 node_modules/
+output/
+scratch/
+test-results/
 
 # Local/runtime files
 .env
@@ -31,3 +34,34 @@ TOPBAR_AND_SHARED.md
 UI_UX_SPEC.md
 skills-lock.json
 server.js
+
+# Internal work: tests, plans, evidence, audit data and tool caches. None of it is part of the site.
+tests/
+qa-evidence/
+docs/
+scripts/
+workers/
+packages/
+create_studio/
+Creative_studio_better_implementation/
+deep-research-phase-plan/
+outreach-system/
+.ai-memory/
+.playwright-cli/
+.replit
+*.md
+*.py
+*.cjs
+output_*.json
+TOOL-*.json
+TOOL_INVENTORY_AND_COUNTS.json
+TECHNICAL-ISSUES.json
+RELATED_TOOLS_*.json
+KEYWORD-RESEARCH.json
+RESEARCH-STATE.json
+SERP-COMPETITORS.json
+FINANCIAL_FEATURE_GAP_MATRIX.json
+package.json
+package-lock.json
+playwright.config.js
+wrangler.jsonc

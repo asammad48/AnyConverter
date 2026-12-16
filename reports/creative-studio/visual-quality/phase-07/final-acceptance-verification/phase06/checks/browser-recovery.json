@@ -1,0 +1,50 @@
+{
+  "chromium": {
+    "version": "156.0.8078.79",
+    "locale": "en",
+    "aspect": "16x9",
+    "offline": true,
+    "frames": 1200,
+    "width": 1280,
+    "height": 720,
+    "actions": 8,
+    "language": "en",
+    "missing": 0,
+    "videoEncoder": "function",
+    "audioEncoder": "function",
+    "mediaRecorder": "function",
+    "export": "2-second WebM"
+  },
+  "firefox": {
+    "version": "157.0",
+    "locale": "es",
+    "aspect": "9x16",
+    "offline": true,
+    "frames": 1200,
+    "width": 720,
+    "height": 1280,
+    "actions": 8,
+    "language": "es",
+    "missing": 0,
+    "videoEncoder": "function",
+    "audioEncoder": "function",
+    "mediaRecorder": "function",
+    "export": "2-second WebM"
+  },
+  "webkit": {
+    "version": "27.2",
+    "locale": "da",
+    "aspect": "1x1",
+    "offline": true,
+    "frames": 1200,
+    "width": 960,
+    "height": 960,
+    "actions": 8,
+    "language": "da",
+    "missing": 0,
+    "videoEncoder": "function",
+    "audioEncoder": "function",
+    "mediaRecorder": "undefined",
+    "export": "2-second WebM"
+  }
+}

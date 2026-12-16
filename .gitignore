@@ -7,6 +7,9 @@
 /.vs/slnx.sqlite-journal
 .vs/
 
+# Dependencies
+node_modules/
+
 # Wrangler / Cloudflare local state
 .wrangler/
 .dev.vars*
@@ -76,3 +79,6 @@ RELATED_TOOLS_AUDIT.json
 TOOL_INVENTORY_AND_COUNTS.json
 /qa-evidence
 /tests/visual-snapshots
+
+# Ignore large archives and zip packages
+*.zip

@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Creative Studio shot factory parameters, version 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["intent"],
+  "properties": {
+    "sceneActions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "objective", "intent", "objects", "links"],
+      "properties": {
+        "version": { "const": 1 },
+        "objective": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "intent": { "type": "string", "maxLength": 100 },
+        "replaceVisual": { "type": "boolean" },
+        "objects": { "type": "array", "minItems": 1, "maxItems": 60, "items": { "type": "object" } },
+        "links": { "type": "array", "maxItems": 60, "items": { "type": "object" } },
+        "stageAspect": { "type": "number", "minimum": 0.4, "maximum": 3 },
+        "camera": { "type": "object" },
+        "silent": { "type": "boolean" },
+        "provenance": { "type": "string", "maxLength": 240 },
+        "cues": { "type": "array", "maxItems": 1, "items": { "type": "object" } },
+        "budget": { "type": "object" }
+      }
+    },
+    "direction": { "enum": ["explain", "product", "corporate", "playful", "cinematic", "editorial"] },
+    "intent": { "enum": ["hero", "statistic", "process", "feature", "before", "comparison", "quote", "diagram", "product", "timeline", "testimonial", "cta", "reaction", "reveal", "dialogue", "shoulder", "freeze", "number", "steps", "corridor", "silhouette", "shadow", "spotlight"] },
+    "aspect": { "enum": ["16:9", "9:16", "1:1"], "default": "16:9" },
+    "durationFrames": { "type": "integer", "minimum": 1, "maximum": 18000, "default": 150 },
+    "content": {
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 120 },
+        "caption": { "type": "string", "maxLength": 144 },
+        "value": { "type": "string", "maxLength": 12 },
+        "unit": { "type": "string", "maxLength": 35 },
+        "source": { "type": "string", "maxLength": 90 },
+        "eyebrow": { "type": "string", "maxLength": 36 },
+        "action": { "type": "string", "maxLength": 40 }
+      },
+      "patternProperties": {
+        "^marker[0-2]$": { "type": "string", "maxLength": 14 },
+        "^(item[0-2]|label[0-1])$": { "type": "string", "maxLength": 64 }
+      },
+      "additionalProperties": false
+    },
+    "palette": {
+      "type": "object",
+      "propertyNames": { "enum": ["background", "surface", "shade", "ink", "accent", "muted"] },
+      "additionalProperties": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+    },
+    "assets": {
+      "type": "object",
+      "propertyNames": { "enum": ["visual", "visual0", "visual1", "character", "reply", "prop", "portrait"] },
+      "additionalProperties": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+    }
+  },
+  "allOf": [
+    {"if":{"properties":{"intent":{"const":"hero"}}},"then":{"properties":{"content":{"propertyNames":{"enum":["eyebrow","title","caption"]}},"assets":{"propertyNames":false}}}},
+    {"if":{"properties":{"intent":{"const":"statistic"}}},"then":{"properties":{"content":{"propertyNames":{"enum":["title","value","unit","source","caption"]}},"assets":{"propertyNames":false}}}},
+    {"if":{"properties":{"intent":{"const":"process"}}},"then":{"properties":{"content":{"propertyNames":{"enum":["title","marker0","item0","marker1","item1","marker2","item2","caption"]}},"assets":{"propertyNames":false}}}},
+    {"if":{"properties":{"intent":{"const":"feature"}}},"then":{"properties":{"content":{"propertyNames":{"enum":["title","item0","item1","caption"]}},"assets":{"propertyNames":{"enum":["visual"]}}}}},
+    {"if":{"properties":{"intent":{"const":"before"}}},"then":{"properties":{"content":{"propertyNames":{"enum":["title","label0","item0","label1","item1","caption"]}},"assets":{"propertyNames":{"enum":["visual0","visual1"]}}}}},
+    {"if":{"properties":{"intent":{"const":"comparison"}}},"then":{"properties":{"content":{"propertyNames":{"enum":["title","label0","item0","label1","item1","caption"]}},"assets":{"propertyNames":false}}}},
+    {"if":{"properties":{"intent":{"const":"quote"}}},"then":{"properties":{"content":{"propertyNames":{"enum":["title","source","caption"]}},"assets":{"propertyNames":false}}}},
+    {"if":{"properties":{"intent":{"const":"diagram"}}},"then":{"properties":{"content":{"propertyNames":{"enum":["title","item0","item1","item2","caption"]}},"assets":{"propertyNames":false}}}},
+    {"if":{"properties":{"intent":{"const":"product"}}},"then":{"properties":{"content":{"propertyNames":{"enum":["title","caption"]}},"assets":{"propertyNames":{"enum":["visual"]}}}}},
+    {"if":{"properties":{"intent":{"const":"timeline"}}},"then":{"properties":{"content":{"propertyNames":{"enum":["title","marker0","item0","marker1","item1","marker2","item2","caption"]}},"assets":{"propertyNames":false}}}},
+    {"if":{"properties":{"intent":{"const":"testimonial"}}},"then":{"properties":{"content":{"propertyNames":{"enum":["title","source","caption"]}},"assets":{"propertyNames":{"enum":["portrait"]}}}}},
+    {"if":{"properties":{"intent":{"const":"cta"}}},"then":{"properties":{"content":{"propertyNames":{"enum":["title","action","caption"]}},"assets":{"propertyNames":false}}}},
+    {"if":{"properties":{"intent":{"const":"reaction"}}},"then":{"properties":{"content":{"propertyNames":{"enum":["title","caption"]}},"assets":{"propertyNames":{"enum":["character"]}}}}},
+    {"if":{"properties":{"intent":{"const":"reveal"}}},"then":{"properties":{"content":{"propertyNames":{"enum":["title","caption"]}},"assets":{"propertyNames":{"enum":["prop"]}}}}},
+    {"if":{"properties":{"intent":{"const":"dialogue"}}},"then":{"properties":{"content":{"propertyNames":{"enum":["title","caption"]}},"assets":{"propertyNames":{"enum":["character","reply"]}}}}},
+    {"if":{"properties":{"intent":{"const":"shoulder"}}},"then":{"properties":{"content":{"propertyNames":{"enum":["title","caption"]}},"assets":{"propertyNames":{"enum":["character","prop"]}}}}},
+    {"if":{"properties":{"intent":{"const":"freeze"}}},"then":{"properties":{"content":{"propertyNames":{"enum":["title","caption"]}},"assets":{"propertyNames":{"enum":["character"]}}}}},
+    {"if":{"properties":{"intent":{"const":"number"}}},"then":{"properties":{"content":{"propertyNames":{"enum":["title","value","unit","source","caption"]}},"assets":{"propertyNames":false}}}},
+    {"if":{"properties":{"intent":{"const":"steps"}}},"then":{"properties":{"content":{"propertyNames":{"enum":["title","marker0","item0","marker1","item1","marker2","item2","caption"]}},"assets":{"propertyNames":false}}}},
+    {"if":{"properties":{"intent":{"const":"corridor"}}},"then":{"properties":{"content":{"propertyNames":{"enum":["title","caption"]}},"assets":{"propertyNames":false}}}},
+    {"if":{"properties":{"intent":{"const":"silhouette"}}},"then":{"properties":{"content":{"propertyNames":{"enum":["title","caption"]}},"assets":{"propertyNames":{"enum":["character"]}}}}},
+    {"if":{"properties":{"intent":{"const":"shadow"}}},"then":{"properties":{"content":{"propertyNames":{"enum":["title","caption"]}},"assets":{"propertyNames":{"enum":["character","prop"]}}}}},
+    {"if":{"properties":{"intent":{"const":"spotlight"}}},"then":{"properties":{"content":{"propertyNames":{"enum":["eyebrow","title","caption"]}},"assets":{"propertyNames":{"enum":["visual"]}}}}}
+  ]
+}

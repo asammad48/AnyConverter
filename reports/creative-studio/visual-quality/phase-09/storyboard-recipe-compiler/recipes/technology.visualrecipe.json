@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "plannerVersion": 1,
+  "seed": 0,
+  "intent": "technology",
+  "topic": "Local network",
+  "purpose": "Show the devices and links",
+  "audience": "General audience",
+  "locale": "en",
+  "aspect": "16:9",
+  "styleId": "product",
+  "durationFrames": 1350,
+  "shots": [
+    {
+      "id": "shot-1",
+      "purpose": "introduction",
+      "componentId": "hero",
+      "payload": {
+        "content": {
+          "eyebrow": "",
+          "title": "Local network",
+          "caption": "Show the devices and links"
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-2",
+      "purpose": "context",
+      "componentId": "comparison",
+      "payload": {
+        "content": {
+          "title": "Router -> Switch",
+          "label0": "Router -> Switch",
+          "item0": "Router -> Switch",
+          "label1": "Switch -> Laptop",
+          "item1": "Switch -> Laptop",
+          "caption": "Switch -> Laptop"
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-3",
+      "purpose": "network",
+      "componentId": "diagram",
+      "payload": {
+        "content": {
+          "title": "Switch -> Laptop",
+          "item0": "Switch -> Laptop",
+          "item1": "The router connects the local network",
+          "item2": "Router -> Switch",
+          "caption": "The router connects the local network"
+        },
+        "diagram": {
+          "version": 1,
+          "type": "concept-map",
+          "direction": "horizontal",
+          "nodes": [
+            {
+              "id": "node-1",
+              "label": "Router"
+            },
+            {
+              "id": "node-2",
+              "label": "Switch"
+            },
+            {
+              "id": "node-3",
+              "label": "Laptop"
+            }
+          ],
+          "edges": [
+            {
+              "id": "edge-1",
+              "from": "node-1",
+              "to": "node-2",
+              "route": "auto"
+            },
+            {
+              "id": "edge-2",
+              "from": "node-2",
+              "to": "node-3",
+              "route": "auto"
+            }
+          ]
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-4",
+      "purpose": "mechanism",
+      "componentId": "process",
+      "payload": {
+        "content": {
+          "title": "The router connects the local network",
+          "marker0": "",
+          "item0": "The router connects the local network",
+          "marker1": "",
+          "item1": "Router -> Switch",
+          "marker2": "",
+          "item2": "Switch -> Laptop",
+          "caption": "Router -> Switch"
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-5",
+      "purpose": "demonstration",
+      "componentId": "product",
+      "payload": {
+        "content": {
+          "title": "Router -> Switch",
+          "caption": "Switch -> Laptop"
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-6",
+      "purpose": "conclusion",
+      "componentId": "hero",
+      "payload": {
+        "content": {
+          "eyebrow": "",
+          "title": "Show the devices and links",
+          "caption": "The router connects the local network"
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    }
+  ]
+}

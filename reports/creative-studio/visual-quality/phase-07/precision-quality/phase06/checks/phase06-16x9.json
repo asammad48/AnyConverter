@@ -1,0 +1,90 @@
+{
+  "plan": {
+    "frames": 1200,
+    "timeline": [
+      {
+        "id": "shot-41b18208-85ff-44dd-b0f6-138a95c52a3e",
+        "start": 0,
+        "duration": 150,
+        "title": "Turn this inventory into records",
+        "contract": "Introduce the actual two-row file"
+      },
+      {
+        "id": "shot-8f6ab69e-c0fa-48da-a014-1478d25612b7",
+        "start": 150,
+        "duration": 180,
+        "title": "Headers become property names",
+        "contract": "Map the CSV header fields to exact JSON properties and string values"
+      },
+      {
+        "id": "shot-20e03098-d5d5-47ba-bf48-05b894c212e2",
+        "start": 330,
+        "duration": 180,
+        "title": "Read the real result table",
+        "contract": "Check the actual query output"
+      },
+      {
+        "id": "shot-879ba9da-27f5-4d7a-ace0-92ad1ee0a572",
+        "start": 510,
+        "duration": 150,
+        "title": "Two rows become two objects",
+        "contract": "Map the CSV header fields to exact JSON properties and string values"
+      },
+      {
+        "id": "shot-782b99ab-e60c-4a2b-99b1-4cbd666fb3be",
+        "start": 660,
+        "duration": 150,
+        "title": "Audit the record count",
+        "contract": "Compare source and result counts"
+      },
+      {
+        "id": "shot-c1a74c0b-5a3f-4ab3-b74f-d467da1bc980",
+        "start": 810,
+        "duration": 120,
+        "title": "Kea checks the second row",
+        "contract": "Connect the character reaction to verifying the two rows"
+      },
+      {
+        "id": "shot-1b1ca333-396e-4704-bf8e-d4fea693e303",
+        "start": 930,
+        "duration": 150,
+        "title": "Check the quotes before importing",
+        "contract": "Inspect the distinction between quoted and numeric values"
+      },
+      {
+        "id": "shot-cb4f8cfc-2a09-45c7-af51-4354f6a5b85f",
+        "start": 1080,
+        "duration": 120,
+        "title": "Download and validate your JSON",
+        "contract": "End with specific verification and download actions"
+      }
+    ],
+    "audio": [
+      {
+        "clipId": "gallery-reveal",
+        "theme": "gallery-reveal",
+        "startSample": 1545600,
+        "durationSamples": 32640,
+        "offsetFrames": 36
+      },
+      {
+        "clipId": "gallery-instrumental",
+        "theme": "saas",
+        "startSample": 0,
+        "durationSamples": 1920000
+      },
+      {
+        "clipId": "gallery-scene-tap",
+        "theme": "door-hit",
+        "startSample": 1416000,
+        "durationSamples": 7680,
+        "offsetFrames": 75
+      }
+    ]
+  },
+  "previewFrame": 97,
+  "restore": {
+    "total": 1200,
+    "actions": 8
+  }
+}

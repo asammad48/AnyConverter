@@ -1,0 +1,68 @@
+
+tests/creative-studio/test_phase04_motion_and_pose.js
+Motion and pose regression passed: 10 presets × 5 patterns, typed curves, seeks, hierarchy, reduced preview, atlas and eight actions.
+Exit status 0
+
+tests/creative-studio/test_phase05_transitions.js
+Transition timing, hard-cut boundaries, roll, audio anchors, reorder and shared ownership passed.
+Opus packet durations, multiple descriptors, missing counterparts, delayed entrance and endpoint ownership passed.
+Incomplete and duplicate descriptors and renderer compatibility regression passed.
+Exit status 0
+
+tests/creative-studio/test_phase06_shot_registry.js
+22 registered shot patterns validated across three aspects, including stable layer IDs, copy limits, fallback slots and archive version checks.
+Intent-specific validation, edit revalidation and published version 1 archive compatibility passed.
+Exit status 0
+
+tests/creative-studio/test_phase07_archive_limits.js
+Credits round trip and four archive rejection cases passed.
+Exit status 0
+
+tests/creative-studio/test_phase07_asset_factory.js
+node:assert:152
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+39 !== 25
+
+    at Object.<anonymous> (/workspace/AnyConverter-phase08/tests/creative-studio/test_phase07_asset_factory.js:7:8)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 39,
+  expected: 25,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3
+Exit status 1
+
+tests/creative-studio/test_phase07_mockup_bounds.js
+Laptop lid, deck, notch and screen fit all six media boxes.
+Exit status 0
+
+tests/creative-studio/test_phase07_scene_actions.js
+Per-frame pivots, reach references, visibility, cue bounds, budget math and archive compatibility passed.
+Exit status 0
+
+tests/creative-studio/test_phase07_precision.js
+Drawn wing endpoints match target contact on every authored frame in all three aspects. Unreachable and collision fixtures detected.
+Exit status 0
+
+tests/creative-studio/test_phase08_diagrams_charts.js
+Phase 08 diagram/chart contract: 22 assertions passed
+Phase 08 correction: 25 additional diagram/chart assertions passed
+Exit status 0
+
+tests/creative-studio/test_phase08_dataset.js
+Phase 08 dataset: source bytes, five plotted values, units, range and provenance match
+Exit status 0

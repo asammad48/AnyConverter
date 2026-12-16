@@ -46,6 +46,19 @@ const testSuites = [
   { name: 'Sprint S28 Privacy Modifiers Suite', cmd: 'node tests/test_s28_privacy_modifiers.js' },
   { name: 'Sprint S29 Internal Links & Sitemap Suite', cmd: 'node tests/test_s29_internal_links_sitemap.js' },
   { name: 'Sprint S30 Retrospective Ship Suite', cmd: 'node tests/test_s30_retrospective_ship.js' },
+  { name: 'Creative Studio Phase 02 Feasibility Spikes', cmd: 'node tests/creative-studio/spikes/run_all_spikes.js' },
+  { name: 'Creative Studio Phase 03 Schema & Persistence', cmd: 'node tests/creative-studio/unit/test_phase03_schema_and_persistence.js' },
+  { name: 'Creative Studio Phase 04 Graphics, Cards, QR & NFC', cmd: 'node tests/creative-studio/unit/test_phase04_graphics_cards_qr_nfc.js' },
+  { name: 'Creative Studio Phase 05 Animation & Browser Rendering', cmd: 'node tests/creative-studio/unit/test_phase05_animation_and_rendering.js' },
+  { name: 'Creative Studio Phase 06 Timeline, Audio & Captions', cmd: 'node tests/creative-studio/unit/test_phase06_timeline_audio_captions.js' },
+  { name: 'Creative Studio Phase 07 Wizards, Native Parser & Storyboards', cmd: 'node tests/creative-studio/unit/test_phase07_wizards_and_storyboards.js' },
+  { name: 'Creative Studio Phase 08 Auth, BYOK & Security', cmd: 'node tests/creative-studio/unit/test_phase08_auth_and_security.js' },
+  { name: 'Creative Studio Phase 09 AI Adapters & Notebooks', cmd: 'node tests/creative-studio/unit/test_phase09_provider_adapters_and_notebooks.js' },
+  { name: 'Creative Studio Phase 10 Google Drive Sync', cmd: 'node tests/creative-studio/unit/test_phase10_google_drive_sync.js' },
+  { name: 'Creative Studio Phase 11 Character Consistency & Series', cmd: 'node tests/creative-studio/unit/test_phase11_character_and_series.js' },
+  { name: 'Creative Studio Phase 12 Budget & Optimization', cmd: 'node tests/creative-studio/unit/test_phase12_budget_and_optimization.js' },
+  { name: 'Creative Studio Phase 13 Agent Interoperability', cmd: 'node tests/creative-studio/unit/test_phase13_agent_interoperability.js' },
+  { name: 'Creative Studio Phase 14 Master Release Gate', cmd: 'node tests/creative-studio/unit/test_phase14_master_release_gate.js' },
   { name: 'Playwright Visual Regression Suite (21/21 Baselines)', cmd: 'node tests/run_visual_regression.js' }
 ];
 

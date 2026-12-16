@@ -1,0 +1,43 @@
+{
+  "shots": [
+    [
+      "shot-7941e807-bf51-47d6-8e68-af1e429206e5",
+      0,
+      102,
+      "number",
+      "The same cash buys less",
+      "explain"
+    ],
+    [
+      "shot-59ffd958-32b6-4355-ae0a-58159b82a90b",
+      102,
+      128,
+      "comparison",
+      "When the shelf price rises",
+      "explain"
+    ],
+    [
+      "shot-5acf54ad-8b89-4db2-93c0-2903ecfd1d8f",
+      230,
+      126,
+      "diagram",
+      "Inflation and buying power",
+      "explain"
+    ]
+  ],
+  "formats": [
+    "9:16"
+  ],
+  "probe": null,
+  "errors": [],
+  "diagnostics": {
+    "9:16": []
+  },
+  "frameRecords": {
+    "9:16": {
+      "samples": 356,
+      "uniqueFrames": 356,
+      "warnings": {}
+    }
+  }
+}

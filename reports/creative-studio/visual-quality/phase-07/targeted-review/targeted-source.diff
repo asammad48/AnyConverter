@@ -1,0 +1,820 @@
+diff --git a/assets/js/creative-studio/offline-shell-worker.js b/assets/js/creative-studio/offline-shell-worker.js
+index d2361296..882ff710 100644
+--- a/assets/js/creative-studio/offline-shell-worker.js
++++ b/assets/js/creative-studio/offline-shell-worker.js
+@@ -7,7 +7,7 @@ self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
+ self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
+ self.addEventListener('fetch', event => {
+   const {request} = event;
+-  if (request.method !== 'GET' || new URL(request.url).origin !== scope.origin) return;
++  if (request.method !== 'GET' || request.headers.has('X-Studio-Shell-Refresh') || new URL(request.url).origin !== scope.origin) return;
+   event.respondWith(fetch(request).catch(async error => {
+     const cache = await caches.open(cacheName);
+     const saved = await cache.match(request);
+diff --git a/assets/js/creative-studio/offline-shell.js b/assets/js/creative-studio/offline-shell.js
+index c33f69fb..d929e11c 100644
+--- a/assets/js/creative-studio/offline-shell.js
++++ b/assets/js/creative-studio/offline-shell.js
+@@ -21,15 +21,19 @@
+     try {
+       const scope = location.pathname.replace(/index\.html$/, '').replace(/\/?$/, '/');
+       const cache = await caches.open('ac-studio-shell-v1:' + scope);
+-      const resources = [...document.querySelectorAll('script[src], link[rel="stylesheet"][href]')]
+-        .map(element => new URL(element.src || element.href))
++      const response = await fetch(scope, {cache:'reload',headers:{'X-Studio-Shell-Refresh':'1'}});
++      if (!response.ok || !response.headers.get('content-type')?.includes('text/html')) throw new Error('Editor unavailable');
++      const page = new DOMParser().parseFromString(await response.clone().text(),'text/html');
++      const resources = [...page.querySelectorAll('script[src], link[rel="stylesheet"][href]')]
++        .map(element => new URL(element.getAttribute('src') || element.getAttribute('href'), response.url))
+         .filter(url => url.origin === location.origin && /^\/assets\/(js|css)\//.test(url.pathname))
+         .map(url => url.href);
+       const fonts = ['DejaVuSans.ttf','DejaVuSans-Bold.ttf','DejaVuSerif.ttf','DejaVuSerif-Bold.ttf',
+         'BricolageGrotesque-Text.ttf','BricolageGrotesque-Display.ttf'].map(name => '/assets/fonts/studio/' + name);
+-      await cache.addAll([...new Set([scope, ...resources, ...fonts, '/assets/creative-studio/motion/parrot-atlas.png',
++      await cache.addAll([...new Set([...resources, ...fonts, '/assets/creative-studio/motion/parrot-atlas.png',
+         '/assets/creative-studio/asset-packs/sand-dunes.svg','/assets/creative-studio/asset-packs/tidal-contours.svg'])]
+-        .map(url => new Request(url,{cache:'reload'})));
++        .map(url => new Request(url,{cache:'reload',headers:{'X-Studio-Shell-Refresh':'1'}})));
++      await cache.put(scope,response);
+       const registration = await navigator.serviceWorker.register(scope + 'offline-worker.js', {scope});
+       const worker = registration.installing || registration.waiting || registration.active;
+       if (!worker) throw new Error('Worker missing');
+diff --git a/assets/js/creative-studio/studio-app.js b/assets/js/creative-studio/studio-app.js
+index 68a75032..a64352bf 100644
+--- a/assets/js/creative-studio/studio-app.js
++++ b/assets/js/creative-studio/studio-app.js
+@@ -1399,7 +1399,7 @@
+         const requirePublishable = options.requirePublishable !== undefined ? options.requirePublishable : !isDraft;
+ 
+         if (requirePublishable && window.StudioShotComposition?.mediaNodes(this.project).some(node =>
+-          (node.requiredMedia && !window.StudioShotComposition.hasImage(node)) ||
++          ((node.requiredMedia || node.assetId) && !window.StudioShotComposition.hasImage(node)) ||
+           (node.visual && !window.StudioProceduralCatalog.valid(node.visual)))) {
+           const error = t({
+             en: 'Required media is unavailable. Select a replacement in the Assets tray or explicitly switch the layer to typography only.',
+@@ -1411,14 +1411,14 @@
+         }
+ 
+         if (requirePublishable && window.StudioShotComposition?.mediaNodes(this.project).some(node => {
+-          if (!node.requiredMedia || !node.assetId) return false;
++          if (!node.assetId) return false;
+           const asset = this.project.assets?.find(asset => asset.id === node.assetId);
+           return window.StudioAssetRegistry.rightsStatus(asset?.rights) !== 'recorded';
+         })) {
+           const error = t({
+-            en: 'Resolve missing or restricted asset rights in the Assets tray before publishing.',
+-            es: 'Resuelve los derechos pendientes o restringidos antes de publicar.',
+-            da: 'Afklar manglende eller begrænsede rettigheder før udgivelse.'
++            en: 'Resolve missing or restricted asset rights in the shot’s media layer before publishing.',
++            es: 'Resuelve los derechos pendientes o restringidos en la capa multimedia del plano antes de publicar.',
++            da: 'Afklar manglende eller begrænsede rettigheder i klippets medielag før udgivelse.'
+           });
+           if (!options.silent) alert(error);
+           return { success: false, blocked: true, error };
+diff --git a/assets/js/creative-studio/visual/assets/asset-registry.js b/assets/js/creative-studio/visual/assets/asset-registry.js
+index 95542285..4148b3ed 100644
+--- a/assets/js/creative-studio/visual/assets/asset-registry.js
++++ b/assets/js/creative-studio/visual/assets/asset-registry.js
+@@ -2,6 +2,7 @@
+   'use strict';
+   const budget = 64 * 1024 * 1024;
+   const memory = new Map();
++  const rightsEdits = new Map();
+   let database;
+   let persistent = false;
+ 
+@@ -48,7 +49,7 @@
+     if (!db) {
+       const used = [...memory.values()].reduce((n,r)=>n+(r.id===record.id?0:(r.cacheBytes || r.sizeBytes)),0);
+       if (used + size > budget) throw new Error('Local storage budget exceeded');
+-      memory.set(record.id, { ...record, bytes, thumbnail, cacheBytes:size, lastUsed: Date.now() });
++      memory.set(record.id, { ...record, rights: rightsEdits.get(record.id) ?? record.rights, bytes, thumbnail, cacheBytes:size, lastUsed: Date.now() });
+       return;
+     }
+     return new Promise((resolve,reject) => {
+@@ -63,7 +64,7 @@
+           if (cursor.key !== record.id) used += cursor.value.cacheBytes || cursor.value.sizeBytes;
+           cursor.continue();
+         } else if (used <= budget) {
+-          store.put({ ...record, bytes, thumbnail, cacheBytes:size, lastUsed: Date.now() });
++          store.put({ ...record, rights: rightsEdits.get(record.id) ?? record.rights, bytes, thumbnail, cacheBytes:size, lastUsed: Date.now() });
+         } else {
+           full = true;
+           tx.abort();
+@@ -101,15 +102,40 @@
+     attributionRequired:true, commercialUse:true, redistribution:true, shareAlike:false, modifications:'Iconify color set to pale teal during retrieval'
+   });
+ 
+-  function rightsStatus(rights) {
+-    rights ||= {};
+-    const id = String(rights.licenseId || rights.license || '').trim();
+-    if (!id || id.toUpperCase() === 'UNKNOWN') return 'unresolved';
+-    if (/-NC(?:-|$)|-ND(?:-|$)/i.test(id)) return 'restricted';
+-    if (rights.attributionRequired && !rights.attribution?.trim()) return 'unresolved';
+-    if (rights.commercialUse === false || rights.redistribution === false) return 'restricted';
+-    if ((rights.shareAlike || /-SA(?:-|$)/i.test(id)) && !rights.confirmed) return 'confirmation';
+-    return 'recorded';
++  const text = value => typeof value === 'string' ? value.trim() : '';
++  const recognized = new Set(['MIT','ISC','BSD-2-CLAUSE','BSD-3-CLAUSE','APACHE-2.0','CC0-1.0',
++    'PDM-1.0','CC-BY-4.0','CC-BY-SA-4.0','LICENSEREF-ANYCONVERTER-PROJECT']);
++  function rightsStatus(rights = {}) {
++    const id = text(rights?.licenseId || rights?.license).toUpperCase();
++    if (/-NC(?:-|$)|-ND(?:-|$)/.test(id) || rights?.commercialUse === false || rights?.redistribution === false) return 'restricted';
++    if (rights?.userOwned === true) return rights.confirmed === true ? 'recorded' : 'confirmation';
++    if (!recognized.has(id)) return 'unresolved';
++    if ((rights.attributionRequired || /^(CC-BY|MIT|ISC|BSD|APACHE)/.test(id)) && !text(rights.attribution)) return 'unresolved';
++    return rights.confirmed === true ? 'recorded' : 'confirmation';
++  }
++
++  async function updateRights(id, rights) {
++    const next = { ...rights };
++    rightsEdits.set(id,next);
++    try {
++      const db = await open();
++      if (!db) {
++        if (memory.has(id)) memory.set(id,{ ...memory.get(id), rights:next });
++        return;
++      }
++      await new Promise((resolve,reject) => {
++        const tx = db.transaction('selected','readwrite');
++        const store = tx.objectStore('selected');
++        const request = store.get(id);
++        request.onsuccess = () => {
++          if (request.result) store.put({ ...request.result, rights:next });
++        };
++        tx.oncomplete = resolve;
++        tx.onabort = () => reject(tx.error);
++      });
++    } finally {
++      if (rightsEdits.get(id) === next) rightsEdits.delete(id);
++    }
+   }
+ 
+   function credits(records) {
+@@ -169,7 +195,7 @@
+     return new Uint8Array(await new Blob(chunks).arrayBuffer());
+   }
+ 
+-  root.StudioAssetRegistry = { records, remember, clear, rightsStatus, credits, search, selected,
++  root.StudioAssetRegistry = { records, remember, clear, rightsStatus, updateRights, credits, search, selected,
+     async usage() {
+       const cached = (await records()).reduce((sum, record) => sum + (record.cacheBytes || record.sizeBytes),0);
+       const estimate = await navigator.storage?.estimate?.().catch(() => null);
+diff --git a/assets/js/creative-studio/visual/assets/asset-tray.js b/assets/js/creative-studio/visual/assets/asset-tray.js
+index e316ff15..d0ca4e89 100644
+--- a/assets/js/creative-studio/visual/assets/asset-tray.js
++++ b/assets/js/creative-studio/visual/assets/asset-tray.js
+@@ -3,8 +3,42 @@
+   const catalog = root.StudioProceduralCatalog;
+   const registry = root.StudioAssetRegistry;
+   const words = {
++    steps:["Steps", "Pasos", "Trin"],
++    branches:["Branches", "Ramas", "Grene"],
++    satellites:["Satellites", "Satélites", "Satellitter"],
++    rows:["Rows", "Filas", "Rækker"],
++    columns:["Columns", "Columnas", "Kolonner"],
++    business:["Business", "Negocios", "Erhverv"],
++    education:["Education", "Educación", "Undervisning"],
++    security:["Security", "Seguridad", "Sikkerhed"],
++    data:["Data", "Datos", "Data"],
++    utility:["General", "General", "Generelt"],
++    diagram:["Diagram", "Diagrama", "Diagram"],
++    image:["Image", "Imagen", "Billede"],
++    video:["Video", "Vídeo", "Video"],
++    model:["Model", "Modelo", "Model"],
++    landscape:["Landscape", "Horizontal", "Liggende"],
++    portrait:["Portrait", "Vertical", "Stående"],
++    square:["Square", "Cuadrado", "Kvadratisk"],
++    line:["Line art", "Arte lineal", "Stregtegning"],
++    background:["Background", "Fondo", "Baggrund"],
++    transparent:["Transparent", "Transparente", "Gennemsigtig"],
++    opaque:["Opaque", "Opaco", "Uigennemsigtig"],
++    recorded:["Rights recorded", "Derechos registrados", "Rettigheder registreret"],
++    restricted:["Restricted", "Restringido", "Begrænset"],
++    confirmation:["Confirmation needed", "Falta confirmación", "Bekræftelse kræves"],
++    unknown:["Unknown license", "Licencia desconocida", "Ukendt licens"],
++    rightsUnresolved:["Rights unresolved", "Derechos pendientes", "Uafklarede rettigheder"],
++    import:["Local import", "Importación local", "Lokal import"],
++    bytes:["bytes", "bytes", "byte"],
++    session:["Session memory", "Memoria de sesión", "Sessionshukommelse"],
++    quota:["Origin quota", "Cuota del sitio", "Webstedets kvote"],
++    granted:["Persistent storage granted. Save a project for backups.", "Almacenamiento persistente concedido. Guarda el proyecto como copia.", "Vedvarende lager tildelt. Gem projektet som sikkerhedskopi."],
++    denied:["Persistence unavailable. Save a project for backups.", "Almacenamiento persistente no disponible. Guarda el proyecto como copia.", "Vedvarende lager utilgængeligt. Gem projektet som sikkerhedskopi."],
++    terms:["Attribution required. Use and modification are subject to the license terms.", "Atribución obligatoria. El uso y la modificación están sujetos a la licencia.", "Kreditering kræves. Brug og ændringer følger licensvilkårene."],
++
+     assets:['Assets','Recursos','Aktiver'], suggest:['Suggested visuals','Recursos sugeridos','Foreslåede motiver'],
+-    built:['Built-in','Integrados','Indbyggede'], online:['Find online','Buscar en línea','Find online'],
++    built:['Built-in','Integrados','Indbyggede'], online:['Find online','Buscar en línea','Søg online'],
+     uploads:['My uploads','Mis archivos','Mine uploads'], recent:['Recently used','Usados recientemente','Senest brugt'],
+     licenses:['Licenses','Licencias','Licenser'], close:['Close','Cerrar','Luk'],
+     search:['Search or describe a concept','Busca o describe un concepto','Søg eller beskriv et emne'],
+@@ -107,13 +141,13 @@
+         ctx.clearRect(0,0,140,96);
+         catalog.draw(ctx,value,{x:24,y:0,width:92,height:96},'#74cfb9');
+       };
+-      card.append(make('h3',entry.label[locale]),preview,make('p',entry.category + ' · AnyConverter · Built-in'));
++      card.append(make('h3',entry.label[locale]),preview,make('p',t(entry.category) + ' · AnyConverter · ' + t('built')));
+       if (entry.parameter) {
+         const [label,min,max,start] = entry.parameter;
+         value.count = start;
+         const control = make('input');
+         Object.assign(control,{type:'number',min,max,step:1,value:start});
+-        control.setAttribute('aria-label',label);
++        control.setAttribute('aria-label',t(label));
+         control.addEventListener('change',()=>{
+           const candidate = { ...value, count:control.valueAsNumber };
+           if (catalog.valid(candidate)) value.count = candidate.count;
+@@ -132,7 +166,8 @@
+       card.className = 'cs-gallery-card';
+       const rights = item.rights || {};
+       card.append(make('h3',item.name || item.originalFileName),make('p',
+-        [item.source || mode,rights.creator,rights.licenseId || rights.license || 'UNKNOWN',registry.rightsStatus(rights)].filter(Boolean).join(' · ')));
++        [t(item.source || mode),rights.creator,rights.licenseId || rights.license || t('unknown'),
++          t(registry.rightsStatus(rights) === 'unresolved' ? 'rightsUnresolved' : registry.rightsStatus(rights))].filter(Boolean).join(' · ')));
+       if (rights.attribution) card.append(make('p',rights.attribution));
+       if (item.thumbnail) {
+         const image = make('img');
+@@ -149,7 +184,7 @@
+         terms.href = rights.licenseUrl;
+         terms.target = '_blank';
+         terms.rel = 'noopener noreferrer';
+-        const details = make('p','Attribution required · Commercial use and modification allowed under terms');
++        const details = make('p',t('terms'));
+         const label = make('label',t('approve'));
+         const checked = make('input');
+         checked.type = 'checkbox';
+@@ -271,10 +306,10 @@
+           } catch {status.textContent=t('invalid');}
+         }),button('persist',async ()=>{
+           const granted=await navigator.storage?.persist?.().catch(()=>false);
+-          status.textContent=granted?'Persistent storage granted. Save a portable project for backups.':'Persistence unavailable. Save a portable project for backups.';
++          status.textContent=t(granted?'granted':'denied');
+         }));
+         registry.usage().then(({cached,budget,persistent,quota})=>{
+-          if (active==='licenses') extras.append(make('p',`${cached} / ${budget} bytes · ${persistent?'IndexedDB':'Session memory'}${quota?` · origin quota ${quota} bytes`:''}`));
++          if (active==='licenses') extras.append(make('p',`${cached} / ${budget} ${t('bytes')} · ${persistent?'IndexedDB':t('session')}${quota?` · ${t('quota')} ${quota} ${t('bytes')}`:''}`));
+         }).catch(()=>{});
+       }
+       if (!grid.children.length && !status.textContent && active!=='online') status.textContent=t('empty');
+diff --git a/assets/js/creative-studio/visual/assets/procedural-catalog.js b/assets/js/creative-studio/visual/assets/procedural-catalog.js
+index 619db628..b2dd93d2 100644
+--- a/assets/js/creative-studio/visual/assets/procedural-catalog.js
++++ b/assets/js/creative-studio/visual/assets/procedural-catalog.js
+@@ -102,8 +102,23 @@
+     ctx.restore();
+   }
+ 
++  const concepts = [
++    ['password', 'contraseña contraseñas credencial credenciales', 'adgangskode adgangskoder kodeord'],
++    ['workflow process', 'flujo proceso procesos', 'arbejdsgang arbejdsgange proces'],
++    ['team organization', 'equipo organización jerarquía', 'hold organisation hierarki'],
++    ['data statistics', 'datos estadísticas gráfico', 'data statistik diagram'],
++    ['table records', 'tabla registros hoja', 'tabel poster regneark'],
++    ['chemistry molecule', 'química molécula átomos', 'kemi molekyle atomer'],
++    ['security protect', 'seguridad proteger protección', 'sikkerhed beskytte beskyttelse'],
++    ['schedule roadmap', 'calendario planificación hitos', 'kalender planlægning milepæle']
++  ];
+   function suggest(query, locale = 0) {
+     const tokens = new Set(query.toLocaleLowerCase().match(/[\p{L}\p{N}]+/gu) || []);
++    for (const concept of concepts) {
++      if (locale && concept[locale].split(' ').some(word=>tokens.has(word))) {
++        for (const word of concept[0].split(' ')) tokens.add(word);
++      }
++    }
+     return entries.map(entry => {
+       const terms = new Set((entry.tags + ' ' + entry.label[locale]).toLocaleLowerCase().match(/[\p{L}\p{N}]+/gu));
+       return { entry, score: [...tokens].filter(token => terms.has(token)).length };
+diff --git a/assets/js/creative-studio/visual/shot-gallery.js b/assets/js/creative-studio/visual/shot-gallery.js
+index cfb8bbb4..4336f823 100644
+--- a/assets/js/creative-studio/visual/shot-gallery.js
++++ b/assets/js/creative-studio/visual/shot-gallery.js
+@@ -19,6 +19,18 @@
+     empty: ['No matching shots', 'No hay planos que coincidan', 'Ingen klip matcher'],
+     newSequence: ['Gallery sequence', 'Secuencia de galería', 'Gallerisekvens'],
+     target: ['Insert into', 'Insertar en', 'Indsæt i'],
++    owned: ['I own publishing rights to this media', 'Tengo los derechos de publicación de este recurso', 'Jeg har udgivelsesrettighederne til dette medie'],
++    recorded: ['Rights recorded', 'Derechos registrados', 'Rettigheder registreret'],
++    unresolved: ['Specify a recognized license and credit or declare ownership', 'Indica una licencia reconocida y su crédito o declara la titularidad', 'Angiv en anerkendt licens og kreditering, eller erklær ejerskab'],
++    confirmation: ['Confirm the publishing rights and terms', 'Confirma los derechos y condiciones de publicación', 'Bekræft udgivelsesrettigheder og vilkår'],
++    restricted: ['License terms restrict publication', 'La licencia restringe la publicación', 'Licensen begrænser udgivelse'],
++    cacheRightsError: ['Rights saved in project. Cache update failed.', 'Derechos guardados en el proyecto. No se actualizó la caché.', 'Rettigheder gemt i projektet. Cachen blev ikke opdateret.'],
++    treatmentFilters: ['Some color looks require browser canvas filters.', 'Algunos estilos de color requieren filtros de lienzo del navegador.', 'Nogle farveudtryk kræver browserens lærredsfiltre.'],
++    treatmentAsset: ['Select a file to use media treatments.', 'Selecciona un archivo para aplicar tratamientos.', 'Vælg en fil for at bruge mediebehandling.'],
++    treatmentCover: ['Focal point and parallax require Cover.', 'El punto focal y el paralaje requieren Rellenar.', 'Fokuspunkt og parallakse kræver Udfyld.'],
++    treatmentPivot: ['The pose pivot controls focal placement.', 'El pivote de pose controla el encuadre.', 'Posens anker styrer placeringen.'],
++    treatmentOverlay: ['Choose a device frame or set glare above zero to edit overlay timing.', 'Elige un marco o aumenta el brillo para editar el intervalo.', 'Vælg en enhedsramme eller tilføj genskin for at ændre tidsintervallet.'],
++    treatmentColor: ['Enable a frame, shadow or stroke to use this color.', 'Activa marco, sombra o trazo para usar este color.', 'Aktivér ramme, skygge eller kontur for at bruge farven.'],
+     rightsConfirmed: ['I reviewed the source license and restrictions', 'He revisado la licencia y las restricciones', 'Jeg har gennemgået licens og vilkår'],
+     attributionRequired: ['Attribution required', 'Requiere atribución', 'Kreditering påkrævet'],
+     shareAlike: ['Share-alike terms', 'Condiciones de compartir igual', 'Del på samme vilkår'],
+@@ -471,7 +483,9 @@
+       const rights = make('div');
+       const atlasHost = make('div');
+       const assetFor = () => app.project.assets?.find(asset => asset.id === node.assetId);
++      const treatment = this.treatment(node);
+       const refresh = () => {
++        treatment.syncTreatment();
+         const asset = assetFor();
+         status.textContent = node.assetId && composition.hasImage(node) ? asset?.originalFileName || this.name(node.id)
+           : node.assetId || node.requiredMedia ? this.tr('missing') : '';
+@@ -484,10 +498,18 @@
+         rights.replaceChildren();
+         atlasHost.replaceChildren();
+         if (!asset) return;
+-        const review = make('p', '', root.StudioAssetRegistry.rightsStatus(asset.rights));
++        const registry = root.StudioAssetRegistry;
++        const review = make('p', '', this.tr(registry.rightsStatus(asset.rights)));
++        const setRights = (key, value) => {
++          asset.rights = { ...asset.rights, [key]: value };
++          if (key === 'licenseId' || key === 'licenseUrl' || key === 'userOwned') asset.rights.confirmed = false;
++          review.textContent = this.tr(registry.rightsStatus(asset.rights));
++          if (key !== 'confirmed') rights.querySelector('[data-rights-confirmed]').checked = Boolean(asset.rights.confirmed);
++          registry.updateRights(asset.id, asset.rights).catch(() => { status.textContent = this.tr('cacheRightsError'); });
++        };
+         rights.append(review);
+         const bitmap = composition.bitmapFor(node);
+-        if (bitmap && asset.mimeType === 'image/png') atlasHost.append(this.poseAtlas(node, bitmap));
++        if (bitmap && asset.mimeType === 'image/png') atlasHost.append(this.poseAtlas(node, bitmap, treatment.syncTreatment));
+         for (const key of ['license', 'licenseId', 'licenseUrl', 'creator', 'attribution', 'sourceUrl', 'modifications']) {
+           const field = make('input', 'cs-input');
+           field.maxLength = 500;
+@@ -498,18 +520,17 @@
+               field.value = asset.rights?.[key] || '';
+               return;
+             }
+-            asset.rights = { ...asset.rights, [key]: field.value.trim() };
+-            review.textContent = root.StudioAssetRegistry.rightsStatus(asset.rights);
++            setRights(key, field.value.trim());
+           });
+           rights.append(this.label(this.tr(key), field));
+         }
+-        for (const [key, label] of [['confirmed','rightsConfirmed'],['attributionRequired','attributionRequired'],['shareAlike','shareAlike']]) {
++        for (const [key, label] of [['userOwned','owned'],['confirmed','rightsConfirmed'],['attributionRequired','attributionRequired'],['shareAlike','shareAlike']]) {
+           const field = make('input');
+           field.type = 'checkbox';
+           field.checked = Boolean(asset.rights?.[key]);
++          if (key === 'confirmed') field.dataset.rightsConfirmed = '';
+           field.addEventListener('change', () => {
+-            asset.rights = { ...asset.rights, [key]: field.checked };
+-            review.textContent = root.StudioAssetRegistry.rightsStatus(asset.rights);
++            setRights(key, field.checked);
+           });
+           rights.append(this.label(this.tr(label), field));
+         }
+@@ -624,7 +645,7 @@
+           return true;
+         }
+       }));
+-      group.append(this.label(this.name(node.id), input), this.label(this.tr('privacyStrip'), stripMetadata), assets, restore, status, rights, this.treatment(node), atlasHost);
++      group.append(this.label(this.name(node.id), input), this.label(this.tr('privacyStrip'), stripMetadata), assets, restore, status, rights, treatment, atlasHost);
+       for (const [key, label, min, max, step] of [
+         ['x', 'horizontal', -20, 20, 1], ['y', 'vertical', -20, 20, 1],
+         ['scale', 'scale', .5, 1.5, .05], ['z', 'depth', 0, 8, 1]
+@@ -640,7 +661,7 @@
+       }
+       this.host.append(group);
+     }
+-    poseAtlas(node, bitmap) {
++    poseAtlas(node, bitmap, syncTreatment) {
+       const details = make('details');
+       const list = make('div');
+       const status = make('p');
+@@ -727,10 +748,12 @@
+           }
+           status.textContent = '';
+           if (node.atlas?.columns !== width || node.atlas?.rows !== height) node.atlas = atlasApi.grid(width, height);
++          syncTreatment();
+           redraw();
+           this.app.render();
+         }), button('clearGrid', () => {
+           delete node.atlas;
++          syncTreatment();
+           status.textContent = '';
+           redraw();
+           this.app.render();
+@@ -742,29 +765,62 @@
+       const details = make('details');
+       details.append(make('summary', '', this.tr('treatment')));
+       const { ranges, choices } = root.StudioMediaPresenter;
++      const fields = new Map();
++      const supportsFilters = 'filter' in document.createElement('canvas').getContext('2d');
++      const note = make('p');
++      note.id = 'cs-treatment-help-' + node.id;
++      details.append(note);
++      const add = (key, control) => {
++        fields.set(key, control);
++        control.setAttribute('aria-describedby',note.id);
++        details.append(this.label(this.tr(key),control));
++      };
++      details.syncTreatment = () => {
++        const reasons = new Set();
++        if (!supportsFilters) reasons.add(this.tr('treatmentFilters'));
++        const options = node.treatment || {};
++        for (const [key, input] of fields) {
++          let reason;
++          if (!node.assetId || !composition.hasImage(node)) reason = 'treatmentAsset';
++          else if (node.atlas && ['focalX','focalY'].includes(key)) reason = 'treatmentPivot';
++          else if (['focalX','focalY','parallax'].includes(key) && options.fit !== 'cover') reason = 'treatmentCover';
++          else if (['overlayStart','overlayEnd'].includes(key) && (!options.device || options.device === 'none') && !options.glare) reason = 'treatmentOverlay';
++          else if (key === 'frameColor' && (!options.device || options.device === 'none') && !options.shadow && !options.stroke) reason = 'treatmentColor';
++          input.disabled = Boolean(reason);
++          if (reason) reasons.add(this.tr(reason));
++        }
++        note.textContent = [...reasons].join(' ');
++      };
+       const update = (key, value) => {
++        const input = fields.get(key);
++        if (input?.disabled) return;
+         node.treatment = { ...node.treatment, [key]: value };
++        details.syncTreatment();
+         this.app.render();
+       };
+       for (const [key, values] of Object.entries(choices)) {
+         const select = make('select', 'cs-select');
+-        for (const value of values) select.add(new Option(this.tr(value), value));
++        for (const value of values) {
++          const option = new Option(this.tr(value), value);
++          if (key === 'look' && !supportsFilters && !['original','duotone','toon'].includes(value)) option.disabled = true;
++          select.add(option);
++        }
+         select.value = node.treatment?.[key] ?? values[0];
+         select.setAttribute('aria-label', this.tr(key));
+         select.addEventListener('change', () => update(key, select.value));
+-        details.append(this.label(this.tr(key), select));
++        add(key, select);
+       }
+       for (const [key, [min, max, fallback]] of Object.entries(ranges)) {
+         const input = make('input');
+         Object.assign(input, { type: 'range', min, max, step: '.01', value: node.treatment?.[key] ?? fallback });
+         input.addEventListener('input', () => update(key, input.valueAsNumber));
+-        details.append(this.label(this.tr(key), input));
++        add(key, input);
+       }
+       const color = make('input');
+       color.type = 'color';
+       color.value = node.treatment?.frameColor ?? '#202b34';
+       color.addEventListener('input', () => update('frameColor', color.value));
+-      details.append(this.label(this.tr('frameColor'), color));
++      add('frameColor', color);
+       return details;
+     }
+ 
+diff --git a/creative-studio/index.html b/creative-studio/index.html
+index c2cc3a17..9b647164 100644
+--- a/creative-studio/index.html
++++ b/creative-studio/index.html
+@@ -441,17 +441,17 @@
+   <script src="/assets/js/creative-studio/visual/mockups.js?v=20261201" defer></script>
+   <script src="/assets/js/creative-studio/visual/media-presenter.js?v=20261201v3" defer></script>
+   <script src="/assets/js/creative-studio/visual/pose-atlas.js?v=20261201v3" defer></script>
+-  <script src="/assets/js/creative-studio/visual/assets/procedural-catalog.js?v=20261201v3" defer></script>
+-  <script src="/assets/js/creative-studio/visual/assets/asset-registry.js?v=20261201v3" defer></script>
+-  <script src="/assets/js/creative-studio/visual/assets/asset-tray.js?v=20261201v3" defer></script>
++  <script src="/assets/js/creative-studio/visual/assets/procedural-catalog.js?v=20261201r1" defer></script>
++  <script src="/assets/js/creative-studio/visual/assets/asset-registry.js?v=20261201r1" defer></script>
++  <script src="/assets/js/creative-studio/visual/assets/asset-tray.js?v=20261201r1" defer></script>
+   <script src="/assets/js/creative-studio/visual/shot-registry.js?v=20261201v3" defer></script>
+   <script src="/assets/js/creative-studio/visual/local-media.js?v=20261201v3" defer></script>
+   <script src="/assets/js/creative-studio/visual/model-poster.js?v=20261201" defer></script>
+   <script src="/assets/js/creative-studio/visual/shot-composition.js?v=20261201v3" defer></script>
+-  <script src="/assets/js/creative-studio/visual/shot-gallery.js?v=20261201v3" defer></script>
++  <script src="/assets/js/creative-studio/visual/shot-gallery.js?v=20261201r1" defer></script>
+   <script src="/assets/js/creative-studio/visual/creative-director.js?v=20261130c" defer></script>
+   <script src="/assets/js/creative-studio/render-adapter.js?v=20261201" defer></script>
+-  <script src="/assets/js/creative-studio/studio-app.js?v=20261201v3" defer></script>
+-  <script src="/assets/js/creative-studio/offline-shell.js" defer></script>
++  <script src="/assets/js/creative-studio/studio-app.js?v=20261201r1" defer></script>
++  <script src="/assets/js/creative-studio/offline-shell.js?v=20261201r1" defer></script>
+ </body>
+ </html>
+diff --git a/da/creative-studio/index.html b/da/creative-studio/index.html
+index 8906c65c..5a4addab 100644
+--- a/da/creative-studio/index.html
++++ b/da/creative-studio/index.html
+@@ -403,17 +403,17 @@
+   <script src="/assets/js/creative-studio/visual/mockups.js?v=20261201" defer></script>
+   <script src="/assets/js/creative-studio/visual/media-presenter.js?v=20261201v3" defer></script>
+   <script src="/assets/js/creative-studio/visual/pose-atlas.js?v=20261201v3" defer></script>
+-  <script src="/assets/js/creative-studio/visual/assets/procedural-catalog.js?v=20261201v3" defer></script>
+-  <script src="/assets/js/creative-studio/visual/assets/asset-registry.js?v=20261201v3" defer></script>
+-  <script src="/assets/js/creative-studio/visual/assets/asset-tray.js?v=20261201v3" defer></script>
++  <script src="/assets/js/creative-studio/visual/assets/procedural-catalog.js?v=20261201r1" defer></script>
++  <script src="/assets/js/creative-studio/visual/assets/asset-registry.js?v=20261201r1" defer></script>
++  <script src="/assets/js/creative-studio/visual/assets/asset-tray.js?v=20261201r1" defer></script>
+   <script src="/assets/js/creative-studio/visual/shot-registry.js?v=20261201v3" defer></script>
+   <script src="/assets/js/creative-studio/visual/local-media.js?v=20261201v3" defer></script>
+   <script src="/assets/js/creative-studio/visual/model-poster.js?v=20261201" defer></script>
+   <script src="/assets/js/creative-studio/visual/shot-composition.js?v=20261201v3" defer></script>
+-  <script src="/assets/js/creative-studio/visual/shot-gallery.js?v=20261201v3" defer></script>
++  <script src="/assets/js/creative-studio/visual/shot-gallery.js?v=20261201r1" defer></script>
+   <script src="/assets/js/creative-studio/visual/creative-director.js?v=20261130c" defer></script>
+   <script src="/assets/js/creative-studio/render-adapter.js?v=20261201" defer></script>
+-  <script src="/assets/js/creative-studio/studio-app.js?v=20261201v3" defer></script>
+-  <script src="/assets/js/creative-studio/offline-shell.js" defer></script>
++  <script src="/assets/js/creative-studio/studio-app.js?v=20261201r1" defer></script>
++  <script src="/assets/js/creative-studio/offline-shell.js?v=20261201r1" defer></script>
+ </body>
+ </html>
+diff --git a/es/creative-studio/index.html b/es/creative-studio/index.html
+index 8df99346..76997961 100644
+--- a/es/creative-studio/index.html
++++ b/es/creative-studio/index.html
+@@ -403,17 +403,17 @@
+   <script src="/assets/js/creative-studio/visual/mockups.js?v=20261201" defer></script>
+   <script src="/assets/js/creative-studio/visual/media-presenter.js?v=20261201v3" defer></script>
+   <script src="/assets/js/creative-studio/visual/pose-atlas.js?v=20261201v3" defer></script>
+-  <script src="/assets/js/creative-studio/visual/assets/procedural-catalog.js?v=20261201v3" defer></script>
+-  <script src="/assets/js/creative-studio/visual/assets/asset-registry.js?v=20261201v3" defer></script>
+-  <script src="/assets/js/creative-studio/visual/assets/asset-tray.js?v=20261201v3" defer></script>
++  <script src="/assets/js/creative-studio/visual/assets/procedural-catalog.js?v=20261201r1" defer></script>
++  <script src="/assets/js/creative-studio/visual/assets/asset-registry.js?v=20261201r1" defer></script>
++  <script src="/assets/js/creative-studio/visual/assets/asset-tray.js?v=20261201r1" defer></script>
+   <script src="/assets/js/creative-studio/visual/shot-registry.js?v=20261201v3" defer></script>
+   <script src="/assets/js/creative-studio/visual/local-media.js?v=20261201v3" defer></script>
+   <script src="/assets/js/creative-studio/visual/model-poster.js?v=20261201" defer></script>
+   <script src="/assets/js/creative-studio/visual/shot-composition.js?v=20261201v3" defer></script>
+-  <script src="/assets/js/creative-studio/visual/shot-gallery.js?v=20261201v3" defer></script>
++  <script src="/assets/js/creative-studio/visual/shot-gallery.js?v=20261201r1" defer></script>
+   <script src="/assets/js/creative-studio/visual/creative-director.js?v=20261130c" defer></script>
+   <script src="/assets/js/creative-studio/render-adapter.js?v=20261201" defer></script>
+-  <script src="/assets/js/creative-studio/studio-app.js?v=20261201v3" defer></script>
+-  <script src="/assets/js/creative-studio/offline-shell.js" defer></script>
++  <script src="/assets/js/creative-studio/studio-app.js?v=20261201r1" defer></script>
++  <script src="/assets/js/creative-studio/offline-shell.js?v=20261201r1" defer></script>
+ </body>
+ </html>
+diff --git a/tests/creative-studio/test_phase07_asset_factory.js b/tests/creative-studio/test_phase07_asset_factory.js
+index b8177eae..cd8353c8 100644
+--- a/tests/creative-studio/test_phase07_asset_factory.js
++++ b/tests/creative-studio/test_phase07_asset_factory.js
+@@ -22,41 +22,44 @@ async function main() {
+     const requests = [];
+     page.on('requestfailed', request => { if (request.url().startsWith('https://api.iconify.design/')) requests.push(request.failure()?.errorText); });
+     page.on('pageerror',error=>errors.push(error.message));
+-    await page.goto('http://localhost:3000/creative-studio/');
++    await page.goto((process.env.PHASE07_ORIGIN || 'http://localhost:3000') + '/creative-studio/');
+     await page.waitForFunction(()=>window.app?.initialized);
+     await context.setOffline(true);
+     const concepts = ['password safety and verification', 'organization workflow delivery', 'data table chart filter'];
+     const suggestions = [];
+-    async function insertShot(title, duration) {
++    const scenes = [
++      ['feature','One breach can unlock many accounts','Padlock',['Reusing a password connects your accounts','Break that connection at the source'],'A stolen password can be tried on other sites.'],
++      ['before','Give every account a different key','Key',['BEFORE','AFTER','One password everywhere','A unique passphrase for each'],'A password manager can create and store them.'],
++      ['product','Add a second sign-in factor','Two factors',[],'Use a passkey or authenticator when available.'],
++      ['diagram','Keep a recovery route','',['Account recovery','Backup codes offline','Trusted recovery email'],'Keep recovery codes somewhere you can reach safely.'],
++      ['cta','Start with your email','',['Update its password and sign-in settings'],'Secure the account that resets your other passwords.']
++    ];
++    for (const [i,[intent,title,icon,copy,caption]] of scenes.entries()) {
+       await page.locator('#cs-shot-gallery-open').click();
+-      await page.locator('[data-intent=feature]').click();
++      await page.locator('[data-intent='+intent+']').click();
+       const panel = page.locator('#cs-shot-gallery-editor');
+       await panel.locator('[data-field=title]').fill(title);
+-      await panel.locator('[data-field=item0]').fill('Protect your account');
+-      await panel.locator('[data-field=item1]').fill('Check your settings');
+-      await panel.locator('[data-field=caption]').fill('Use a unique passphrase and a second sign-in factor.');
+-      await page.locator('#cs-shot-duration').fill(String(duration));
++      await panel.locator('[data-field=caption]').fill(caption);
++      const keys = {feature:['item0','item1'],before:['label0','label1','item0','item1'],
++        diagram:['item0','item1','item2'],cta:['action']}[intent] || [];
++      for (const [index,key] of keys.entries()) await panel.locator('[data-field='+key+']').fill(copy[index]);
++      await page.locator('#cs-shot-duration').fill('108');
+       await page.locator('#cs-shot-duration').blur();
+-      await panel.getByRole('button',{name:'Assets',exact:true}).first().click();
+-      return page.getByRole('dialog',{name:'Assets'});
+-    }
+-    const names = ['Padlock','Key','Two factors','Shield','Firewall'];
+-    for (const [i,title] of ['Protect your password','Create a unique passphrase','Add a second sign-in factor','Limit access','Keep recovery information safe'].entries()) {
+-      const tray = await insertShot(title, 108);
+-      const query = tray.getByRole('searchbox');
+-      if (i === 0) for (const concept of concepts) {
+-        await query.fill(concept);
+-        suggestions.push({concept, matches:await tray.locator('article h3').allTextContents()});
+-      }
+-      await tray.getByRole('button',{name:'Built-in',exact:true}).first().click();
+-      await query.fill('');
+-      const card=tray.locator('article').filter({has:page.getByRole('heading',{name:names[i],exact:true})});
+-      if (i===4) {
+-        await card.getByRole('spinbutton').fill('5');
+-        await card.getByRole('spinbutton').blur();
++      if (!icon) continue;
++      for (const [slot,name] of (intent==='before'?[[0,'Network'],[1,'Key']]:[[0,icon]])) {
++        await panel.getByRole('button',{name:'Assets',exact:true}).nth(slot).click();
++        const tray=page.getByRole('dialog',{name:'Assets'});
++        const query=tray.getByRole('searchbox');
++        if(i===0) for(const concept of concepts){
++          await query.fill(concept);
++          suggestions.push({concept,matches:await tray.locator('article h3').allTextContents()});
++        }
++        await tray.getByRole('button',{name:'Built-in',exact:true}).first().click();
++        await query.fill('');
++        await tray.locator('article').filter({has:page.getByRole('heading',{name,exact:true})})
++          .getByRole('button',{name:'Insert',exact:true}).click();
++        await tray.waitFor({state:'detached'});
+       }
+-      await card.getByRole('button',{name:'Insert',exact:true}).click();
+-      await tray.waitFor({state:'detached'});
+     }
+     assert.equal(await page.evaluate(()=>app.totalFrames),540);
+     async function save(selector,name) {
+@@ -68,7 +71,7 @@ async function main() {
+     await save('#cs-btn-export-video','password-safety.webm');
+     await page.locator('#cs-file-input').setInputFiles(path.join(output,'password-safety.acstudio'));
+     await page.waitForFunction(()=>app.lastOpenedUnpack && app.project.shots.length===5);
+-    assert.equal(await page.evaluate(()=>app.project.shots.every(shot=>shot.customData.gallery.children.some(node=>node.visual?.id))),true);
++    assert.equal(await page.evaluate(()=>new Set(app.project.shots.map(shot=>shot.customData.gallery.intent)).size===5),true);
+     await page.screenshot({path:path.join(output,'offline-editor.png')});
+     await context.setOffline(false);
+     const panel = page.locator('#cs-shot-gallery-editor');
+diff --git a/tests/creative-studio/test_phase07_targeted_browsers.js b/tests/creative-studio/test_phase07_targeted_browsers.js
+new file mode 100644
+index 00000000..5f7c885b
+--- /dev/null
++++ b/tests/creative-studio/test_phase07_targeted_browsers.js
+@@ -0,0 +1,68 @@
++const fs = require('node:fs/promises');
++const pw = require('playwright-core');
++const out = (process.env.PHASE07_OUTPUT || '/tmp/phase07-targeted') + '/';
++async function run(engine) {
++  const result = { engine, errors: [], dialogs: [] };
++  let browser;
++  try {
++    browser = await pw[engine].launch(engine === 'chromium' ? {executablePath:'/usr/bin/chromium',args:['--no-sandbox']} : engine === "webkit" ? { executablePath:process.env.PHASE07_WEBKIT, timeout:20000 } : { timeout:20000 });
++    result.version = browser.version();
++    const page = await browser.newPage({ viewport: {width:1440,height:960}, acceptDownloads:true });
++    page.on('pageerror', error => result.errors.push(error.message));
++    page.on('dialog', async dialog => { result.dialogs.push(dialog.message()); await dialog.dismiss(); });
++    await page.goto((process.env.PHASE07_ORIGIN || 'http://localhost:3000') + '/creative-studio/');
++    await page.waitForFunction(() => window.studioApp?.initialized);
++    await page.locator('#cs-shot-gallery-open').click();
++    await page.locator('[data-intent=feature]').click();
++    const scope = page.locator('#cs-shot-gallery-editor');
++    const source=process.env.PHASE07_FOOTAGE || '/tmp/phase07-media/footage.webm';
++    await scope.locator('[data-slot]').first().setInputFiles(source);
++    await scope.getByText('footage.webm', {exact:false}).waitFor({timeout:12000});
++    await scope.getByText('Media treatment', {exact:true}).click();
++    await scope.getByLabel('Device frame').selectOption('phone');
++    result.authoring = true;
++    await scope.getByLabel('I own publishing rights to this media',{exact:true}).check();
++    await scope.getByLabel('I reviewed the source license and restrictions',{exact:true}).check();
++    const saving=page.waitForEvent('download');
++    await page.locator('#cs-btn-save-project').click();
++    const archive=out+engine+'.acstudio';
++    await (await saving).saveAs(archive);
++    await page.locator('#cs-file-input').setInputFiles(archive);
++    await page.waitForFunction(() => app.lastOpenedUnpack && document.querySelector('#cs-shot-gallery-editor [data-slot]'));
++    const treatment = await page.evaluate(() => {
++      const node=app.project.shots[0].customData.gallery.children.find(n=>n.assetId);
++      return { loaded:StudioShotComposition.hasImage(node), treatment:node.treatment, fps:app.fps };
++    });
++    result.recovered = treatment;
++    await page.locator('#cs-timeline-scrubber').evaluate(el => {
++      el.value = '61';
++      el.dispatchEvent(new Event('input', {bubbles:true}));
++    });
++    await page.waitForFunction(() => app.currentFrame === 61 && !app.pendingMediaPreview);
++    result.capabilities = await page.evaluate(() => ({
++      videoEncoder: typeof VideoEncoder, mediaRecorder: typeof MediaRecorder, audioEncoder: typeof AudioEncoder
++    }));
++    const outcome = Promise.race([
++      page.waitForEvent('download', {timeout:110000}),
++      page.waitForEvent('dialog', {timeout:110000}).then(() => null)
++    ]);
++    await page.locator('#cs-btn-export-video').click();
++    const file = await outcome;
++    if (file) {
++      result.exportFile = engine + '-' + file.suggestedFilename();
++      await file.saveAs(out + result.exportFile);
++      result.render = await page.evaluate(() => {
++        const { success, mimeType, frameAccurate } = app.lastExportResult;
++        return { success, mimeType, frameAccurate };
++      });
++    } else result.render = { success: false, message: result.dialogs.at(-1) || 'No native export' };
++  } catch(error) {
++    result.failure = error.message.slice(0,1800);
++  } finally {
++    await browser?.close();
++  }
++  await fs.writeFile(out+engine+'.json', JSON.stringify(result,null,2));
++  console.log(JSON.stringify(result));
++  if (!result.render?.success) process.exitCode=1;
++}
++Promise.all((process.env.PHASE07_ENGINES || "chromium,firefox,webkit").split(",").map(run)).catch(error => { console.error(error); process.exitCode=1; });
+diff --git a/tests/creative-studio/test_phase07_targeted_rights.js b/tests/creative-studio/test_phase07_targeted_rights.js
+new file mode 100644
+index 00000000..23d071cd
+--- /dev/null
++++ b/tests/creative-studio/test_phase07_targeted_rights.js
+@@ -0,0 +1,98 @@
++const assert = require('node:assert/strict');
++const { chromium } = require('playwright-core');
++
++async function main() {
++  const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',args:['--no-sandbox']});
++  try {
++    const page = await browser.newPage({viewport:{width:1440,height:960}});
++    const origin=process.env.PHASE07_ORIGIN || 'http://localhost:3000';
++    const go=async route=>{
++      await page.goto(origin+route);
++      await page.waitForFunction(()=>app?.initialized);
++    };
++    await go('/creative-studio/');
++    const exportResult=()=>page.evaluate(()=>app.exportVideo({requirePublishable:true,silent:true}));
++    for (const archive of ['optional-media-missing','product-explainer']) {
++      await go("/creative-studio/");
++      await page.locator('#cs-file-input').setInputFiles('reports/creative-studio/visual-quality/phase-06/evidence/'+archive+'.acstudio');
++      await page.waitForFunction(()=>app.lastOpenedUnpack && app.project.shots.some(shot=>shot.customData?.gallery));
++      const result=await exportResult();
++      assert.equal(result.blocked,true);
++      assert.match(result.error,archive.includes('missing')?/Required media/:/asset rights/);
++    }
++    await go('/creative-studio/');
++    await page.locator('#cs-shot-gallery-open').click();
++    await page.locator('[data-intent=feature]').click();
++    const panel=page.locator('#cs-shot-gallery-editor');
++    await panel.getByText('Media treatment',{exact:true}).click();
++    const fit=panel.getByLabel('Fit',{exact:true});
++    assert(await fit.isDisabled());
++    const input=panel.locator('[data-slot]').first();
++    await input.setInputFiles({name:'license-test.svg',mimeType:'image/svg+xml',
++      buffer:Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="#46a885"/></svg>')});
++    await panel.getByText('license-test.svg',{exact:false}).waitFor();
++    assert(await fit.isEnabled());
++    assert(await panel.getByLabel('Parallax',{exact:true}).isDisabled());
++    await fit.selectOption('cover');
++    assert(await panel.getByLabel('Parallax',{exact:true}).isEnabled());
++    const fill=async (label,value)=>{
++      const control=panel.getByLabel(label,{exact:true});
++      await control.fill(value);
++      await control.blur();
++    };
++    await fill('License identifier','arbitrary notes');
++    assert.equal((await exportResult()).blocked,true);
++    await panel.getByLabel('I own publishing rights to this media',{exact:true}).check();
++    await panel.getByLabel('I reviewed the source license and restrictions',{exact:true}).check();
++    await fill('Attribution','Updated credit');
++    await page.waitForFunction(async()=> (await StudioAssetRegistry.records()).some(record=>record.rights?.attribution==='Updated credit' &&
++      StudioAssetRegistry.rightsStatus(record.rights)==='recorded'));
++    assert.deepEqual(await page.evaluate(()=>[StudioAssetRegistry.rightsStatus({licenseId:'MIT',confirmed:true}),
++      StudioAssetRegistry.rightsStatus({licenseId:'CC-BY-SA-4.0',attribution:'Author'})]),['unresolved','confirmation']);
++    await go('/creative-studio/');
++    await page.locator('#cs-shot-gallery-open').click();
++    await page.locator('[data-intent=feature]').click();
++    const newPanel=page.locator('#cs-shot-gallery-editor');
++    async function tray(){
++      await newPanel.getByRole('button',{name:'Assets',exact:true}).first().click();
++      return page.getByRole('dialog',{name:'Assets'});
++    }
++    let dialog=await tray();
++    await dialog.getByRole('button',{name:'My uploads',exact:true}).click();
++    await dialog.getByRole('searchbox').fill('license-test');
++    await dialog.getByRole('button',{name:'Insert',exact:true}).click();
++    await assertField('Attribution','Updated credit');
++    async function assertField(label,value){
++      assert.equal(await newPanel.getByLabel(label,{exact:true}).inputValue(),value);
++    }
++    await newPanel.getByText('Media treatment',{exact:true}).click();
++    const newFit=newPanel.getByLabel('Fit',{exact:true});
++    dialog=await tray();
++    await dialog.getByRole('button',{name:'Built-in',exact:true}).first().click();
++    await dialog.getByRole('searchbox').fill('padlock');
++    await dialog.getByRole('button',{name:'Insert',exact:true}).click();
++    assert(await newFit.isDisabled());
++    dialog=await tray();
++    await dialog.getByRole('button',{name:'Typography only',exact:true}).click();
++    assert(await newFit.isDisabled());
++    for (const file of [process.env.PHASE07_RASTER,process.env.PHASE07_FOOTAGE,process.env.PHASE07_STATIC_MODEL].filter(Boolean)) {
++      await newPanel.locator('[data-slot]').first().setInputFiles(file);
++      await newPanel.getByText(file.split('/').pop(),{exact:false}).waitFor();
++      assert(await newFit.isEnabled());
++      await newFit.selectOption('cover');
++      assert(await newPanel.getByLabel('Horizontal focal point',{exact:true}).isEnabled());
++      if (file.endsWith('.png')) {
++        await newPanel.getByText('Pose atlas',{exact:true}).click();
++        await newPanel.getByRole('button',{name:'Use grid',exact:true}).click();
++        assert(await newPanel.getByLabel('Horizontal focal point',{exact:true}).isDisabled());
++      }
++    }
++    for(const [route,query] of [['/es/creative-studio/','contraseña'],['/da/creative-studio/','adgangskode']]){
++      await go(route);
++      const count=await page.evaluate(query=>StudioProceduralCatalog.suggest(query,document.documentElement.lang==='es'?1:2).length,query);
++      assert(count>=3);
++    }
++    console.log('Legacy missing-media and rights guards, rights cache edits, treatment dependencies and localized semantic matches passed.');
++  } finally { await browser.close(); }
++}
++main().catch(error=>{console.error(error);process.exitCode=1;});
+diff --git a/tests/creative-studio/test_phase07_video_overlap.js b/tests/creative-studio/test_phase07_video_overlap.js
+index c2e0df99..72aa130e 100644
+--- a/tests/creative-studio/test_phase07_video_overlap.js
++++ b/tests/creative-studio/test_phase07_video_overlap.js
+@@ -25,6 +25,8 @@ async function main() {
+       const rights=edit.getByLabel('License identifier',{exact:true});
+       await rights.fill('Original local QA fixture');
+       await rights.blur();
++      await edit.getByLabel('I own publishing rights to this media',{exact:true}).check();
++      await edit.getByLabel('I reviewed the source license and restrictions',{exact:true}).check();
+       await edit.getByText('Media treatment',{exact:true}).first().click();
+       await edit.getByLabel('Device frame').first().selectOption(label.startsWith('Landscape')?'browser':'phone');
+       await edit.getByLabel('Fit',{exact:true}).first().selectOption('cover');

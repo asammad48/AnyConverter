@@ -1,0 +1,37 @@
+{
+  "id": "04A-blackboard-classroom",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 34.63,
+  "bytes": 9476118,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 1039,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.1 dB",
+  "maxVolume": "-1.5 dB",
+  "decodeErrors": "",
+  "sampledSteps": 68,
+  "stillSteps": 1,
+  "meanChange": 5.63,
+  "captionCues": 45,
+  "requiredScenes": [
+    "equation"
+  ],
+  "deliveredScenes": [
+    "equation",
+    "title",
+    "flow",
+    "compare"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 4,
+  "gradeMoods": [
+    "neutral",
+    "curious"
+  ],
+  "makeSeconds": 290,
+  "pageProblems": [],
+  "contactSheet": "04A-blackboard-classroom-sheet.png",
+  "pass": true,
+  "failures": []
+}

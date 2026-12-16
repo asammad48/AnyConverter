@@ -1,0 +1,649 @@
+{
+  "media": {
+    "product-explainer-reopened.webm": {
+      "videoCodec": "vp8",
+      "pixelFormat": "yuv420p",
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "framesRead": 1200,
+      "containerSeconds": 40.0,
+      "audioCodec": "opus",
+      "sampleRate": "48000",
+      "channels": 2,
+      "bytes": 5549343,
+      "sha256": "f549ec01914abe45d451cae18ade4f32c0e15c6012ab3011bfced924dbaa19a7",
+      "loudness": {
+        "input_i": "-19.10",
+        "input_tp": "-8.75",
+        "input_lra": "1.00",
+        "input_thresh": "-29.15",
+        "output_i": "-24.20",
+        "output_tp": "-13.87",
+        "output_lra": "0.90",
+        "output_thresh": "-34.22",
+        "normalization_type": "dynamic",
+        "target_offset": "0.20"
+      }
+    },
+    "product-explainer.webm": {
+      "videoCodec": "vp8",
+      "pixelFormat": "yuv420p",
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "framesRead": 1200,
+      "containerSeconds": 40.0,
+      "audioCodec": "opus",
+      "sampleRate": "48000",
+      "channels": 2,
+      "bytes": 5521170,
+      "sha256": "b9e32a433238254b058d03a84aaf63f165e8b307f90df60f2b718739a1bf55d7",
+      "loudness": {
+        "input_i": "-19.10",
+        "input_tp": "-8.75",
+        "input_lra": "1.00",
+        "input_thresh": "-29.15",
+        "output_i": "-24.20",
+        "output_tp": "-13.87",
+        "output_lra": "0.90",
+        "output_thresh": "-34.22",
+        "normalization_type": "dynamic",
+        "target_offset": "0.20"
+      }
+    },
+    "ratio-1x1.webm": {
+      "videoCodec": "vp8",
+      "pixelFormat": "yuv420p",
+      "width": 960,
+      "height": 960,
+      "fps": "30/1",
+      "framesRead": 60,
+      "containerSeconds": 2.0,
+      "audioCodec": "opus",
+      "sampleRate": "48000",
+      "channels": 2,
+      "bytes": 153249,
+      "sha256": "d32d3b6073f45cf3a611a7fc53bee2c7b776b728e394c13b49c855c1c2a1eea4",
+      "loudness": {
+        "input_i": "-inf",
+        "input_tp": "-inf",
+        "input_lra": "0.00",
+        "input_thresh": "-70.00",
+        "output_i": "-inf",
+        "output_tp": "-inf",
+        "output_lra": "0.00",
+        "output_thresh": "-70.00",
+        "normalization_type": "linear",
+        "target_offset": "inf"
+      }
+    },
+    "ratio-9x16.webm": {
+      "videoCodec": "vp8",
+      "pixelFormat": "yuv420p",
+      "width": 720,
+      "height": 1280,
+      "fps": "30/1",
+      "framesRead": 60,
+      "containerSeconds": 2.0,
+      "audioCodec": "opus",
+      "sampleRate": "48000",
+      "channels": 2,
+      "bytes": 112479,
+      "sha256": "03c4ca85ee0f81795ac4ae2be1ce658a0ae344b5d85313b28a83e0dd5f5183b6",
+      "loudness": {
+        "input_i": "-inf",
+        "input_tp": "-inf",
+        "input_lra": "0.00",
+        "input_thresh": "-70.00",
+        "output_i": "-inf",
+        "output_tp": "-inf",
+        "output_lra": "0.00",
+        "output_thresh": "-70.00",
+        "normalization_type": "linear",
+        "target_offset": "inf"
+      }
+    },
+    "shot-before.webm": {
+      "videoCodec": "vp8",
+      "pixelFormat": "yuv420p",
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "framesRead": 60,
+      "containerSeconds": 2.0,
+      "audioCodec": "opus",
+      "sampleRate": "48000",
+      "channels": 2,
+      "bytes": 206273,
+      "sha256": "6748a53e080278c896f85731bb5ec80996faaad38f82c7fc12b03d4a76906b70",
+      "loudness": {
+        "input_i": "-inf",
+        "input_tp": "-inf",
+        "input_lra": "0.00",
+        "input_thresh": "-70.00",
+        "output_i": "-inf",
+        "output_tp": "-inf",
+        "output_lra": "0.00",
+        "output_thresh": "-70.00",
+        "normalization_type": "linear",
+        "target_offset": "inf"
+      }
+    },
+    "shot-comparison.webm": {
+      "videoCodec": "vp8",
+      "pixelFormat": "yuv420p",
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "framesRead": 60,
+      "containerSeconds": 2.0,
+      "audioCodec": "opus",
+      "sampleRate": "48000",
+      "channels": 2,
+      "bytes": 172250,
+      "sha256": "692d0cb928585863569a8f28a8e9e9d19aed3f4439ed5e9e9de9250f5ff19ed6",
+      "loudness": {
+        "input_i": "-inf",
+        "input_tp": "-inf",
+        "input_lra": "0.00",
+        "input_thresh": "-70.00",
+        "output_i": "-inf",
+        "output_tp": "-inf",
+        "output_lra": "0.00",
+        "output_thresh": "-70.00",
+        "normalization_type": "linear",
+        "target_offset": "inf"
+      }
+    },
+    "shot-cta.webm": {
+      "videoCodec": "vp8",
+      "pixelFormat": "yuv420p",
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "framesRead": 60,
+      "containerSeconds": 2.0,
+      "audioCodec": "opus",
+      "sampleRate": "48000",
+      "channels": 2,
+      "bytes": 339539,
+      "sha256": "c96d89b151665e6059fbcf5546d0e668ddf55fd6f5c1968e597ad77b42368a56",
+      "loudness": {
+        "input_i": "-inf",
+        "input_tp": "-inf",
+        "input_lra": "0.00",
+        "input_thresh": "-70.00",
+        "output_i": "-inf",
+        "output_tp": "-inf",
+        "output_lra": "0.00",
+        "output_thresh": "-70.00",
+        "normalization_type": "linear",
+        "target_offset": "inf"
+      }
+    },
+    "shot-diagram.webm": {
+      "videoCodec": "vp8",
+      "pixelFormat": "yuv420p",
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "framesRead": 60,
+      "containerSeconds": 2.0,
+      "audioCodec": "opus",
+      "sampleRate": "48000",
+      "channels": 2,
+      "bytes": 155038,
+      "sha256": "42fecfb8327b8156ab8d03957edd5822fef433fcc1770e7ecca03073a180a22d",
+      "loudness": {
+        "input_i": "-inf",
+        "input_tp": "-inf",
+        "input_lra": "0.00",
+        "input_thresh": "-70.00",
+        "output_i": "-inf",
+        "output_tp": "-inf",
+        "output_lra": "0.00",
+        "output_thresh": "-70.00",
+        "normalization_type": "linear",
+        "target_offset": "inf"
+      }
+    },
+    "shot-feature.webm": {
+      "videoCodec": "vp8",
+      "pixelFormat": "yuv420p",
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "framesRead": 60,
+      "containerSeconds": 2.0,
+      "audioCodec": "opus",
+      "sampleRate": "48000",
+      "channels": 2,
+      "bytes": 283089,
+      "sha256": "f832fdf1b2741fc44e1661cd9e53d0feb6aaba817d9fdf6c71708041846fcbcc",
+      "loudness": {
+        "input_i": "-inf",
+        "input_tp": "-inf",
+        "input_lra": "0.00",
+        "input_thresh": "-70.00",
+        "output_i": "-inf",
+        "output_tp": "-inf",
+        "output_lra": "0.00",
+        "output_thresh": "-70.00",
+        "normalization_type": "linear",
+        "target_offset": "inf"
+      }
+    },
+    "shot-hero.webm": {
+      "videoCodec": "vp8",
+      "pixelFormat": "yuv420p",
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "framesRead": 60,
+      "containerSeconds": 2.0,
+      "audioCodec": "opus",
+      "sampleRate": "48000",
+      "channels": 2,
+      "bytes": 579060,
+      "sha256": "ad805b8e42ac9bb6fc1928010e676090d8b7c84a74c458a6b5a37fa4bba8288e",
+      "loudness": {
+        "input_i": "-inf",
+        "input_tp": "-inf",
+        "input_lra": "0.00",
+        "input_thresh": "-70.00",
+        "output_i": "-inf",
+        "output_tp": "-inf",
+        "output_lra": "0.00",
+        "output_thresh": "-70.00",
+        "normalization_type": "linear",
+        "target_offset": "inf"
+      }
+    },
+    "shot-process.webm": {
+      "videoCodec": "vp8",
+      "pixelFormat": "yuv420p",
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "framesRead": 60,
+      "containerSeconds": 2.0,
+      "audioCodec": "opus",
+      "sampleRate": "48000",
+      "channels": 2,
+      "bytes": 165569,
+      "sha256": "a20914a55b970a7cc3390f769e5f1fa33809a92edcc6c7c6675e7337f208420b",
+      "loudness": {
+        "input_i": "-inf",
+        "input_tp": "-inf",
+        "input_lra": "0.00",
+        "input_thresh": "-70.00",
+        "output_i": "-inf",
+        "output_tp": "-inf",
+        "output_lra": "0.00",
+        "output_thresh": "-70.00",
+        "normalization_type": "linear",
+        "target_offset": "inf"
+      }
+    },
+    "shot-product.webm": {
+      "videoCodec": "vp8",
+      "pixelFormat": "yuv420p",
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "framesRead": 60,
+      "containerSeconds": 2.0,
+      "audioCodec": "opus",
+      "sampleRate": "48000",
+      "channels": 2,
+      "bytes": 294628,
+      "sha256": "3e2ab0e779f5782e3d4c8cb78f41cc294f3f93d032687d7dd849cab91a9257b0",
+      "loudness": {
+        "input_i": "-inf",
+        "input_tp": "-inf",
+        "input_lra": "0.00",
+        "input_thresh": "-70.00",
+        "output_i": "-inf",
+        "output_tp": "-inf",
+        "output_lra": "0.00",
+        "output_thresh": "-70.00",
+        "normalization_type": "linear",
+        "target_offset": "inf"
+      }
+    },
+    "shot-quote.webm": {
+      "videoCodec": "vp8",
+      "pixelFormat": "yuv420p",
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "framesRead": 60,
+      "containerSeconds": 2.0,
+      "audioCodec": "opus",
+      "sampleRate": "48000",
+      "channels": 2,
+      "bytes": 129126,
+      "sha256": "e1c226c5893164f8cf9d5dacca01bafaf21ccaff6b7362d09c9bef9e22095a6f",
+      "loudness": {
+        "input_i": "-inf",
+        "input_tp": "-inf",
+        "input_lra": "0.00",
+        "input_thresh": "-70.00",
+        "output_i": "-inf",
+        "output_tp": "-inf",
+        "output_lra": "0.00",
+        "output_thresh": "-70.00",
+        "normalization_type": "linear",
+        "target_offset": "inf"
+      }
+    },
+    "shot-reaction.webm": {
+      "videoCodec": "vp8",
+      "pixelFormat": "yuv420p",
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "framesRead": 60,
+      "containerSeconds": 2.0,
+      "audioCodec": "opus",
+      "sampleRate": "48000",
+      "channels": 2,
+      "bytes": 232770,
+      "sha256": "34a5823fdaa56898b8c9498186299bdd04ac2dded5ae0b2141cd4bd5d059f558",
+      "loudness": {
+        "input_i": "-inf",
+        "input_tp": "-inf",
+        "input_lra": "0.00",
+        "input_thresh": "-70.00",
+        "output_i": "-inf",
+        "output_tp": "-inf",
+        "output_lra": "0.00",
+        "output_thresh": "-70.00",
+        "normalization_type": "linear",
+        "target_offset": "inf"
+      }
+    },
+    "shot-shadow.webm": {
+      "videoCodec": "vp8",
+      "pixelFormat": "yuv420p",
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "framesRead": 60,
+      "containerSeconds": 2.0,
+      "audioCodec": "opus",
+      "sampleRate": "48000",
+      "channels": 2,
+      "bytes": 204635,
+      "sha256": "79506760d5ed8ac56cda2902a4851c2fef09072a16c152523caf74d6c4fc6fc5",
+      "loudness": {
+        "input_i": "-inf",
+        "input_tp": "-inf",
+        "input_lra": "0.00",
+        "input_thresh": "-70.00",
+        "output_i": "-inf",
+        "output_tp": "-inf",
+        "output_lra": "0.00",
+        "output_thresh": "-70.00",
+        "normalization_type": "linear",
+        "target_offset": "inf"
+      }
+    },
+    "shot-statistic.webm": {
+      "videoCodec": "vp8",
+      "pixelFormat": "yuv420p",
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "framesRead": 60,
+      "containerSeconds": 2.0,
+      "audioCodec": "opus",
+      "sampleRate": "48000",
+      "channels": 2,
+      "bytes": 114942,
+      "sha256": "72ca6b8fc4a7340c9991216d08afbe69728d5fb72fa018cec42b32c0f6a2e434",
+      "loudness": {
+        "input_i": "-inf",
+        "input_tp": "-inf",
+        "input_lra": "0.00",
+        "input_thresh": "-70.00",
+        "output_i": "-inf",
+        "output_tp": "-inf",
+        "output_lra": "0.00",
+        "output_thresh": "-70.00",
+        "normalization_type": "linear",
+        "target_offset": "inf"
+      }
+    },
+    "shot-testimonial.webm": {
+      "videoCodec": "vp8",
+      "pixelFormat": "yuv420p",
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "framesRead": 60,
+      "containerSeconds": 2.0,
+      "audioCodec": "opus",
+      "sampleRate": "48000",
+      "channels": 2,
+      "bytes": 264087,
+      "sha256": "4a2af5a94971d786fac5f6c9742ce3acb5f9de8909d099b1b407bf34622ebb29",
+      "loudness": {
+        "input_i": "-inf",
+        "input_tp": "-inf",
+        "input_lra": "0.00",
+        "input_thresh": "-70.00",
+        "output_i": "-inf",
+        "output_tp": "-inf",
+        "output_lra": "0.00",
+        "output_thresh": "-70.00",
+        "normalization_type": "linear",
+        "target_offset": "inf"
+      }
+    },
+    "shot-timeline.webm": {
+      "videoCodec": "vp8",
+      "pixelFormat": "yuv420p",
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "framesRead": 60,
+      "containerSeconds": 2.0,
+      "audioCodec": "opus",
+      "sampleRate": "48000",
+      "channels": 2,
+      "bytes": 200177,
+      "sha256": "aafa63d8443892449372c630633d157203c5c9226b693e840972486b28128b0b",
+      "loudness": {
+        "input_i": "-inf",
+        "input_tp": "-inf",
+        "input_lra": "0.00",
+        "input_thresh": "-70.00",
+        "output_i": "-inf",
+        "output_tp": "-inf",
+        "output_lra": "0.00",
+        "output_thresh": "-70.00",
+        "normalization_type": "linear",
+        "target_offset": "inf"
+      }
+    }
+  },
+  "parity": [
+    {
+      "file": "product-explainer.webm",
+      "frame": 75,
+      "preview": "master-hero.png",
+      "averageAbsoluteRGBError": 0.952,
+      "rgbPSNRdB": 42.96
+    },
+    {
+      "file": "product-explainer.webm",
+      "frame": 240,
+      "preview": "master-process.png",
+      "averageAbsoluteRGBError": 1.188,
+      "rgbPSNRdB": 42.45
+    },
+    {
+      "file": "product-explainer.webm",
+      "frame": 420,
+      "preview": "master-feature.png",
+      "averageAbsoluteRGBError": 1.156,
+      "rgbPSNRdB": 42.98
+    },
+    {
+      "file": "product-explainer.webm",
+      "frame": 585,
+      "preview": "master-before.png",
+      "averageAbsoluteRGBError": 1.054,
+      "rgbPSNRdB": 42.15
+    },
+    {
+      "file": "product-explainer.webm",
+      "frame": 735,
+      "preview": "master-statistic.png",
+      "averageAbsoluteRGBError": 0.569,
+      "rgbPSNRdB": 44.72
+    },
+    {
+      "file": "product-explainer.webm",
+      "frame": 870,
+      "preview": "master-reaction.png",
+      "averageAbsoluteRGBError": 1.257,
+      "rgbPSNRdB": 41.8
+    },
+    {
+      "file": "product-explainer.webm",
+      "frame": 1005,
+      "preview": "master-shadow.png",
+      "averageAbsoluteRGBError": 1.565,
+      "rgbPSNRdB": 41.64
+    },
+    {
+      "file": "product-explainer.webm",
+      "frame": 1140,
+      "preview": "master-cta.png",
+      "averageAbsoluteRGBError": 1.558,
+      "rgbPSNRdB": 40.98
+    },
+    {
+      "file": "product-explainer-reopened.webm",
+      "frame": 735,
+      "preview": "reopened-statistic-edit.png",
+      "averageAbsoluteRGBError": 0.573,
+      "rgbPSNRdB": 44.67
+    },
+    {
+      "file": "ratio-1x1.webm",
+      "frame": 30,
+      "preview": "ratio-1x1.png",
+      "averageAbsoluteRGBError": 1.483,
+      "rgbPSNRdB": 43.19
+    },
+    {
+      "file": "ratio-9x16.webm",
+      "frame": 30,
+      "preview": "ratio-9x16.png",
+      "averageAbsoluteRGBError": 0.504,
+      "rgbPSNRdB": 46.5
+    },
+    {
+      "file": "shot-before.webm",
+      "frame": 30,
+      "preview": "shot-before.png",
+      "averageAbsoluteRGBError": 1.083,
+      "rgbPSNRdB": 41.97
+    },
+    {
+      "file": "shot-comparison.webm",
+      "frame": 30,
+      "preview": "shot-comparison.png",
+      "averageAbsoluteRGBError": 1.033,
+      "rgbPSNRdB": 44.29
+    },
+    {
+      "file": "shot-cta.webm",
+      "frame": 30,
+      "preview": "shot-cta.png",
+      "averageAbsoluteRGBError": 1.484,
+      "rgbPSNRdB": 40.91
+    },
+    {
+      "file": "shot-diagram.webm",
+      "frame": 30,
+      "preview": "shot-diagram.png",
+      "averageAbsoluteRGBError": 1.106,
+      "rgbPSNRdB": 44.45
+    },
+    {
+      "file": "shot-feature.webm",
+      "frame": 30,
+      "preview": "shot-feature.png",
+      "averageAbsoluteRGBError": 1.142,
+      "rgbPSNRdB": 43.89
+    },
+    {
+      "file": "shot-hero.webm",
+      "frame": 30,
+      "preview": "shot-hero.png",
+      "averageAbsoluteRGBError": 0.947,
+      "rgbPSNRdB": 43.13
+    },
+    {
+      "file": "shot-process.webm",
+      "frame": 30,
+      "preview": "shot-process.png",
+      "averageAbsoluteRGBError": 1.177,
+      "rgbPSNRdB": 44.57
+    },
+    {
+      "file": "shot-product.webm",
+      "frame": 30,
+      "preview": "shot-product.png",
+      "averageAbsoluteRGBError": 1.154,
+      "rgbPSNRdB": 44.26
+    },
+    {
+      "file": "shot-quote.webm",
+      "frame": 30,
+      "preview": "shot-quote.png",
+      "averageAbsoluteRGBError": 1.47,
+      "rgbPSNRdB": 41.24
+    },
+    {
+      "file": "shot-reaction.webm",
+      "frame": 30,
+      "preview": "shot-reaction.png",
+      "averageAbsoluteRGBError": 1.252,
+      "rgbPSNRdB": 41.96
+    },
+    {
+      "file": "shot-shadow.webm",
+      "frame": 30,
+      "preview": "shot-shadow.png",
+      "averageAbsoluteRGBError": 1.553,
+      "rgbPSNRdB": 41.79
+    },
+    {
+      "file": "shot-statistic.webm",
+      "frame": 30,
+      "preview": "shot-statistic.png",
+      "averageAbsoluteRGBError": 0.541,
+      "rgbPSNRdB": 45.45
+    },
+    {
+      "file": "shot-testimonial.webm",
+      "frame": 30,
+      "preview": "shot-testimonial.png",
+      "averageAbsoluteRGBError": 1.555,
+      "rgbPSNRdB": 39.6
+    },
+    {
+      "file": "shot-timeline.webm",
+      "frame": 30,
+      "preview": "shot-timeline.png",
+      "averageAbsoluteRGBError": 1.109,
+      "rgbPSNRdB": 44.45
+    }
+  ]
+}

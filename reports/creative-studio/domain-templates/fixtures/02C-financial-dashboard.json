@@ -1,0 +1,39 @@
+{
+  "id": "02C-financial-dashboard",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 44.43,
+  "bytes": 12692151,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 1333,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.0 dB",
+  "maxVolume": "-1.6 dB",
+  "decodeErrors": "",
+  "sampledSteps": 88,
+  "stillSteps": 6,
+  "meanChange": 4.15,
+  "captionCues": 53,
+  "requiredScenes": [
+    "dashboard",
+    "waterfall",
+    "table"
+  ],
+  "deliveredScenes": [
+    "dashboard",
+    "waterfall",
+    "table",
+    "area"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 4,
+  "gradeMoods": [
+    "neutral",
+    "curious"
+  ],
+  "makeSeconds": 234,
+  "pageProblems": [],
+  "contactSheet": "02C-financial-dashboard-sheet.png",
+  "pass": true,
+  "failures": []
+}

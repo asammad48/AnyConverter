@@ -1,0 +1,1661 @@
+{
+  "master": {
+    "title": "From CSV to JSON",
+    "total": 1200,
+    "fps": 30,
+    "shots": [
+      [
+        "hero",
+        0,
+        150
+      ],
+      [
+        "process",
+        150,
+        180
+      ],
+      [
+        "feature",
+        330,
+        180
+      ],
+      [
+        "before",
+        510,
+        150
+      ],
+      [
+        "statistic",
+        660,
+        150
+      ],
+      [
+        "reaction",
+        810,
+        120
+      ],
+      [
+        "shadow",
+        930,
+        150
+      ],
+      [
+        "cta",
+        1080,
+        120
+      ]
+    ],
+    "captions": 8,
+    "audio": [
+      {
+        "clipId": "gallery-chirp",
+        "startSample": 1337600,
+        "durationSamples": 17760
+      },
+      {
+        "clipId": "gallery-reveal",
+        "startSample": 1545600,
+        "durationSamples": 32640
+      },
+      {
+        "clipId": "gallery-instrumental",
+        "startSample": 0,
+        "durationSamples": 1920000
+      }
+    ]
+  },
+  "samples": {
+    "hero": 75,
+    "process": 240,
+    "feature": 420,
+    "before": 585,
+    "statistic": 735,
+    "reaction": 870,
+    "shadow": 1005,
+    "cta": 1140
+  },
+  "libshots": [
+    {
+      "id": "hero",
+      "frame": 30
+    },
+    {
+      "id": "statistic",
+      "frame": 90
+    },
+    {
+      "id": "process",
+      "frame": 150
+    },
+    {
+      "id": "feature",
+      "frame": 210
+    },
+    {
+      "id": "before",
+      "frame": 270
+    },
+    {
+      "id": "comparison",
+      "frame": 330
+    },
+    {
+      "id": "quote",
+      "frame": 390
+    },
+    {
+      "id": "diagram",
+      "frame": 450
+    },
+    {
+      "id": "product",
+      "frame": 510
+    },
+    {
+      "id": "timeline",
+      "frame": 570
+    },
+    {
+      "id": "testimonial",
+      "frame": 630
+    },
+    {
+      "id": "cta",
+      "frame": 690
+    },
+    {
+      "id": "reaction",
+      "frame": 750
+    },
+    {
+      "id": "reveal",
+      "frame": 810
+    },
+    {
+      "id": "dialogue",
+      "frame": 870
+    },
+    {
+      "id": "shoulder",
+      "frame": 930
+    },
+    {
+      "id": "freeze",
+      "frame": 990
+    },
+    {
+      "id": "number",
+      "frame": 1050
+    },
+    {
+      "id": "steps",
+      "frame": 1110
+    },
+    {
+      "id": "corridor",
+      "frame": 1170
+    },
+    {
+      "id": "silhouette",
+      "frame": 1230
+    },
+    {
+      "id": "shadow",
+      "frame": 1290
+    }
+  ],
+  "layout": [
+    {
+      "ratio": "16:9",
+      "id": "hero",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ratio": "16:9",
+      "id": "statistic",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ratio": "16:9",
+      "id": "process",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ratio": "16:9",
+      "id": "feature",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ratio": "16:9",
+      "id": "before",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ratio": "16:9",
+      "id": "comparison",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ratio": "16:9",
+      "id": "quote",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ratio": "16:9",
+      "id": "diagram",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ratio": "16:9",
+      "id": "product",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ratio": "16:9",
+      "id": "timeline",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ratio": "16:9",
+      "id": "testimonial",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ratio": "16:9",
+      "id": "cta",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ratio": "16:9",
+      "id": "reaction",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ratio": "16:9",
+      "id": "reveal",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ratio": "16:9",
+      "id": "dialogue",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ratio": "16:9",
+      "id": "shoulder",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ratio": "16:9",
+      "id": "freeze",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ratio": "16:9",
+      "id": "number",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ratio": "16:9",
+      "id": "steps",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ratio": "16:9",
+      "id": "corridor",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ratio": "16:9",
+      "id": "silhouette",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ratio": "16:9",
+      "id": "shadow",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ratio": "9:16",
+      "id": "hero",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "ratio": "9:16",
+      "id": "statistic",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "ratio": "9:16",
+      "id": "process",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "ratio": "9:16",
+      "id": "feature",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "ratio": "9:16",
+      "id": "before",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "ratio": "9:16",
+      "id": "comparison",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "ratio": "9:16",
+      "id": "quote",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "ratio": "9:16",
+      "id": "diagram",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "ratio": "9:16",
+      "id": "product",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "ratio": "9:16",
+      "id": "timeline",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "ratio": "9:16",
+      "id": "testimonial",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "ratio": "9:16",
+      "id": "cta",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "ratio": "9:16",
+      "id": "reaction",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "ratio": "9:16",
+      "id": "reveal",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "ratio": "9:16",
+      "id": "dialogue",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "ratio": "9:16",
+      "id": "shoulder",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "ratio": "9:16",
+      "id": "freeze",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "ratio": "9:16",
+      "id": "number",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "ratio": "9:16",
+      "id": "steps",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "ratio": "9:16",
+      "id": "corridor",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "ratio": "9:16",
+      "id": "silhouette",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "ratio": "9:16",
+      "id": "shadow",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "ratio": "1:1",
+      "id": "hero",
+      "dimensions": [
+        960,
+        960
+      ]
+    },
+    {
+      "ratio": "1:1",
+      "id": "statistic",
+      "dimensions": [
+        960,
+        960
+      ]
+    },
+    {
+      "ratio": "1:1",
+      "id": "process",
+      "dimensions": [
+        960,
+        960
+      ]
+    },
+    {
+      "ratio": "1:1",
+      "id": "feature",
+      "dimensions": [
+        960,
+        960
+      ]
+    },
+    {
+      "ratio": "1:1",
+      "id": "before",
+      "dimensions": [
+        960,
+        960
+      ]
+    },
+    {
+      "ratio": "1:1",
+      "id": "comparison",
+      "dimensions": [
+        960,
+        960
+      ]
+    },
+    {
+      "ratio": "1:1",
+      "id": "quote",
+      "dimensions": [
+        960,
+        960
+      ]
+    },
+    {
+      "ratio": "1:1",
+      "id": "diagram",
+      "dimensions": [
+        960,
+        960
+      ]
+    },
+    {
+      "ratio": "1:1",
+      "id": "product",
+      "dimensions": [
+        960,
+        960
+      ]
+    },
+    {
+      "ratio": "1:1",
+      "id": "timeline",
+      "dimensions": [
+        960,
+        960
+      ]
+    },
+    {
+      "ratio": "1:1",
+      "id": "testimonial",
+      "dimensions": [
+        960,
+        960
+      ]
+    },
+    {
+      "ratio": "1:1",
+      "id": "cta",
+      "dimensions": [
+        960,
+        960
+      ]
+    },
+    {
+      "ratio": "1:1",
+      "id": "reaction",
+      "dimensions": [
+        960,
+        960
+      ]
+    },
+    {
+      "ratio": "1:1",
+      "id": "reveal",
+      "dimensions": [
+        960,
+        960
+      ]
+    },
+    {
+      "ratio": "1:1",
+      "id": "dialogue",
+      "dimensions": [
+        960,
+        960
+      ]
+    },
+    {
+      "ratio": "1:1",
+      "id": "shoulder",
+      "dimensions": [
+        960,
+        960
+      ]
+    },
+    {
+      "ratio": "1:1",
+      "id": "freeze",
+      "dimensions": [
+        960,
+        960
+      ]
+    },
+    {
+      "ratio": "1:1",
+      "id": "number",
+      "dimensions": [
+        960,
+        960
+      ]
+    },
+    {
+      "ratio": "1:1",
+      "id": "steps",
+      "dimensions": [
+        960,
+        960
+      ]
+    },
+    {
+      "ratio": "1:1",
+      "id": "corridor",
+      "dimensions": [
+        960,
+        960
+      ]
+    },
+    {
+      "ratio": "1:1",
+      "id": "silhouette",
+      "dimensions": [
+        960,
+        960
+      ]
+    },
+    {
+      "ratio": "1:1",
+      "id": "shadow",
+      "dimensions": [
+        960,
+        960
+      ]
+    }
+  ],
+  "browsers": {
+    "chromium": {
+      "version": "156.0.8078.79",
+      "locales": {
+        "en": "gallery search, insertion, value field",
+        "es": "gallery search, insertion, value field",
+        "da": "gallery search, insertion, value field"
+      }
+    },
+    "firefox": {
+      "unavailable": "browserType.launch: Executable doesn't exist at /home/agent/.cache/ms-playwright/firefox-1538/firefox/firefox"
+    },
+    "webkit": {
+      "unavailable": "browserType.launch: Executable doesn't exist at /home/agent/.cache/ms-playwright/webkit-2336/pw_run.sh"
+    }
+  },
+  "events": [
+    {
+      "kind": "insert",
+      "intent": "hero",
+      "purpose": "hook",
+      "keyboard": true
+    },
+    {
+      "kind": "edit",
+      "key": "eyebrow",
+      "value": "THE CSV → JSON WORKFLOW"
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "A better route for your data"
+    },
+    {
+      "kind": "edit",
+      "key": "caption",
+      "value": "Turn a spreadsheet export into records your app can use."
+    },
+    {
+      "kind": "insert",
+      "intent": "feature",
+      "purpose": "explain",
+      "keyboard": false
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Check the preview"
+    },
+    {
+      "kind": "edit",
+      "key": "item0",
+      "value": "Select JSON"
+    },
+    {
+      "kind": "edit",
+      "key": "item1",
+      "value": "Review the fields"
+    },
+    {
+      "kind": "edit",
+      "key": "caption",
+      "value": "Check the field names and structure before saving."
+    },
+    {
+      "kind": "insert",
+      "intent": "process",
+      "purpose": "explain",
+      "keyboard": false
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Choose, convert, save"
+    },
+    {
+      "kind": "edit",
+      "key": "item0",
+      "value": "Open your CSV"
+    },
+    {
+      "kind": "edit",
+      "key": "item1",
+      "value": "Select JSON"
+    },
+    {
+      "kind": "edit",
+      "key": "item2",
+      "value": "Check the preview"
+    },
+    {
+      "kind": "edit",
+      "key": "caption",
+      "value": "Start with the CSV export from your spreadsheet."
+    },
+    {
+      "kind": "insert",
+      "intent": "before",
+      "purpose": "proof",
+      "keyboard": false
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Same data, new structure"
+    },
+    {
+      "kind": "edit",
+      "key": "item0",
+      "value": "CSV rows"
+    },
+    {
+      "kind": "edit",
+      "key": "item1",
+      "value": "JSON objects"
+    },
+    {
+      "kind": "edit",
+      "key": "caption",
+      "value": "Each row becomes a JSON object with named fields."
+    },
+    {
+      "kind": "insert",
+      "intent": "statistic",
+      "purpose": "proof",
+      "keyboard": false
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "A sample inventory"
+    },
+    {
+      "kind": "edit",
+      "key": "value",
+      "value": "24"
+    },
+    {
+      "kind": "edit",
+      "key": "unit",
+      "value": "inventory records"
+    },
+    {
+      "kind": "edit",
+      "key": "source",
+      "value": "Source: 24-row demonstration file"
+    },
+    {
+      "kind": "edit",
+      "key": "caption",
+      "value": "Twenty-four CSV rows become twenty-four JSON objects."
+    },
+    {
+      "kind": "insert",
+      "intent": "reaction",
+      "purpose": "story",
+      "keyboard": false
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Did we keep every row?"
+    },
+    {
+      "kind": "edit",
+      "key": "caption",
+      "value": "The parrot checks the count before handing it off."
+    },
+    {
+      "kind": "insert",
+      "intent": "shadow",
+      "purpose": "suspense",
+      "keyboard": false
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Check the field names"
+    },
+    {
+      "kind": "edit",
+      "key": "caption",
+      "value": "JSON keys are the labels you checked in the preview."
+    },
+    {
+      "kind": "insert",
+      "intent": "cta",
+      "purpose": "payoff",
+      "keyboard": false
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Your JSON is ready"
+    },
+    {
+      "kind": "edit",
+      "key": "action",
+      "value": "Download JSON"
+    },
+    {
+      "kind": "edit",
+      "key": "caption",
+      "value": "Save the JSON file and open it in your app."
+    },
+    {
+      "kind": "download",
+      "filename": "product-explainer.acstudio",
+      "elapsedMs": 102,
+      "suggested": "From CSV to JSON.acstudio"
+    },
+    {
+      "kind": "download",
+      "filename": "product-explainer.webm",
+      "elapsedMs": 8382,
+      "suggested": "From CSV to JSON.webm"
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Inventory conversion check"
+    },
+    {
+      "kind": "edit",
+      "key": "source",
+      "value": "Source: sample inventory, revision two"
+    },
+    {
+      "kind": "download",
+      "filename": "product-explainer-reopened.acstudio",
+      "elapsedMs": 49,
+      "suggested": "From CSV to JSON.acstudio"
+    },
+    {
+      "kind": "download",
+      "filename": "product-explainer-reopened.webm",
+      "elapsedMs": 6033,
+      "suggested": "From CSV to JSON.webm"
+    },
+    {
+      "kind": "insert",
+      "intent": "hero",
+      "purpose": "hook",
+      "keyboard": false
+    },
+    {
+      "kind": "insert",
+      "intent": "hero",
+      "purpose": "hook",
+      "keyboard": false
+    },
+    {
+      "kind": "download",
+      "filename": "shot-hero.webm",
+      "elapsedMs": 506,
+      "suggested": "Gallery sequence.webm"
+    },
+    {
+      "kind": "insert",
+      "intent": "statistic",
+      "purpose": "proof",
+      "keyboard": false
+    },
+    {
+      "kind": "insert",
+      "intent": "statistic",
+      "purpose": "proof",
+      "keyboard": false
+    },
+    {
+      "kind": "download",
+      "filename": "shot-statistic.webm",
+      "elapsedMs": 583,
+      "suggested": "Gallery sequence.webm"
+    },
+    {
+      "kind": "insert",
+      "intent": "process",
+      "purpose": "explain",
+      "keyboard": false
+    },
+    {
+      "kind": "insert",
+      "intent": "process",
+      "purpose": "explain",
+      "keyboard": false
+    },
+    {
+      "kind": "download",
+      "filename": "shot-process.webm",
+      "elapsedMs": 458,
+      "suggested": "Gallery sequence.webm"
+    },
+    {
+      "kind": "insert",
+      "intent": "feature",
+      "purpose": "explain",
+      "keyboard": false
+    },
+    {
+      "kind": "insert",
+      "intent": "feature",
+      "purpose": "explain",
+      "keyboard": false
+    },
+    {
+      "kind": "download",
+      "filename": "shot-feature.webm",
+      "elapsedMs": 410,
+      "suggested": "Gallery sequence.webm"
+    },
+    {
+      "kind": "insert",
+      "intent": "before",
+      "purpose": "proof",
+      "keyboard": false
+    },
+    {
+      "kind": "insert",
+      "intent": "before",
+      "purpose": "proof",
+      "keyboard": false
+    },
+    {
+      "kind": "download",
+      "filename": "shot-before.webm",
+      "elapsedMs": 514,
+      "suggested": "Gallery sequence.webm"
+    },
+    {
+      "kind": "insert",
+      "intent": "comparison",
+      "purpose": "proof",
+      "keyboard": false
+    },
+    {
+      "kind": "insert",
+      "intent": "comparison",
+      "purpose": "proof",
+      "keyboard": false
+    },
+    {
+      "kind": "download",
+      "filename": "shot-comparison.webm",
+      "elapsedMs": 510,
+      "suggested": "Gallery sequence.webm"
+    },
+    {
+      "kind": "insert",
+      "intent": "quote",
+      "purpose": "story",
+      "keyboard": false
+    },
+    {
+      "kind": "insert",
+      "intent": "quote",
+      "purpose": "story",
+      "keyboard": false
+    },
+    {
+      "kind": "download",
+      "filename": "shot-quote.webm",
+      "elapsedMs": 427,
+      "suggested": "Gallery sequence.webm"
+    },
+    {
+      "kind": "insert",
+      "intent": "diagram",
+      "purpose": "explain",
+      "keyboard": false
+    },
+    {
+      "kind": "insert",
+      "intent": "diagram",
+      "purpose": "explain",
+      "keyboard": false
+    },
+    {
+      "kind": "download",
+      "filename": "shot-diagram.webm",
+      "elapsedMs": 484,
+      "suggested": "Gallery sequence.webm"
+    },
+    {
+      "kind": "insert",
+      "intent": "product",
+      "purpose": "explain",
+      "keyboard": false
+    },
+    {
+      "kind": "insert",
+      "intent": "product",
+      "purpose": "explain",
+      "keyboard": false
+    },
+    {
+      "kind": "download",
+      "filename": "shot-product.webm",
+      "elapsedMs": 584,
+      "suggested": "Gallery sequence.webm"
+    },
+    {
+      "kind": "insert",
+      "intent": "timeline",
+      "purpose": "explain",
+      "keyboard": false
+    },
+    {
+      "kind": "insert",
+      "intent": "timeline",
+      "purpose": "explain",
+      "keyboard": false
+    },
+    {
+      "kind": "download",
+      "filename": "shot-timeline.webm",
+      "elapsedMs": 439,
+      "suggested": "Gallery sequence.webm"
+    },
+    {
+      "kind": "insert",
+      "intent": "testimonial",
+      "purpose": "story",
+      "keyboard": false
+    },
+    {
+      "kind": "insert",
+      "intent": "testimonial",
+      "purpose": "story",
+      "keyboard": false
+    },
+    {
+      "kind": "download",
+      "filename": "shot-testimonial.webm",
+      "elapsedMs": 569,
+      "suggested": "Gallery sequence.webm"
+    },
+    {
+      "kind": "insert",
+      "intent": "cta",
+      "purpose": "payoff",
+      "keyboard": false
+    },
+    {
+      "kind": "insert",
+      "intent": "cta",
+      "purpose": "payoff",
+      "keyboard": false
+    },
+    {
+      "kind": "download",
+      "filename": "shot-cta.webm",
+      "elapsedMs": 599,
+      "suggested": "Gallery sequence.webm"
+    },
+    {
+      "kind": "insert",
+      "intent": "reaction",
+      "purpose": "story",
+      "keyboard": false
+    },
+    {
+      "kind": "insert",
+      "intent": "reaction",
+      "purpose": "story",
+      "keyboard": false
+    },
+    {
+      "kind": "download",
+      "filename": "shot-reaction.webm",
+      "elapsedMs": 628,
+      "suggested": "Gallery sequence.webm"
+    },
+    {
+      "kind": "insert",
+      "intent": "reveal",
+      "purpose": "story",
+      "keyboard": false
+    },
+    {
+      "kind": "insert",
+      "intent": "dialogue",
+      "purpose": "story",
+      "keyboard": false
+    },
+    {
+      "kind": "insert",
+      "intent": "shoulder",
+      "purpose": "story",
+      "keyboard": false
+    },
+    {
+      "kind": "insert",
+      "intent": "freeze",
+      "purpose": "story",
+      "keyboard": false
+    },
+    {
+      "kind": "insert",
+      "intent": "number",
+      "purpose": "hook",
+      "keyboard": false
+    },
+    {
+      "kind": "insert",
+      "intent": "steps",
+      "purpose": "explain",
+      "keyboard": false
+    },
+    {
+      "kind": "insert",
+      "intent": "corridor",
+      "purpose": "suspense",
+      "keyboard": false
+    },
+    {
+      "kind": "insert",
+      "intent": "silhouette",
+      "purpose": "suspense",
+      "keyboard": false
+    },
+    {
+      "kind": "insert",
+      "intent": "shadow",
+      "purpose": "suspense",
+      "keyboard": false
+    },
+    {
+      "kind": "insert",
+      "intent": "shadow",
+      "purpose": "suspense",
+      "keyboard": false
+    },
+    {
+      "kind": "download",
+      "filename": "shot-shadow.webm",
+      "elapsedMs": 846,
+      "suggested": "Gallery sequence.webm"
+    },
+    {
+      "kind": "download",
+      "filename": "shot-library.acstudio",
+      "elapsedMs": 57,
+      "suggested": "Gallery sequence.acstudio"
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "edit",
+      "key": "title",
+      "value": "Reveal a more useful way to prepare and review structured information before handing the final document to another team."
+    },
+    {
+      "kind": "insert",
+      "intent": "statistic",
+      "purpose": "all",
+      "keyboard": false
+    },
+    {
+      "kind": "download",
+      "filename": "ratio-9x16.webm",
+      "elapsedMs": 659,
+      "suggested": "Gallery sequence.webm"
+    },
+    {
+      "kind": "insert",
+      "intent": "shadow",
+      "purpose": "all",
+      "keyboard": false
+    },
+    {
+      "kind": "download",
+      "filename": "ratio-1x1.webm",
+      "elapsedMs": 452,
+      "suggested": "Gallery sequence.webm"
+    }
+  ],
+  "console": [],
+  "network": {
+    "GET 200 http://localhost:3000/creative-studio/": 22,
+    "GET 200 http://localhost:3000/assets/css/style.css": 24,
+    "GET 200 http://localhost:3000/assets/css/creative-studio.css": 24,
+    "GET 200 http://localhost:3000/assets/js/shared.js": 24,
+    "GET 200 http://localhost:3000/assets/js/vendor/qrcode.bundle.js": 24,
+    "GET 200 http://localhost:3000/assets/js/vendor/fix-webm-duration.js": 24,
+    "GET 200 http://localhost:3000/assets/js/vendor/mp4-muxer.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/archive.js": 24,
+    "GET 200 http://localhost:3000/assets/js/vendor/webm-muxer.js": 24,
+    "GET 200 https://fonts.googleapis.com/css2": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/graphics-canvas.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/business-card.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/qr-vcard.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/timeline-editor.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/three-scene-adapter.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/visual/design-tokens.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/command-engine.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/animation-engine.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/visual/layout-solver.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/visual/reference-shot.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/visual/font-manager.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/visual/text-layout.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/visual/kinetic-type.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/visual/typography-editor.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/visual/motion-graph.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/visual/easings.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/visual/puppet.js": 24,
+    "GET 200 http://localhost:3000/assets/js/vendor/three.bundle.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/visual/motion-showreel.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/visual/layout-editor.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/visual/motion-editor.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/visual/layout-composition.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/visual/transition-engine.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/visual/shot-components/compositions.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/visual/shot-components/illustrations.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/visual/choreography.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/visual/transition-story.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/visual/transition-editor.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/visual/mask-engine.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/visual/shot-registry.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/visual/shot-composition.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/visual/shot-gallery.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/visual/creative-director.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/studio-app.js": 24,
+    "GET 200 http://localhost:3000/assets/js/shared/analytics.js": 24,
+    "GET 200 http://localhost:3000/assets/js/creative-studio/render-adapter.js": 24,
+    "GET 200 https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2": 24,
+    "GET 200 http://localhost:3000/assets/img/logo.svg": 24,
+    "GET 200 http://localhost:3000/assets/fonts/studio/DejaVuSans.ttf": 24,
+    "GET 200 http://localhost:3000/assets/fonts/studio/DejaVuSans-Bold.ttf": 24,
+    "GET 200 http://localhost:3000/assets/fonts/studio/DejaVuSerif.ttf": 24,
+    "GET 200 http://localhost:3000/assets/fonts/studio/BricolageGrotesque-Display.ttf": 24,
+    "GET 200 http://localhost:3000/assets/fonts/studio/BricolageGrotesque-Text.ttf": 24,
+    "GET 200 http://localhost:3000/assets/fonts/studio/DejaVuSerif-Bold.ttf": 24,
+    "GET 200 https://fonts.gstatic.com/s/bricolagegrotesque/v9/3y9K6as8bTXq_nANBjzKo3IeZx8z6up5BeSl9D4dj_x9PpZBMlGIInE.woff2": 24,
+    "GET 200 https://www.googletagmanager.com/gtag/js": 24,
+    "GET 200 http://localhost:3000/assets/img/favicon.svg": 24,
+    "POST 204 https://www.google-analytics.com/g/collect": 28,
+    "POST net::ERR_ABORTED https://www.google-analytics.com/g/collect": 28,
+    "GET 200 http://localhost:3000/es/creative-studio/": 1,
+    "GET 200 http://localhost:3000/da/creative-studio/": 1
+  }
+}

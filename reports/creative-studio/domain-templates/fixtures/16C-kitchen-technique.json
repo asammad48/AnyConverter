@@ -1,0 +1,33 @@
+{
+  "id": "16C-kitchen-technique",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 25.3,
+  "bytes": 6152752,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 759,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.1 dB",
+  "maxVolume": "-1.7 dB",
+  "decodeErrors": "",
+  "sampledSteps": 50,
+  "stillSteps": 1,
+  "meanChange": 8.98,
+  "captionCues": 33,
+  "requiredScenes": [],
+  "deliveredScenes": [
+    "flow",
+    "compare"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 2,
+  "gradeMoods": [
+    "happy",
+    "curious"
+  ],
+  "makeSeconds": 166,
+  "pageProblems": [],
+  "contactSheet": "16C-kitchen-technique-sheet.png",
+  "pass": true,
+  "failures": []
+}

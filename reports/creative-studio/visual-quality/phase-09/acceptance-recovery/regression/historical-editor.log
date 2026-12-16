@@ -1,0 +1,93 @@
+Starting phase06-16x9
+Failed phase06-16x9 page.waitForEvent: Page crashed
+=========================== logs ===========================
+waiting for event "download"
+============================================================
+    at download (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:62:24)
+    at recover (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:96:28)
+    at async main (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:143:24)
+Starting phase06-9x16
+Failed phase06-9x16 page.waitForEvent: Target page, context or browser has been closed
+=========================== logs ===========================
+waiting for event "download"
+============================================================
+    at download (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:62:24)
+    at recover (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:96:28)
+    at async main (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:143:24) {
+  log: []
+}
+Starting phase06-1x1
+Failed phase06-1x1 browserContext.newPage: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,AvoidCorsURLLoaderRestartOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --no-sandbox --user-data-dir=/tmp/playwright_chromiumdev_profile-gJ8MFL --remote-debugging-pipe --no-startup-window
+<launched> pid=6855
+[pid=6855][err] [6855:6886:1204/173200.205180:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[pid=6855][err] [6855:6886:1204/173200.205232:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=6855][err] [6855:6886:1204/173200.205245:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[pid=6855][err] [6855:6886:1204/173200.205255:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[pid=6855][err] [6855:6886:1204/173200.205264:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[pid=6855][err] [6855:6886:1204/173200.205270:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=6855][err] [6855:6886:1204/173200.205273:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=6855][err] [6855:6886:1204/173200.243117:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=6855][err] [6855:6855:1204/173200.300563:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[pid=6855][err] [6855:6886:1204/173200.300683:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=6855][err] [6855:6855:1204/173200.300707:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[pid=6855][err] [6855:6886:1204/173200.300724:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=6855][err] [6855:6855:1204/173200.304411:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[pid=6855][err] [6855:6886:1204/173200.304479:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=6855][err] [6855:6886:1204/173200.306377:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[pid=6855][err] [6855:6886:1204/173200.306511:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[pid=6855][err] [6855:6855:1204/173200.306602:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[pid=6855][err] [6855:6855:1204/173200.306614:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[pid=6855][err] [6855:6886:1204/173200.307549:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=6855][err] [6855:6855:1204/173200.308848:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[pid=6855][err] [6855:6855:1204/173200.309115:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.Properties.GetAll: object_path= /org/freedesktop/UPower/devices/DisplayDevice: unknown error type: 
+[pid=6855][err] [6855:6855:1204/173200.309134:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[pid=6855][err] [6855:6886:1204/173200.310019:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=6855][err] [6855:6855:1204/173200.311412:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[pid=6855][err] [6855:6886:1204/173200.311491:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=6855][err] [6855:6855:1204/173200.311844:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[pid=6855][err] [OpenH264] this = 0x0x2b84042a75a0, Warning:bEnableFrameSkip = 0,bitrate can't be controlled for RC_QUALITY_MODE,RC_BITRATE_MODE and RC_TIMESTAMP_MODE without enabling skip frame.
+[pid=6855][err] [OpenH264] this = 0x0x2b84044542d0, Warning:bEnableFrameSkip = 0,bitrate can't be controlled for RC_QUALITY_MODE,RC_BITRATE_MODE and RC_TIMESTAMP_MODE without enabling skip frame.
+[pid=6855] <gracefully close start>
+    at editor (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:25:30)
+    at async recover (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:83:17)
+    at async main (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:143:24) {
+  log: []
+}
+Starting media-feature-16x9
+Failed media-feature-16x9 browser.newContext: Target page, context or browser has been closed
+    at async editor (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:24:19)
+    at async recover (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:83:17)
+    at async main (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:143:24) {
+  log: []
+}
+Starting media-feature-9x16
+Failed media-feature-9x16 browser.newContext: Target page, context or browser has been closed
+    at async editor (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:24:19)
+    at async recover (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:83:17)
+    at async main (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:143:24) {
+  log: []
+}
+Starting media-feature-1x1
+Failed media-feature-1x1 browser.newContext: Target page, context or browser has been closed
+    at async editor (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:24:19)
+    at async recover (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:83:17)
+    at async main (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:143:24) {
+  log: []
+}
+Starting password-safety
+Failed password-safety browser.newContext: Target page, context or browser has been closed
+    at async editor (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:24:19)
+    at async recover (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:83:17)
+    at async main (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:143:24) {
+  log: []
+}
+Starting parrot-1x1
+Failed parrot-1x1 browser.newContext: Target page, context or browser has been closed
+    at async editor (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:24:19)
+    at async recover (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:83:17)
+    at async main (/workspace/AnyConverter/reports/creative-studio/visual-quality/phase-09/acceptance-recovery/regression/historical-editor-reexport.cjs:143:24) {
+  log: []
+}

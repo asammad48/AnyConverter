@@ -1,0 +1,41 @@
+{
+  "plan": {
+    "frames": 415,
+    "timeline": [
+      {
+        "id": "shot-839d5d94-64bb-44b3-ba9e-c746e75635da",
+        "start": 0,
+        "duration": 149,
+        "title": "Closing time",
+        "contract": "Use light and sound to investigate an empty library"
+      },
+      {
+        "id": "shot-806ce081-ba7c-4129-bceb-3d880d7ece4c",
+        "start": 149,
+        "duration": 146,
+        "title": "Then silence",
+        "contract": "Use light and sound to investigate an empty library"
+      },
+      {
+        "id": "shot-2397682a-8111-4039-858b-615d50274b98",
+        "start": 295,
+        "duration": 120,
+        "title": "Was it the shelf or the floor?"
+      }
+    ],
+    "audio": [
+      {
+        "clipId": "gallery-scene-tap",
+        "theme": "door-hit",
+        "startSample": 297600,
+        "durationSamples": 7680,
+        "offsetFrames": 37
+      }
+    ]
+  },
+  "previewFrame": 96,
+  "restore": {
+    "total": 415,
+    "actions": 2
+  }
+}

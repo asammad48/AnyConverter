@@ -1,0 +1,38 @@
+{
+  "id": "02B-financial-story-comparison",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 48.13,
+  "bytes": 14418399,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 1444,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.0 dB",
+  "maxVolume": "-1.7 dB",
+  "decodeErrors": "",
+  "sampledSteps": 95,
+  "stillSteps": 7,
+  "meanChange": 4.38,
+  "captionCues": 51,
+  "requiredScenes": [
+    "split",
+    "growth"
+  ],
+  "deliveredScenes": [
+    "split",
+    "growth",
+    "table",
+    "compare"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 4,
+  "gradeMoods": [
+    "neutral",
+    "curious"
+  ],
+  "makeSeconds": 245,
+  "pageProblems": [],
+  "contactSheet": "02B-financial-story-comparison-sheet.png",
+  "pass": true,
+  "failures": []
+}

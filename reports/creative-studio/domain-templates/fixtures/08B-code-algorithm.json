@@ -1,0 +1,38 @@
+{
+  "id": "08B-code-algorithm",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 37.33,
+  "bytes": 10221518,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 1120,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.1 dB",
+  "maxVolume": "-1.7 dB",
+  "decodeErrors": "",
+  "sampledSteps": 74,
+  "stillSteps": 5,
+  "meanChange": 4.52,
+  "captionCues": 48,
+  "requiredScenes": [
+    "code",
+    "array"
+  ],
+  "deliveredScenes": [
+    "code",
+    "array",
+    "equation",
+    "flow"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 4,
+  "gradeMoods": [
+    "neutral",
+    "curious"
+  ],
+  "makeSeconds": 240,
+  "pageProblems": [],
+  "contactSheet": "08B-code-algorithm-sheet.png",
+  "pass": true,
+  "failures": []
+}

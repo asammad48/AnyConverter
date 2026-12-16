@@ -1,0 +1,42 @@
+{
+  "media-feature-9x16:204": {
+    "meanRGB": 1.432,
+    "p95": 4,
+    "passes3and10": true
+  },
+  "media-feature-9x16:546": {
+    "meanRGB": 1.685,
+    "p95": 4,
+    "passes3and10": true
+  },
+  "parrot-1x1:38": {
+    "meanRGB": 1.355,
+    "p95": 2,
+    "passes3and10": true
+  },
+  "parrot-1x1:174": {
+    "meanRGB": 1.358,
+    "p95": 2,
+    "passes3and10": true
+  },
+  "parrot-1x1:308": {
+    "meanRGB": 1.366,
+    "p95": 2,
+    "passes3and10": true
+  },
+  "library-16x9:186": {
+    "meanRGB": 1.345,
+    "p95": 2,
+    "passes3and10": true
+  },
+  "library-16x9:210": {
+    "meanRGB": 1.312,
+    "p95": 2,
+    "passes3and10": true
+  },
+  "inflation-9x16:183": {
+    "meanRGB": 1.641,
+    "p95": 2,
+    "passes3and10": true
+  }
+}

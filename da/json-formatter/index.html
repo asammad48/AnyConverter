@@ -48,7 +48,7 @@
     @font-face{font-family:'Inter';font-display:swap}
   </style>
 
-  <link rel="stylesheet" href="/assets/css/style.css?v=20261109">
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261217ui">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -299,7 +299,7 @@
         </div>
         <div class="ss-option-row">
           <span class="ss-opt-label">Tilstand</span>
-          <select class="ss-opt-select" id="search-mode" style="flex:1">
+          <select class="ss-opt-select" id="search-mode" aria-label="Tilstand" style="flex:1">
             <option value="both" selected>Nøgle + værdi</option>
             <option value="key">Kun nøgle</option>
             <option value="value">Kun værdi</option>
@@ -317,7 +317,7 @@
         <div class="ss-divider">Indstillinger</div>
         <div class="ss-option-row">
           <span class="ss-opt-label">Indent</span>
-          <select class="ss-opt-select" id="opt-indent">
+          <select class="ss-opt-select" id="opt-indent" aria-label="Indent">
             <option value="2" selected>2 spaces</option>
             <option value="4">4 spaces</option>
             <option value="tab">Tab</option>
@@ -325,7 +325,7 @@
         </div>
         <div class="ss-option-row">
           <span class="ss-opt-label">Sortér nøgler</span>
-          <select class="ss-opt-select" id="opt-sort">
+          <select class="ss-opt-select" id="opt-sort" aria-label="Sortér nøgler">
             <option value="none" selected>None</option>
             <option value="asc">A → Z</option>
             <option value="desc">Z → A</option>
@@ -333,7 +333,7 @@
         </div>
         <div class="ss-option-row">
           <span class="ss-opt-label">Skriftstr.</span>
-          <select class="ss-opt-select" id="opt-font-size">
+          <select class="ss-opt-select" id="opt-font-size" aria-label="Skriftstr.">
             <option value="11">Lille (11px)</option>
             <option value="13" selected>Normal (13px)</option>
             <option value="15">Mellem (15px)</option>
@@ -545,7 +545,7 @@
   <footer id="site-footer" class="site-footer"></footer>
 
   <script src="/assets/js/shared/analytics.js" defer></script>
-  <script src="/assets/js/shared.js?v=20261109" defer></script>
+  <script src="/assets/js/shared.js?v=20261217ui" defer></script>
   <script src="/assets/js/shared/pwa.js" defer></script>
   <script src="/assets/js/tools/json-formatter.js?v=20261109" defer></script>
 </body>

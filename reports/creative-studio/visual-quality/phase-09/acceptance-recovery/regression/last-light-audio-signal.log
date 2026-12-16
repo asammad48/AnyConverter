@@ -1,0 +1,9 @@
+[Parsed_volumedetect_0 @ 0x55f5918feb00] n_samples: 0
+[Parsed_volumedetect_0 @ 0x7f101c001d40] n_samples: 577296
+[Parsed_volumedetect_0 @ 0x7f101c001d40] mean_volume: -38.1 dB
+[Parsed_volumedetect_0 @ 0x7f101c001d40] max_volume: -11.9 dB
+[Parsed_volumedetect_0 @ 0x7f101c001d40] histogram_11db: 32
+[Parsed_volumedetect_0 @ 0x7f101c001d40] histogram_12db: 80
+[Parsed_volumedetect_0 @ 0x7f101c001d40] histogram_13db: 88
+[Parsed_volumedetect_0 @ 0x7f101c001d40] histogram_14db: 248
+[Parsed_volumedetect_0 @ 0x7f101c001d40] histogram_15db: 410

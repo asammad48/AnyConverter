@@ -1,0 +1,24 @@
+[
+  {
+    "name": "iconify",
+    "status": 200,
+    "readable": true,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "name": "iconifySvg",
+    "status": 200,
+    "readable": true,
+    "mime": "image/svg+xml; charset=utf-8"
+  },
+  {
+    "name": "commons",
+    "status": 200,
+    "readable": true,
+    "mime": "application/json; charset=utf-8"
+  },
+  {
+    "name": "openverse",
+    "error": "Failed to fetch"
+  }
+]

@@ -1,0 +1,2 @@
+/tmp/phase08-creative-boards.py:37: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  count=sum(max(pixel)>28 for pixel in delta.getdata())

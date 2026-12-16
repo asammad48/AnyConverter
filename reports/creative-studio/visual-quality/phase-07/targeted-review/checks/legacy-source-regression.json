@@ -1,0 +1,98 @@
+{
+  "cinematic-saas": {
+    "frames": [
+      20,
+      180,
+      260,
+      399,
+      580,
+      710
+    ],
+    "pixelIdentical": true
+  },
+  "character-comedy": {
+    "frames": [
+      20,
+      100,
+      165,
+      245
+    ],
+    "pixelIdentical": true
+  },
+  "minimal-suspense": {
+    "frames": [
+      10,
+      102,
+      164,
+      245
+    ],
+    "pixelIdentical": true
+  },
+  "motion-showreel": {
+    "frames": [
+      45,
+      120,
+      190,
+      270,
+      320,
+      380,
+      475,
+      540
+    ],
+    "pixelIdentical": true
+  },
+  "transition-story": {
+    "frames": [
+      5,
+      15,
+      70,
+      105,
+      109,
+      117,
+      129,
+      202,
+      298,
+      450,
+      690,
+      810
+    ],
+    "pixelIdentical": true
+  },
+  "pinnedPhase05Archive": {
+    "frames": [
+      20,
+      105,
+      117,
+      450,
+      810
+    ],
+    "pixelIdentical": true,
+    "recoveredAudio": [
+      {
+        "clipId": "inbox",
+        "startSample": 0,
+        "durationSamples": 201600
+      },
+      {
+        "clipId": "delivery",
+        "startSample": 192000,
+        "durationSamples": 470400
+      },
+      {
+        "clipId": "prop-hit",
+        "startSample": 260800,
+        "durationSamples": 12960
+      },
+      {
+        "clipId": "hall",
+        "startSample": 657600,
+        "durationSamples": 782400
+      },
+      {
+        "clipId": "door-hit",
+        "startSample": 1036800,
+        "durationSamples": 27840
+      }
+    ]
+  }
+}

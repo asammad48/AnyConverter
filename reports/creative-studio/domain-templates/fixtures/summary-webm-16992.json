@@ -1,0 +1,9 @@
+[
+  {
+    "id": "04A-blackboard-classroom",
+    "pass": false,
+    "failures": [
+      "page.waitForFunction: Timeout 30000ms exceeded."
+    ]
+  }
+]

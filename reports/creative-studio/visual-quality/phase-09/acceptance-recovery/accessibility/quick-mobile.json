@@ -1,0 +1,20 @@
+[
+  {
+    "engine": "chromium",
+    "version": "156.0.8078.79",
+    "lang": "en",
+    "viewport": {
+      "width": 375,
+      "height": 812
+    },
+    "readyMs": 14912.16719,
+    "mergeLabel": "Merge",
+    "inspectorKeyboardFocus": true,
+    "focusOutline": "solid",
+    "namedDiagramControls": true,
+    "longEndpointLabelFits": true,
+    "reducedMotionSync": true,
+    "pass": true,
+    "errors": []
+  }
+]

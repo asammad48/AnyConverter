@@ -1,0 +1,34 @@
+{
+  "id": "12B-natural-geography",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 29.3,
+  "bytes": 8822146,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 879,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.1 dB",
+  "maxVolume": "-1.7 dB",
+  "decodeErrors": "",
+  "sampledSteps": 58,
+  "stillSteps": 0,
+  "meanChange": 6.99,
+  "captionCues": 39,
+  "requiredScenes": [],
+  "deliveredScenes": [
+    "cycle",
+    "flow",
+    "line"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 3,
+  "gradeMoods": [
+    "neutral",
+    "curious"
+  ],
+  "makeSeconds": 188,
+  "pageProblems": [],
+  "contactSheet": "12B-natural-geography-sheet.png",
+  "pass": true,
+  "failures": []
+}

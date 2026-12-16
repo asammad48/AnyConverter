@@ -1,0 +1,11 @@
+Motion and pose regression passed: 10 presets × 5 patterns, typed curves, seeks, hierarchy, reduced preview, atlas and eight actions.
+Transition timing, hard-cut boundaries, roll, audio anchors, reorder and shared ownership passed.
+Opus packet durations, multiple descriptors, missing counterparts, delayed entrance and endpoint ownership passed.
+Incomplete and duplicate descriptors and renderer compatibility regression passed.
+22 registered shot patterns validated across three aspects, including stable layer IDs, copy limits, fallback slots and archive version checks.
+Intent-specific validation, edit revalidation and published version 1 archive compatibility passed.
+Credits round trip and four archive rejection cases passed.
+Laptop lid, deck, notch and screen fit all six media boxes.
+Six directions, all shot patterns and aspects, archive defaults, and visible-format validation passed.
+Per-frame pivots, reach references, visibility, cue bounds, budget math and archive compatibility passed.
+Drawn wing endpoints match target contact on every authored frame in all three aspects. Unreachable and collision fixtures detected.

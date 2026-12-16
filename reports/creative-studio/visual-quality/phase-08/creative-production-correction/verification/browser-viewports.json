@@ -1,0 +1,353 @@
+[
+  {
+    "engine": "chromium",
+    "version": "156.0.8078.79",
+    "lang": "en",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "readyMs": 2146.395994,
+    "mergeLabel": "Merge",
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "version": "156.0.8078.79",
+    "lang": "en",
+    "viewport": {
+      "width": 768,
+      "height": 1024
+    },
+    "readyMs": 3183.695339,
+    "mergeLabel": "Merge",
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "version": "156.0.8078.79",
+    "lang": "en",
+    "viewport": {
+      "width": 375,
+      "height": 812
+    },
+    "readyMs": 2391.2624700000015,
+    "mergeLabel": "Merge",
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "version": "156.0.8078.79",
+    "lang": "es",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "readyMs": 2944.525647999999,
+    "mergeLabel": "Convergencia",
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "version": "156.0.8078.79",
+    "lang": "es",
+    "viewport": {
+      "width": 768,
+      "height": 1024
+    },
+    "readyMs": 3028.8971950000014,
+    "mergeLabel": "Convergencia",
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "version": "156.0.8078.79",
+    "lang": "es",
+    "viewport": {
+      "width": 375,
+      "height": 812
+    },
+    "readyMs": 2841.8347859999994,
+    "mergeLabel": "Convergencia",
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "version": "156.0.8078.79",
+    "lang": "da",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "readyMs": 3170.564513999998,
+    "mergeLabel": "Sammenløb",
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "version": "156.0.8078.79",
+    "lang": "da",
+    "viewport": {
+      "width": 768,
+      "height": 1024
+    },
+    "readyMs": 2102.0529349999997,
+    "mergeLabel": "Sammenløb",
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "chromium",
+    "version": "156.0.8078.79",
+    "lang": "da",
+    "viewport": {
+      "width": 375,
+      "height": 812
+    },
+    "readyMs": 2205.344148999997,
+    "mergeLabel": "Sammenløb",
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "firefox",
+    "version": "157.0",
+    "lang": "en",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "readyMs": 2878.870275000001,
+    "mergeLabel": "Merge",
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "firefox",
+    "version": "157.0",
+    "lang": "en",
+    "viewport": {
+      "width": 768,
+      "height": 1024
+    },
+    "readyMs": 2125.4077469999975,
+    "mergeLabel": "Merge",
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "firefox",
+    "version": "157.0",
+    "lang": "en",
+    "viewport": {
+      "width": 375,
+      "height": 812
+    },
+    "readyMs": 2017.992882999999,
+    "mergeLabel": "Merge",
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "firefox",
+    "version": "157.0",
+    "lang": "es",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "readyMs": 2128.9739490000065,
+    "mergeLabel": "Convergencia",
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "firefox",
+    "version": "157.0",
+    "lang": "es",
+    "viewport": {
+      "width": 768,
+      "height": 1024
+    },
+    "readyMs": 2266.7876049999904,
+    "mergeLabel": "Convergencia",
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "firefox",
+    "version": "157.0",
+    "lang": "es",
+    "viewport": {
+      "width": 375,
+      "height": 812
+    },
+    "readyMs": 3294.5485279999994,
+    "mergeLabel": "Convergencia",
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "firefox",
+    "version": "157.0",
+    "lang": "da",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "readyMs": 3224.3993190000037,
+    "mergeLabel": "Sammenløb",
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "firefox",
+    "version": "157.0",
+    "lang": "da",
+    "viewport": {
+      "width": 768,
+      "height": 1024
+    },
+    "readyMs": 2445.037652999992,
+    "mergeLabel": "Sammenløb",
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "firefox",
+    "version": "157.0",
+    "lang": "da",
+    "viewport": {
+      "width": 375,
+      "height": 812
+    },
+    "readyMs": 1651.8715389999998,
+    "mergeLabel": "Sammenløb",
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "lang": "en",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "readyMs": 3094.769997999989,
+    "mergeLabel": "Merge",
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "lang": "en",
+    "viewport": {
+      "width": 768,
+      "height": 1024
+    },
+    "readyMs": 1619.7528830000083,
+    "mergeLabel": "Merge",
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "lang": "en",
+    "viewport": {
+      "width": 375,
+      "height": 812
+    },
+    "readyMs": 2041.8115630000102,
+    "mergeLabel": "Merge",
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "lang": "es",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "readyMs": 2592.537750000003,
+    "mergeLabel": "Convergencia",
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "lang": "es",
+    "viewport": {
+      "width": 768,
+      "height": 1024
+    },
+    "readyMs": 2633.1537099999987,
+    "mergeLabel": "Convergencia",
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "lang": "es",
+    "viewport": {
+      "width": 375,
+      "height": 812
+    },
+    "readyMs": 2591.709931999998,
+    "mergeLabel": "Convergencia",
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "lang": "da",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "readyMs": 2711.2968709999986,
+    "mergeLabel": "Sammenløb",
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "lang": "da",
+    "viewport": {
+      "width": 768,
+      "height": 1024
+    },
+    "readyMs": 2916.214982000005,
+    "mergeLabel": "Sammenløb",
+    "pass": true,
+    "errors": []
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "lang": "da",
+    "viewport": {
+      "width": 375,
+      "height": 812
+    },
+    "readyMs": 1710.8049449999817,
+    "mergeLabel": "Sammenløb",
+    "pass": true,
+    "errors": []
+  }
+]

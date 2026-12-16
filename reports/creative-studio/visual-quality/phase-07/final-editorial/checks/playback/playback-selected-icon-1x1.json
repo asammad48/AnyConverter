@@ -1,0 +1,103 @@
+{
+  "speed": 1,
+  "ended": true,
+  "duration": 18,
+  "lastPresentedTime": 17.966,
+  "elapsedSeconds": 18.678,
+  "framesObserved": 537,
+  "totalVideoFrames": 540,
+  "droppedVideoFrames": 0,
+  "largestPresentedTimeGap": 0.067,
+  "waitingEvents": 0,
+  "audioGraph": "running",
+  "muted": false,
+  "sampledFirstSignalSeconds": null,
+  "maxSignal": 2.2839295039950483e-34,
+  "audiblePolls": 0,
+  "pictures": [
+    {
+      "requested": 0,
+      "frame": 1,
+      "seconds": 0.033,
+      "clockMs": -13,
+      "file": "selected-icon-1x1-0-f1.jpg"
+    },
+    {
+      "requested": 8,
+      "frame": 8,
+      "seconds": 0.266,
+      "clockMs": 321,
+      "file": "selected-icon-1x1-8-f8.jpg"
+    },
+    {
+      "requested": 69,
+      "frame": 69,
+      "seconds": 2.3,
+      "clockMs": 2421,
+      "file": "selected-icon-1x1-69-f69.jpg"
+    },
+    {
+      "requested": 116,
+      "frame": 116,
+      "seconds": 3.866,
+      "clockMs": 4054,
+      "file": "selected-icon-1x1-116-f116.jpg"
+    },
+    {
+      "requested": 177,
+      "frame": 177,
+      "seconds": 5.9,
+      "clockMs": 6104,
+      "file": "selected-icon-1x1-177-f177.jpg"
+    },
+    {
+      "requested": 224,
+      "frame": 224,
+      "seconds": 7.466,
+      "clockMs": 7820,
+      "file": "selected-icon-1x1-224-f224.jpg"
+    },
+    {
+      "requested": 285,
+      "frame": 285,
+      "seconds": 9.5,
+      "clockMs": 9970,
+      "file": "selected-icon-1x1-285-f285.jpg"
+    },
+    {
+      "requested": 332,
+      "frame": 332,
+      "seconds": 11.066,
+      "clockMs": 11537,
+      "file": "selected-icon-1x1-332-f332.jpg"
+    },
+    {
+      "requested": 393,
+      "frame": 393,
+      "seconds": 13.1,
+      "clockMs": 13737,
+      "file": "selected-icon-1x1-393-f393.jpg"
+    },
+    {
+      "requested": 440,
+      "frame": 440,
+      "seconds": 14.666,
+      "clockMs": 15303,
+      "file": "selected-icon-1x1-440-f440.jpg"
+    },
+    {
+      "requested": 501,
+      "frame": 501,
+      "seconds": 16.7,
+      "clockMs": 17353,
+      "file": "selected-icon-1x1-501-f501.jpg"
+    },
+    {
+      "requested": 537,
+      "frame": 537,
+      "seconds": 17.9,
+      "clockMs": 18570,
+      "file": "selected-icon-1x1-537-f537.jpg"
+    }
+  ]
+}

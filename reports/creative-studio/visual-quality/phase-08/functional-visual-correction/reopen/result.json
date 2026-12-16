@@ -1,0 +1,24 @@
+{
+  "offline": true,
+  "errors": [],
+  "sourceArchive": {
+    "path": "/workspace/AnyConverter-phase08/reports/creative-studio/visual-quality/phase-08/functional-visual-correction/production/solar-16x9.acstudio",
+    "sha256": "89b7d352e3c86ba4d47494de4e5136485f415b027ae49a32b626b9305e098feb"
+  },
+  "editedArchive": {
+    "path": "/workspace/AnyConverter-phase08/reports/creative-studio/visual-quality/phase-08/functional-visual-correction/reopen/solar-scene3-edited.acstudio",
+    "sha256": "619a0d1954c6b4fcbd5359449fc0ea34a100460e5b2a4fed68e0475448e2fa11"
+  },
+  "editedFilm": {
+    "path": "/workspace/AnyConverter-phase08/reports/creative-studio/visual-quality/phase-08/functional-visual-correction/reopen/solar-scene3-edited.webm",
+    "sha256": "5c6069a80f9f5634ffb21752e0c6e3fc761d5348a5956b637684212952207e6e"
+  },
+  "changedScene": 3,
+  "unchangedScenes": [
+    1,
+    2,
+    4,
+    5,
+    6
+  ]
+}

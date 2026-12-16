@@ -1,0 +1,9 @@
+chromium
+codec_name=vp8|nb_read_frames=60
+codec_name=opus|nb_read_frames=101
+firefox
+codec_name=vp8|nb_read_frames=60
+codec_name=opus|nb_read_frames=101
+webkit
+codec_name=vp8|nb_read_frames=60
+codec_name=opus|nb_read_frames=100

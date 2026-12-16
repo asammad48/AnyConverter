@@ -1,0 +1,25 @@
+{
+  "engine": "firefox",
+  "errors": [],
+  "dialogs": [],
+  "version": "157.0",
+  "authoring": true,
+  "recovered": {
+    "loaded": true,
+    "treatment": {
+      "device": "phone"
+    },
+    "fps": 30
+  },
+  "capabilities": {
+    "videoEncoder": "function",
+    "mediaRecorder": "function",
+    "audioEncoder": "function"
+  },
+  "exportFile": "firefox-Gallery sequence.webm",
+  "render": {
+    "success": true,
+    "mimeType": "video/webm;codecs=vp8",
+    "frameAccurate": true
+  }
+}

@@ -1,0 +1,1039 @@
+# AnyConverter Creative Studio — Specialized Template Correction, Professional Visual Quality and Final Verification
+
+## 1. Independent Audit Result
+
+Your previous implementation has been independently reviewed using the supplied reports and rendered frames.
+
+The result remains:
+
+NO-GO — SPECIALIZED TEMPLATE IMPLEMENTATION INCOMPLETE OR UNVERIFIED.
+
+The following progress is acknowledged:
+
+- 20 domain categories registered.
+- 60 template configurations registered.
+- 60 templates passing basic registry and prompt-composition tests.
+- 159 template/primitive drawing combinations tested.
+- Five new visual primitives implemented.
+- Existing architecture reportedly preserved.
+- English, Spanish and Danish template selection interface partially verified.
+
+However:
+
+- Zero of 60 templates have complete exported fixture videos.
+- Zero of 20 domains have genuine AI-generation verification.
+- Zero templates are verified end to end.
+- Reference research was not performed.
+- Multiple mandatory visual primitives are missing.
+- Medical and technical asset validation is missing.
+- Automatic script verification remains incomplete.
+- Visual design quality is significantly below the required professional standard.
+- Multilingual narration remains incomplete.
+- Production integration remains unverified.
+
+Do not consider the template registry equivalent to completed specialized video-generation systems.
+
+The objective of this correction task is to close the implementation and verification gaps without replacing the existing architecture.
+
+---
+
+## 2. Architecture Freeze
+
+Continue working on the existing authorized branch:
+
+`release/creative-studio-rc`
+
+Verify the current branch and preserve all existing uncommitted changes.
+
+Do not replace:
+
+- Kaggle.
+- Qwen 2.5 14B Instruct.
+- Stable Diffusion XL.
+- Cloudflare Worker relay.
+- Existing job submission and polling.
+- Existing recovery architecture.
+- Existing `topic-bundle.json` packaging.
+- Existing canvas renderer.
+- Existing character engine.
+- Existing Kokoro implementation.
+- Existing WebGPU and CPU paths.
+- Existing WebM/MP4 export architecture.
+
+Do not introduce a mandatory new backend, rendering framework, paid API or additional AI model.
+
+You may extend existing components, add backward-compatible visual primitives, add appropriately licensed asset libraries and improve template instructions.
+
+Preserve the original generic cartoon template and existing projects.
+
+Do not discard working functionality to implement these corrections.
+
+---
+
+## 3. Complete the Reference Research
+
+The previous task explicitly requested reference research, but none was performed.
+
+Complete it now using available authorized browser or video-inspection tools.
+
+Primary references:
+
+- https://www.youtube.com/@PalamStudio/shorts
+- https://www.youtube.com/shorts/X8I9tKCkjq0
+
+Additional references:
+
+- Nucleus Medical Media.
+- Osmosis.
+- PBS Two Cents.
+- How Money Works.
+- NutritionFacts.
+- 3Blue1Brown.
+- Crash Course.
+- This Old House.
+- Kurzgesagt.
+- TED-Ed.
+- Branch Education.
+- Animagraffs.
+- ByteByteGo.
+- Modern MBA.
+- Economics Explained.
+- Wendover Productions.
+- Muscle & Motion.
+- America's Test Kitchen.
+- FAO educational videos.
+- Wyzowl.
+- StoryBots.
+- PBS FRONTLINE.
+
+For each domain, inspect relevant accessible examples and document:
+
+- Opening hook.
+- Narration style.
+- Visual identity.
+- Composition.
+- Typography.
+- Background treatment.
+- Scene changes.
+- Animation principles.
+- Visual storytelling.
+- Diagram use.
+- Character use.
+- Camera movement.
+- Information density.
+- Synchronization of visuals with narration.
+
+Study general production techniques rather than copying protected artwork, characters, scripts, music or branding.
+
+Do not claim to have watched inaccessible videos.
+
+If direct video inspection is unavailable, document the limitation and use accessible official production descriptions or examples.
+
+Update `REFERENCE_AND_TEMPLATE_RESEARCH.md` with actual URLs, observations, access limitations and resulting implementation decisions.
+
+---
+
+## 4. Correct the Five Supplied Visual Outputs
+
+The supplied primitive frames demonstrate the following deficiencies:
+
+### Counter
+
+- Excessive empty space.
+- Isolated numbers without meaningful illustration.
+- Weak contextual information.
+- Inconsistent numerical precision.
+- Missing currency and financial assumptions.
+
+### Growth chart
+
+- Crowded value labels.
+- Inconsistent label positioning.
+- Weak legend treatment.
+- Missing contextual information.
+- Insufficient visual hierarchy.
+
+### Equation
+
+- Plain-text `x^2` instead of properly typeset mathematical notation.
+- Missing intermediate explanation.
+- Excessive spacing.
+- No mathematical visualization.
+- No verified symbolic transformations.
+
+### Line chart
+
+- Missing vertical scale.
+- Missing measurement units.
+- Excessive separation between plotted values and the horizontal axis.
+- Inadequate chart composition.
+- Weak explanatory annotations.
+
+### Timeline
+
+- Excessively stretched vertical layout.
+- No contextual illustrations.
+- Vague event descriptions.
+- No distinction between milestone spacing and proportional historical time.
+
+Correct these five examples first.
+
+Generate before-and-after frames using the same source data.
+
+Then verify the corrections in actual animated video exports.
+
+Do not simply change the background colour or reduce font size.
+
+---
+
+## 5. Professional Visual Design System
+
+The current visual outputs use nearly identical navy backgrounds, yellow headings, thick black outlines and centered compositions.
+
+Replace this universal styling with original domain-specific design tokens and reusable layout systems.
+
+Define for every domain:
+
+- Background palette.
+- Primary colour.
+- Secondary colour.
+- Accent colour.
+- Typography hierarchy.
+- Title placement.
+- Caption placement.
+- Chart treatment.
+- Illustration style.
+- Spacing scale.
+- Scene composition rules.
+- Motion principles.
+- Transition rules.
+- Camera behaviour.
+
+Provide appropriate light and dark visual styles where useful.
+
+Use strong contrast without relying on thick black strokes around every text element.
+
+Introduce:
+
+- Structured visual compositions.
+- Clear focal points.
+- Intentional whitespace.
+- Grid-based layouts.
+- Visual grouping.
+- Appropriate information density.
+- Consistent alignment.
+- Progressive information disclosure.
+- Meaningful graphical objects.
+- Readable typography.
+
+Test portrait 1080 × 1920 within the current pipeline.
+
+Do not introduce unsupported aspect ratios as completed features.
+
+Ensure all important text, charts, captions and visual subjects remain inside appropriate safe areas.
+
+---
+
+## 6. Establish Genuine Visual Differences Across All 20 Domains
+
+Implement or improve the following distinct visual systems.
+
+| Domain | Required visual identity | Required explanatory behaviour |
+|---|---|---|
+| Medical | Clean clinical illustration | Anatomical highlighting and biological pathways |
+| Finance | Professional editorial motion graphics | Counters, money movement, charts and comparisons |
+| Nutrition | Food-focused infographic | Ingredient, nutrient and digestive visualization |
+| School | Educational board and mathematical notation | Progressive worked examples |
+| Home | Interior and practical illustration | Before-and-after comparisons and procedures |
+| Science | Scientific illustration | Particles, processes and changes of scale |
+| Engineering | Technical drawing and cutaway | Component interaction and system flow |
+| Computer Science | Modern technical diagrams | Data movement, code and algorithm execution |
+| Business | Editorial business illustration | Business models, processes and case studies |
+| Economics | Data-driven editorial design | Economic relationships, trends and trade |
+| History | Illustrated historical documentary | Timelines, historical context and maps |
+| Geography | Cartographic and landscape design | Accurate geographical movement and relationships |
+| Fitness | Neutral anatomical illustration | Muscle highlighting and validated movement |
+| Psychology | Human-centred conceptual illustration | Behavioural situations and decision processes |
+| Law | Institutional and document design | Legal relationships and procedural flows |
+| Cooking | Food and kitchen illustration | Ingredient transformations and sequential steps |
+| Agriculture | Nature and agricultural illustration | Growth, irrigation and environmental cycles |
+| Marketing | Product-oriented motion graphics | Product reveals and benefits |
+| Children | Original expressive cartoon or storybook | Character-based educational storytelling |
+| Documentary | Cinematic editorial composition | Context, chronology, evidence and narration |
+
+Each domain must use appropriate visuals rather than the same generic chart or picture treatment.
+
+Retain the original generic cartoon template as a separate option.
+
+---
+
+## 7. Complete Missing Visual Primitives
+
+Review `VISUAL_PRIMITIVE_REGISTRY.md`.
+
+Implement the missing components within the existing browser renderer.
+
+### Financial and numerical components
+
+- Professional numerical counters.
+- Grouped bar charts.
+- Stacked bar charts.
+- Line charts.
+- Area charts.
+- Pie and donut charts.
+- Waterfall charts.
+- Financial tables.
+- Financial dashboard compositions.
+- Animated currency and money-flow illustrations.
+- Scenario comparisons.
+- Percentage reveals.
+
+### Mathematics and academic components
+
+- Proper mathematical typesetting.
+- Superscripts and subscripts.
+- Fractions.
+- Roots.
+- Mathematical symbols.
+- Coordinate grids.
+- Geometrical constructions.
+- Equation transformations.
+- Function plotting.
+- Step highlighting.
+- Answer verification visuals.
+
+Use a suitable lightweight, appropriately licensed typesetting solution if the existing implementation is insufficient.
+
+Do not replace the canvas renderer.
+
+### Medical and scientific components
+
+- Anatomical asset rendering.
+- Region highlighting.
+- Labeled anatomical diagrams.
+- Directional biological flow.
+- Magnified views.
+- Layered cross-sections.
+- Particle movement.
+- Scientific process sequences.
+
+### Engineering components
+
+- Component highlights.
+- Layered technical cutaways.
+- Exploded-view compositions.
+- Progressive assembly.
+- Mechanical process animation.
+- Directional material and energy flow.
+
+Do not claim genuine 3D support when using layered 2D illustrations.
+
+### Technology components
+
+- Network diagrams.
+- Architecture diagrams.
+- Code highlighting.
+- Line-by-line code execution visualization.
+- Data structures.
+- Algorithm state transitions.
+- Request and response animation.
+
+### Geography and documentary components
+
+- Verified geographical map assets.
+- Country and region highlighting.
+- Route animation.
+- Historical map support where reliable data exists.
+- Source cards.
+- Evidence cards.
+- Illustrated timelines.
+- Contextual information overlays.
+
+### Shared visual components
+
+- Split-screen layouts.
+- Before-and-after compositions.
+- Kinetic typography.
+- Image masks.
+- Layered illustrations.
+- Asset movement.
+- Parallax effects where supported.
+- Progressive reveal.
+- Animated annotations.
+- Contextual icons.
+- Improved camera transitions.
+
+For every component, verify:
+
+- Data validation.
+- Layout.
+- Determinism.
+- Animation progression.
+- Caption compatibility.
+- Preview consistency.
+- Actual video export.
+
+Do not mark a primitive as complete based solely on deterministic drawing calls.
+
+---
+
+## 8. Develop the Professional Finance Template First
+
+Finance is the first quality benchmark.
+
+Use the existing 02A, 02B and 02C template configurations.
+
+Do not create three additional duplicate templates.
+
+### 02A — Financial Motion Graphics
+
+The video should work without speaking cartoon characters.
+
+Use:
+
+- Editorial financial illustrations.
+- Animated money objects.
+- Numerical transitions.
+- Financial comparisons.
+- Progressive chart reveals.
+- Animated formulas.
+- Visual metaphors.
+- Data-driven explanations.
+- Professional typography.
+
+### 02B — Financial Story and Comparison
+
+Use:
+
+- Distinct financial scenarios.
+- Optional illustrated characters.
+- Split-screen comparisons.
+- Consistent assumptions.
+- Parallel financial timelines.
+- Animated balances.
+- Visual decision outcomes.
+
+### 02C — Financial Dashboard and Analysis
+
+Use:
+
+- Financial dashboards.
+- Revenue and expense flows.
+- Financial tables.
+- Waterfall charts.
+- Balance sheet structures.
+- Comparative metrics.
+- Risk illustrations.
+
+The three templates must be visually and structurally distinct.
+
+They must not merely display the same charts in a different order.
+
+### Required finance fixture
+
+Initial principal: $1,000.
+
+Annual interest: 10%.
+
+Compounding: annually.
+
+Additional deposits: none.
+
+Fees and taxes: excluded.
+
+Comparison:
+
+- Start: $1,000.
+- After five years with simple interest: $1,500.
+- After five years with compound interest: $1,610.51.
+- After ten years with simple interest: $2,000.
+- After ten years with compound interest: $2,593.74.
+
+Calculate and validate all values using deterministic code.
+
+Ensure narration, captions, illustrations and charts use the same financial assumptions.
+
+Clearly identify the example as hypothetical.
+
+Produce an actual complete narrated finance video using this fixture.
+
+Inspect the video from beginning to end before moving to broader template verification.
+
+---
+
+## 9. Improve Domain-Specific Prompt Intelligence
+
+Review `DOMAIN_PROMPT_LIBRARY.md` and `SDXL_PROMPT_LIBRARY.md`.
+
+The current prompts contain basic variations in narrative arcs but share much of the same reasoning language.
+
+The three templates within each domain also generally share identical SDXL style instructions.
+
+Improve these existing prompt configurations.
+
+Each template must define:
+
+- Specific explanatory objectives.
+- Domain-specific reasoning requirements.
+- Required information extraction.
+- Appropriate narrative structure.
+- Visual composition requirements.
+- Scene selection rules.
+- Required visual primitives.
+- Animation instructions.
+- Illustration requirements.
+- Factual validation rules.
+- Unsupported-feature handling.
+
+For every scene, Qwen should produce meaningful visual direction.
+
+Example:
+
+If narration explains how compound interest grows, direct the renderer to reveal the principal, annual interest and accumulated balance.
+
+If narration explains blood circulation, identify the validated anatomy and relevant direction of blood movement.
+
+If narration explains binary search, specify the array, target value, midpoint and excluded search regions.
+
+Do not merely instruct Qwen to use a generic flow diagram.
+
+SDXL prompts must be scene-specific, not just domain-specific.
+
+A medical scene showing lung structure and a medical scene illustrating cellular absorption require different compositions and objects.
+
+The existing models must remain unchanged.
+
+---
+
+## 10. Automatic Script Correction and Validation
+
+The user intends to generate videos without manually reading every script.
+
+Improve the existing checking stage.
+
+Preserve the reason, plan, write, check, direct, paint and pack workflow.
+
+Implement or improve validation for:
+
+- Semantic repetition.
+- Narrative contradictions.
+- Temporal inconsistencies.
+- Character identity consistency.
+- Terminology drift.
+- Incorrect units.
+- Unsupported numbers.
+- Incorrect percentages.
+- Incorrect calculations.
+- Missing assumptions.
+- Incomplete explanations.
+- Irrelevant dialogue.
+- Unsupported factual claims.
+- Incorrect references to earlier scenes.
+
+Use a structured facts ledger.
+
+For each important claim, distinguish:
+
+- User-provided information.
+- Verified reference information.
+- Deterministically calculated information.
+- Clearly identified hypothetical information.
+- Unsupported information.
+
+Do not claim that a statement is independently fact-checked simply because Qwen reviewed its own output.
+
+For symbolic mathematics, use appropriate deterministic verification rather than checking only simple arithmetic.
+
+Expand tests to cover previously observed contradictions, including incorrect durations and temporal references.
+
+Do not rely exclusively on regex patterns for semantic validation.
+
+Measure false positives and false negatives using deliberately constructed test cases.
+
+---
+
+## 11. Critical Validation Must Control Generation
+
+Investigate whether `validation.verified=false` actually stops unsafe or invalid automatic output.
+
+A warning displayed on the page is not sufficient for unresolved critical errors.
+
+Implement explicit workflow behaviour:
+
+1. Detect critical validation failure.
+2. Attempt a bounded automatic correction.
+3. Revalidate the corrected output.
+4. Continue only if the required validation passes.
+5. Otherwise return an understandable failure state.
+
+Save successfully validated intermediate artifacts.
+
+Do not spend GPU resources generating illustrations for an invalid script.
+
+Do not allow a medical, financial, engineering or legal video with known critical errors to proceed through normal automatic export as a verified result.
+
+For information that cannot be independently verified, clearly distinguish unverified educational illustration from verified factual content.
+
+Do not promise perfect automatic factual accuracy.
+
+---
+
+## 12. Remove Silent Template Degradation
+
+The current reports indicate that Qwen may fail to provide the required data JSON and that unsupported scene types can fall back to ordinary pictures.
+
+This can turn specialized templates into generic illustrated narration.
+
+Define the minimum required capabilities for every template.
+
+If a required scene primitive is unavailable:
+
+- Attempt a supported equivalent only if it preserves the explanatory purpose.
+- Otherwise report the missing capability.
+- Mark the template as incomplete or unsupported.
+- Do not describe the resulting generic fallback as successful specialized generation.
+
+Examples:
+
+An Animated Map Explainer without a map must not pass.
+
+A Code and Algorithm Explainer without code or algorithm states must not pass.
+
+An Exploded View template without component separation must not pass.
+
+An Evidence-Based Documentary without source presentation must not pass.
+
+A Mathematics Visualizer without appropriate mathematical notation must not pass.
+
+A Medical Anatomy Explainer using unvalidated anatomical imagery must not be advertised as medically verified.
+
+Add explicit template capability checks.
+
+---
+
+## 13. Validated Asset Libraries
+
+Implement necessary reusable assets within the existing architecture.
+
+Prioritize:
+
+- Anatomical assets.
+- Scientific diagrams.
+- Technical component illustrations.
+- Geographical map data.
+- Educational icons.
+- Financial illustrations.
+- Exercise poses.
+- Original character assets.
+
+Use appropriately licensed sources or original procedural illustrations.
+
+Record:
+
+- Asset ID.
+- Original source.
+- License.
+- Attribution requirements.
+- Supported commercial usage.
+- Validation status.
+- Version.
+- Applicable domains.
+
+Do not copy illustrations from the referenced channels.
+
+Do not assume that SDXL negative prompts can guarantee correct anatomy, geography or mechanical structure.
+
+Where validated assets are unavailable, restrict the applicable template rather than falsely claiming factual visual accuracy.
+
+---
+
+## 14. Local Testing Before GPU Execution
+
+Do not immediately consume Kaggle quota to test an incomplete visual system.
+
+Complete local fixture-based testing first.
+
+Construct valid representative `topic-bundle.json` fixtures for all 60 templates.
+
+Use these fixtures to exercise the existing browser-rendering and export workflow without requiring real Kaggle generation.
+
+For every template:
+
+- Load the fixture.
+- Generate supported narration where practical.
+- Render all planned scenes.
+- Exercise mandatory visual primitives.
+- Export an actual video.
+- Decode the resulting video.
+- Verify the encoded duration.
+- Verify frame progression.
+- Verify audio tracks where narration is enabled.
+- Inspect visual composition.
+- Verify captions.
+- Verify template-specific requirements.
+
+Produce 60 real fixture-based video exports.
+
+Fixture exports must be actual playable video files.
+
+A screenshot, mocked encoder call or successful draw function is not a fixture video export.
+
+Separate fixture verification from genuine AI-generation verification.
+
+Use shorter representative fixtures for broad coverage where appropriate, supplemented by full-length tests.
+
+---
+
+## 15. Worker Compatibility and Deployment Safety
+
+The current live relay reportedly ignores the new template field.
+
+Do not request immediate deployment of the live Worker as the first development step.
+
+First:
+
+- Verify the updated Worker locally.
+- Test the page against the updated local relay.
+- Verify template lookup.
+- Verify credential handling.
+- Verify template ID validation.
+- Verify rejection of client-supplied prompt instructions.
+- Verify backwards compatibility.
+- Add template capability and version negotiation.
+- Detect an incompatible relay before starting a template-dependent job.
+- Prevent expensive generation using a relay that silently ignores the requested template.
+
+Prepare a reviewed Worker deployment candidate.
+
+Use an authorized isolated staging or test Worker if available.
+
+Do not deploy changes to the production Worker without explicit owner approval.
+
+Provide:
+
+- Exact files changed.
+- Security implications.
+- Required environment configuration.
+- Deployment command.
+- Smoke tests.
+- Rollback procedure.
+- Compatibility requirements.
+
+---
+
+## 16. Real Kaggle Verification After Local Quality Gates
+
+Once the local visual system is sufficiently complete, execute genuine generation tests using available authorized credentials and permitted compute quotas.
+
+Do not introduce paid services.
+
+Begin with:
+
+1. Finance motion graphics.
+2. Medical anatomy.
+3. Nutrition explainer.
+4. Mathematics visualizer.
+5. Home systems.
+6. Scientific mechanism.
+7. Engineering mechanism.
+8. Computer science architecture.
+
+Inspect each completed output before proceeding to the next expensive generation batch.
+
+Correct any shared problems immediately.
+
+Then complete genuine tests for the remaining twelve domains.
+
+The final requirement remains at least one real AI-generated and exported video per domain.
+
+Additionally, execute unfamiliar-topic generalization tests.
+
+Do not use the specification's own example topics as evidence of generalization.
+
+Include both topic-only and custom-text generation.
+
+Record:
+
+- Exact input.
+- Template ID.
+- Job ID.
+- Notebook version.
+- Queue duration.
+- Model loading time.
+- Script generation time.
+- Validation time.
+- Illustration generation time.
+- Artifact download time.
+- Narration time.
+- Export time.
+- Total elapsed time.
+- Final video.
+- Final script.
+- Original generated illustrations.
+- Generated bundle.
+- Validation results.
+
+If authorized credentials or quota are unavailable, finish all possible local work and provide one consolidated request describing the genuine external tests that remain blocked.
+
+Do not repeatedly stop routine local implementation to ask for permission.
+
+---
+
+## 17. Animation and Audio Inspection
+
+Inspect actual video sequences, not only isolated frames.
+
+Verify:
+
+- Meaningful motion.
+- Progressive information presentation.
+- Smooth transitions.
+- Consistent frame pacing.
+- Narration timing.
+- Caption timing.
+- Visual synchronization.
+- Character behaviour where applicable.
+- No floating or sliding characters.
+- No unintended frozen frames.
+- No black frames.
+- No clipped text.
+- No overlapping labels.
+- No unexpected scene changes.
+- Correct audio duration.
+- Clear narration.
+- Appropriate background sound.
+- Final video integrity.
+
+For professional finance videos, motion must explain financial relationships.
+
+For medical videos, movement must explain biological processes.
+
+For school videos, animation must support learning.
+
+For engineering videos, motion must explain system operation.
+
+Avoid random movement that merely makes static slides appear animated.
+
+---
+
+## 18. Localization and Voice Compatibility
+
+Preserve the existing English, Spanish and Danish interface translations.
+
+Correct incomplete localization and verify all template-selection controls.
+
+Test:
+
+- Template names.
+- Template descriptions.
+- Preview information.
+- Compatibility messages.
+- Validation failures.
+- Progress messages.
+- Error recovery.
+- Long translated labels.
+- Currency formatting.
+- Date formatting.
+- Decimal formatting.
+
+Obtain appropriate linguistic review where available.
+
+Do not describe the current English-only Kokoro pipeline as multilingual.
+
+The separate production requirement for English, Spanish, Danish, Urdu and additional genuinely supported narration languages remains outstanding until independently verified.
+
+Do not introduce a new mandatory speech model within this correction task without the previously required provider evaluation and authorization.
+
+---
+
+## 19. Complete Architecture Regression
+
+Repeat the existing unit tests.
+
+Additionally execute actual browser and production-build regression tests for:
+
+- Original generic cartoon template.
+- Existing topic input.
+- Existing custom text.
+- Character configuration.
+- Location configuration.
+- Figures and charts.
+- Job submission.
+- Polling.
+- Session recovery.
+- Closed-tab recovery.
+- Browser crash recovery.
+- Multiple-tab handling.
+- Kokoro narration.
+- WebGPU.
+- CPU fallback.
+- WebM export.
+- MP4 export where supported.
+- Existing saved projects.
+- Existing AnyConverter tools affected by shared changes.
+
+Do not assume unchanged files guarantee unchanged behaviour.
+
+Verify the actual integrated workflow.
+
+---
+
+## 20. Final Quality Gates
+
+A template cannot be classified as production-ready unless:
+
+- Its required primitives exist.
+- Its intended visual system is implemented.
+- Its template-specific instructions are implemented.
+- Its validation requirements are enforced.
+- Its representative fixture video has been exported.
+- Its decoded video has been inspected.
+- Its mandatory capabilities are demonstrated.
+- Its critical defects are resolved.
+- Its supported provider workflow is verified.
+- Its limitations are accurately disclosed.
+
+Use separate statuses:
+
+- Registered.
+- Implemented.
+- Fixture verified.
+- Domain AI integration verified.
+- Template end-to-end verified.
+- Blocked.
+- Production-ready.
+
+Do not mark every template as end-to-end verified merely because one template in its domain passed.
+
+Do not expose unfinished templates as fully functional options.
+
+---
+
+## 21. Evidence Requirements
+
+Update the existing evidence directory:
+
+`reports/creative-studio/domain-templates/`
+
+Produce:
+
+- Updated architecture preservation report.
+- Completed reference research.
+- Updated template registry.
+- Improved domain prompt library.
+- Improved SDXL prompt library.
+- Completed visual primitive registry.
+- Before-and-after visual quality report.
+- Professional finance video report.
+- All 60 fixture video results.
+- All 20 real domain run results.
+- Unseen-topic generalization results.
+- Automatic script validation report.
+- Critical validation enforcement report.
+- Validated asset library report.
+- Audio quality report.
+- Performance benchmark.
+- Localization report.
+- Worker compatibility report.
+- Legacy regression report.
+- Remaining gaps report.
+- Final production readiness recommendation.
+
+Include the actual original files:
+
+- Videos.
+- Audio samples.
+- Scripts.
+- Bundles.
+- Illustrations.
+- Decoded frames.
+- Screenshots.
+- Test logs.
+- Timing measurements.
+
+Include the previously omitted original PNG files and test logs.
+
+Regenerate the SHA-256 manifest.
+
+Verify every manifest-listed artifact exists and matches its checksum.
+
+Do not reference files that are missing from the published evidence package.
+
+Use authorized artifact storage for large media files.
+
+---
+
+## 22. Required Final Questions
+
+Answer independently:
+
+1. What did the previous implementation actually complete?
+2. What was only a registry entry or prompt configuration?
+3. Which visual primitives were missing?
+4. Which of those primitives are now completed?
+5. Which templates are still visually indistinguishable?
+6. What has improved in professional visual quality?
+7. How does the finance output compare with the intended reference quality?
+8. Are medical illustrations validated?
+9. Are mathematical transformations correctly verified?
+10. Are maps geographically accurate?
+11. Are technical illustrations meaningful?
+12. Does the script checker detect previously observed contradictions?
+13. Does critical validation prevent invalid automatic exports?
+14. How many actual videos have been exported?
+15. How many genuine Kaggle runs succeeded?
+16. How many individual templates are verified end to end?
+17. What remains limited by Qwen or SDXL?
+18. What remains limited by the browser renderer?
+19. What remains blocked by credentials or compute quotas?
+20. What remains to be completed before production?
+21. What important deficiencies were not identified in the independent audit?
+22. What still requires explicit owner approval?
+
+Do not merely report that all unit tests pass.
+
+---
+
+## 23. Execution Order
+
+Perform the correction in this sequence:
+
+1. Preserve existing work.
+2. Complete remaining-work analysis.
+3. Complete accessible reference research.
+4. Correct the five supplied visual examples.
+5. Establish distinct domain visual design systems.
+6. Complete professional finance primitives.
+7. Produce a complete finance fixture video.
+8. Inspect and correct the finance output.
+9. Complete missing shared primitives.
+10. Improve all 20 domain packs.
+11. Improve all 60 template configurations.
+12. Strengthen automatic script validation.
+13. Complete all 60 local fixture exports.
+14. Verify local relay compatibility.
+15. Run authorized genuine AI-generation tests.
+16. Inspect actual videos and audio.
+17. Complete regression verification.
+18. Validate all evidence.
+19. Prepare the final release candidate.
+
+Do not introduce another architecture or feature-development phase.
+
+Do not stop after producing more registry entries, prompt files or static screenshots.
+
+Do not merge into main.
+
+Do not deploy to production.
+
+Do not deploy the live Worker without explicit approval.
+
+Conclude with exactly one status:
+
+GO — SPECIALIZED TEMPLATE IMPLEMENTATION VERIFIED AND READY FOR INDEPENDENT OWNER REVIEW
+
+or
+
+NO-GO — SPECIALIZED TEMPLATE IMPLEMENTATION INCOMPLETE OR UNVERIFIED
+
+Begin the corrections now. The required deliverable is functioning, professionally designed explanatory videos, not merely configurations for generating them.

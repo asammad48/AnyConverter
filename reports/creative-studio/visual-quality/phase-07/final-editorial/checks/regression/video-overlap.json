@@ -1,0 +1,24 @@
+{
+  "join": {
+    "from": "shot-81531bf1-aea5-45d5-b81c-b16b79685ee8",
+    "to": "shot-29442dec-c052-4706-b436-2957e6b083ae",
+    "type": "fade",
+    "overlap": 18,
+    "duration": 18,
+    "pre": 0,
+    "post": 0
+  },
+  "sample": 80,
+  "returnedExactly": true,
+  "independentSourcesChanged": true,
+  "resolutions": [
+    [
+      1280,
+      720
+    ],
+    [
+      720,
+      1280
+    ]
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "plannerVersion": 1,
+  "seed": 0,
+  "intent": "business",
+  "topic": "Operating accounts",
+  "purpose": "Explain an illustrative quarter",
+  "audience": "General audience",
+  "locale": "en",
+  "aspect": "16:9",
+  "styleId": "product",
+  "durationFrames": 1350,
+  "shots": [
+    {
+      "id": "shot-1",
+      "purpose": "introduction",
+      "componentId": "hero",
+      "payload": {
+        "content": {
+          "eyebrow": "",
+          "title": "Operating accounts",
+          "caption": "Explain an illustrative quarter"
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-2",
+      "purpose": "context",
+      "componentId": "comparison",
+      "payload": {
+        "content": {
+          "title": "Revenue: 20",
+          "label0": "Revenue: 20",
+          "item0": "Revenue: 20",
+          "label1": "Expenses: 12",
+          "item1": "Expenses: 12",
+          "caption": "Expenses: 12"
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-3",
+      "purpose": "comparison",
+      "componentId": "comparison",
+      "payload": {
+        "content": {
+          "title": "Expenses: 12",
+          "label0": "Expenses: 12",
+          "item0": "Expenses: 12",
+          "label1": "Profit: 8",
+          "item1": "Profit: 8",
+          "caption": "Profit: 8"
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-4",
+      "purpose": "data",
+      "componentId": "statistic",
+      "payload": {
+        "content": {
+          "title": "Profit: 8",
+          "value": "",
+          "unit": "",
+          "source": "",
+          "caption": "Revenue: 20"
+        },
+        "chart": {
+          "version": 1,
+          "type": "bar",
+          "title": "Profit: 8",
+          "units": "Units",
+          "categories": [
+            "Revenue",
+            "Expenses",
+            "Profit"
+          ],
+          "series": [
+            {
+              "id": "supplied",
+              "label": "Supplied values",
+              "values": [
+                20,
+                12,
+                8
+              ],
+              "pattern": "solid"
+            }
+          ],
+          "range": {
+            "min": 0,
+            "max": 20
+          },
+          "source": {
+            "label": "Supplied values",
+            "classification": "illustrative"
+          }
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-5",
+      "purpose": "explanation",
+      "componentId": "steps",
+      "payload": {
+        "content": {
+          "title": "Revenue: 20",
+          "marker0": "",
+          "item0": "Revenue: 20",
+          "marker1": "",
+          "item1": "Expenses: 12",
+          "marker2": "",
+          "item2": "Profit: 8",
+          "caption": "Expenses: 12"
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    },
+    {
+      "id": "shot-6",
+      "purpose": "conclusion",
+      "componentId": "hero",
+      "payload": {
+        "content": {
+          "eyebrow": "",
+          "title": "Explain an illustrative quarter",
+          "caption": "Profit: 8"
+        }
+      },
+      "durationFrames": 225,
+      "transitionOut": {
+        "type": "cut",
+        "overlap": 0
+      },
+      "assetRefs": {},
+      "alternative": 0
+    }
+  ]
+}

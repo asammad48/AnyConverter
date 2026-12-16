@@ -1,0 +1,43 @@
+{
+  "shots": [
+    [
+      "shot-8c0d0287-9f99-42f3-8a0d-2baa0d77fc72",
+      0,
+      120,
+      "reaction",
+      "The latch will not lift",
+      "playful"
+    ],
+    [
+      "shot-f043c2d7-32c1-4787-94f0-17eea952b423",
+      120,
+      131,
+      "shoulder",
+      "Look at the hinge",
+      "playful"
+    ],
+    [
+      "shot-99e5a544-5585-47f5-bf78-63a756cc40f0",
+      251,
+      124,
+      "freeze",
+      "Turn first. Then lift.",
+      "playful"
+    ]
+  ],
+  "formats": [
+    "1:1"
+  ],
+  "probe": null,
+  "errors": [],
+  "diagnostics": {
+    "1:1": []
+  },
+  "frameRecords": {
+    "1:1": {
+      "samples": 375,
+      "uniqueFrames": 375,
+      "warnings": {}
+    }
+  }
+}

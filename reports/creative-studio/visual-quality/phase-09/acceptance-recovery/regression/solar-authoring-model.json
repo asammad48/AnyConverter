@@ -1,0 +1,2525 @@
+{
+  "frames": 1500,
+  "shots": [
+    {
+      "id": "shot-3c7fd320-9c33-4d29-898e-f9e5a6d86fc7",
+      "startFrame": 0,
+      "durationFrames": 210,
+      "title": "Light strikes the panel",
+      "sceneActions": {
+        "version": 1,
+        "objective": "Photovoltaic cells absorb energy from incoming sunlight.",
+        "intent": "Light strikes the panel",
+        "stageMode": "illustration",
+        "replaceVisual": true,
+        "objects": [
+          {
+            "id": "sun",
+            "kind": "symbol",
+            "x": 0.15,
+            "y": 0.19,
+            "w": 0.2,
+            "h": 0.24,
+            "symbol": "sun",
+            "tone": "gold",
+            "responsive": {
+              "portrait": {
+                "x": 0.21,
+                "y": 0.15
+              },
+              "square": {
+                "x": 0.17,
+                "y": 0.15,
+                "w": 0.23
+              }
+            }
+          },
+          {
+            "id": "collector",
+            "kind": "group",
+            "x": 0.58,
+            "y": 0.65,
+            "w": 0.68,
+            "h": 0.48
+          },
+          {
+            "id": "collector-rim",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.68,
+            "h": 0.48,
+            "tone": "ink",
+            "geometry": {
+              "points": [
+                [
+                  -0.48,
+                  0.48
+                ],
+                [
+                  -0.27,
+                  -0.48
+                ],
+                [
+                  0.48,
+                  -0.48
+                ],
+                [
+                  0.24,
+                  0.48
+                ]
+              ],
+              "fill": true
+            },
+            "parent": "collector",
+            "overlap": true
+          },
+          {
+            "id": "collector-glass",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.6392,
+            "h": 0.4368,
+            "tone": "blue",
+            "geometry": {
+              "points": [
+                [
+                  -0.48,
+                  0.48
+                ],
+                [
+                  -0.27,
+                  -0.48
+                ],
+                [
+                  0.48,
+                  -0.48
+                ],
+                [
+                  0.24,
+                  0.48
+                ]
+              ],
+              "fill": true
+            },
+            "parent": "collector",
+            "overlap": true
+          },
+          {
+            "id": "collector-rail-3",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.6392,
+            "h": 0.4368,
+            "tone": "surface",
+            "geometry": {
+              "points": [
+                [
+                  -0.39,
+                  0.46
+                ],
+                [
+                  -0.15000000000000002,
+                  -0.46
+                ]
+              ],
+              "fill": false
+            },
+            "parent": "collector",
+            "overlap": true
+          },
+          {
+            "id": "collector-rail-4",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.6392,
+            "h": 0.4368,
+            "tone": "surface",
+            "geometry": {
+              "points": [
+                [
+                  -0.12,
+                  0.46
+                ],
+                [
+                  0.12,
+                  -0.46
+                ]
+              ],
+              "fill": false
+            },
+            "parent": "collector",
+            "overlap": true
+          },
+          {
+            "id": "collector-rail-5",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.6392,
+            "h": 0.4368,
+            "tone": "surface",
+            "geometry": {
+              "points": [
+                [
+                  0.15000000000000002,
+                  0.46
+                ],
+                [
+                  0.39,
+                  -0.46
+                ]
+              ],
+              "fill": false
+            },
+            "parent": "collector",
+            "overlap": true
+          },
+          {
+            "id": "collector-bus-6",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.6392,
+            "h": 0.4368,
+            "tone": "ink",
+            "geometry": {
+              "points": [
+                [
+                  -0.3322,
+                  -0.18
+                ],
+                [
+                  0.3978,
+                  -0.18
+                ]
+              ],
+              "fill": false
+            },
+            "parent": "collector",
+            "overlap": true
+          },
+          {
+            "id": "collector-bus-7",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.6392,
+            "h": 0.4368,
+            "tone": "ink",
+            "geometry": {
+              "points": [
+                [
+                  -0.3973,
+                  0.13
+                ],
+                [
+                  0.3327,
+                  0.13
+                ]
+              ],
+              "fill": false
+            },
+            "parent": "collector",
+            "overlap": true
+          },
+          {
+            "id": "radiation",
+            "kind": "text",
+            "x": 0.55,
+            "y": 0.18,
+            "w": 0.45,
+            "h": 0.09,
+            "label": "Incoming sunlight",
+            "overlap": true
+          },
+          {
+            "id": "collector-label",
+            "kind": "text",
+            "x": 0.59,
+            "y": 0.97,
+            "w": 0.62,
+            "h": 0.09,
+            "label": "Photovoltaic modules",
+            "overlap": true
+          },
+          {
+            "id": "ray-0",
+            "kind": "dot",
+            "x": 0.25,
+            "y": 0.31,
+            "w": 0.015,
+            "h": 0.018,
+            "tone": "ink",
+            "overlap": true
+          },
+          {
+            "id": "surface-0",
+            "kind": "dot",
+            "x": 0.37,
+            "y": 0.58,
+            "w": 0.015,
+            "h": 0.018,
+            "tone": "ink",
+            "overlap": true
+          },
+          {
+            "id": "ray-1",
+            "kind": "dot",
+            "x": 0.37,
+            "y": 0.31,
+            "w": 0.015,
+            "h": 0.018,
+            "tone": "ink",
+            "overlap": true
+          },
+          {
+            "id": "surface-1",
+            "kind": "dot",
+            "x": 0.5,
+            "y": 0.625,
+            "w": 0.015,
+            "h": 0.018,
+            "tone": "ink",
+            "overlap": true
+          },
+          {
+            "id": "ray-2",
+            "kind": "dot",
+            "x": 0.49,
+            "y": 0.31,
+            "w": 0.015,
+            "h": 0.018,
+            "tone": "ink",
+            "overlap": true
+          },
+          {
+            "id": "surface-2",
+            "kind": "dot",
+            "x": 0.63,
+            "y": 0.6699999999999999,
+            "w": 0.015,
+            "h": 0.018,
+            "tone": "ink",
+            "overlap": true
+          },
+          {
+            "id": "ray-3",
+            "kind": "dot",
+            "x": 0.61,
+            "y": 0.31,
+            "w": 0.015,
+            "h": 0.018,
+            "tone": "ink",
+            "overlap": true
+          },
+          {
+            "id": "surface-3",
+            "kind": "dot",
+            "x": 0.76,
+            "y": 0.715,
+            "w": 0.015,
+            "h": 0.018,
+            "tone": "ink",
+            "overlap": true
+          }
+        ],
+        "links": [
+          {
+            "from": "ray-0",
+            "to": "surface-0",
+            "start": 8,
+            "end": 32,
+            "tone": "gold",
+            "route": "direct",
+            "overlap": true,
+            "foreground": true,
+            "flow": {
+              "count": 3,
+              "period": 60
+            }
+          },
+          {
+            "from": "ray-1",
+            "to": "surface-1",
+            "start": 13,
+            "end": 37,
+            "tone": "gold",
+            "route": "direct",
+            "overlap": true,
+            "foreground": true,
+            "flow": {
+              "count": 3,
+              "period": 60
+            }
+          },
+          {
+            "from": "ray-2",
+            "to": "surface-2",
+            "start": 18,
+            "end": 42,
+            "tone": "gold",
+            "route": "direct",
+            "overlap": true,
+            "foreground": true,
+            "flow": {
+              "count": 3,
+              "period": 60
+            }
+          },
+          {
+            "from": "ray-3",
+            "to": "surface-3",
+            "start": 23,
+            "end": 47,
+            "tone": "gold",
+            "route": "direct",
+            "overlap": true,
+            "foreground": true,
+            "flow": {
+              "count": 3,
+              "period": 60
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "shot-a0fa3634-9edc-467f-800b-cfbfc94c0360",
+      "startFrame": 210,
+      "durationFrames": 270,
+      "title": "Inside a photovoltaic cell",
+      "sceneActions": {
+        "version": 1,
+        "objective": "Absorbed light can free an electron and leave a hole.",
+        "intent": "Inside a photovoltaic cell",
+        "stageMode": "illustration",
+        "replaceVisual": true,
+        "objects": [
+          {
+            "id": "source",
+            "kind": "text",
+            "x": 0.5,
+            "y": 0.08,
+            "w": 0.65,
+            "h": 0.09,
+            "label": "Incoming photon",
+            "overlap": true
+          },
+          {
+            "id": "upper-layer",
+            "kind": "vector",
+            "x": 0.5,
+            "y": 0.36,
+            "w": 0.84,
+            "h": 0.17,
+            "tone": "blue",
+            "geometry": {
+              "points": [
+                [
+                  -0.5,
+                  -0.5
+                ],
+                [
+                  0.5,
+                  -0.5
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  -0.5,
+                  0.5
+                ]
+              ],
+              "fill": true
+            },
+            "overlap": true
+          },
+          {
+            "id": "junction",
+            "kind": "vector",
+            "x": 0.5,
+            "y": 0.49,
+            "w": 0.84,
+            "h": 0.09,
+            "tone": "shade",
+            "geometry": {
+              "points": [
+                [
+                  -0.5,
+                  -0.5
+                ],
+                [
+                  0.5,
+                  -0.5
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  -0.5,
+                  0.5
+                ]
+              ],
+              "fill": true
+            },
+            "overlap": true
+          },
+          {
+            "id": "lower-layer",
+            "kind": "vector",
+            "x": 0.5,
+            "y": 0.63,
+            "w": 0.84,
+            "h": 0.18,
+            "tone": "red",
+            "geometry": {
+              "points": [
+                [
+                  -0.5,
+                  -0.5
+                ],
+                [
+                  0.5,
+                  -0.5
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  -0.5,
+                  0.5
+                ]
+              ],
+              "fill": true
+            },
+            "overlap": true
+          },
+          {
+            "id": "n-label",
+            "kind": "text",
+            "x": 0.31,
+            "y": 0.36,
+            "w": 0.4,
+            "h": 0.09,
+            "label": "n-type silicon",
+            "overlap": true
+          },
+          {
+            "id": "j-label",
+            "kind": "text",
+            "x": 0.28,
+            "y": 0.49,
+            "w": 0.34,
+            "h": 0.09,
+            "label": "Junction",
+            "overlap": true
+          },
+          {
+            "id": "p-label",
+            "kind": "text",
+            "x": 0.31,
+            "y": 0.63,
+            "w": 0.4,
+            "h": 0.09,
+            "label": "p-type silicon",
+            "overlap": true
+          },
+          {
+            "id": "electron",
+            "kind": "text",
+            "x": 0.73,
+            "y": 0.24,
+            "w": 0.31,
+            "h": 0.09,
+            "label": "− Electrons",
+            "overlap": true
+          },
+          {
+            "id": "hole",
+            "kind": "text",
+            "x": 0.72,
+            "y": 0.76,
+            "w": 0.28,
+            "h": 0.09,
+            "label": "+ Holes",
+            "overlap": true
+          },
+          {
+            "id": "photon",
+            "kind": "dot",
+            "x": 0.52,
+            "y": 0.15,
+            "w": 0.015,
+            "h": 0.018,
+            "tone": "ink",
+            "overlap": true
+          },
+          {
+            "id": "pair",
+            "kind": "dot",
+            "x": 0.6,
+            "y": 0.49,
+            "w": 0.015,
+            "h": 0.018,
+            "tone": "ink",
+            "overlap": true
+          },
+          {
+            "id": "negative-contact",
+            "kind": "dot",
+            "x": 0.76,
+            "y": 0.33,
+            "w": 0.015,
+            "h": 0.018,
+            "tone": "ink",
+            "overlap": true
+          },
+          {
+            "id": "positive-contact",
+            "kind": "dot",
+            "x": 0.75,
+            "y": 0.66,
+            "w": 0.015,
+            "h": 0.018,
+            "tone": "ink",
+            "overlap": true
+          },
+          {
+            "id": "field-label",
+            "kind": "text",
+            "x": 0.5,
+            "y": 0.91,
+            "w": 0.91,
+            "h": 0.09,
+            "label": "Junction field separates mobile charge",
+            "overlap": true
+          }
+        ],
+        "links": [
+          {
+            "from": "photon",
+            "to": "pair",
+            "start": 8,
+            "end": 32,
+            "tone": "gold",
+            "route": "direct",
+            "overlap": true,
+            "foreground": true,
+            "flow": {
+              "count": 3,
+              "period": 60
+            }
+          },
+          {
+            "from": "pair",
+            "to": "negative-contact",
+            "start": 58,
+            "end": 82,
+            "tone": "ink",
+            "route": "direct",
+            "overlap": true,
+            "foreground": true,
+            "flow": {
+              "count": 2,
+              "period": 60
+            }
+          },
+          {
+            "from": "pair",
+            "to": "positive-contact",
+            "start": 72,
+            "end": 96,
+            "tone": "ink",
+            "route": "direct",
+            "overlap": true,
+            "foreground": true,
+            "flow": {
+              "count": 2,
+              "period": 60
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "shot-aa51fe96-14ba-44ff-9270-e239d43ec330",
+      "startFrame": 480,
+      "durationFrames": 240,
+      "title": "Cells make a circuit",
+      "sceneActions": {
+        "version": 1,
+        "objective": "Connecting cells in series adds their voltages along one current path.",
+        "intent": "Cells make a circuit",
+        "stageMode": "illustration",
+        "replaceVisual": true,
+        "objects": [
+          {
+            "id": "circuit-label",
+            "kind": "text",
+            "x": 0.48,
+            "y": 0.12,
+            "w": 0.65,
+            "h": 0.09,
+            "label": "ONE SERIES PATH",
+            "overlap": true
+          },
+          {
+            "id": "cell-0",
+            "kind": "group",
+            "x": 0.17,
+            "y": 0.47,
+            "w": 0.24,
+            "h": 0.4,
+            "responsive": {
+              "portrait": {
+                "x": 0.36,
+                "y": 0.29
+              }
+            }
+          },
+          {
+            "id": "cell-0-rim",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.24,
+            "h": 0.4,
+            "tone": "ink",
+            "geometry": {
+              "points": [
+                [
+                  -0.48,
+                  0.48
+                ],
+                [
+                  -0.27,
+                  -0.48
+                ],
+                [
+                  0.48,
+                  -0.48
+                ],
+                [
+                  0.24,
+                  0.48
+                ]
+              ],
+              "fill": true
+            },
+            "parent": "cell-0",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "h": 0.188,
+                "w": 0.27119999999999994
+              }
+            }
+          },
+          {
+            "id": "cell-0-glass",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.22559999999999997,
+            "h": 0.36400000000000005,
+            "tone": "blue",
+            "geometry": {
+              "points": [
+                [
+                  -0.48,
+                  0.48
+                ],
+                [
+                  -0.27,
+                  -0.48
+                ],
+                [
+                  0.48,
+                  -0.48
+                ],
+                [
+                  0.24,
+                  0.48
+                ]
+              ],
+              "fill": true
+            },
+            "parent": "cell-0",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "h": 0.17108,
+                "w": 0.25492799999999993
+              }
+            }
+          },
+          {
+            "id": "cell-0-rail-3",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.22559999999999997,
+            "h": 0.36400000000000005,
+            "tone": "surface",
+            "geometry": {
+              "points": [
+                [
+                  -0.39,
+                  0.46
+                ],
+                [
+                  -0.15000000000000002,
+                  -0.46
+                ]
+              ],
+              "fill": false
+            },
+            "parent": "cell-0",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "h": 0.17108,
+                "w": 0.25492799999999993
+              }
+            }
+          },
+          {
+            "id": "cell-0-rail-4",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.22559999999999997,
+            "h": 0.36400000000000005,
+            "tone": "surface",
+            "geometry": {
+              "points": [
+                [
+                  -0.12,
+                  0.46
+                ],
+                [
+                  0.12,
+                  -0.46
+                ]
+              ],
+              "fill": false
+            },
+            "parent": "cell-0",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "h": 0.17108,
+                "w": 0.25492799999999993
+              }
+            }
+          },
+          {
+            "id": "cell-0-rail-5",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.22559999999999997,
+            "h": 0.36400000000000005,
+            "tone": "surface",
+            "geometry": {
+              "points": [
+                [
+                  0.15000000000000002,
+                  0.46
+                ],
+                [
+                  0.39,
+                  -0.46
+                ]
+              ],
+              "fill": false
+            },
+            "parent": "cell-0",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "h": 0.17108,
+                "w": 0.25492799999999993
+              }
+            }
+          },
+          {
+            "id": "cell-0-bus-6",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.22559999999999997,
+            "h": 0.36400000000000005,
+            "tone": "ink",
+            "geometry": {
+              "points": [
+                [
+                  -0.3322,
+                  -0.18
+                ],
+                [
+                  0.3978,
+                  -0.18
+                ]
+              ],
+              "fill": false
+            },
+            "parent": "cell-0",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "h": 0.17108,
+                "w": 0.25492799999999993
+              }
+            }
+          },
+          {
+            "id": "cell-0-bus-7",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.22559999999999997,
+            "h": 0.36400000000000005,
+            "tone": "ink",
+            "geometry": {
+              "points": [
+                [
+                  -0.3973,
+                  0.13
+                ],
+                [
+                  0.3327,
+                  0.13
+                ]
+              ],
+              "fill": false
+            },
+            "parent": "cell-0",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "h": 0.17108,
+                "w": 0.25492799999999993
+              }
+            }
+          },
+          {
+            "id": "input-0",
+            "kind": "dot",
+            "x": 0.06000000000000001,
+            "y": 0.47,
+            "w": 0.015,
+            "h": 0.018,
+            "tone": "ink",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "x": 0.23,
+                "y": 0.29
+              }
+            }
+          },
+          {
+            "id": "output-0",
+            "kind": "dot",
+            "x": 0.28,
+            "y": 0.47,
+            "w": 0.015,
+            "h": 0.018,
+            "tone": "ink",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "x": 0.49,
+                "y": 0.29
+              }
+            }
+          },
+          {
+            "id": "cell-1",
+            "kind": "group",
+            "x": 0.47,
+            "y": 0.47,
+            "w": 0.24,
+            "h": 0.4,
+            "responsive": {
+              "portrait": {
+                "x": 0.36,
+                "y": 0.52
+              }
+            }
+          },
+          {
+            "id": "cell-1-rim",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.24,
+            "h": 0.4,
+            "tone": "ink",
+            "geometry": {
+              "points": [
+                [
+                  -0.48,
+                  0.48
+                ],
+                [
+                  -0.27,
+                  -0.48
+                ],
+                [
+                  0.48,
+                  -0.48
+                ],
+                [
+                  0.24,
+                  0.48
+                ]
+              ],
+              "fill": true
+            },
+            "parent": "cell-1",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "h": 0.188,
+                "w": 0.27119999999999994
+              }
+            }
+          },
+          {
+            "id": "cell-1-glass",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.22559999999999997,
+            "h": 0.36400000000000005,
+            "tone": "blue",
+            "geometry": {
+              "points": [
+                [
+                  -0.48,
+                  0.48
+                ],
+                [
+                  -0.27,
+                  -0.48
+                ],
+                [
+                  0.48,
+                  -0.48
+                ],
+                [
+                  0.24,
+                  0.48
+                ]
+              ],
+              "fill": true
+            },
+            "parent": "cell-1",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "h": 0.17108,
+                "w": 0.25492799999999993
+              }
+            }
+          },
+          {
+            "id": "cell-1-rail-3",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.22559999999999997,
+            "h": 0.36400000000000005,
+            "tone": "surface",
+            "geometry": {
+              "points": [
+                [
+                  -0.39,
+                  0.46
+                ],
+                [
+                  -0.15000000000000002,
+                  -0.46
+                ]
+              ],
+              "fill": false
+            },
+            "parent": "cell-1",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "h": 0.17108,
+                "w": 0.25492799999999993
+              }
+            }
+          },
+          {
+            "id": "cell-1-rail-4",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.22559999999999997,
+            "h": 0.36400000000000005,
+            "tone": "surface",
+            "geometry": {
+              "points": [
+                [
+                  -0.12,
+                  0.46
+                ],
+                [
+                  0.12,
+                  -0.46
+                ]
+              ],
+              "fill": false
+            },
+            "parent": "cell-1",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "h": 0.17108,
+                "w": 0.25492799999999993
+              }
+            }
+          },
+          {
+            "id": "cell-1-rail-5",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.22559999999999997,
+            "h": 0.36400000000000005,
+            "tone": "surface",
+            "geometry": {
+              "points": [
+                [
+                  0.15000000000000002,
+                  0.46
+                ],
+                [
+                  0.39,
+                  -0.46
+                ]
+              ],
+              "fill": false
+            },
+            "parent": "cell-1",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "h": 0.17108,
+                "w": 0.25492799999999993
+              }
+            }
+          },
+          {
+            "id": "cell-1-bus-6",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.22559999999999997,
+            "h": 0.36400000000000005,
+            "tone": "ink",
+            "geometry": {
+              "points": [
+                [
+                  -0.3322,
+                  -0.18
+                ],
+                [
+                  0.3978,
+                  -0.18
+                ]
+              ],
+              "fill": false
+            },
+            "parent": "cell-1",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "h": 0.17108,
+                "w": 0.25492799999999993
+              }
+            }
+          },
+          {
+            "id": "cell-1-bus-7",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.22559999999999997,
+            "h": 0.36400000000000005,
+            "tone": "ink",
+            "geometry": {
+              "points": [
+                [
+                  -0.3973,
+                  0.13
+                ],
+                [
+                  0.3327,
+                  0.13
+                ]
+              ],
+              "fill": false
+            },
+            "parent": "cell-1",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "h": 0.17108,
+                "w": 0.25492799999999993
+              }
+            }
+          },
+          {
+            "id": "input-1",
+            "kind": "dot",
+            "x": 0.36,
+            "y": 0.47,
+            "w": 0.015,
+            "h": 0.018,
+            "tone": "ink",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "x": 0.23,
+                "y": 0.52
+              }
+            }
+          },
+          {
+            "id": "output-1",
+            "kind": "dot",
+            "x": 0.58,
+            "y": 0.47,
+            "w": 0.015,
+            "h": 0.018,
+            "tone": "ink",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "x": 0.49,
+                "y": 0.52
+              }
+            }
+          },
+          {
+            "id": "cell-2",
+            "kind": "group",
+            "x": 0.77,
+            "y": 0.47,
+            "w": 0.24,
+            "h": 0.4,
+            "responsive": {
+              "portrait": {
+                "x": 0.36,
+                "y": 0.75
+              }
+            }
+          },
+          {
+            "id": "cell-2-rim",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.24,
+            "h": 0.4,
+            "tone": "ink",
+            "geometry": {
+              "points": [
+                [
+                  -0.48,
+                  0.48
+                ],
+                [
+                  -0.27,
+                  -0.48
+                ],
+                [
+                  0.48,
+                  -0.48
+                ],
+                [
+                  0.24,
+                  0.48
+                ]
+              ],
+              "fill": true
+            },
+            "parent": "cell-2",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "h": 0.188,
+                "w": 0.27119999999999994
+              }
+            }
+          },
+          {
+            "id": "cell-2-glass",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.22559999999999997,
+            "h": 0.36400000000000005,
+            "tone": "blue",
+            "geometry": {
+              "points": [
+                [
+                  -0.48,
+                  0.48
+                ],
+                [
+                  -0.27,
+                  -0.48
+                ],
+                [
+                  0.48,
+                  -0.48
+                ],
+                [
+                  0.24,
+                  0.48
+                ]
+              ],
+              "fill": true
+            },
+            "parent": "cell-2",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "h": 0.17108,
+                "w": 0.25492799999999993
+              }
+            }
+          },
+          {
+            "id": "cell-2-rail-3",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.22559999999999997,
+            "h": 0.36400000000000005,
+            "tone": "surface",
+            "geometry": {
+              "points": [
+                [
+                  -0.39,
+                  0.46
+                ],
+                [
+                  -0.15000000000000002,
+                  -0.46
+                ]
+              ],
+              "fill": false
+            },
+            "parent": "cell-2",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "h": 0.17108,
+                "w": 0.25492799999999993
+              }
+            }
+          },
+          {
+            "id": "cell-2-rail-4",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.22559999999999997,
+            "h": 0.36400000000000005,
+            "tone": "surface",
+            "geometry": {
+              "points": [
+                [
+                  -0.12,
+                  0.46
+                ],
+                [
+                  0.12,
+                  -0.46
+                ]
+              ],
+              "fill": false
+            },
+            "parent": "cell-2",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "h": 0.17108,
+                "w": 0.25492799999999993
+              }
+            }
+          },
+          {
+            "id": "cell-2-rail-5",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.22559999999999997,
+            "h": 0.36400000000000005,
+            "tone": "surface",
+            "geometry": {
+              "points": [
+                [
+                  0.15000000000000002,
+                  0.46
+                ],
+                [
+                  0.39,
+                  -0.46
+                ]
+              ],
+              "fill": false
+            },
+            "parent": "cell-2",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "h": 0.17108,
+                "w": 0.25492799999999993
+              }
+            }
+          },
+          {
+            "id": "cell-2-bus-6",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.22559999999999997,
+            "h": 0.36400000000000005,
+            "tone": "ink",
+            "geometry": {
+              "points": [
+                [
+                  -0.3322,
+                  -0.18
+                ],
+                [
+                  0.3978,
+                  -0.18
+                ]
+              ],
+              "fill": false
+            },
+            "parent": "cell-2",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "h": 0.17108,
+                "w": 0.25492799999999993
+              }
+            }
+          },
+          {
+            "id": "cell-2-bus-7",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.22559999999999997,
+            "h": 0.36400000000000005,
+            "tone": "ink",
+            "geometry": {
+              "points": [
+                [
+                  -0.3973,
+                  0.13
+                ],
+                [
+                  0.3327,
+                  0.13
+                ]
+              ],
+              "fill": false
+            },
+            "parent": "cell-2",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "h": 0.17108,
+                "w": 0.25492799999999993
+              }
+            }
+          },
+          {
+            "id": "input-2",
+            "kind": "dot",
+            "x": 0.66,
+            "y": 0.47,
+            "w": 0.015,
+            "h": 0.018,
+            "tone": "ink",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "x": 0.23,
+                "y": 0.75
+              }
+            }
+          },
+          {
+            "id": "output-2",
+            "kind": "dot",
+            "x": 0.88,
+            "y": 0.47,
+            "w": 0.015,
+            "h": 0.018,
+            "tone": "ink",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "x": 0.49,
+                "y": 0.75
+              }
+            }
+          },
+          {
+            "id": "dc-label",
+            "kind": "text",
+            "x": 0.55,
+            "y": 0.94,
+            "w": 0.28,
+            "h": 0.09,
+            "label": "DC load",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "x": 0.77,
+                "y": 0.95,
+                "w": 0.31
+              }
+            }
+          },
+          {
+            "id": "load",
+            "kind": "vector",
+            "x": 0.55,
+            "y": 0.8,
+            "w": 0.12,
+            "h": 0.12,
+            "tone": "gold",
+            "geometry": {
+              "points": [
+                [
+                  -0.5,
+                  0
+                ],
+                [
+                  -0.33,
+                  -0.4
+                ],
+                [
+                  -0.16,
+                  0.4
+                ],
+                [
+                  0,
+                  -0.4
+                ],
+                [
+                  0.16,
+                  0.4
+                ],
+                [
+                  0.33,
+                  -0.4
+                ],
+                [
+                  0.5,
+                  0
+                ]
+              ],
+              "fill": false
+            },
+            "responsive": {
+              "portrait": {
+                "x": 0.78,
+                "y": 0.6,
+                "w": 0.18,
+                "h": 0.12
+              }
+            }
+          },
+          {
+            "id": "return-right",
+            "kind": "dot",
+            "x": 0.87,
+            "y": 0.8,
+            "w": 0.015,
+            "h": 0.018,
+            "tone": "ink",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "x": 0.78,
+                "y": 0.85
+              }
+            }
+          },
+          {
+            "id": "return-left",
+            "kind": "dot",
+            "x": 0.07,
+            "y": 0.8,
+            "w": 0.015,
+            "h": 0.018,
+            "tone": "ink",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "x": 0.78,
+                "y": 0.29
+              }
+            }
+          }
+        ],
+        "links": [
+          {
+            "from": "input-0",
+            "to": "output-0",
+            "start": 18,
+            "end": 42,
+            "tone": "ink",
+            "route": "direct",
+            "overlap": true,
+            "foreground": true,
+            "flow": {
+              "count": 2,
+              "period": 60
+            }
+          },
+          {
+            "from": "input-1",
+            "to": "output-1",
+            "start": 33,
+            "end": 57,
+            "tone": "ink",
+            "route": "direct",
+            "overlap": true,
+            "foreground": true,
+            "flow": {
+              "count": 2,
+              "period": 60
+            }
+          },
+          {
+            "from": "output-0",
+            "to": "input-1",
+            "start": 34,
+            "end": 58,
+            "tone": "accent",
+            "route": "direct",
+            "overlap": true,
+            "foreground": true,
+            "flow": {
+              "count": 2,
+              "period": 60
+            }
+          },
+          {
+            "from": "input-2",
+            "to": "output-2",
+            "start": 48,
+            "end": 72,
+            "tone": "ink",
+            "route": "direct",
+            "overlap": true,
+            "foreground": true,
+            "flow": {
+              "count": 2,
+              "period": 60
+            }
+          },
+          {
+            "from": "output-1",
+            "to": "input-2",
+            "start": 49,
+            "end": 73,
+            "tone": "accent",
+            "route": "direct",
+            "overlap": true,
+            "foreground": true,
+            "flow": {
+              "count": 2,
+              "period": 60
+            }
+          },
+          {
+            "from": "output-2",
+            "to": "return-right",
+            "start": 63,
+            "end": 87,
+            "tone": "accent",
+            "route": "direct",
+            "overlap": true,
+            "foreground": true,
+            "flow": {
+              "count": 2,
+              "period": 60
+            }
+          },
+          {
+            "from": "return-right",
+            "to": "load",
+            "start": 70,
+            "end": 94,
+            "tone": "accent",
+            "route": "direct",
+            "overlap": true,
+            "foreground": true,
+            "flow": {
+              "count": 2,
+              "period": 60
+            },
+            "toAnchor": "right"
+          },
+          {
+            "from": "load",
+            "to": "return-left",
+            "start": 80,
+            "end": 104,
+            "tone": "accent",
+            "route": "direct",
+            "overlap": true,
+            "foreground": true,
+            "flow": {
+              "count": 3,
+              "period": 60
+            },
+            "fromAnchor": "left"
+          },
+          {
+            "from": "return-left",
+            "to": "input-0",
+            "start": 93,
+            "end": 117,
+            "tone": "accent",
+            "route": "orthogonal",
+            "overlap": true,
+            "foreground": true,
+            "flow": {
+              "count": 2,
+              "period": 60
+            },
+            "fromAnchor": "top",
+            "toAnchor": "left"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shot-a94b5c9c-9647-406f-a6c8-f188b68fcc39",
+      "startFrame": 720,
+      "durationFrames": 240,
+      "title": "The inverter changes the waveform",
+      "sceneActions": {
+        "version": 1,
+        "objective": "The AC output alternates polarity at the intended frequency.",
+        "intent": "The inverter changes the waveform",
+        "stageMode": "illustration",
+        "replaceVisual": true,
+        "objects": [
+          {
+            "id": "direct-wave",
+            "kind": "waveform",
+            "x": 0.22,
+            "y": 0.46,
+            "w": 0.33,
+            "h": 0.42,
+            "tone": "gold",
+            "geometry": {
+              "cycles": 2,
+              "offset": 0.25,
+              "amplitude": 0,
+              "start": 62,
+              "end": 128
+            },
+            "responsive": {
+              "portrait": {
+                "x": 0.5,
+                "y": 0.23,
+                "w": 0.82,
+                "h": 0.24
+              },
+              "square": {
+                "x": 0.5,
+                "y": 0.23,
+                "w": 0.72,
+                "h": 0.22
+              }
+            }
+          },
+          {
+            "id": "alternating-wave",
+            "kind": "waveform",
+            "x": 0.78,
+            "y": 0.46,
+            "w": 0.33,
+            "h": 0.42,
+            "tone": "accent",
+            "geometry": {
+              "cycles": 2,
+              "offset": 0,
+              "amplitude": 0.39,
+              "start": 62,
+              "end": 128
+            },
+            "responsive": {
+              "portrait": {
+                "x": 0.5,
+                "y": 0.72,
+                "w": 0.82,
+                "h": 0.24
+              },
+              "square": {
+                "x": 0.5,
+                "y": 0.72,
+                "w": 0.72,
+                "h": 0.22
+              }
+            }
+          },
+          {
+            "id": "converter",
+            "kind": "symbol",
+            "x": 0.5,
+            "y": 0.46,
+            "w": 0.15,
+            "h": 0.38,
+            "symbol": "inverter",
+            "tone": "ink",
+            "responsive": {
+              "portrait": {
+                "x": 0.5,
+                "y": 0.48,
+                "w": 0.22,
+                "h": 0.18
+              },
+              "square": {
+                "x": 0.5,
+                "y": 0.48,
+                "w": 0.18,
+                "h": 0.17
+              }
+            }
+          },
+          {
+            "id": "dc-key",
+            "kind": "text",
+            "x": 0.22,
+            "y": 0.75,
+            "w": 0.35,
+            "h": 0.09,
+            "label": "DC · one polarity",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "x": 0.5,
+                "y": 0.07,
+                "w": 0.82
+              },
+              "square": {
+                "x": 0.5,
+                "y": 0.07,
+                "w": 0.68
+              }
+            }
+          },
+          {
+            "id": "ac-key",
+            "kind": "text",
+            "x": 0.78,
+            "y": 0.75,
+            "w": 0.42,
+            "h": 0.09,
+            "label": "AC · reverses polarity",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "x": 0.5,
+                "y": 0.91,
+                "w": 0.85
+              },
+              "square": {
+                "x": 0.5,
+                "y": 0.91,
+                "w": 0.68
+              }
+            }
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "id": "shot-521c9b83-431d-472b-8824-f778c91068b3",
+      "startFrame": 960,
+      "durationFrames": 240,
+      "title": "One supply, separate destinations",
+      "sceneActions": {
+        "version": 1,
+        "objective": "A grid-tied inverter can serve home loads or export through the grid connection.",
+        "intent": "One supply, separate destinations",
+        "stageMode": "illustration",
+        "replaceVisual": true,
+        "objects": [
+          {
+            "id": "array",
+            "kind": "group",
+            "x": 0.19,
+            "y": 0.52,
+            "w": 0.24,
+            "h": 0.36,
+            "responsive": {
+              "portrait": {
+                "x": 0.31,
+                "y": 0.25
+              },
+              "square": {
+                "x": 0.3233,
+                "y": 0.27
+              }
+            }
+          },
+          {
+            "id": "array-rim",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.24,
+            "h": 0.36,
+            "tone": "ink",
+            "geometry": {
+              "points": [
+                [
+                  -0.48,
+                  0.48
+                ],
+                [
+                  -0.27,
+                  -0.48
+                ],
+                [
+                  0.48,
+                  -0.48
+                ],
+                [
+                  0.24,
+                  0.48
+                ]
+              ],
+              "fill": true
+            },
+            "parent": "array",
+            "overlap": true
+          },
+          {
+            "id": "array-glass",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.22559999999999997,
+            "h": 0.3276,
+            "tone": "blue",
+            "geometry": {
+              "points": [
+                [
+                  -0.48,
+                  0.48
+                ],
+                [
+                  -0.27,
+                  -0.48
+                ],
+                [
+                  0.48,
+                  -0.48
+                ],
+                [
+                  0.24,
+                  0.48
+                ]
+              ],
+              "fill": true
+            },
+            "parent": "array",
+            "overlap": true
+          },
+          {
+            "id": "array-rail-3",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.22559999999999997,
+            "h": 0.3276,
+            "tone": "surface",
+            "geometry": {
+              "points": [
+                [
+                  -0.39,
+                  0.46
+                ],
+                [
+                  -0.15000000000000002,
+                  -0.46
+                ]
+              ],
+              "fill": false
+            },
+            "parent": "array",
+            "overlap": true
+          },
+          {
+            "id": "array-rail-4",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.22559999999999997,
+            "h": 0.3276,
+            "tone": "surface",
+            "geometry": {
+              "points": [
+                [
+                  -0.12,
+                  0.46
+                ],
+                [
+                  0.12,
+                  -0.46
+                ]
+              ],
+              "fill": false
+            },
+            "parent": "array",
+            "overlap": true
+          },
+          {
+            "id": "array-rail-5",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.22559999999999997,
+            "h": 0.3276,
+            "tone": "surface",
+            "geometry": {
+              "points": [
+                [
+                  0.15000000000000002,
+                  0.46
+                ],
+                [
+                  0.39,
+                  -0.46
+                ]
+              ],
+              "fill": false
+            },
+            "parent": "array",
+            "overlap": true
+          },
+          {
+            "id": "array-bus-6",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.22559999999999997,
+            "h": 0.3276,
+            "tone": "ink",
+            "geometry": {
+              "points": [
+                [
+                  -0.3322,
+                  -0.18
+                ],
+                [
+                  0.3978,
+                  -0.18
+                ]
+              ],
+              "fill": false
+            },
+            "parent": "array",
+            "overlap": true
+          },
+          {
+            "id": "array-bus-7",
+            "kind": "vector",
+            "x": 0,
+            "y": 0,
+            "w": 0.22559999999999997,
+            "h": 0.3276,
+            "tone": "ink",
+            "geometry": {
+              "points": [
+                [
+                  -0.3973,
+                  0.13
+                ],
+                [
+                  0.3327,
+                  0.13
+                ]
+              ],
+              "fill": false
+            },
+            "parent": "array",
+            "overlap": true
+          },
+          {
+            "id": "inverter",
+            "kind": "symbol",
+            "x": 0.44,
+            "y": 0.52,
+            "w": 0.14,
+            "h": 0.25,
+            "symbol": "inverter",
+            "tone": "ink",
+            "responsive": {
+              "portrait": {
+                "x": 0.61,
+                "y": 0.42
+              },
+              "square": {
+                "x": 0.6023,
+                "y": 0.4264
+              }
+            }
+          },
+          {
+            "id": "home",
+            "kind": "vector",
+            "x": 0.81,
+            "y": 0.27,
+            "w": 0.24,
+            "h": 0.35,
+            "tone": "blue",
+            "geometry": {
+              "points": [
+                [
+                  -0.5,
+                  0.5
+                ],
+                [
+                  -0.5,
+                  -0.03
+                ],
+                [
+                  0,
+                  -0.5
+                ],
+                [
+                  0.5,
+                  -0.03
+                ],
+                [
+                  0.5,
+                  0.5
+                ]
+              ],
+              "fill": true
+            },
+            "responsive": {
+              "portrait": {
+                "x": 0.2,
+                "y": 0.76
+              },
+              "square": {
+                "x": 0.22099999999999997,
+                "y": 0.7392000000000001
+              }
+            }
+          },
+          {
+            "id": "door",
+            "kind": "vector",
+            "x": 0.81,
+            "y": 0.35,
+            "w": 0.06,
+            "h": 0.17,
+            "tone": "ink",
+            "geometry": {
+              "points": [
+                [
+                  -0.5,
+                  -0.5
+                ],
+                [
+                  0.5,
+                  -0.5
+                ],
+                [
+                  0.5,
+                  0.5
+                ],
+                [
+                  -0.5,
+                  0.5
+                ]
+              ],
+              "fill": true
+            },
+            "responsive": {
+              "portrait": {
+                "x": 0.2,
+                "y": 0.8
+              },
+              "square": {
+                "x": 0.22099999999999997,
+                "y": 0.776
+              }
+            }
+          },
+          {
+            "id": "pylon",
+            "kind": "symbol",
+            "x": 0.81,
+            "y": 0.76,
+            "w": 0.25,
+            "h": 0.35,
+            "symbol": "power-grid",
+            "tone": "ink",
+            "responsive": {
+              "portrait": {
+                "x": 0.77,
+                "y": 0.75
+              },
+              "square": {
+                "x": 0.7511000000000001,
+                "y": 0.73
+              }
+            }
+          },
+          {
+            "id": "home-key",
+            "kind": "text",
+            "x": 0.81,
+            "y": 0.06,
+            "w": 0.33,
+            "h": 0.09,
+            "label": "Home loads",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "x": 0.19,
+                "y": 0.965
+              },
+              "square": {
+                "x": 0.2117,
+                "y": 0.9278
+              }
+            }
+          },
+          {
+            "id": "grid-key",
+            "kind": "text",
+            "x": 0.8,
+            "y": 0.98,
+            "w": 0.38,
+            "h": 0.09,
+            "label": "Grid connection",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "x": 0.76,
+                "y": 0.965
+              },
+              "square": {
+                "x": 0.7418,
+                "y": 0.9278
+              }
+            }
+          },
+          {
+            "id": "array-key",
+            "kind": "text",
+            "x": 0.19,
+            "y": 0.82,
+            "w": 0.35,
+            "h": 0.09,
+            "label": "Solar array",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "x": 0.31,
+                "y": 0.48
+              },
+              "square": {
+                "x": 0.3233,
+                "y": 0.4816
+              }
+            }
+          },
+          {
+            "id": "inv-key",
+            "kind": "text",
+            "x": 0.44,
+            "y": 0.81,
+            "w": 0.23,
+            "h": 0.09,
+            "label": "Inverter",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "x": 0.82,
+                "y": 0.42
+              },
+              "square": {
+                "x": 0.7976,
+                "y": 0.4264
+              }
+            }
+          },
+          {
+            "id": "array-out",
+            "kind": "dot",
+            "x": 0.3,
+            "y": 0.52,
+            "w": 0.015,
+            "h": 0.018,
+            "tone": "ink",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "x": 0.43,
+                "y": 0.28
+              },
+              "square": {
+                "x": 0.4349,
+                "y": 0.2976
+              }
+            }
+          },
+          {
+            "id": "inv-in",
+            "kind": "dot",
+            "x": 0.37,
+            "y": 0.52,
+            "w": 0.015,
+            "h": 0.018,
+            "tone": "ink",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "x": 0.55,
+                "y": 0.36
+              },
+              "square": {
+                "x": 0.5465,
+                "y": 0.3712
+              }
+            }
+          },
+          {
+            "id": "inv-out",
+            "kind": "dot",
+            "x": 0.51,
+            "y": 0.52,
+            "w": 0.015,
+            "h": 0.018,
+            "tone": "ink",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "x": 0.61,
+                "y": 0.52
+              },
+              "square": {
+                "x": 0.6023,
+                "y": 0.5184
+              }
+            }
+          },
+          {
+            "id": "junction",
+            "kind": "dot",
+            "x": 0.62,
+            "y": 0.52,
+            "w": 0.015,
+            "h": 0.018,
+            "tone": "ink",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "x": 0.61,
+                "y": 0.59
+              },
+              "square": {
+                "x": 0.6023,
+                "y": 0.5828
+              }
+            }
+          },
+          {
+            "id": "house-in",
+            "kind": "dot",
+            "x": 0.69,
+            "y": 0.28,
+            "w": 0.015,
+            "h": 0.018,
+            "tone": "ink",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "x": 0.26,
+                "y": 0.65
+              },
+              "square": {
+                "x": 0.2768,
+                "y": 0.638
+              }
+            }
+          },
+          {
+            "id": "grid-in",
+            "kind": "dot",
+            "x": 0.69,
+            "y": 0.74,
+            "w": 0.015,
+            "h": 0.018,
+            "tone": "ink",
+            "overlap": true,
+            "responsive": {
+              "portrait": {
+                "x": 0.73,
+                "y": 0.65
+              },
+              "square": {
+                "x": 0.7139,
+                "y": 0.638
+              }
+            }
+          }
+        ],
+        "links": [
+          {
+            "from": "array-out",
+            "to": "inv-in",
+            "start": 4,
+            "end": 28,
+            "tone": "gold",
+            "route": "direct",
+            "overlap": true,
+            "foreground": false,
+            "flow": {
+              "count": 2,
+              "period": 60
+            }
+          },
+          {
+            "from": "inv-out",
+            "to": "junction",
+            "start": 28,
+            "end": 52,
+            "tone": "accent",
+            "route": "direct",
+            "overlap": true,
+            "foreground": false,
+            "flow": {
+              "count": 2,
+              "period": 60
+            }
+          },
+          {
+            "from": "junction",
+            "to": "house-in",
+            "start": 50,
+            "end": 74,
+            "tone": "accent",
+            "route": "direct",
+            "overlap": true,
+            "foreground": false,
+            "flow": {
+              "count": 3,
+              "period": 60
+            }
+          },
+          {
+            "from": "junction",
+            "to": "grid-in",
+            "start": 64,
+            "end": 88,
+            "tone": "accent",
+            "route": "direct",
+            "overlap": true,
+            "foreground": false,
+            "flow": {
+              "count": 3,
+              "period": 60
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "shot-6da7bd96-329f-46d8-a1ae-66688373fe00",
+      "startFrame": 1200,
+      "durationFrames": 300,
+      "title": "Global solar electricity generation",
+      "chart": {
+        "version": 1,
+        "type": "bar",
+        "title": "World solar electricity generation",
+        "categories": [
+          2021,
+          2022,
+          2023,
+          2024,
+          2025
+        ],
+        "series": [
+          {
+            "id": "generation",
+            "label": "Solar electricity",
+            "values": [
+              1053.99,
+              1333.12,
+              1664.14,
+              2142.65,
+              2778.17
+            ],
+            "pattern": "solid"
+          }
+        ],
+        "units": "TWh",
+        "range": {
+          "min": 0,
+          "max": 3000
+        },
+        "source": {
+          "label": "Ember · Global Electricity Review 2026",
+          "classification": "documented",
+          "url": "https://ember-energy.org/app/uploads/2026/04/Global-Electricity-Review-2026-%E2%80%93-Report-dataset.csv",
+          "retrievalDate": "2026-12-04",
+          "license": "CC BY 4.0 · Ember Global Electricity Review 2026"
+        },
+        "style": "columns",
+        "reveal": "category",
+        "axisType": "numeric"
+      }
+    }
+  ],
+  "audio": [
+    {
+      "clipId": "gallery-instrumental",
+      "startSample": 0,
+      "durationSamples": 2400000,
+      "theme": "saas",
+      "volume": 0.55
+    }
+  ],
+  "timelineLabel": "Frame 1200 / 1500 (40.00s)"
+}

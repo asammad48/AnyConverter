@@ -1,0 +1,3225 @@
+{
+  "initialBriefs": [
+    {
+      "brief": {
+        "topic": "Friction brake",
+        "purpose": "Explain why the wheel slows",
+        "facts": "Cause: Pad contacts the rotor\nEffect: Friction slows rotation\nHeat moves into the rotor",
+        "intent": "auto",
+        "locale": "en",
+        "aspect": "16:9",
+        "styleId": "product",
+        "audience": "Workshop participants"
+      },
+      "decision": {
+        "normalized": {
+          "intent": "auto",
+          "locale": "en",
+          "aspect": "16:9",
+          "styleId": "product",
+          "seed": 0,
+          "seconds": 45,
+          "topic": "Friction brake",
+          "purpose": "Explain why the wheel slows",
+          "audience": "Workshop participants",
+          "facts": [
+            "Cause: Pad contacts the rotor",
+            "Effect: Friction slows rotation",
+            "Heat moves into the rotor"
+          ]
+        },
+        "intent": "education",
+        "reason": "cause-and-effect",
+        "roles": [
+          "introduction",
+          "context",
+          "mechanism",
+          "explanation",
+          "comparison",
+          "conclusion"
+        ]
+      },
+      "recipe": {
+        "schemaVersion": 1,
+        "plannerVersion": 1,
+        "seed": 0,
+        "intent": "education",
+        "topic": "Friction brake",
+        "purpose": "Explain why the wheel slows",
+        "audience": "Workshop participants",
+        "locale": "en",
+        "aspect": "16:9",
+        "styleId": "product",
+        "durationFrames": 1350,
+        "shots": [
+          {
+            "id": "shot-1",
+            "purpose": "introduction",
+            "componentId": "hero",
+            "payload": {
+              "content": {
+                "eyebrow": "",
+                "title": "Friction brake",
+                "caption": "Explain why the wheel slows"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-2",
+            "purpose": "context",
+            "componentId": "comparison",
+            "payload": {
+              "content": {
+                "title": "Cause: Pad contacts the rotor",
+                "label0": "Cause: Pad contacts the rotor",
+                "item0": "Cause: Pad contacts the rotor",
+                "label1": "Effect: Friction slows rotation",
+                "item1": "Effect: Friction slows rotation",
+                "caption": "Effect: Friction slows rotation"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-3",
+            "purpose": "mechanism",
+            "componentId": "diagram",
+            "payload": {
+              "content": {
+                "title": "Cause: Pad contacts the rotor",
+                "item0": "Cause: Pad contacts the rotor",
+                "item1": "Effect: Friction slows rotation",
+                "item2": "",
+                "caption": "Effect: Friction slows rotation"
+              },
+              "diagram": {
+                "version": 1,
+                "type": "process",
+                "direction": "horizontal",
+                "nodes": [
+                  {
+                    "id": "step-1",
+                    "label": "Cause: Pad contacts the rotor"
+                  },
+                  {
+                    "id": "step-2",
+                    "label": "Effect: Friction slows rotation"
+                  }
+                ],
+                "edges": [
+                  {
+                    "id": "edge-1",
+                    "from": "step-1",
+                    "to": "step-2",
+                    "route": "auto"
+                  }
+                ]
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-4",
+            "purpose": "explanation",
+            "componentId": "process",
+            "payload": {
+              "content": {
+                "title": "Cause: Pad contacts the rotor",
+                "marker0": "",
+                "item0": "Cause: Pad contacts the rotor",
+                "marker1": "",
+                "item1": "Effect: Friction slows rotation",
+                "marker2": "",
+                "item2": "Heat moves into the rotor",
+                "caption": "Effect: Friction slows rotation"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-5",
+            "purpose": "comparison",
+            "componentId": "comparison",
+            "payload": {
+              "content": {
+                "title": "Cause: Pad contacts the rotor",
+                "label0": "Cause: Pad contacts the rotor",
+                "item0": "Cause: Pad contacts the rotor",
+                "label1": "Effect: Friction slows rotation",
+                "item1": "Effect: Friction slows rotation",
+                "caption": "Effect: Friction slows rotation"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-6",
+            "purpose": "conclusion",
+            "componentId": "hero",
+            "payload": {
+              "content": {
+                "eyebrow": "",
+                "title": "Explain why the wheel slows",
+                "caption": "Heat moves into the rotor"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          }
+        ]
+      },
+      "warnings": [],
+      "compiled": true,
+      "timeline": [
+        {
+          "id": "shot-1",
+          "startFrame": 0,
+          "durationFrames": 225,
+          "component": "hero"
+        },
+        {
+          "id": "shot-2",
+          "startFrame": 225,
+          "durationFrames": 225,
+          "component": "comparison"
+        },
+        {
+          "id": "shot-3",
+          "startFrame": 450,
+          "durationFrames": 225,
+          "component": "diagram"
+        },
+        {
+          "id": "shot-4",
+          "startFrame": 675,
+          "durationFrames": 225,
+          "component": "process"
+        },
+        {
+          "id": "shot-5",
+          "startFrame": 900,
+          "durationFrames": 225,
+          "component": "comparison"
+        },
+        {
+          "id": "shot-6",
+          "startFrame": 1125,
+          "durationFrames": 225,
+          "component": "hero"
+        }
+      ]
+    },
+    {
+      "brief": {
+        "topic": "Reading a map",
+        "purpose": "Locate a meeting point",
+        "facts": "Find north\nMatch the legend\nTrace the footpath",
+        "intent": "education",
+        "locale": "en",
+        "aspect": "16:9",
+        "styleId": "product",
+        "audience": "Workshop participants"
+      },
+      "decision": {
+        "normalized": {
+          "intent": "education",
+          "locale": "en",
+          "aspect": "16:9",
+          "styleId": "product",
+          "seed": 0,
+          "seconds": 45,
+          "topic": "Reading a map",
+          "purpose": "Locate a meeting point",
+          "audience": "Workshop participants",
+          "facts": [
+            "Find north",
+            "Match the legend",
+            "Trace the footpath"
+          ]
+        },
+        "intent": "education",
+        "roles": [
+          "introduction",
+          "context",
+          "mechanism",
+          "explanation",
+          "comparison",
+          "conclusion"
+        ],
+        "reason": "selected-structure"
+      },
+      "recipe": {
+        "schemaVersion": 1,
+        "plannerVersion": 1,
+        "seed": 0,
+        "intent": "education",
+        "topic": "Reading a map",
+        "purpose": "Locate a meeting point",
+        "audience": "Workshop participants",
+        "locale": "en",
+        "aspect": "16:9",
+        "styleId": "product",
+        "durationFrames": 1350,
+        "shots": [
+          {
+            "id": "shot-1",
+            "purpose": "introduction",
+            "componentId": "hero",
+            "payload": {
+              "content": {
+                "eyebrow": "",
+                "title": "Reading a map",
+                "caption": "Locate a meeting point"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-2",
+            "purpose": "context",
+            "componentId": "comparison",
+            "payload": {
+              "content": {
+                "title": "Find north",
+                "label0": "Find north",
+                "item0": "Find north",
+                "label1": "Match the legend",
+                "item1": "Match the legend",
+                "caption": "Match the legend"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-3",
+            "purpose": "mechanism",
+            "componentId": "diagram",
+            "payload": {
+              "content": {
+                "title": "Find north",
+                "item0": "Find north",
+                "item1": "Match the legend",
+                "item2": "Trace the footpath",
+                "caption": "Match the legend"
+              },
+              "diagram": {
+                "version": 1,
+                "type": "process",
+                "direction": "horizontal",
+                "nodes": [
+                  {
+                    "id": "step-1",
+                    "label": "Find north"
+                  },
+                  {
+                    "id": "step-2",
+                    "label": "Match the legend"
+                  },
+                  {
+                    "id": "step-3",
+                    "label": "Trace the footpath"
+                  }
+                ],
+                "edges": [
+                  {
+                    "id": "edge-1",
+                    "from": "step-1",
+                    "to": "step-2",
+                    "route": "auto"
+                  },
+                  {
+                    "id": "edge-2",
+                    "from": "step-2",
+                    "to": "step-3",
+                    "route": "auto"
+                  }
+                ]
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-4",
+            "purpose": "explanation",
+            "componentId": "process",
+            "payload": {
+              "content": {
+                "title": "Find north",
+                "marker0": "",
+                "item0": "Find north",
+                "marker1": "",
+                "item1": "Match the legend",
+                "marker2": "",
+                "item2": "Trace the footpath",
+                "caption": "Match the legend"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-5",
+            "purpose": "comparison",
+            "componentId": "comparison",
+            "payload": {
+              "content": {
+                "title": "Find north",
+                "label0": "Find north",
+                "item0": "Find north",
+                "label1": "Match the legend",
+                "item1": "Match the legend",
+                "caption": "Match the legend"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-6",
+            "purpose": "conclusion",
+            "componentId": "hero",
+            "payload": {
+              "content": {
+                "eyebrow": "",
+                "title": "Locate a meeting point",
+                "caption": "Trace the footpath"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          }
+        ]
+      },
+      "warnings": [],
+      "compiled": true,
+      "timeline": [
+        {
+          "id": "shot-1",
+          "startFrame": 0,
+          "durationFrames": 225,
+          "component": "hero"
+        },
+        {
+          "id": "shot-2",
+          "startFrame": 225,
+          "durationFrames": 225,
+          "component": "comparison"
+        },
+        {
+          "id": "shot-3",
+          "startFrame": 450,
+          "durationFrames": 225,
+          "component": "diagram"
+        },
+        {
+          "id": "shot-4",
+          "startFrame": 675,
+          "durationFrames": 225,
+          "component": "process"
+        },
+        {
+          "id": "shot-5",
+          "startFrame": 900,
+          "durationFrames": 225,
+          "component": "comparison"
+        },
+        {
+          "id": "shot-6",
+          "startFrame": 1125,
+          "durationFrames": 225,
+          "component": "hero"
+        }
+      ]
+    },
+    {
+      "brief": {
+        "topic": "Training costs",
+        "purpose": "Compare costs and reject launch hype",
+        "facts": "Classroom: 460\nRemote: 180\nSavings: 280",
+        "intent": "auto",
+        "locale": "en",
+        "aspect": "16:9",
+        "styleId": "product",
+        "audience": "Workshop participants"
+      },
+      "decision": {
+        "normalized": {
+          "intent": "auto",
+          "locale": "en",
+          "aspect": "16:9",
+          "styleId": "product",
+          "seed": 0,
+          "seconds": 45,
+          "topic": "Training costs",
+          "purpose": "Compare costs and reject launch hype",
+          "audience": "Workshop participants",
+          "facts": [
+            "Classroom: 460",
+            "Remote: 180",
+            "Savings: 280"
+          ]
+        },
+        "intent": "business",
+        "reason": "numeric-observations",
+        "roles": [
+          "introduction",
+          "context",
+          "comparison",
+          "data",
+          "explanation",
+          "conclusion"
+        ]
+      },
+      "recipe": {
+        "schemaVersion": 1,
+        "plannerVersion": 1,
+        "seed": 0,
+        "intent": "business",
+        "topic": "Training costs",
+        "purpose": "Compare costs and reject launch hype",
+        "audience": "Workshop participants",
+        "locale": "en",
+        "aspect": "16:9",
+        "styleId": "product",
+        "durationFrames": 1350,
+        "shots": [
+          {
+            "id": "shot-1",
+            "purpose": "introduction",
+            "componentId": "hero",
+            "payload": {
+              "content": {
+                "eyebrow": "",
+                "title": "Training costs",
+                "caption": "Compare costs and reject launch hype"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-2",
+            "purpose": "context",
+            "componentId": "comparison",
+            "payload": {
+              "content": {
+                "title": "Classroom: 460",
+                "label0": "Classroom: 460",
+                "item0": "Classroom: 460",
+                "label1": "Remote: 180",
+                "item1": "Remote: 180",
+                "caption": "Remote: 180"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-3",
+            "purpose": "comparison",
+            "componentId": "comparison",
+            "payload": {
+              "content": {
+                "title": "Remote: 180",
+                "label0": "Remote: 180",
+                "item0": "Remote: 180",
+                "label1": "Savings: 280",
+                "item1": "Savings: 280",
+                "caption": "Savings: 280"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-4",
+            "purpose": "data",
+            "componentId": "statistic",
+            "payload": {
+              "content": {
+                "title": "Training costs",
+                "value": "",
+                "unit": "",
+                "source": "",
+                "caption": "Classroom: 460"
+              },
+              "chart": {
+                "version": 1,
+                "type": "bar",
+                "title": "Training costs",
+                "units": "Units",
+                "categories": [
+                  "Classroom",
+                  "Remote",
+                  "Savings"
+                ],
+                "series": [
+                  {
+                    "id": "supplied",
+                    "label": "Supplied values",
+                    "values": [
+                      460,
+                      180,
+                      280
+                    ],
+                    "pattern": "solid"
+                  }
+                ],
+                "range": {
+                  "min": 0,
+                  "max": 460
+                },
+                "source": {
+                  "label": "Supplied values",
+                  "classification": "illustrative"
+                }
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-5",
+            "purpose": "explanation",
+            "componentId": "steps",
+            "payload": {
+              "content": {
+                "title": "Classroom: 460",
+                "marker0": "",
+                "item0": "Classroom: 460",
+                "marker1": "",
+                "item1": "Remote: 180",
+                "marker2": "",
+                "item2": "Savings: 280",
+                "caption": "Remote: 180"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-6",
+            "purpose": "conclusion",
+            "componentId": "hero",
+            "payload": {
+              "content": {
+                "eyebrow": "",
+                "title": "Compare costs and reject launch hype",
+                "caption": "Savings: 280"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          }
+        ]
+      },
+      "warnings": [],
+      "compiled": true,
+      "timeline": [
+        {
+          "id": "shot-1",
+          "startFrame": 0,
+          "durationFrames": 225,
+          "component": "hero"
+        },
+        {
+          "id": "shot-2",
+          "startFrame": 225,
+          "durationFrames": 225,
+          "component": "comparison"
+        },
+        {
+          "id": "shot-3",
+          "startFrame": 450,
+          "durationFrames": 225,
+          "component": "comparison"
+        },
+        {
+          "id": "shot-4",
+          "startFrame": 675,
+          "durationFrames": 225,
+          "component": "statistic"
+        },
+        {
+          "id": "shot-5",
+          "startFrame": 900,
+          "durationFrames": 225,
+          "component": "steps"
+        },
+        {
+          "id": "shot-6",
+          "startFrame": 1125,
+          "durationFrames": 225,
+          "component": "hero"
+        }
+      ]
+    },
+    {
+      "brief": {
+        "topic": "Desk caddy",
+        "purpose": "Introduce three product benefits",
+        "facts": "The tray holds keys\nThe divider separates tools\nThe feet protect the table",
+        "intent": "launch",
+        "locale": "en",
+        "aspect": "16:9",
+        "styleId": "product",
+        "audience": "Workshop participants"
+      },
+      "decision": {
+        "normalized": {
+          "intent": "launch",
+          "locale": "en",
+          "aspect": "16:9",
+          "styleId": "product",
+          "seed": 0,
+          "seconds": 45,
+          "topic": "Desk caddy",
+          "purpose": "Introduce three product benefits",
+          "audience": "Workshop participants",
+          "facts": [
+            "The tray holds keys",
+            "The divider separates tools",
+            "The feet protect the table"
+          ]
+        },
+        "intent": "launch",
+        "roles": [
+          "introduction",
+          "context",
+          "explanation",
+          "demonstration",
+          "comparison",
+          "conclusion"
+        ],
+        "reason": "selected-structure"
+      },
+      "recipe": {
+        "schemaVersion": 1,
+        "plannerVersion": 1,
+        "seed": 0,
+        "intent": "launch",
+        "topic": "Desk caddy",
+        "purpose": "Introduce three product benefits",
+        "audience": "Workshop participants",
+        "locale": "en",
+        "aspect": "16:9",
+        "styleId": "product",
+        "durationFrames": 1350,
+        "shots": [
+          {
+            "id": "shot-1",
+            "purpose": "introduction",
+            "componentId": "hero",
+            "payload": {
+              "content": {
+                "eyebrow": "",
+                "title": "Desk caddy",
+                "caption": "Introduce three product benefits"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-2",
+            "purpose": "context",
+            "componentId": "comparison",
+            "payload": {
+              "content": {
+                "title": "The tray holds keys",
+                "label0": "The tray holds keys",
+                "item0": "The tray holds keys",
+                "label1": "The divider separates tools",
+                "item1": "The divider separates tools",
+                "caption": "The divider separates tools"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-3",
+            "purpose": "explanation",
+            "componentId": "diagram",
+            "payload": {
+              "content": {
+                "title": "The divider separates tools",
+                "item0": "The divider separates tools",
+                "item1": "The feet protect the table",
+                "item2": "The tray holds keys",
+                "caption": "The feet protect the table"
+              },
+              "diagram": {
+                "version": 1,
+                "type": "process",
+                "direction": "horizontal",
+                "nodes": [
+                  {
+                    "id": "step-1",
+                    "label": "The divider separates tools"
+                  },
+                  {
+                    "id": "step-2",
+                    "label": "The feet protect the table"
+                  },
+                  {
+                    "id": "step-3",
+                    "label": "The tray holds keys"
+                  }
+                ],
+                "edges": [
+                  {
+                    "id": "edge-1",
+                    "from": "step-1",
+                    "to": "step-2",
+                    "route": "auto"
+                  },
+                  {
+                    "id": "edge-2",
+                    "from": "step-2",
+                    "to": "step-3",
+                    "route": "auto"
+                  }
+                ]
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-4",
+            "purpose": "demonstration",
+            "componentId": "feature",
+            "payload": {
+              "content": {
+                "title": "The feet protect the table",
+                "item0": "The feet protect the table",
+                "item1": "The tray holds keys",
+                "caption": "The tray holds keys"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-5",
+            "purpose": "comparison",
+            "componentId": "comparison",
+            "payload": {
+              "content": {
+                "title": "The tray holds keys",
+                "label0": "The tray holds keys",
+                "item0": "The tray holds keys",
+                "label1": "The divider separates tools",
+                "item1": "The divider separates tools",
+                "caption": "The divider separates tools"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-6",
+            "purpose": "conclusion",
+            "componentId": "hero",
+            "payload": {
+              "content": {
+                "eyebrow": "",
+                "title": "Introduce three product benefits",
+                "caption": "The feet protect the table"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          }
+        ]
+      },
+      "warnings": [],
+      "compiled": true,
+      "timeline": [
+        {
+          "id": "shot-1",
+          "startFrame": 0,
+          "durationFrames": 225,
+          "component": "hero"
+        },
+        {
+          "id": "shot-2",
+          "startFrame": 225,
+          "durationFrames": 225,
+          "component": "comparison"
+        },
+        {
+          "id": "shot-3",
+          "startFrame": 450,
+          "durationFrames": 225,
+          "component": "diagram"
+        },
+        {
+          "id": "shot-4",
+          "startFrame": 675,
+          "durationFrames": 225,
+          "component": "feature"
+        },
+        {
+          "id": "shot-5",
+          "startFrame": 900,
+          "durationFrames": 225,
+          "component": "comparison"
+        },
+        {
+          "id": "shot-6",
+          "startFrame": 1125,
+          "durationFrames": 225,
+          "component": "hero"
+        }
+      ]
+    },
+    {
+      "brief": {
+        "topic": "Return handling",
+        "purpose": "Explain warehouse intake",
+        "facts": "Scan parcel\nCheck condition\nReturn usable stock",
+        "intent": "operations",
+        "locale": "en",
+        "aspect": "16:9",
+        "styleId": "product",
+        "audience": "Workshop participants"
+      },
+      "decision": {
+        "normalized": {
+          "intent": "operations",
+          "locale": "en",
+          "aspect": "16:9",
+          "styleId": "product",
+          "seed": 0,
+          "seconds": 45,
+          "topic": "Return handling",
+          "purpose": "Explain warehouse intake",
+          "audience": "Workshop participants",
+          "facts": [
+            "Scan parcel",
+            "Check condition",
+            "Return usable stock"
+          ]
+        },
+        "intent": "operations",
+        "roles": [
+          "introduction",
+          "context",
+          "explanation",
+          "hierarchy",
+          "comparison",
+          "conclusion"
+        ],
+        "reason": "selected-structure"
+      },
+      "recipe": {
+        "schemaVersion": 1,
+        "plannerVersion": 1,
+        "seed": 0,
+        "intent": "operations",
+        "topic": "Return handling",
+        "purpose": "Explain warehouse intake",
+        "audience": "Workshop participants",
+        "locale": "en",
+        "aspect": "16:9",
+        "styleId": "product",
+        "durationFrames": 1350,
+        "shots": [
+          {
+            "id": "shot-1",
+            "purpose": "introduction",
+            "componentId": "hero",
+            "payload": {
+              "content": {
+                "eyebrow": "",
+                "title": "Return handling",
+                "caption": "Explain warehouse intake"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-2",
+            "purpose": "context",
+            "componentId": "comparison",
+            "payload": {
+              "content": {
+                "title": "Scan parcel",
+                "label0": "Scan parcel",
+                "item0": "Scan parcel",
+                "label1": "Check condition",
+                "item1": "Check condition",
+                "caption": "Check condition"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-3",
+            "purpose": "explanation",
+            "componentId": "diagram",
+            "payload": {
+              "content": {
+                "title": "Check condition",
+                "item0": "Check condition",
+                "item1": "Return usable stock",
+                "item2": "Scan parcel",
+                "caption": "Return usable stock"
+              },
+              "diagram": {
+                "version": 1,
+                "type": "process",
+                "direction": "horizontal",
+                "nodes": [
+                  {
+                    "id": "step-1",
+                    "label": "Check condition"
+                  },
+                  {
+                    "id": "step-2",
+                    "label": "Return usable stock"
+                  },
+                  {
+                    "id": "step-3",
+                    "label": "Scan parcel"
+                  }
+                ],
+                "edges": [
+                  {
+                    "id": "edge-1",
+                    "from": "step-1",
+                    "to": "step-2",
+                    "route": "auto"
+                  },
+                  {
+                    "id": "edge-2",
+                    "from": "step-2",
+                    "to": "step-3",
+                    "route": "auto"
+                  }
+                ]
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-4",
+            "purpose": "hierarchy",
+            "componentId": "diagram",
+            "payload": {
+              "content": {
+                "title": "Return usable stock",
+                "item0": "Return usable stock",
+                "item1": "Scan parcel",
+                "item2": "Check condition",
+                "caption": "Scan parcel"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-5",
+            "purpose": "comparison",
+            "componentId": "comparison",
+            "payload": {
+              "content": {
+                "title": "Scan parcel",
+                "label0": "Scan parcel",
+                "item0": "Scan parcel",
+                "label1": "Check condition",
+                "item1": "Check condition",
+                "caption": "Check condition"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-6",
+            "purpose": "conclusion",
+            "componentId": "hero",
+            "payload": {
+              "content": {
+                "eyebrow": "",
+                "title": "Explain warehouse intake",
+                "caption": "Return usable stock"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          }
+        ]
+      },
+      "warnings": [
+        {
+          "id": "shot-4",
+          "code": "NEEDS_RELATIONSHIPS"
+        }
+      ],
+      "compiled": true,
+      "timeline": [
+        {
+          "id": "shot-1",
+          "startFrame": 0,
+          "durationFrames": 225,
+          "component": "hero"
+        },
+        {
+          "id": "shot-2",
+          "startFrame": 225,
+          "durationFrames": 225,
+          "component": "comparison"
+        },
+        {
+          "id": "shot-3",
+          "startFrame": 450,
+          "durationFrames": 225,
+          "component": "diagram"
+        },
+        {
+          "id": "shot-4",
+          "startFrame": 675,
+          "durationFrames": 225,
+          "component": "diagram"
+        },
+        {
+          "id": "shot-5",
+          "startFrame": 900,
+          "durationFrames": 225,
+          "component": "comparison"
+        },
+        {
+          "id": "shot-6",
+          "startFrame": 1125,
+          "durationFrames": 225,
+          "component": "hero"
+        }
+      ]
+    },
+    {
+      "brief": {
+        "topic": "Workshop services",
+        "purpose": "Explain dependencies",
+        "facts": "Scanner -> Queue\nQueue -> Printer\nA launch date appears on labels",
+        "intent": "auto",
+        "locale": "en",
+        "aspect": "16:9",
+        "styleId": "product",
+        "audience": "Workshop participants"
+      },
+      "decision": {
+        "normalized": {
+          "intent": "auto",
+          "locale": "en",
+          "aspect": "16:9",
+          "styleId": "product",
+          "seed": 0,
+          "seconds": 45,
+          "topic": "Workshop services",
+          "purpose": "Explain dependencies",
+          "audience": "Workshop participants",
+          "facts": [
+            "Scanner -> Queue",
+            "Queue -> Printer",
+            "A launch date appears on labels"
+          ]
+        },
+        "intent": "technology",
+        "reason": "explicit-relationships",
+        "roles": [
+          "introduction",
+          "context",
+          "network",
+          "mechanism",
+          "demonstration",
+          "conclusion"
+        ]
+      },
+      "recipe": {
+        "schemaVersion": 1,
+        "plannerVersion": 1,
+        "seed": 0,
+        "intent": "technology",
+        "topic": "Workshop services",
+        "purpose": "Explain dependencies",
+        "audience": "Workshop participants",
+        "locale": "en",
+        "aspect": "16:9",
+        "styleId": "product",
+        "durationFrames": 1350,
+        "shots": [
+          {
+            "id": "shot-1",
+            "purpose": "introduction",
+            "componentId": "hero",
+            "payload": {
+              "content": {
+                "eyebrow": "",
+                "title": "Workshop services",
+                "caption": "Explain dependencies"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-2",
+            "purpose": "context",
+            "componentId": "comparison",
+            "payload": {
+              "content": {
+                "title": "Scanner -> Queue",
+                "label0": "Scanner -> Queue",
+                "item0": "Scanner -> Queue",
+                "label1": "Queue -> Printer",
+                "item1": "Queue -> Printer",
+                "caption": "Queue -> Printer"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-3",
+            "purpose": "network",
+            "componentId": "diagram",
+            "payload": {
+              "content": {
+                "title": "Queue -> Printer",
+                "item0": "Queue -> Printer",
+                "item1": "A launch date appears on labels",
+                "item2": "Scanner -> Queue",
+                "caption": "A launch date appears on labels"
+              },
+              "diagram": {
+                "version": 1,
+                "type": "concept-map",
+                "direction": "horizontal",
+                "nodes": [
+                  {
+                    "id": "node-1",
+                    "label": "Scanner"
+                  },
+                  {
+                    "id": "node-2",
+                    "label": "Queue"
+                  },
+                  {
+                    "id": "node-3",
+                    "label": "Printer"
+                  }
+                ],
+                "edges": [
+                  {
+                    "id": "edge-1",
+                    "from": "node-1",
+                    "to": "node-2",
+                    "route": "auto"
+                  },
+                  {
+                    "id": "edge-2",
+                    "from": "node-2",
+                    "to": "node-3",
+                    "route": "auto"
+                  }
+                ]
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-4",
+            "purpose": "mechanism",
+            "componentId": "process",
+            "payload": {
+              "content": {
+                "title": "A launch date appears on labels",
+                "marker0": "",
+                "item0": "A launch date appears on labels",
+                "marker1": "",
+                "item1": "Scanner -> Queue",
+                "marker2": "",
+                "item2": "Queue -> Printer",
+                "caption": "Scanner -> Queue"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-5",
+            "purpose": "demonstration",
+            "componentId": "product",
+            "payload": {
+              "content": {
+                "title": "Scanner -> Queue",
+                "caption": "Queue -> Printer"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-6",
+            "purpose": "conclusion",
+            "componentId": "hero",
+            "payload": {
+              "content": {
+                "eyebrow": "",
+                "title": "Explain dependencies",
+                "caption": "A launch date appears on labels"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          }
+        ]
+      },
+      "warnings": [
+        {
+          "id": "shot-5",
+          "code": "NEEDS_SCREENSHOT"
+        }
+      ],
+      "compiled": true,
+      "timeline": [
+        {
+          "id": "shot-1",
+          "startFrame": 0,
+          "durationFrames": 225,
+          "component": "hero"
+        },
+        {
+          "id": "shot-2",
+          "startFrame": 225,
+          "durationFrames": 225,
+          "component": "comparison"
+        },
+        {
+          "id": "shot-3",
+          "startFrame": 450,
+          "durationFrames": 225,
+          "component": "diagram"
+        },
+        {
+          "id": "shot-4",
+          "startFrame": 675,
+          "durationFrames": 225,
+          "component": "process"
+        },
+        {
+          "id": "shot-5",
+          "startFrame": 900,
+          "durationFrames": 225,
+          "component": "product"
+        },
+        {
+          "id": "shot-6",
+          "startFrame": 1125,
+          "durationFrames": 225,
+          "component": "hero"
+        }
+      ]
+    },
+    {
+      "brief": {
+        "topic": "Harbor milestones",
+        "purpose": "Show repairs in order",
+        "facts": "1978: Pier opens\n1992: New ramp installed\n2015: Lighting replaced",
+        "intent": "auto",
+        "locale": "en",
+        "aspect": "16:9",
+        "styleId": "product",
+        "audience": "Workshop participants"
+      },
+      "decision": {
+        "normalized": {
+          "intent": "auto",
+          "locale": "en",
+          "aspect": "16:9",
+          "styleId": "product",
+          "seed": 0,
+          "seconds": 45,
+          "topic": "Harbor milestones",
+          "purpose": "Show repairs in order",
+          "audience": "Workshop participants",
+          "facts": [
+            "1978: Pier opens",
+            "1992: New ramp installed",
+            "2015: Lighting replaced"
+          ]
+        },
+        "intent": "history",
+        "reason": "dated-events",
+        "roles": [
+          "introduction",
+          "context",
+          "timeline",
+          "narrative",
+          "timeline",
+          "conclusion"
+        ]
+      },
+      "recipe": {
+        "schemaVersion": 1,
+        "plannerVersion": 1,
+        "seed": 0,
+        "intent": "history",
+        "topic": "Harbor milestones",
+        "purpose": "Show repairs in order",
+        "audience": "Workshop participants",
+        "locale": "en",
+        "aspect": "16:9",
+        "styleId": "product",
+        "durationFrames": 1350,
+        "shots": [
+          {
+            "id": "shot-1",
+            "purpose": "introduction",
+            "componentId": "hero",
+            "payload": {
+              "content": {
+                "eyebrow": "",
+                "title": "Harbor milestones",
+                "caption": "Show repairs in order"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-2",
+            "purpose": "context",
+            "componentId": "comparison",
+            "payload": {
+              "content": {
+                "title": "1978: Pier opens",
+                "label0": "1978: Pier opens",
+                "item0": "1978: Pier opens",
+                "label1": "1992: New ramp installed",
+                "item1": "1992: New ramp installed",
+                "caption": "1992: New ramp installed"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-3",
+            "purpose": "timeline",
+            "componentId": "timeline",
+            "payload": {
+              "content": {
+                "title": "1992: New ramp installed",
+                "marker0": "",
+                "item0": "1992: New ramp installed",
+                "marker1": "",
+                "item1": "2015: Lighting replaced",
+                "marker2": "",
+                "item2": "1978: Pier opens",
+                "caption": "2015: Lighting replaced"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-4",
+            "purpose": "narrative",
+            "componentId": "before",
+            "payload": {
+              "content": {
+                "title": "2015: Lighting replaced",
+                "label0": "2015: Lighting replaced",
+                "item0": "2015: Lighting replaced",
+                "label1": "1978: Pier opens",
+                "item1": "1978: Pier opens",
+                "caption": "1978: Pier opens"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-5",
+            "purpose": "timeline",
+            "componentId": "timeline",
+            "payload": {
+              "content": {
+                "title": "1978: Pier opens",
+                "marker0": "",
+                "item0": "1978: Pier opens",
+                "marker1": "",
+                "item1": "1992: New ramp installed",
+                "marker2": "",
+                "item2": "2015: Lighting replaced",
+                "caption": "1992: New ramp installed"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-6",
+            "purpose": "conclusion",
+            "componentId": "hero",
+            "payload": {
+              "content": {
+                "eyebrow": "",
+                "title": "Show repairs in order",
+                "caption": "2015: Lighting replaced"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          }
+        ]
+      },
+      "warnings": [],
+      "compiled": true,
+      "timeline": [
+        {
+          "id": "shot-1",
+          "startFrame": 0,
+          "durationFrames": 225,
+          "component": "hero"
+        },
+        {
+          "id": "shot-2",
+          "startFrame": 225,
+          "durationFrames": 225,
+          "component": "comparison"
+        },
+        {
+          "id": "shot-3",
+          "startFrame": 450,
+          "durationFrames": 225,
+          "component": "timeline"
+        },
+        {
+          "id": "shot-4",
+          "startFrame": 675,
+          "durationFrames": 225,
+          "component": "before"
+        },
+        {
+          "id": "shot-5",
+          "startFrame": 900,
+          "durationFrames": 225,
+          "component": "timeline"
+        },
+        {
+          "id": "shot-6",
+          "startFrame": 1125,
+          "durationFrames": 225,
+          "component": "hero"
+        }
+      ]
+    },
+    {
+      "brief": {
+        "topic": "Bygningens varmetab",
+        "purpose": "Forklar hvorfor rummet køler",
+        "facts": "Årsag: Varm luft strømmer ud\nVirkning: Rummet køler\nLukning begrænser luftskiftet",
+        "intent": "auto",
+        "locale": "da",
+        "aspect": "16:9",
+        "styleId": "product",
+        "audience": "Workshop participants"
+      },
+      "decision": {
+        "normalized": {
+          "intent": "auto",
+          "locale": "da",
+          "aspect": "16:9",
+          "styleId": "product",
+          "seed": 0,
+          "seconds": 45,
+          "topic": "Bygningens varmetab",
+          "purpose": "Forklar hvorfor rummet køler",
+          "audience": "Workshop participants",
+          "facts": [
+            "Årsag: Varm luft strømmer ud",
+            "Virkning: Rummet køler",
+            "Lukning begrænser luftskiftet"
+          ]
+        },
+        "intent": "education",
+        "reason": "cause-and-effect",
+        "roles": [
+          "introduction",
+          "context",
+          "mechanism",
+          "explanation",
+          "comparison",
+          "conclusion"
+        ]
+      },
+      "recipe": {
+        "schemaVersion": 1,
+        "plannerVersion": 1,
+        "seed": 0,
+        "intent": "education",
+        "topic": "Bygningens varmetab",
+        "purpose": "Forklar hvorfor rummet køler",
+        "audience": "Workshop participants",
+        "locale": "da",
+        "aspect": "16:9",
+        "styleId": "product",
+        "durationFrames": 1350,
+        "shots": [
+          {
+            "id": "shot-1",
+            "purpose": "introduction",
+            "componentId": "hero",
+            "payload": {
+              "content": {
+                "eyebrow": "",
+                "title": "Bygningens varmetab",
+                "caption": "Forklar hvorfor rummet køler"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-2",
+            "purpose": "context",
+            "componentId": "comparison",
+            "payload": {
+              "content": {
+                "title": "Årsag: Varm luft strømmer ud",
+                "label0": "Årsag: Varm luft strømmer ud",
+                "item0": "Årsag: Varm luft strømmer ud",
+                "label1": "Virkning: Rummet køler",
+                "item1": "Virkning: Rummet køler",
+                "caption": "Virkning: Rummet køler"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-3",
+            "purpose": "mechanism",
+            "componentId": "diagram",
+            "payload": {
+              "content": {
+                "title": "Årsag: Varm luft strømmer ud",
+                "item0": "Årsag: Varm luft strømmer ud",
+                "item1": "Virkning: Rummet køler",
+                "item2": "",
+                "caption": "Virkning: Rummet køler"
+              },
+              "diagram": {
+                "version": 1,
+                "type": "process",
+                "direction": "horizontal",
+                "nodes": [
+                  {
+                    "id": "step-1",
+                    "label": "Årsag: Varm luft strømmer ud"
+                  },
+                  {
+                    "id": "step-2",
+                    "label": "Virkning: Rummet køler"
+                  }
+                ],
+                "edges": [
+                  {
+                    "id": "edge-1",
+                    "from": "step-1",
+                    "to": "step-2",
+                    "route": "auto"
+                  }
+                ]
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-4",
+            "purpose": "explanation",
+            "componentId": "process",
+            "payload": {
+              "content": {
+                "title": "Årsag: Varm luft strømmer ud",
+                "marker0": "",
+                "item0": "Årsag: Varm luft strømmer ud",
+                "marker1": "",
+                "item1": "Virkning: Rummet køler",
+                "marker2": "",
+                "item2": "Lukning begrænser luftskiftet",
+                "caption": "Virkning: Rummet køler"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-5",
+            "purpose": "comparison",
+            "componentId": "comparison",
+            "payload": {
+              "content": {
+                "title": "Årsag: Varm luft strømmer ud",
+                "label0": "Årsag: Varm luft strømmer ud",
+                "item0": "Årsag: Varm luft strømmer ud",
+                "label1": "Virkning: Rummet køler",
+                "item1": "Virkning: Rummet køler",
+                "caption": "Virkning: Rummet køler"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-6",
+            "purpose": "conclusion",
+            "componentId": "hero",
+            "payload": {
+              "content": {
+                "eyebrow": "",
+                "title": "Forklar hvorfor rummet køler",
+                "caption": "Lukning begrænser luftskiftet"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          }
+        ]
+      },
+      "warnings": [],
+      "compiled": true,
+      "timeline": [
+        {
+          "id": "shot-1",
+          "startFrame": 0,
+          "durationFrames": 225,
+          "component": "hero"
+        },
+        {
+          "id": "shot-2",
+          "startFrame": 225,
+          "durationFrames": 225,
+          "component": "comparison"
+        },
+        {
+          "id": "shot-3",
+          "startFrame": 450,
+          "durationFrames": 225,
+          "component": "diagram"
+        },
+        {
+          "id": "shot-4",
+          "startFrame": 675,
+          "durationFrames": 225,
+          "component": "process"
+        },
+        {
+          "id": "shot-5",
+          "startFrame": 900,
+          "durationFrames": 225,
+          "component": "comparison"
+        },
+        {
+          "id": "shot-6",
+          "startFrame": 1125,
+          "durationFrames": 225,
+          "component": "hero"
+        }
+      ]
+    },
+    {
+      "brief": {
+        "topic": "Orden en la mesa",
+        "purpose": "Comparar dos configuraciones",
+        "facts": "Antes: cables cruzan la mesa\nDespués: los cables van por un canal\nSe libera espacio para escribir",
+        "intent": "auto",
+        "locale": "es",
+        "aspect": "16:9",
+        "styleId": "product",
+        "audience": "Workshop participants"
+      },
+      "decision": {
+        "normalized": {
+          "intent": "auto",
+          "locale": "es",
+          "aspect": "16:9",
+          "styleId": "product",
+          "seed": 0,
+          "seconds": 45,
+          "topic": "Orden en la mesa",
+          "purpose": "Comparar dos configuraciones",
+          "audience": "Workshop participants",
+          "facts": [
+            "Antes: cables cruzan la mesa",
+            "Después: los cables van por un canal",
+            "Se libera espacio para escribir"
+          ]
+        },
+        "intent": "launch",
+        "reason": "before-and-after",
+        "roles": [
+          "introduction",
+          "context",
+          "comparison",
+          "explanation",
+          "comparison",
+          "conclusion"
+        ]
+      },
+      "recipe": {
+        "schemaVersion": 1,
+        "plannerVersion": 1,
+        "seed": 0,
+        "intent": "launch",
+        "topic": "Orden en la mesa",
+        "purpose": "Comparar dos configuraciones",
+        "audience": "Workshop participants",
+        "locale": "es",
+        "aspect": "16:9",
+        "styleId": "product",
+        "durationFrames": 1350,
+        "shots": [
+          {
+            "id": "shot-1",
+            "purpose": "introduction",
+            "componentId": "hero",
+            "payload": {
+              "content": {
+                "eyebrow": "",
+                "title": "Orden en la mesa",
+                "caption": "Comparar dos configuraciones"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-2",
+            "purpose": "context",
+            "componentId": "comparison",
+            "payload": {
+              "content": {
+                "title": "Antes: cables cruzan la mesa",
+                "label0": "Antes: cables cruzan la mesa",
+                "item0": "Antes: cables cruzan la mesa",
+                "label1": "Después: los cables van por un canal",
+                "item1": "Después: los cables van por un canal",
+                "caption": "Después: los cables van por un canal"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-3",
+            "purpose": "comparison",
+            "componentId": "comparison",
+            "payload": {
+              "content": {
+                "title": "Antes: cables cruzan la mesa",
+                "label0": "Antes: cables cruzan la mesa",
+                "item0": "Antes: cables cruzan la mesa",
+                "label1": "Después: los cables van por un canal",
+                "item1": "Después: los cables van por un canal",
+                "caption": "Después: los cables van por un canal"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-4",
+            "purpose": "explanation",
+            "componentId": "process",
+            "payload": {
+              "content": {
+                "title": "Se libera espacio para escribir",
+                "marker0": "",
+                "item0": "Se libera espacio para escribir",
+                "marker1": "",
+                "item1": "Antes: cables cruzan la mesa",
+                "marker2": "",
+                "item2": "Después: los cables van por un canal",
+                "caption": "Antes: cables cruzan la mesa"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-5",
+            "purpose": "comparison",
+            "componentId": "comparison",
+            "payload": {
+              "content": {
+                "title": "Antes: cables cruzan la mesa",
+                "label0": "Antes: cables cruzan la mesa",
+                "item0": "Antes: cables cruzan la mesa",
+                "label1": "Después: los cables van por un canal",
+                "item1": "Después: los cables van por un canal",
+                "caption": "Después: los cables van por un canal"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-6",
+            "purpose": "conclusion",
+            "componentId": "hero",
+            "payload": {
+              "content": {
+                "eyebrow": "",
+                "title": "Comparar dos configuraciones",
+                "caption": "Se libera espacio para escribir"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          }
+        ]
+      },
+      "warnings": [],
+      "compiled": true,
+      "timeline": [
+        {
+          "id": "shot-1",
+          "startFrame": 0,
+          "durationFrames": 225,
+          "component": "hero"
+        },
+        {
+          "id": "shot-2",
+          "startFrame": 225,
+          "durationFrames": 225,
+          "component": "comparison"
+        },
+        {
+          "id": "shot-3",
+          "startFrame": 450,
+          "durationFrames": 225,
+          "component": "comparison"
+        },
+        {
+          "id": "shot-4",
+          "startFrame": 675,
+          "durationFrames": 225,
+          "component": "process"
+        },
+        {
+          "id": "shot-5",
+          "startFrame": 900,
+          "durationFrames": 225,
+          "component": "comparison"
+        },
+        {
+          "id": "shot-6",
+          "startFrame": 1125,
+          "durationFrames": 225,
+          "component": "hero"
+        }
+      ]
+    },
+    {
+      "brief": {
+        "topic": "Taller",
+        "purpose": "Mostrar el coste de dos opciones",
+        "facts": "Acceso libre: 0\nCon monitor: 35\nElige según tu experiencia",
+        "intent": "auto",
+        "locale": "es",
+        "aspect": "16:9",
+        "styleId": "product",
+        "audience": "Workshop participants"
+      },
+      "decision": {
+        "normalized": {
+          "intent": "auto",
+          "locale": "es",
+          "aspect": "16:9",
+          "styleId": "product",
+          "seed": 0,
+          "seconds": 45,
+          "topic": "Taller",
+          "purpose": "Mostrar el coste de dos opciones",
+          "audience": "Workshop participants",
+          "facts": [
+            "Acceso libre: 0",
+            "Con monitor: 35",
+            "Elige según tu experiencia"
+          ]
+        },
+        "intent": "business",
+        "reason": "numeric-observations",
+        "roles": [
+          "introduction",
+          "context",
+          "comparison",
+          "data",
+          "explanation",
+          "conclusion"
+        ]
+      },
+      "recipe": {
+        "schemaVersion": 1,
+        "plannerVersion": 1,
+        "seed": 0,
+        "intent": "business",
+        "topic": "Taller",
+        "purpose": "Mostrar el coste de dos opciones",
+        "audience": "Workshop participants",
+        "locale": "es",
+        "aspect": "16:9",
+        "styleId": "product",
+        "durationFrames": 1350,
+        "shots": [
+          {
+            "id": "shot-1",
+            "purpose": "introduction",
+            "componentId": "hero",
+            "payload": {
+              "content": {
+                "eyebrow": "",
+                "title": "Taller",
+                "caption": "Mostrar el coste de dos opciones"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-2",
+            "purpose": "context",
+            "componentId": "comparison",
+            "payload": {
+              "content": {
+                "title": "Acceso libre: 0",
+                "label0": "Acceso libre: 0",
+                "item0": "Acceso libre: 0",
+                "label1": "Con monitor: 35",
+                "item1": "Con monitor: 35",
+                "caption": "Con monitor: 35"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-3",
+            "purpose": "comparison",
+            "componentId": "comparison",
+            "payload": {
+              "content": {
+                "title": "Con monitor: 35",
+                "label0": "Con monitor: 35",
+                "item0": "Con monitor: 35",
+                "label1": "Elige según tu experiencia",
+                "item1": "Elige según tu experiencia",
+                "caption": "Elige según tu experiencia"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-4",
+            "purpose": "data",
+            "componentId": "statistic",
+            "payload": {
+              "content": {
+                "title": "Taller",
+                "value": "",
+                "unit": "",
+                "source": "",
+                "caption": "Acceso libre: 0"
+              },
+              "chart": {
+                "version": 1,
+                "type": "bar",
+                "title": "Taller",
+                "units": "Unidades",
+                "categories": [
+                  "Acceso libre",
+                  "Con monitor"
+                ],
+                "series": [
+                  {
+                    "id": "supplied",
+                    "label": "Valores aportados",
+                    "values": [
+                      0,
+                      35
+                    ],
+                    "pattern": "solid"
+                  }
+                ],
+                "range": {
+                  "min": 0,
+                  "max": 35
+                },
+                "source": {
+                  "label": "Valores aportados",
+                  "classification": "illustrative"
+                }
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-5",
+            "purpose": "explanation",
+            "componentId": "steps",
+            "payload": {
+              "content": {
+                "title": "Acceso libre: 0",
+                "marker0": "",
+                "item0": "Acceso libre: 0",
+                "marker1": "",
+                "item1": "Con monitor: 35",
+                "marker2": "",
+                "item2": "Elige según tu experiencia",
+                "caption": "Con monitor: 35"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-6",
+            "purpose": "conclusion",
+            "componentId": "hero",
+            "payload": {
+              "content": {
+                "eyebrow": "",
+                "title": "Mostrar el coste de dos opciones",
+                "caption": "Elige según tu experiencia"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          }
+        ]
+      },
+      "warnings": [],
+      "compiled": true,
+      "timeline": [
+        {
+          "id": "shot-1",
+          "startFrame": 0,
+          "durationFrames": 225,
+          "component": "hero"
+        },
+        {
+          "id": "shot-2",
+          "startFrame": 225,
+          "durationFrames": 225,
+          "component": "comparison"
+        },
+        {
+          "id": "shot-3",
+          "startFrame": 450,
+          "durationFrames": 225,
+          "component": "comparison"
+        },
+        {
+          "id": "shot-4",
+          "startFrame": 675,
+          "durationFrames": 225,
+          "component": "statistic"
+        },
+        {
+          "id": "shot-5",
+          "startFrame": 900,
+          "durationFrames": 225,
+          "component": "steps"
+        },
+        {
+          "id": "shot-6",
+          "startFrame": 1125,
+          "durationFrames": 225,
+          "component": "hero"
+        }
+      ]
+    },
+    {
+      "brief": {
+        "topic": "Festival operations",
+        "purpose": "Explain dates and costs",
+        "facts": "1980: First festival opens\n1995: Venue moves\nTickets: 10\nMeals: 12",
+        "intent": "auto",
+        "locale": "en",
+        "aspect": "16:9",
+        "styleId": "product",
+        "audience": "Workshop participants"
+      },
+      "normalized": {
+        "topic": "Festival operations",
+        "purpose": "Explain dates and costs",
+        "facts": [
+          "1980: First festival opens",
+          "1995: Venue moves",
+          "Tickets: 10",
+          "Meals: 12"
+        ],
+        "intent": "auto",
+        "locale": "en",
+        "aspect": "16:9",
+        "styleId": "product",
+        "audience": "Workshop participants"
+      },
+      "decision": "AMBIGUOUS_STRUCTURE",
+      "compiled": false,
+      "diagnostic": "AMBIGUOUS_STRUCTURE · facts · select a narrative structure or use one supported pattern (observations, dates, relationships, before/after, or cause/effect)"
+    },
+    {
+      "brief": {
+        "topic": "Custom animation",
+        "purpose": "Create a photorealistic talking tiger",
+        "facts": "Invent a 3D character\nGenerate a new voice\nMatch unsupplied reference footage",
+        "intent": "auto",
+        "locale": "en",
+        "aspect": "16:9",
+        "styleId": "product",
+        "audience": "Workshop participants"
+      },
+      "normalized": {
+        "topic": "Custom animation",
+        "purpose": "Create a photorealistic talking tiger",
+        "facts": [
+          "Invent a 3D character",
+          "Generate a new voice",
+          "Match unsupplied reference footage"
+        ],
+        "intent": "auto",
+        "locale": "en",
+        "aspect": "16:9",
+        "styleId": "product",
+        "audience": "Workshop participants"
+      },
+      "decision": "UNRECOGNIZED_STRUCTURE",
+      "compiled": false,
+      "diagnostic": "UNRECOGNIZED_STRUCTURE · facts · select a narrative structure or use one supported pattern (observations, dates, relationships, before/after, or cause/effect)"
+    }
+  ],
+  "separateRegressionBriefs": [
+    {
+      "brief": {
+        "topic": "Compost milestones",
+        "purpose": "Explain setup",
+        "facts": "2004: Bins added\n2007: Collection expands\nA new product launch is unrelated",
+        "intent": "auto",
+        "locale": "en",
+        "aspect": "16:9",
+        "styleId": "product",
+        "audience": "Workshop participants"
+      },
+      "decision": {
+        "normalized": {
+          "intent": "auto",
+          "locale": "en",
+          "aspect": "16:9",
+          "styleId": "product",
+          "seed": 0,
+          "seconds": 45,
+          "topic": "Compost milestones",
+          "purpose": "Explain setup",
+          "audience": "Workshop participants",
+          "facts": [
+            "2004: Bins added",
+            "2007: Collection expands",
+            "A new product launch is unrelated"
+          ]
+        },
+        "intent": "history",
+        "reason": "dated-events",
+        "roles": [
+          "introduction",
+          "context",
+          "timeline",
+          "narrative",
+          "timeline",
+          "conclusion"
+        ]
+      },
+      "recipe": {
+        "schemaVersion": 1,
+        "plannerVersion": 1,
+        "seed": 0,
+        "intent": "history",
+        "topic": "Compost milestones",
+        "purpose": "Explain setup",
+        "audience": "Workshop participants",
+        "locale": "en",
+        "aspect": "16:9",
+        "styleId": "product",
+        "durationFrames": 1350,
+        "shots": [
+          {
+            "id": "shot-1",
+            "purpose": "introduction",
+            "componentId": "hero",
+            "payload": {
+              "content": {
+                "eyebrow": "",
+                "title": "Compost milestones",
+                "caption": "Explain setup"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-2",
+            "purpose": "context",
+            "componentId": "comparison",
+            "payload": {
+              "content": {
+                "title": "2004: Bins added",
+                "label0": "2004: Bins added",
+                "item0": "2004: Bins added",
+                "label1": "2007: Collection expands",
+                "item1": "2007: Collection expands",
+                "caption": "2007: Collection expands"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-3",
+            "purpose": "timeline",
+            "componentId": "timeline",
+            "payload": {
+              "content": {
+                "title": "2007: Collection expands",
+                "marker0": "",
+                "item0": "2007: Collection expands",
+                "marker1": "",
+                "item1": "A new product launch is unrelated",
+                "marker2": "",
+                "item2": "2004: Bins added",
+                "caption": "A new product launch is unrelated"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-4",
+            "purpose": "narrative",
+            "componentId": "before",
+            "payload": {
+              "content": {
+                "title": "A new product launch is unrelated",
+                "label0": "A new product launch is unrelated",
+                "item0": "A new product launch is unrelated",
+                "label1": "2004: Bins added",
+                "item1": "2004: Bins added",
+                "caption": "2004: Bins added"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-5",
+            "purpose": "timeline",
+            "componentId": "timeline",
+            "payload": {
+              "content": {
+                "title": "2004: Bins added",
+                "marker0": "",
+                "item0": "2004: Bins added",
+                "marker1": "",
+                "item1": "2007: Collection expands",
+                "marker2": "",
+                "item2": "A new product launch is unrelated",
+                "caption": "2007: Collection expands"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-6",
+            "purpose": "conclusion",
+            "componentId": "hero",
+            "payload": {
+              "content": {
+                "eyebrow": "",
+                "title": "Explain setup",
+                "caption": "A new product launch is unrelated"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          }
+        ]
+      },
+      "warnings": [],
+      "compiled": true,
+      "timeline": [
+        {
+          "id": "shot-1",
+          "startFrame": 0,
+          "durationFrames": 225,
+          "component": "hero"
+        },
+        {
+          "id": "shot-2",
+          "startFrame": 225,
+          "durationFrames": 225,
+          "component": "comparison"
+        },
+        {
+          "id": "shot-3",
+          "startFrame": 450,
+          "durationFrames": 225,
+          "component": "timeline"
+        },
+        {
+          "id": "shot-4",
+          "startFrame": 675,
+          "durationFrames": 225,
+          "component": "before"
+        },
+        {
+          "id": "shot-5",
+          "startFrame": 900,
+          "durationFrames": 225,
+          "component": "timeline"
+        },
+        {
+          "id": "shot-6",
+          "startFrame": 1125,
+          "durationFrames": 225,
+          "component": "hero"
+        }
+      ]
+    },
+    {
+      "brief": {
+        "topic": "Other wording, same structure",
+        "purpose": "What changed",
+        "facts": "Before: queue occupies the hallway\nAfter: queue uses the courtyard\nWaiting time is unchanged",
+        "intent": "auto",
+        "locale": "en",
+        "aspect": "16:9",
+        "styleId": "product",
+        "audience": "Workshop participants"
+      },
+      "decision": {
+        "normalized": {
+          "intent": "auto",
+          "locale": "en",
+          "aspect": "16:9",
+          "styleId": "product",
+          "seed": 0,
+          "seconds": 45,
+          "topic": "Other wording, same structure",
+          "purpose": "What changed",
+          "audience": "Workshop participants",
+          "facts": [
+            "Before: queue occupies the hallway",
+            "After: queue uses the courtyard",
+            "Waiting time is unchanged"
+          ]
+        },
+        "intent": "launch",
+        "reason": "before-and-after",
+        "roles": [
+          "introduction",
+          "context",
+          "comparison",
+          "explanation",
+          "comparison",
+          "conclusion"
+        ]
+      },
+      "recipe": {
+        "schemaVersion": 1,
+        "plannerVersion": 1,
+        "seed": 0,
+        "intent": "launch",
+        "topic": "Other wording, same structure",
+        "purpose": "What changed",
+        "audience": "Workshop participants",
+        "locale": "en",
+        "aspect": "16:9",
+        "styleId": "product",
+        "durationFrames": 1350,
+        "shots": [
+          {
+            "id": "shot-1",
+            "purpose": "introduction",
+            "componentId": "hero",
+            "payload": {
+              "content": {
+                "eyebrow": "",
+                "title": "Other wording, same structure",
+                "caption": "What changed"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-2",
+            "purpose": "context",
+            "componentId": "comparison",
+            "payload": {
+              "content": {
+                "title": "Before: queue occupies the hallway",
+                "label0": "Before: queue occupies the hallway",
+                "item0": "Before: queue occupies the hallway",
+                "label1": "After: queue uses the courtyard",
+                "item1": "After: queue uses the courtyard",
+                "caption": "After: queue uses the courtyard"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-3",
+            "purpose": "comparison",
+            "componentId": "comparison",
+            "payload": {
+              "content": {
+                "title": "Before: queue occupies the hallway",
+                "label0": "Before: queue occupies the hallway",
+                "item0": "Before: queue occupies the hallway",
+                "label1": "After: queue uses the courtyard",
+                "item1": "After: queue uses the courtyard",
+                "caption": "After: queue uses the courtyard"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-4",
+            "purpose": "explanation",
+            "componentId": "process",
+            "payload": {
+              "content": {
+                "title": "Waiting time is unchanged",
+                "marker0": "",
+                "item0": "Waiting time is unchanged",
+                "marker1": "",
+                "item1": "Before: queue occupies the hallway",
+                "marker2": "",
+                "item2": "After: queue uses the courtyard",
+                "caption": "Before: queue occupies the hallway"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-5",
+            "purpose": "comparison",
+            "componentId": "comparison",
+            "payload": {
+              "content": {
+                "title": "Before: queue occupies the hallway",
+                "label0": "Before: queue occupies the hallway",
+                "item0": "Before: queue occupies the hallway",
+                "label1": "After: queue uses the courtyard",
+                "item1": "After: queue uses the courtyard",
+                "caption": "After: queue uses the courtyard"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-6",
+            "purpose": "conclusion",
+            "componentId": "hero",
+            "payload": {
+              "content": {
+                "eyebrow": "",
+                "title": "What changed",
+                "caption": "Waiting time is unchanged"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          }
+        ]
+      },
+      "warnings": [],
+      "compiled": true,
+      "timeline": [
+        {
+          "id": "shot-1",
+          "startFrame": 0,
+          "durationFrames": 225,
+          "component": "hero"
+        },
+        {
+          "id": "shot-2",
+          "startFrame": 225,
+          "durationFrames": 225,
+          "component": "comparison"
+        },
+        {
+          "id": "shot-3",
+          "startFrame": 450,
+          "durationFrames": 225,
+          "component": "comparison"
+        },
+        {
+          "id": "shot-4",
+          "startFrame": 675,
+          "durationFrames": 225,
+          "component": "process"
+        },
+        {
+          "id": "shot-5",
+          "startFrame": 900,
+          "durationFrames": 225,
+          "component": "comparison"
+        },
+        {
+          "id": "shot-6",
+          "startFrame": 1125,
+          "durationFrames": 225,
+          "component": "hero"
+        }
+      ]
+    },
+    {
+      "brief": {
+        "topic": "Næsten samme pris",
+        "purpose": "Sammenlign de to muligheder",
+        "facts": "Plan A: 15\nPlan B: -7\nBeløb er eksempler",
+        "intent": "auto",
+        "locale": "da",
+        "aspect": "16:9",
+        "styleId": "product",
+        "audience": "Workshop participants"
+      },
+      "decision": {
+        "normalized": {
+          "intent": "auto",
+          "locale": "da",
+          "aspect": "16:9",
+          "styleId": "product",
+          "seed": 0,
+          "seconds": 45,
+          "topic": "Næsten samme pris",
+          "purpose": "Sammenlign de to muligheder",
+          "audience": "Workshop participants",
+          "facts": [
+            "Plan A: 15",
+            "Plan B: -7",
+            "Beløb er eksempler"
+          ]
+        },
+        "intent": "business",
+        "reason": "numeric-observations",
+        "roles": [
+          "introduction",
+          "context",
+          "comparison",
+          "data",
+          "explanation",
+          "conclusion"
+        ]
+      },
+      "recipe": {
+        "schemaVersion": 1,
+        "plannerVersion": 1,
+        "seed": 0,
+        "intent": "business",
+        "topic": "Næsten samme pris",
+        "purpose": "Sammenlign de to muligheder",
+        "audience": "Workshop participants",
+        "locale": "da",
+        "aspect": "16:9",
+        "styleId": "product",
+        "durationFrames": 1350,
+        "shots": [
+          {
+            "id": "shot-1",
+            "purpose": "introduction",
+            "componentId": "hero",
+            "payload": {
+              "content": {
+                "eyebrow": "",
+                "title": "Næsten samme pris",
+                "caption": "Sammenlign de to muligheder"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-2",
+            "purpose": "context",
+            "componentId": "comparison",
+            "payload": {
+              "content": {
+                "title": "Plan A: 15",
+                "label0": "Plan A: 15",
+                "item0": "Plan A: 15",
+                "label1": "Plan B: -7",
+                "item1": "Plan B: -7",
+                "caption": "Plan B: -7"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-3",
+            "purpose": "comparison",
+            "componentId": "comparison",
+            "payload": {
+              "content": {
+                "title": "Plan B: -7",
+                "label0": "Plan B: -7",
+                "item0": "Plan B: -7",
+                "label1": "Beløb er eksempler",
+                "item1": "Beløb er eksempler",
+                "caption": "Beløb er eksempler"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-4",
+            "purpose": "data",
+            "componentId": "statistic",
+            "payload": {
+              "content": {
+                "title": "Næsten samme pris",
+                "value": "",
+                "unit": "",
+                "source": "",
+                "caption": "Plan A: 15"
+              },
+              "chart": {
+                "version": 1,
+                "type": "bar",
+                "title": "Næsten samme pris",
+                "units": "Enheder",
+                "categories": [
+                  "Plan A",
+                  "Plan B"
+                ],
+                "series": [
+                  {
+                    "id": "supplied",
+                    "label": "Angivne værdier",
+                    "values": [
+                      15,
+                      -7
+                    ],
+                    "pattern": "solid"
+                  }
+                ],
+                "range": {
+                  "min": -7,
+                  "max": 15
+                },
+                "source": {
+                  "label": "Angivne værdier",
+                  "classification": "illustrative"
+                }
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-5",
+            "purpose": "explanation",
+            "componentId": "steps",
+            "payload": {
+              "content": {
+                "title": "Plan A: 15",
+                "marker0": "",
+                "item0": "Plan A: 15",
+                "marker1": "",
+                "item1": "Plan B: -7",
+                "marker2": "",
+                "item2": "Beløb er eksempler",
+                "caption": "Plan B: -7"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          },
+          {
+            "id": "shot-6",
+            "purpose": "conclusion",
+            "componentId": "hero",
+            "payload": {
+              "content": {
+                "eyebrow": "",
+                "title": "Sammenlign de to muligheder",
+                "caption": "Beløb er eksempler"
+              }
+            },
+            "durationFrames": 225,
+            "transitionOut": {
+              "type": "cut",
+              "overlap": 0
+            },
+            "assetRefs": {},
+            "alternative": 0
+          }
+        ]
+      },
+      "warnings": [],
+      "compiled": true,
+      "timeline": [
+        {
+          "id": "shot-1",
+          "startFrame": 0,
+          "durationFrames": 225,
+          "component": "hero"
+        },
+        {
+          "id": "shot-2",
+          "startFrame": 225,
+          "durationFrames": 225,
+          "component": "comparison"
+        },
+        {
+          "id": "shot-3",
+          "startFrame": 450,
+          "durationFrames": 225,
+          "component": "comparison"
+        },
+        {
+          "id": "shot-4",
+          "startFrame": 675,
+          "durationFrames": 225,
+          "component": "statistic"
+        },
+        {
+          "id": "shot-5",
+          "startFrame": 900,
+          "durationFrames": 225,
+          "component": "steps"
+        },
+        {
+          "id": "shot-6",
+          "startFrame": 1125,
+          "durationFrames": 225,
+          "component": "hero"
+        }
+      ]
+    }
+  ]
+}

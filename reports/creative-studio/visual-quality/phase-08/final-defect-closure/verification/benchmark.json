@@ -1,0 +1,58 @@
+{
+  "hardware": "Model name:                              Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+  "cpuQuota": "200000 100000",
+  "memoryLimit": "8589934592",
+  "preview": [
+    {
+      "aspect": "16x9",
+      "readyMs": 5487.385236999999,
+      "openMs": 2904.387235,
+      "count": 60,
+      "medianMs": 6.299999997019768,
+      "p95Ms": 36.399999998509884,
+      "maxMs": 51.69999999552965,
+      "browserRssKiB": 728912
+    },
+    {
+      "aspect": "9x16",
+      "readyMs": 4307.886151999999,
+      "openMs": 2112.712339999998,
+      "count": 60,
+      "medianMs": 6.200000002980232,
+      "p95Ms": 28.100000001490116,
+      "maxMs": 35.899999998509884,
+      "browserRssKiB": 733716
+    },
+    {
+      "aspect": "1x1",
+      "readyMs": 2519.573298999996,
+      "openMs": 1889.740740000001,
+      "count": 60,
+      "medianMs": 6.399999998509884,
+      "p95Ms": 20.299999997019768,
+      "maxMs": 44,
+      "browserRssKiB": 726152
+    }
+  ],
+  "repeat": [
+    {
+      "elapsedMs": 12908.019851,
+      "beforeRssKiB": 728912,
+      "peakRssKiB": 1077084,
+      "afterRssKiB": 741884,
+      "bytes": 592975,
+      "frameAccurate": true,
+      "mimeType": "video/webm;codecs=vp8"
+    },
+    {
+      "elapsedMs": 21984.113639000003,
+      "beforeRssKiB": 741884,
+      "peakRssKiB": 1175996,
+      "afterRssKiB": 736124,
+      "bytes": 592975,
+      "frameAccurate": true,
+      "mimeType": "video/webm;codecs=vp8"
+    }
+  ],
+  "afterContextsRssKiB": 397912
+}

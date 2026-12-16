@@ -1,0 +1,101 @@
+[
+  {
+    "engine": "chromium",
+    "locale": "en",
+    "width": 1440,
+    "height": 900,
+    "browser": "156.0.8078.79",
+    "errors": [],
+    "generateAndPreviewMs": 429.5337380000001,
+    "applyMs": 89.62560099999973,
+    "pass": true
+  },
+  {
+    "engine": "chromium",
+    "locale": "es",
+    "width": 768,
+    "height": 1024,
+    "browser": "156.0.8078.79",
+    "errors": [],
+    "generateAndPreviewMs": 296.65682600000036,
+    "applyMs": 96.01993599999969,
+    "pass": true
+  },
+  {
+    "engine": "chromium",
+    "locale": "da",
+    "width": 375,
+    "height": 812,
+    "browser": "156.0.8078.79",
+    "errors": [],
+    "generateAndPreviewMs": 229.47457399999985,
+    "applyMs": 72.07304399999975,
+    "pass": true
+  },
+  {
+    "engine": "firefox",
+    "locale": "en",
+    "width": 1440,
+    "height": 900,
+    "browser": "157.0",
+    "errors": [],
+    "generateAndPreviewMs": 382.2685619999993,
+    "applyMs": 93.27254299999913,
+    "pass": true
+  },
+  {
+    "engine": "firefox",
+    "locale": "es",
+    "width": 768,
+    "height": 1024,
+    "browser": "157.0",
+    "errors": [],
+    "generateAndPreviewMs": 412.8998929999998,
+    "applyMs": 82.60107600000083,
+    "pass": true
+  },
+  {
+    "engine": "firefox",
+    "locale": "da",
+    "width": 375,
+    "height": 812,
+    "browser": "157.0",
+    "errors": [],
+    "generateAndPreviewMs": 380.78637100000014,
+    "applyMs": 119.56754600000022,
+    "pass": true
+  },
+  {
+    "engine": "webkit",
+    "locale": "en",
+    "width": 1440,
+    "height": 900,
+    "browser": "27.2",
+    "errors": [],
+    "generateAndPreviewMs": 534.8215039999995,
+    "applyMs": 81.76457599999776,
+    "pass": true
+  },
+  {
+    "engine": "webkit",
+    "locale": "es",
+    "width": 768,
+    "height": 1024,
+    "browser": "27.2",
+    "errors": [],
+    "generateAndPreviewMs": 429.3267650000016,
+    "applyMs": 74.87238399999842,
+    "pass": true
+  },
+  {
+    "engine": "webkit",
+    "locale": "da",
+    "width": 375,
+    "height": 812,
+    "browser": "27.2",
+    "errors": [],
+    "generateAndPreviewMs": 369.4692200000027,
+    "applyMs": 75.38541799999803,
+    "pass": true
+  }
+]

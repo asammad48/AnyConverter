@@ -1,0 +1,7 @@
+# Original regression inputs
+
+The full repository suite passed 54/58. The sitemap integrity, S29 and S30 suites require `TOOL_INVENTORY_AND_COUNTS.json`. The portable visual runner reached all 21 screenshot assertions in branded Google Chrome 158.0.8127.107. Each blocked on its missing reference PNG. Snapshot generation was disabled and comparison thresholds were preserved. [Suite output](repository-suite.log) · [Exact reference file paths](missing-snapshots.txt)
+
+Searches covered current workspace and temporary locations, reachable local Git history, the default branch and the three historical phase branches plus the recovery branch. Both expected locations returned GitHub HTTP 404 on all five queried refs. Git ignores the names. The tracked `TOOL-INVENTORY.json` is a different schema and historical source. The documented sitemap generator consumes the canonical inventory. It does not generate that inventory. No authoritative regeneration procedure or original owner-supplied bytes were available in the workspace.
+
+P08-D007 requires the authoritative inventory, original screenshot bytes, and an explicit historical equivalence decision for unavailable original fixtures. Eight current archive workflows already have exact technical evidence. The unavailable enhanced Phase 06 edition remains under P06-D003. [Eight archive workflows](../PHASE06_ACCEPTANCE_RECOVERY.md) · [Phase 07 workflows](../PHASE07_ACCEPTANCE_RECOVERY.md)

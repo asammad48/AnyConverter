@@ -1,0 +1,33 @@
+{
+  "id": "16A-animated-recipe",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 24.5,
+  "bytes": 6584631,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 735,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.1 dB",
+  "maxVolume": "-1.6 dB",
+  "decodeErrors": "",
+  "sampledSteps": 48,
+  "stillSteps": 0,
+  "meanChange": 9.3,
+  "captionCues": 31,
+  "requiredScenes": [],
+  "deliveredScenes": [
+    "flow",
+    "counter"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 2,
+  "gradeMoods": [
+    "happy",
+    "curious"
+  ],
+  "makeSeconds": 162,
+  "pageProblems": [],
+  "contactSheet": "16A-animated-recipe-sheet.png",
+  "pass": true,
+  "failures": []
+}

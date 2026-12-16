@@ -1,0 +1,16 @@
+masters
+5a63f6de6ef7b07ecde0eec82c8f1e5118e3ce96d897467617c9efa16b6ef3dc  reports/creative-studio/visual-quality/phase-08/final-defect-closure/production/solar-16x9.webm
+0ca5a53dfa76072b8ad6ae0bbf75da773f318f61312a85895be6e18392fcb53a  reports/creative-studio/visual-quality/phase-08/final-defect-closure/production/solar-9x16.webm
+f3bda80b2443fb122ccd0534f3b22ef0969c746e698534492a50f2d28371ff6c  reports/creative-studio/visual-quality/phase-08/final-defect-closure/production/solar-1x1.webm
+50-second-repeats
+5a63f6de6ef7b07ecde0eec82c8f1e5118e3ce96d897467617c9efa16b6ef3dc  reports/creative-studio/visual-quality/phase-08/final-defect-closure/verification/long-export-repeats/solar-repeat-1.webm
+5a63f6de6ef7b07ecde0eec82c8f1e5118e3ce96d897467617c9efa16b6ef3dc  reports/creative-studio/visual-quality/phase-08/final-defect-closure/verification/long-export-repeats/solar-repeat-2.webm
+5a63f6de6ef7b07ecde0eec82c8f1e5118e3ce96d897467617c9efa16b6ef3dc  reports/creative-studio/visual-quality/phase-08/final-defect-closure/verification/long-export-repeats/solar-repeat-3.webm
+decoded-frame-md5
+bc1184cfb054fa3110e495186a0e87dc  reports/creative-studio/visual-quality/phase-08/final-defect-closure/verification/solar-16x9.framemd5
+28186d7e540e009d95bcd00899a78206  reports/creative-studio/visual-quality/phase-08/final-defect-closure/verification/solar-9x16.framemd5
+9c637d26d6404450b8e4bdeb99ff0ab6  reports/creative-studio/visual-quality/phase-08/final-defect-closure/verification/solar-1x1.framemd5
+audio-md5
+MD5=0bcb8ac0d6982b8b548f45581c8878b4
+MD5=0bcb8ac0d6982b8b548f45581c8878b4
+MD5=0bcb8ac0d6982b8b548f45581c8878b4

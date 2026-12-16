@@ -1,0 +1,34 @@
+{
+  "id": "14C-habit-process",
+  "fixture": true,
+  "format": "webm",
+  "durationSeconds": 30.67,
+  "bytes": 13232835,
+  "video": "vp8 1080x1920 30/1",
+  "frames": 920,
+  "audio": "opus 48000 Hz 2 ch",
+  "meanVolume": "-18.1 dB",
+  "maxVolume": "-1.7 dB",
+  "decodeErrors": "",
+  "sampledSteps": 60,
+  "stillSteps": 0,
+  "meanChange": 6.74,
+  "captionCues": 37,
+  "requiredScenes": [],
+  "deliveredScenes": [
+    "cycle",
+    "timeline",
+    "compare"
+  ],
+  "missingScenes": [],
+  "sceneBeats": 3,
+  "gradeMoods": [
+    "neutral",
+    "reflective"
+  ],
+  "makeSeconds": 211,
+  "pageProblems": [],
+  "contactSheet": "14C-habit-process-sheet.png",
+  "pass": true,
+  "failures": []
+}
