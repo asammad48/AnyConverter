@@ -52,7 +52,8 @@
       if (bar.high < Math.max(bar.open, bar.close, bar.low)) e.push('OHLC invariant: high below open/close/low');
       if (bar.low > Math.min(bar.open, bar.close, bar.high)) e.push('OHLC invariant: low above open/close/high');
       var o = Date.parse(bar.openTimeUtc), c = Date.parse(bar.closeTimeUtc);
-      if (bar.timeframe !== '1d' && bar.timeframe !== '1w' && c - o !== TIMEFRAMES[bar.timeframe]) e.push('closeTime - openTime must equal timeframe');
+      // Exchange sessions can shorten the last bar of a session (e.g. 15:30-16:00 New York), never lengthen it.
+      if (bar.timeframe !== '1d' && bar.timeframe !== '1w' && c - o > TIMEFRAMES[bar.timeframe]) e.push('closeTime - openTime must not exceed the timeframe');
       if (c <= o) e.push('closeTime must be after openTime');
       if (bar.status === 'closed' && bar.availableAtUtc && Date.parse(bar.availableAtUtc) < c) e.push('closed bar available before it closed');
     }
@@ -169,6 +170,67 @@
     return { ok: e.length === 0, errors: e };
   }
 
+  /* ---------- Evidence packet (schema 1.1): the full, hashed record of an analysis at an as-of time ----------
+   * mode 'strict'  : only evidence with a known availability time <= asOf is included; unknown availability is excluded.
+   * mode 'assumed' : evidence with unknown availability may be included, but every such item is listed in provenance.assumptions.
+   * The content hash covers everything: evidence values, methodology, dataset references, provenance, scores, conflicts, gaps. */
+  var PACKET_SCHEMA = '1.1', MODES = ['strict', 'assumed'];
+  function sortById(list) { return (list || []).slice().sort(function (a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; }); }
+  function buildEvidencePacket(input) {
+    if (MODES.indexOf(input.mode) < 0) throw new Error('mode must be "strict" or "assumed"');
+    if (!isIsoUtc(input.asOfUtc)) throw new Error('asOfUtc must be ISO UTC');
+    var asOf = Date.parse(input.asOfUtc), included = [], excluded = [], assumptions = ((input.provenance && input.provenance.assumptions) || []).slice();
+    (input.evidence || []).forEach(function (item) {
+      if (item.availableAtUtc == null) {
+        if (input.mode === 'strict') { excluded.push({ id: item.id, reason: 'availability-unknown' }); return; }
+        assumptions.push({ id: item.id, assumption: item.assumedAvailableAtUtc ? 'treated as available at ' + item.assumedAvailableAtUtc : 'treated as available at as-of' });
+        included.push(item); return;
+      }
+      if (Date.parse(item.availableAtUtc) > asOf) { excluded.push({ id: item.id, reason: 'available-after-as-of' }); return; }
+      included.push(item);
+    });
+    var body = {
+      schemaVersion: PACKET_SCHEMA, kind: 'evidence-packet', instrumentId: input.instrumentId, asOfUtc: input.asOfUtc, mode: input.mode,
+      horizons: (input.horizons || []).slice(), evidence: sortById(included), excluded: sortById(excluded),
+      methodology: input.methodology || {}, datasets: sortById(input.datasets || []),
+      provenance: Object.assign({}, input.provenance || {}, { assumptions: assumptions }),
+      deterministicScores: input.scores || {}, conflicts: input.conflicts || [], gaps: input.gaps || []
+    };
+    body.evidenceIds = body.evidence.map(function (x) { return x.id; });
+    body.indicatorConfigHash = sha256Hex(canonicalJson(body.methodology));
+    body.contentHash = sha256Hex(canonicalJson(body));
+    body.id = 'pkt_' + body.contentHash.slice(0, 16);
+    return body;
+  }
+  /* Independent check of every availability predicate in a packet (does not trust how the packet was built). */
+  function verifyPacket(packet) {
+    var v = [], asOf = Date.parse(packet.asOfUtc), assumed = {};
+    ((packet.provenance && packet.provenance.assumptions) || []).forEach(function (a) { assumed[a.id] = true; });
+    if (MODES.indexOf(packet.mode) < 0) v.push({ id: '(packet)', reason: 'unknown-mode' });
+    if (isNaN(asOf)) v.push({ id: '(packet)', reason: 'invalid-as-of' });
+    (packet.evidence || []).forEach(function (item) {
+      if (item.availableAtUtc == null) {
+        if (packet.mode !== 'assumed') v.push({ id: item.id, reason: 'availability-unknown-in-strict-mode' });
+        else if (!assumed[item.id]) v.push({ id: item.id, reason: 'assumption-not-recorded' });
+      } else if (!isIsoUtc(item.availableAtUtc)) v.push({ id: item.id, reason: 'invalid-availability-time' });
+      else if (Date.parse(item.availableAtUtc) > asOf) v.push({ id: item.id, reason: 'available-after-as-of' });
+    });
+    return { ok: v.length === 0, violations: v, checked: (packet.evidence || []).length };
+  }
+  function validateEvidencePacket(p) {
+    var e = [];
+    if (!p || p.schemaVersion !== PACKET_SCHEMA || p.kind !== 'evidence-packet') return { ok: false, errors: ['unsupported packet schema'] };
+    var copy = JSON.parse(JSON.stringify(p)); delete copy.contentHash; delete copy.id;
+    if (sha256Hex(canonicalJson(copy)) !== p.contentHash) e.push('contentHash mismatch');
+    if (p.id !== 'pkt_' + String(p.contentHash).slice(0, 16)) e.push('id does not match hash');
+    var v = verifyPacket(p); v.violations.forEach(function (x) { e.push(x.id + ': ' + x.reason); });
+    return { ok: e.length === 0, errors: e };
+  }
+  // Hash of the exact bar values a computation used (dataset reference for packets).
+  function datasetHash(bars) {
+    return sha256Hex(canonicalJson((bars || []).map(function (b) { return [b.openTimeUtc, b.closeTimeUtc, b.open, b.high, b.low, b.close, b.volume, b.status, b.availableAtUtc]; })));
+  }
+
   /* ComputeJob { id; kind; inputHash; createdAtUtc; status; timeoutMs; errorCode?; artifactRefs? } */
   var JOB_STATUS = ['queued', 'running', 'succeeded', 'failed', 'cancelled', 'timeout'];
   function validateComputeJob(j) {
@@ -190,6 +252,7 @@
     isIsoUtc: isIsoUtc, toIso: toIso, validateMarketBar: validateMarketBar, validateEvidenceItem: validateEvidenceItem,
     isKnowableAt: isKnowableAt, canonicalJson: canonicalJson, sha256Hex: sha256Hex,
     buildAnalysisSnapshot: buildAnalysisSnapshot, validateAnalysisSnapshot: validateAnalysisSnapshot,
+    PACKET_SCHEMA: PACKET_SCHEMA, MODES: MODES, buildEvidencePacket: buildEvidencePacket, verifyPacket: verifyPacket, validateEvidencePacket: validateEvidencePacket, datasetHash: datasetHash,
     validateComputeJob: validateComputeJob
   };
 });

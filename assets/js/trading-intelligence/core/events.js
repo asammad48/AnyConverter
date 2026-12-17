@@ -8,7 +8,7 @@
   if (isNode) module.exports = api; else { root.TIS = root.TIS || {}; root.TIS.events = api; }
 })(typeof self !== 'undefined' ? self : this, function (C, B) {
   'use strict';
-  var VERSION = '1.0.0', KINDS = ['economic', 'corporate', 'news', 'fundamental'];
+  var VERSION = '1.1.0', KINDS = ['economic', 'corporate', 'news', 'fundamental'];
   var ASSET_CLASSES = ['equity', 'crypto', 'fx', 'commodity', 'index', 'rates', 'any'];
 
   function iso(ms) { return new Date(ms).toISOString().replace('.000Z', 'Z'); }
@@ -55,6 +55,52 @@
     if (errors.length) return { ok: false, errors: errors, events: [] };
     var d = dedupe(out);
     return { ok: true, errors: [], events: d.events, duplicatesMerged: d.merged };
+  }
+
+  /* FRED / ALFRED CSV downloads (St. Louis Fed). Users download these themselves under the FRED terms of use.
+   * - ALFRED vintage download: header "observation_date,SERIES_YYYYMMDD,SERIES_YYYYMMDD,..." — each column is the series as it
+   *   was published on that vintage date. A value becomes available on its vintage date; the release hour is not in the file,
+   *   so the END of the vintage date in New York (23:59:59 ET) is used: conservative, never earlier than the real release.
+   * - Plain FRED download: header "DATE,SERIES" or "observation_date,SERIES" — today's revised values with no vintage, so
+   *   availability is UNKNOWN (null) and strict mode will not use them.
+   * Only first appearances and changed values become events. '.' or empty cells are missing values. */
+  function parseFredCsv(text, opts) {
+    opts = opts || {};
+    var lines = String(text).replace(/^\uFEFF/, '').split(/\r?\n/).filter(function (l) { return l.trim() !== ''; });
+    if (lines.length < 2) return { ok: false, errors: ['file has no data rows'], events: [] };
+    var head = B.splitCsvLine(lines[0]);
+    if (!/^(observation_date|date)$/i.test(head[0])) return { ok: false, errors: ['first column must be observation_date or DATE (FRED/ALFRED download)'], events: [] };
+    if (head.length < 2) return { ok: false, errors: ['no series column'], events: [] };
+    var cols = head.slice(1).map(function (h) {
+      var m = /^([A-Za-z0-9_]+?)_(\d{8})$/.exec(h);
+      if (m) {
+        var y = +m[2].slice(0, 4), mo = +m[2].slice(4, 6), d = +m[2].slice(6, 8);
+        var end = B.zonedWallTimeToUtc(y, mo, d, 23, 59, 59, 'America/New_York').ms;
+        return { series: m[1], vintage: m[2].slice(0, 4) + '-' + m[2].slice(4, 6) + '-' + m[2].slice(6, 8), availableAtUtc: iso(end) };
+      }
+      return { series: h, vintage: null, availableAtUtc: null };
+    });
+    var seriesId = opts.seriesId || cols[0].series, title = (opts.title || seriesId).slice(0, 200), errors = [], out = [], last = {};
+    for (var r = 1; r < lines.length && errors.length < 50; r++) {
+      var c = B.splitCsvLine(lines[r]), m2 = /^(\d{4})-(\d{2})-(\d{2})$/.exec(c[0] || '');
+      if (!m2) { errors.push('row ' + (r + 1) + ': observation date must be YYYY-MM-DD'); continue; }
+      var obs = iso(Date.UTC(+m2[1], +m2[2] - 1, +m2[3]));
+      cols.forEach(function (col, k) {
+        var raw = c[k + 1]; if (raw === undefined || raw === '' || raw === '.') return;
+        var val = Number(raw); if (!isFinite(val)) { errors.push('row ' + (r + 1) + ': value "' + raw + '" is not a number'); return; }
+        var key = obs; if (last[key] === val) return; last[key] = val;
+        var ev = { kind: 'economic', title: title, eventTimeUtc: obs, availableAtUtc: col.availableAtUtc, value: val, unit: (opts.unit || '').slice(0, 20) || null,
+          vintage: col.vintage ? 'vintage ' + col.vintage : 'current values (vintage unknown)', seriesId: seriesId, symbols: [], assetClass: 'any',
+          sourceId: 'FRED/ALFRED (St. Louis Fed)', sourceUrl: 'https://alfred.stlouisfed.org/series?seid=' + encodeURIComponent(seriesId), text: null, metric: null, period: obs.slice(0, 10) };
+        if (ev.availableAtUtc && Date.parse(ev.availableAtUtc) < Date.parse(ev.eventTimeUtc)) return; // a vintage cannot predate the period
+        ev.id = 'ev_' + C.sha256Hex(C.canonicalJson([ev.kind, ev.seriesId, ev.eventTimeUtc, ev.availableAtUtc, ev.value, ev.vintage])).slice(0, 16);
+        out.push(ev);
+      });
+    }
+    if (errors.length) return { ok: false, errors: errors, events: [] };
+    if (!out.length) return { ok: false, errors: ['no values found'], events: [] };
+    return { ok: true, errors: [], events: out, vintages: cols.filter(function (x) { return x.vintage; }).length,
+      note: cols.some(function (x) { return x.vintage; }) ? 'Release hour not in the file: end of the vintage date (New York) is used as availability.' : 'Plain FRED download: availability unknown; strict mode will not use these values.' };
   }
 
   // Duplicate = same kind, normalized title, event time and value/vintage (e.g. the same headline from two feeds). Sources are merged.
@@ -119,6 +165,6 @@
       observedAtUtc: observedAtUtc, value: e.value === null ? { title: e.title } : { title: e.title, value: e.value, unit: e.unit, vintage: e.vintage }, quality: e.availableAtUtc ? 'ok' : 'partial', methodologyVersion: VERSION };
   }
 
-  return { VERSION: VERSION, KINDS: KINDS, ASSET_CLASSES: ASSET_CLASSES, parseEventsCsv: parseEventsCsv, dedupe: dedupe, asOf: asOf, filter: filter,
+  return { VERSION: VERSION, KINDS: KINDS, ASSET_CLASSES: ASSET_CLASSES, parseEventsCsv: parseEventsCsv, parseFredCsv: parseFredCsv, dedupe: dedupe, asOf: asOf, filter: filter,
     applicableFundamentals: applicableFundamentals, toEvidence: toEvidence };
 });

@@ -20,41 +20,75 @@
   function announce(msg) { $('tis-live').textContent = msg; }
 
   var DEFAULT_WATCHLIST = [{ id: 'BTC-USD', source: 'coinbase', name: 'Bitcoin / US Dollar' }, { id: 'ETH-USD', source: 'coinbase', name: 'Ether / US Dollar' }];
-  var st = { watchlist: [], current: null, tf: '1h', data: null, analysis: null, chart: null, pollTimer: null, loadCtl: null, worker: null, jobs: {}, jobSeq: 0, tab: 'matrix' };
+  var st = { watchlist: [], current: null, tf: '1h', data: null, analysis: null, chart: null, pollTimer: null, loadCtl: null, workers: {}, jobs: {}, jobSeq: 0, tab: 'matrix',
+    history: 'standard', tmMode: 'strict', loadSeq: 0 };
+  // History depth presets: pages of 300 candles per base timeframe, within the provider adapter's bar budget.
+  var HISTORY_PRESETS = { standard: { label: 'Standard (900 h, 600 d)', h1: 3, d1: 2 }, extended: { label: 'Extended (3,000 h, 1,200 d)', h1: 10, d1: 4 }, maximum: { label: 'Maximum (9,000 h, 3,000 d)', h1: 30, d1: 10 } };
+  var FALLBACK = { maxAnalysisBarsPerHorizon: 5000, maxBacktestBars: 20000 };
+  function code(c, msg) { return Object.assign(new Error(msg || c), { code: c }); }
 
-  /* ---------- Compute job manager (worker with timeout, cancellation and main-thread fallback) ---------- */
+  /* ---------- Compute jobs: one worker per channel ('analysis', 'backtest'), each with its own timeout and cancellation.
+   * Without Web Workers a bounded, cancellable fallback runs on the main thread. ---------- */
   function workerUrl() { return document.querySelector('script[src*="trading-intelligence/ui/app.js"]').src.replace('ui/app.js', 'core/compute-worker.js').split('?')[0]; }
-  function ensureWorker() {
-    if (st.worker !== null) return st.worker;
-    try { st.worker = new Worker(workerUrl()); st.worker.onmessage = function (e) { var j = st.jobs[e.data.id]; if (j) { delete st.jobs[e.data.id]; clearTimeout(j.timer); e.data.status === 'succeeded' ? j.resolve(e.data) : j.reject(new Error(e.data.error)); } }; }
-    catch (e) { st.worker = false; }
-    return st.worker;
+  function workerFor(channel) {
+    if (st.noWorker || typeof Worker === 'undefined') { st.noWorker = true; return null; }
+    if (st.workers[channel]) return st.workers[channel];
+    try {
+      var w = new Worker(workerUrl());
+      w.onmessage = function (e) { var j = st.jobs[e.data.id]; if (!j) return; delete st.jobs[e.data.id]; clearTimeout(j.timer); if (e.data.status === 'succeeded') j.resolve(e.data); else j.reject(new Error(e.data.error)); };
+      st.workers[channel] = w; return w;
+    } catch (e) { st.noWorker = true; return null; }
   }
-  function runJob(kind, payload, timeoutMs) {
-    var id = 'job' + (++st.jobSeq), w = ensureWorker();
-    if (!w) { // fallback: same code on the main thread (labelled in the Data tab)
-      st.workerMode = 'main-thread fallback';
-      return new Promise(function (resolve) { setTimeout(function () {
-        var t0 = performance.now(), out;
-        if (kind === 'analysis') { out = { horizons: {} }; Object.keys(payload.horizons).forEach(function (k) { var b = payload.horizons[k]; out.horizons[k] = { regime: b.length ? T.regime.evaluate(b) : null, indicators: b.length ? I.computeStandardSet(b) : null }; }); }
-        else out = BT.run(payload.bars, payload.rules, payload.opts);
-        resolve({ result: out, elapsedMs: performance.now() - t0 });
-      }, 0); });
-    }
+  function terminate(channel) { if (st.workers[channel]) { st.workers[channel].terminate(); delete st.workers[channel]; } }
+  function runJob(kind, payload, timeoutMs, channel) {
+    channel = channel || kind;
+    var id = 'job' + (++st.jobSeq), w = workerFor(channel);
+    if (!w) return runFallback(id, kind, payload, timeoutMs, channel);
     st.workerMode = 'web worker';
     return new Promise(function (resolve, reject) {
-      var timer = setTimeout(function () { delete st.jobs[id]; w.terminate(); st.worker = null; reject(Object.assign(new Error('Computation exceeded ' + timeoutMs / 1000 + ' s and was stopped'), { code: 'timeout' })); }, timeoutMs);
-      st.jobs[id] = { resolve: resolve, reject: reject, timer: timer };
+      var timer = setTimeout(function () { delete st.jobs[id]; terminate(channel); reject(code('timeout', 'Computation exceeded ' + timeoutMs / 1000 + ' s and was stopped')); }, timeoutMs);
+      st.jobs[id] = { resolve: resolve, reject: reject, timer: timer, channel: channel };
       w.postMessage(Object.assign({ id: id, kind: kind }, payload));
     });
   }
-  function cancelJobs() { Object.keys(st.jobs).forEach(function (id) { clearTimeout(st.jobs[id].timer); st.jobs[id].reject(Object.assign(new Error('cancelled'), { code: 'cancelled' })); delete st.jobs[id]; }); if (st.worker) { st.worker.terminate(); st.worker = null; } }
+  function runFallback(id, kind, payload, timeoutMs, channel) {
+    st.workerMode = 'main-thread fallback (bounded)';
+    return new Promise(function (resolve, reject) {
+      var cancelled = false, t0 = performance.now();
+      var timer = setTimeout(function () { cancelled = true; delete st.jobs[id]; reject(code('timeout', 'Computation exceeded ' + timeoutMs / 1000 + ' s and was stopped')); }, timeoutMs);
+      st.jobs[id] = { resolve: resolve, reject: reject, timer: timer, channel: channel, cancel: function () { cancelled = true; } };
+      function finish(out) { if (cancelled || !st.jobs[id]) return; delete st.jobs[id]; clearTimeout(timer); resolve({ result: out, elapsedMs: performance.now() - t0, fallback: true }); }
+      if (kind === 'analysis') {
+        var keys = Object.keys(payload.horizons), out = { horizons: {}, truncated: {} }, k = 0;
+        (function step() { // one horizon per task, so the page stays responsive and can cancel between steps
+          if (cancelled) return;
+          if (k >= keys.length) return finish(out);
+          var tf = keys[k++], b = payload.horizons[tf];
+          if (b.length > FALLBACK.maxAnalysisBarsPerHorizon) { out.truncated[tf] = b.length; b = b.slice(-FALLBACK.maxAnalysisBarsPerHorizon); }
+          out.horizons[tf] = { regime: b.length ? T.regime.evaluate(b) : null, indicators: b.length ? I.computeStandardSet(b) : null };
+          setTimeout(step, 0);
+        })();
+      } else {
+        var n = (payload.bars || []).length;
+        if (n > FALLBACK.maxBacktestBars) { delete st.jobs[id]; clearTimeout(timer); return reject(code('limit', 'This period (' + n + ' bars) is too large to replay without background computation (limit ' + FALLBACK.maxBacktestBars + ' bars). Use a shorter period or a browser with Web Workers.')); }
+        setTimeout(function () { if (cancelled) return; finish(kind === 'walkforward' ? BT.runWalkForward(payload.bars, payload.rules, payload.opts) : BT.run(payload.bars, payload.rules, payload.opts)); }, 30);
+      }
+    });
+  }
+  function cancelJobs(channel) {
+    Object.keys(st.jobs).forEach(function (id) {
+      var j = st.jobs[id]; if (channel && j.channel !== channel) return;
+      clearTimeout(j.timer); if (j.cancel) j.cancel(); delete st.jobs[id]; j.reject(code('cancelled', 'cancelled'));
+    });
+    if (channel) terminate(channel); else Object.keys(st.workers).forEach(terminate);
+  }
 
   /* ---------- Data loading ---------- */
   function cacheKey(inst, tf) { return [inst.source, inst.id, tf, 'not-applicable', C.SCHEMA_VERSION].join('|'); }
-  function deriveHorizons(base) {
+  function calendarOf(inst) { return inst && inst.calendar ? inst.calendar : '24x7'; }
+  function deriveHorizons(base, calendar) {
     // Each horizon comes from the provider directly, or is aggregated (closed as of now) from the coarsest finer base
-    // that divides it evenly. Weekly bars are only built from daily bars.
+    // that divides it evenly, on the instrument's trading calendar. Weekly bars are only built from daily bars.
     var now = Date.now(), out = {};
     HORIZONS.forEach(function (tf) {
       if (base[tf]) { out[tf] = base[tf]; return; }
@@ -62,57 +96,67 @@
         if (C.TIMEFRAMES[b] >= C.TIMEFRAMES[tf]) return false;
         return tf === '1w' ? b === '1d' : C.TIMEFRAMES[tf] % C.TIMEFRAMES[b] === 0;
       }).sort(function (a, b) { return C.TIMEFRAMES[b] - C.TIMEFRAMES[a]; })[0];
-      out[tf] = src ? B.aggregate(base[src], tf, now) : null;
+      out[tf] = src ? B.aggregate(base[src], tf, now, { calendar: calendar }) : null;
     });
     return out;
   }
   function loadCoinbase(inst) {
     if (st.loadCtl) st.loadCtl.abort();
-    var ctl = st.loadCtl = new AbortController();
+    var ctl = st.loadCtl = new AbortController(), seq = ++st.loadSeq, preset = HISTORY_PRESETS[st.history] || HISTORY_PRESETS.standard;
+    var mine = function () { return st.loadSeq === seq && st.current === inst && !ctl.signal.aborted; }; // ignore late answers for anything else
     setState('loading');
-    var prog = function (p) { $('tis-progress').style.width = Math.round(p * 100) + '%'; };
+    var prog = function (p) { if (mine()) $('tis-progress').style.width = Math.round(p * 100) + '%'; };
     // Show cached bars first (labelled as cached), then refresh.
     Promise.all([S.get('cache', cacheKey(inst, '1h')), S.get('cache', cacheKey(inst, '1d'))]).then(function (c) {
-      if (c[0] && c[1] && !st.data) applyData(inst, { '1h': c[0].bars, '1d': c[1].bars }, Object.assign({}, c[0].source, { dataStatus: 'historical', cachedAtUtc: c[0].savedAtUtc }), c[0].gaps.concat(c[1].gaps), true);
+      if (mine() && c[0] && c[1] && (!st.data || st.data.inst !== inst)) applyData(inst, { '1h': c[0].bars, '1d': c[1].bars }, Object.assign({}, c[0].source, { dataStatus: 'cached', cachedAtUtc: c[0].savedAtUtc }), c[0].gaps.concat(c[1].gaps), true);
     }).catch(function () {});
-    return Promise.all([P.coinbaseCandles(inst.id, '1h', 3, { signal: ctl.signal, onProgress: prog }), P.coinbaseCandles(inst.id, '1d', 2, { signal: ctl.signal })])
+    return Promise.all([P.coinbaseCandles(inst.id, '1h', preset.h1, { signal: ctl.signal, onProgress: prog }), P.coinbaseCandles(inst.id, '1d', preset.d1, { signal: ctl.signal })])
       .then(function (r) {
-        if (ctl.signal.aborted) return;
-        var saved = new Date().toISOString();
-        S.put('cache', cacheKey(inst, '1h'), { bars: r[0].bars, gaps: r[0].gaps, source: r[0].source, savedAtUtc: saved }).catch(function () { storageWarn(); });
-        S.put('cache', cacheKey(inst, '1d'), { bars: r[1].bars, gaps: r[1].gaps, source: r[1].source, savedAtUtc: saved }).catch(function () { storageWarn(); });
-        applyData(inst, { '1h': r[0].bars, '1d': r[1].bars }, r[0].source, r[0].gaps.concat(r[1].gaps), false, { invalid: r[0].invalid.length + r[1].invalid.length, conflicts: r[0].conflicts.length + r[1].conflicts.length, coverage: r[0].coverage });
+        if (!mine()) return;
+        var saved = new Date().toISOString(), gen = S.gen();
+        S.put('cache', cacheKey(inst, '1h'), { bars: r[0].bars, gaps: r[0].gaps, source: r[0].source, savedAtUtc: saved }, gen).catch(storageWarn);
+        S.put('cache', cacheKey(inst, '1d'), { bars: r[1].bars, gaps: r[1].gaps, source: r[1].source, savedAtUtc: saved }, gen).catch(storageWarn);
+        var src = Object.assign({}, r[0].source, { history: { preset: st.history, label: preset.label, barsReceived: { '1h': r[0].bars.length, '1d': r[1].bars.length }, budget: P.HISTORY } });
+        applyData(inst, { '1h': r[0].bars, '1d': r[1].bars }, src, r[0].gaps.concat(r[1].gaps), false, { invalid: r[0].invalid.length + r[1].invalid.length, conflicts: r[0].conflicts.length + r[1].conflicts.length, coverage: r[0].coverage });
         schedulePoll(inst);
       })
-      .catch(function (e) { if (e.code === 'cancelled') return; showLoadError(e, inst); });
+      .catch(function (e) { if (e.code === 'cancelled' || !mine()) return; showLoadError(e, inst); });
   }
   function storageWarn() { setNotice('warn', 'Could not save to local storage (it may be full). Export your data and clear the cache in the Data tab.'); }
   function schedulePoll(inst) {
     clearTimeout(st.pollTimer);
     st.pollTimer = setTimeout(function () {
-      if (document.visibilityState !== 'visible' || !navigator.onLine || st.current !== inst) return schedulePoll(inst);
+      if (st.current !== inst) return; // another instrument is open: this poll ends
+      if (document.visibilityState !== 'visible' || !navigator.onLine) return schedulePoll(inst);
+      var seq = st.loadSeq;
       Promise.all([P.coinbaseCandles(inst.id, '1h', 1, {}), P.coinbaseCandles(inst.id, '1d', 1, {})]).then(function (r) {
-        if (st.current !== inst || !st.data) return;
-        var merge = function (old, fresh) { var m = {}; old.concat(fresh).forEach(function (b) { m[b.openTimeUtc] = b; }); return B.normalize(Object.keys(m).map(function (k) { return m[k]; })).bars; };
-        applyData(inst, { '1h': merge(st.data.base['1h'], r[0].bars), '1d': merge(st.data.base['1d'], r[1].bars) }, r[0].source, st.data.gaps, false, st.data.quality);
+        if (st.current !== inst || st.loadSeq !== seq || !st.data || st.data.inst !== inst) return;
+        // Merge with revision detection and recompute gaps and coverage on the merged series.
+        var m1 = B.mergeRefresh(st.data.base['1h'], r[0].bars), md = B.mergeRefresh(st.data.base['1d'], r[1].bars);
+        var revisions = (st.data.revisions || []).concat(m1.revisions.map(function (x) { return Object.assign({ timeframe: '1h' }, x); }), md.revisions.map(function (x) { return Object.assign({ timeframe: '1d' }, x); }));
+        var src = Object.assign({}, r[0].source, { history: st.data.source.history });
+        applyData(inst, { '1h': m1.bars, '1d': md.bars }, src, m1.gaps.concat(md.gaps), false, { invalid: m1.invalid.length + md.invalid.length, conflicts: m1.conflicts.length + md.conflicts.length, coverage: m1.coverage }, revisions);
+        if (m1.revisions.length + md.revisions.length) setNotice('warn', 'The provider revised ' + (m1.revisions.length + md.revisions.length) + ' closed candle(s). The latest values are shown; each change is logged in Data & sources.');
         st.retry = 0; schedulePoll(inst);
-      }).catch(function () { st.retry = (st.retry || 0) + 1; renderFreshness(); st.pollTimer = setTimeout(function () { schedulePoll(inst); }, Math.min(300000, 15000 * Math.pow(2, st.retry))); });
+      }).catch(function () { st.retry = (st.retry || 0) + 1; renderFreshness(); clearTimeout(st.pollTimer); st.pollTimer = setTimeout(function () { schedulePoll(inst); }, Math.min(300000, 15000 * Math.pow(2, st.retry))); });
     }, 60000);
   }
   function showLoadError(e, inst) {
     var msg = e.code === 'quota' ? 'The provider rate limit was reached. Cached data stays usable; try again in a minute.'
       : e.code === 'timeout' ? 'The provider did not answer in time.'
+      : e.code === 'empty' ? 'The provider returned no data for ' + inst.id + '. Check the product id; Coinbase may not list it.'
       : e.code === 'network' ? (navigator.onLine ? 'The data provider could not be reached from this browser (network, CORS or an ad/privacy blocker).' : 'You are offline.')
       : e.code === 'http' ? 'The provider refused the request (' + e.message + '). The symbol may not exist on this venue.'
       : 'Data could not be loaded: ' + e.message;
-    if (st.data && st.data.inst === inst) { setNotice('err', msg + ' Showing earlier data, marked as historical.'); st.data.source.dataStatus = 'historical'; renderFreshness(); return; }
+    if (st.data && st.data.inst === inst) { setNotice('err', msg + ' Showing earlier data, marked as cached.'); st.data.source.dataStatus = 'cached'; renderFreshness(); return; }
     setState('error', msg, function () { loadCoinbase(inst); });
   }
 
-  function applyData(inst, base, source, gaps, fromCache, quality) {
+  function applyData(inst, base, source, gaps, fromCache, quality, revisions) {
+    if (inst !== st.current) return; // never show data for an instrument the user has left
     var sameInstrument = st.data && st.data.inst === inst;
-    var hz = deriveHorizons(base);
-    st.data = { inst: inst, base: base, horizons: hz, source: source, gaps: gaps || [], fromCache: fromCache, quality: quality || {}, loadedAt: Date.now() };
+    var hz = deriveHorizons(base, calendarOf(inst));
+    st.data = { inst: inst, base: base, horizons: hz, source: source, gaps: gaps || [], fromCache: fromCache, quality: quality || {}, loadedAt: Date.now(), revisions: revisions || (sameInstrument && st.data.revisions) || [] };
     setState('ready'); renderWatchlist(); renderQuote(); renderChart(); renderFreshness();
     // A refresh of the same instrument must not rebuild tabs with forms or results the user is working in.
     if (sameInstrument) refreshDisplayTab(); else renderTab();
@@ -121,20 +165,26 @@
   // Tabs that only display computed data can be rebuilt on every update; Risk, Backtest, Journal and Events keep their state.
   function refreshDisplayTab() { if (st.tab === 'matrix' || st.tab === 'data') renderTab(); }
 
-  /* ---------- Analysis ---------- */
+  /* ---------- Analysis (as of now: every bar used was received by this app or has a stated availability) ---------- */
   function closedByHorizon() {
-    var out = {}, now = Date.now();
-    DECISION.forEach(function (tf) { var b = st.data.horizons[tf]; out[tf] = b ? B.closedAsOf(b, now) : []; });
+    var out = {}, now = Date.now(), excluded = {};
+    DECISION.forEach(function (tf) {
+      var b = st.data.horizons[tf] || [], all = B.closedAsOf(b, now, { mode: 'strict' }), complete = all.filter(function (x) { return x.complete !== false; });
+      out[tf] = complete; excluded[tf] = all.length - complete.length;
+    });
+    st.incompleteExcluded = excluded;
     return out;
   }
   function analyse() {
     if (!st.data) return;
-    cancelJobs();
-    var t0 = performance.now(), horizons = closedByHorizon();
+    cancelJobs('analysis'); // only the analysis channel: a running backtest is never cancelled by a data refresh
+    var inst = st.data.inst, t0 = performance.now(), horizons = closedByHorizon();
     $('tis-inspector-body').setAttribute('aria-busy', 'true');
-    runJob('analysis', { horizons: horizons }, 10000).then(function (r) {
-      st.analysis = { horizons: r.result.horizons, closed: horizons, elapsedMs: r.elapsedMs, roundTripMs: performance.now() - t0, asOfUtc: new Date().toISOString() };
+    runJob('analysis', { horizons: horizons }, 10000, 'analysis').then(function (r) {
+      if (!st.data || st.data.inst !== inst) return;
+      st.analysis = { inst: inst, horizons: r.result.horizons, closed: horizons, elapsedMs: r.elapsedMs, roundTripMs: performance.now() - t0, asOfUtc: new Date().toISOString(), fallback: !!r.fallback, truncated: r.result.truncated || {} };
       $('tis-inspector-body').removeAttribute('aria-busy');
+      if (r.fallback && !st.fallbackNoticed) { st.fallbackNoticed = true; setNotice('warn', 'Background computation is unavailable in this browser, so analysis runs on the main thread in small steps and uses at most the latest ' + FALLBACK.maxAnalysisBarsPerHorizon.toLocaleString('en-US') + ' bars per horizon; replays are limited to ' + FALLBACK.maxBacktestBars.toLocaleString('en-US') + ' bars.'); }
       renderInspector(); refreshDisplayTab();
     }).catch(function (e) { if (e.code === 'cancelled') return; setNotice('err', 'Analysis failed: ' + e.message + '. Charts stay usable.'); });
   }
@@ -187,23 +237,28 @@
     var hz = $('tis-tf').querySelectorAll('button');
     hz.forEach(function (b) { var tf = b.getAttribute('data-tf'); b.setAttribute('aria-pressed', tf === st.tf ? 'true' : 'false'); b.disabled = !d.horizons[tf] || !d.horizons[tf].length; b.title = b.disabled ? tf + ' not available for this source' : (tf === '30m' ? 'Display only, not a decision horizon' : ''); });
   }
+  /* Freshness from what was actually measured: when the newest closed candle closed, and when the provider last answered.
+   * No fixed latency is claimed: the provider does not state one. */
   function freshness() {
     var d = st.data; if (!d) return null;
-    var bars = d.horizons[st.tf] || [], lastClosed = B.closedAsOf(bars, Date.now()).pop();
+    var bars = d.horizons[st.tf] || [], closed = bars.filter(function (b) { return b.status === 'closed'; }), lastClosed = closed[closed.length - 1] || null;
     var recv = d.source.receivedAtUtc ? Date.parse(d.source.receivedAtUtc) : null;
-    var stale = d.source.dataStatus === 'delayed' && recv && Date.now() - recv > 5 * 60000;
-    var tooOld = lastClosed && Date.now() - Date.parse(lastClosed.closeTimeUtc) > 2 * C.TIMEFRAMES[st.tf] && d.source.dataStatus !== 'imported';
-    return { recv: recv, stale: stale || tooOld, lastClosed: lastClosed };
+    var candleAge = lastClosed ? Date.now() - Date.parse(lastClosed.closeTimeUtc) : null;
+    var live = d.source.dataStatus === 'polled';
+    var stalePoll = live && recv && Date.now() - recv > 5 * 60000;
+    var staleCandle = live && candleAge !== null && candleAge > 2 * C.TIMEFRAMES[st.tf];
+    return { recv: recv, lastClosed: lastClosed, candleAge: candleAge, stale: stalePoll || staleCandle, stalePoll: stalePoll, staleCandle: staleCandle };
   }
+  function dur(ms) { var m = Math.round(ms / 60000); return m < 1 ? 'under 1 min' : m < 120 ? m + ' min' : m < 2880 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' d'; }
   function renderFreshness() {
     var d = st.data, el = clear($('tis-fresh'));
     if (!d) return;
-    var f = freshness(), s = d.source.dataStatus;
-    var chip = !navigator.onLine && s !== 'imported' ? h('span', { class: 'tis-chip err', text: '✕ Offline · showing earlier data' })
-      : f.stale ? h('span', { class: 'tis-chip stale', text: '⚠ Stale · ' + (f.recv ? 'updated ' + ago(f.recv) : 'no recent update') })
+    var f = freshness(), s = d.source.dataStatus, candle = f.lastClosed ? 'last candle closed ' + dur(f.candleAge) + ' ago' : 'no closed candle';
+    var chip = !navigator.onLine && s !== 'imported' ? h('span', { class: 'tis-chip err', text: '✕ Offline · showing earlier data · ' + candle })
+      : f.stale ? h('span', { class: 'tis-chip stale', title: f.stalePoll ? 'The provider has not answered for over 5 minutes' : 'The newest closed candle is older than two bars', text: '⚠ Stale · ' + candle + (f.recv ? ' · checked ' + ago(f.recv) : '') })
       : s === 'imported' ? h('span', { class: 'tis-chip imported', text: '▣ Imported file' })
-      : s === 'historical' ? h('span', { class: 'tis-chip', text: '○ Cached (historical)' + (d.source.cachedAtUtc ? ' · ' + ago(Date.parse(d.source.cachedAtUtc)) : '') })
-      : h('span', { class: 'tis-chip delayed', title: d.source.delayNote || '', text: '◐ Delayed ≤1 min · ' + (f.recv ? ago(f.recv) : '') });
+      : s === 'cached' ? h('span', { class: 'tis-chip', text: '○ Cached · saved ' + (d.source.cachedAtUtc ? ago(Date.parse(d.source.cachedAtUtc)) : 'earlier') + ' · ' + candle })
+      : h('span', { class: 'tis-chip delayed', title: d.source.delayNote || '', text: '◐ Polled · ' + candle + (f.recv ? ' · checked ' + ago(f.recv) : '') });
     el.appendChild(chip);
   }
   function groupRow(name, v) {
@@ -273,54 +328,146 @@
   function numInput(id, label, attrs) { return h('label', { for: id }, [label, h('input', Object.assign({ id: id, class: 'tis-input tis-m', type: 'number', inputmode: 'decimal', step: 'any' }, attrs || {}))]); }
   function tabRisk(p) {
     p.appendChild(h('div', { class: 'tis-note info', text: 'Arithmetic only. Every field starts empty: there are no suggested risk levels. This is not advice.' }));
-    var f = h('form', { class: 'tis-form', onsubmit: function (e) { e.preventDefault(); calc(); } }, [numInput('r-acct', 'Account size'), numInput('r-risk', 'Risk per trade (%)'), numInput('r-entry', 'Entry price'), numInput('r-stop', 'Stop price'), numInput('r-target', 'Target price (optional)'), numInput('r-fee', 'Fee per side (bps)'), numInput('r-slip', 'Slippage per side (bps)'), numInput('r-lot', 'Lot step (optional)')]);
+    var f = h('form', { class: 'tis-form', onsubmit: function (e) { e.preventDefault(); calc(); } }, [numInput('r-acct', 'Account size'), numInput('r-risk', 'Risk per trade (%)'), numInput('r-entry', 'Entry price'), numInput('r-stop', 'Stop price'), numInput('r-target', 'Target price (optional)'), numInput('r-fee', 'Fee per side (bps)'), numInput('r-slip', 'Slippage per side (bps)'), numInput('r-lot', 'Lot step (optional)'), numInput('r-mult', 'Contract multiplier (optional, default 1)')]);
     p.appendChild(f); p.appendChild(h('div', { style: 'margin-top:10px' }, [h('button', { class: 'tis-btn pri', type: 'button', onclick: calc, text: 'Calculate' })]));
     var out = h('div', { id: 'r-out', 'aria-live': 'polite' }); p.appendChild(out);
     function v(id) { var x = $(id).value; return x === '' ? undefined : Number(x); }
     function calc() {
       clear(out);
-      var r = K.positionSize({ accountSize: v('r-acct'), riskPct: v('r-risk'), entry: v('r-entry'), stop: v('r-stop'), feeBps: v('r-fee'), slippageBps: v('r-slip'), lotStep: v('r-lot') });
+      var r = K.positionSize({ accountSize: v('r-acct'), riskPct: v('r-risk'), entry: v('r-entry'), stop: v('r-stop'), feeBps: v('r-fee'), slippageBps: v('r-slip'), lotStep: v('r-lot'), multiplier: v('r-mult') });
       if (!r.ok) { out.appendChild(h('div', { class: 'tis-note err', role: 'alert', text: r.errors.join('. ') + '.' })); return; }
       var rows = [['Side (from stop)', r.side], ['Risk budget', fmt(r.budget, 2)], ['Loss per unit incl. costs', fmt(r.perUnitLoss)], ['Units', fmt(r.units, 4)], ['Notional', fmt(r.notional, 2)], ['Leverage', r.leverage.toFixed(2) + '×'], ['Risk if stopped (incl. costs)', fmt(r.actualRisk, 2)]];
       var t = v('r-target'); if (t !== undefined) { var rr = K.riskReward(v('r-entry'), v('r-stop'), t); rows.push(['Reward / risk', rr.ok ? rr.ratio.toFixed(2) : rr.errors.join()]); }
       var box = h('div', { class: 'tis-panel tis-pb', style: 'margin-top:10px;max-width:520px' }, rows.map(function (x) { return h('div', { class: 'tis-kv' }, [h('span', { text: x[0] }), h('span', { class: 'tis-m', text: x[1] })]); }));
       out.appendChild(box); r.warnings.forEach(function (w) { out.appendChild(h('div', { class: 'tis-note warn', text: w })); });
-      out.appendChild(h('p', { class: 'tis-prov', text: 'Formula: units = floor(account × risk% ÷ (|entry − stop| + 2 × (fee + slippage) × entry) ÷ lot) × lot. Prices are in the instrument currency; no currency conversion applied.' }));
+      out.appendChild(h('p', { class: 'tis-prov', text: 'Formula: units = floor(account × risk% ÷ ((|entry − stop| + 2 × (fee + slippage) × entry) × multiplier) ÷ lot) × lot. Account and prices must be in the same currency; use the converter below if they are not.' }));
     }
+    // FX conversion with a user-supplied, sourced rate (no rate is ever invented).
+    p.appendChild(h('div', { class: 'tis-lbl', text: 'Currency conversion (your rate, with its source)' }));
+    var fxOut = h('div', { id: 'r-fx-out', 'aria-live': 'polite' });
+    p.appendChild(h('div', { class: 'tis-form' }, [numInput('r-fx-amt', 'Amount'), h('label', { for: 'r-fx-pair' }, ['Pair (e.g. EUR/USD)', h('input', { id: 'r-fx-pair', class: 'tis-input tis-m', type: 'text', maxlength: '9' })]), numInput('r-fx-rate', 'Rate (1 base = ? quote)'),
+      h('label', { for: 'r-fx-src' }, ['Rate source', h('input', { id: 'r-fx-src', class: 'tis-input', type: 'text', maxlength: '80' })]), h('label', { for: 'r-fx-at' }, ['Rate as of (UTC)', h('input', { id: 'r-fx-at', class: 'tis-input tis-m', type: 'datetime-local' })])]));
+    p.appendChild(h('div', { style: 'margin:8px 0' }, [h('button', { class: 'tis-btn', type: 'button', text: 'Convert', onclick: function () {
+      clear(fxOut);
+      var at = $('r-fx-at').value, iso = at ? at + ':00Z' : '', pair = $('r-fx-pair').value.trim().toUpperCase();
+      if (iso && !C.isIsoUtc(iso)) iso = '';
+      var r = K.convert(v('r-fx-amt'), { pair: pair, value: v('r-fx-rate'), source: $('r-fx-src').value.trim(), asOfUtc: iso });
+      if (!r.ok || !/^[A-Z0-9]{2,8}\/[A-Z0-9]{2,8}$/.test(pair)) { fxOut.appendChild(h('div', { class: 'tis-note err', role: 'alert', text: (r.ok ? ['pair must look like EUR/USD'] : r.errors).join('; ') + '.' })); return; }
+      fxOut.appendChild(kvBox([['Result', fmt(r.value, 4) + ' ' + pair.split('/')[1]], ['Rate used', '1 ' + pair.split('/')[0] + ' = ' + v('r-fx-rate') + ' ' + pair.split('/')[1]], ['Source and time', r.provenance.source + ', ' + utcShort(r.provenance.asOfUtc) + ' UTC']], 'max-width:520px'));
+    } })])); p.appendChild(fxOut);
     riskExtras(p);
   }
+  /* ---------- Visual rule builder: whitelisted indicators, fields and constants only (no code) ---------- */
+  var IND_LABEL = { ema: 'EMA', sma: 'SMA', rsi: 'RSI', adx: 'ADX', atr: 'ATR', macdHist: 'MACD histogram (12,26,9)', stochK: 'Stochastic %K', donchianUpperPrev: 'Donchian upper (previous bar)', donchianLowerPrev: 'Donchian lower (previous bar)' };
+  var IND_DEFAULT_N = { ema: 21, sma: 20, rsi: 14, adx: 14, atr: 14, stochK: 14, donchianUpperPrev: 20, donchianLowerPrev: 20 };
+  var OP_LABEL = { crossesAbove: 'crosses above', crossesBelow: 'crosses below', '>': 'is above', '<': 'is below', '>=': 'is at or above', '<=': 'is at or below' };
+  function defaultRules() { return { entry: [{ left: { ind: 'ema', n: 9 }, op: 'crossesAbove', right: { ind: 'ema', n: 21 } }], exit: [{ left: { ind: 'ema', n: 9 }, op: 'crossesBelow', right: { ind: 'ema', n: 21 } }] }; }
+  function operandText(o) { return 'const' in o ? String(o.const) : 'field' in o ? o.field : IND_LABEL[o.ind] + (o.n && o.ind !== 'macdHist' ? '(' + o.n + ')' : ''); }
+  function ruleBuilder(key, title, max) {
+    var box = h('fieldset', { id: 'rb-' + key, class: 'tis-panel tis-pb', style: 'margin:8px 0' }, [h('legend', { class: 'tis-lbl', text: title })]);
+    var list = h('div'); box.appendChild(list);
+    function operandEditor(c, side, row) {
+      var o = c[side], kind = 'const' in o ? 'const' : 'field' in o ? 'field' : 'ind', wrap = h('span', { style: 'display:inline-flex;gap:4px;flex-wrap:wrap;align-items:center' });
+      var kindSel = h('select', { class: 'tis-select rb-' + side + '-kind', 'aria-label': (side === 'left' ? 'Left' : 'Right') + ' value type' }, [['ind', 'Indicator'], ['field', 'Price'], ['const', 'Number']].map(function (x) { return h('option', { value: x[0], text: x[1] }); }));
+      kindSel.value = kind;
+      kindSel.addEventListener('change', function () { c[side] = kindSel.value === 'ind' ? { ind: 'ema', n: 21 } : kindSel.value === 'field' ? { field: 'close' } : { const: 0 }; drawRow(row, c); changed(); });
+      wrap.appendChild(kindSel);
+      if (kind === 'ind') {
+        var indSel = h('select', { class: 'tis-select rb-' + side + '-ind', 'aria-label': 'Indicator' }, BT.INDICATOR_WHITELIST.map(function (k) { return h('option', { value: k, text: IND_LABEL[k] || k }); }));
+        indSel.value = o.ind;
+        indSel.addEventListener('change', function () { c[side] = indSel.value === 'macdHist' ? { ind: 'macdHist' } : { ind: indSel.value, n: IND_DEFAULT_N[indSel.value] }; drawRow(row, c); changed(); });
+        wrap.appendChild(indSel);
+        if (o.ind !== 'macdHist') {
+          var nIn = h('input', { class: 'tis-input tis-m rb-' + side + '-n', type: 'number', min: '2', max: '500', step: '1', value: o.n, style: 'width:5.5em', 'aria-label': 'Period (bars)' });
+          nIn.addEventListener('input', function () { o.n = nIn.value === '' ? NaN : Number(nIn.value); changed(); });
+          wrap.appendChild(nIn);
+        }
+      } else if (kind === 'field') {
+        var fSel = h('select', { class: 'tis-select rb-' + side + '-field', 'aria-label': 'Price field' }, BT.FIELDS.map(function (k) { return h('option', { value: k, text: k }); }));
+        fSel.value = o.field; fSel.addEventListener('change', function () { o.field = fSel.value; changed(); }); wrap.appendChild(fSel);
+      } else {
+        var cIn = h('input', { class: 'tis-input tis-m rb-' + side + '-const', type: 'number', step: 'any', value: o.const, style: 'width:7em', 'aria-label': 'Number' });
+        cIn.addEventListener('input', function () { o.const = cIn.value === '' ? NaN : Number(cIn.value); changed(); }); wrap.appendChild(cIn);
+      }
+      return wrap;
+    }
+    function drawRow(row, c) {
+      clear(row);
+      var opSel = h('select', { class: 'tis-select rb-op', 'aria-label': 'Comparison' }, BT.OPS.map(function (k) { return h('option', { value: k, text: OP_LABEL[k] }); }));
+      opSel.value = c.op; opSel.addEventListener('change', function () { c.op = opSel.value; changed(); });
+      row.appendChild(operandEditor(c, 'left', row)); row.appendChild(opSel); row.appendChild(operandEditor(c, 'right', row));
+      row.appendChild(h('button', { class: 'tis-btn rb-remove', type: 'button', 'aria-label': 'Remove this condition', text: '✕', onclick: function () {
+        var arr = st.rules[key]; if (arr.length <= 1) { announce('At least one condition is needed'); return; }
+        arr.splice(arr.indexOf(c), 1); draw(); changed();
+      } }));
+    }
+    function draw() {
+      clear(list);
+      st.rules[key].forEach(function (c, i) {
+        if (i) list.appendChild(h('div', { class: 'tis-prov', text: key === 'entry' ? 'and' : 'or' }));
+        var row = h('div', { class: 'rb-cond', style: 'display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0' }); drawRow(row, c); list.appendChild(row);
+      });
+    }
+    draw();
+    box.appendChild(h('button', { class: 'tis-btn rb-add', type: 'button', text: '+ Add condition', onclick: function () {
+      if (st.rules[key].length >= max) { announce('At most ' + max + ' conditions'); return; }
+      st.rules[key].push({ left: { field: 'close' }, op: '>', right: { ind: 'sma', n: 50 } }); draw(); changed();
+    } }));
+    function changed() { if (st.onRulesChanged) st.onRulesChanged(); }
+    return box;
+  }
+  function rulesKey() { return 'rules|' + st.data.inst.source + '|' + st.data.inst.id; }
   function tabBacktest(p) {
     if (!st.data) { p.appendChild(h('div', { class: 'tis-note', text: 'Load data first.' })); return; }
     p.appendChild(h('div', { class: 'tis-note info', text: 'Paper research on closed historical bars. Signals fill at the next bar open with your fees and slippage; stops are checked first when a bar could hit both. Past results do not predict future results.' }));
-    var sel = h('select', { id: 'b-tf', class: 'tis-select' }, DECISION.filter(function (tf) { return st.data.horizons[tf] && st.data.horizons[tf].length; }).map(function (tf) { return h('option', { value: tf, text: tf }); }));
-    p.appendChild(h('div', { class: 'tis-form' }, [h('label', { for: 'b-tf' }, ['Horizon', sel]), numInput('b-fast', 'Entry: EMA fast crosses above', { value: 9 }), numInput('b-slow', 'EMA slow', { value: 21 }),
-      numInput('b-adx', 'And ADX(14) above (blank = off)'), numInput('b-stop', 'ATR(14) stop multiple (blank = off)'), numInput('b-fee', 'Fee per side (bps)'), numInput('b-slip', 'Slippage per side (bps)'), numInput('b-cap', 'Initial capital'), numInput('b-pct', 'Position size (% of equity)')]));
-    p.appendChild(h('p', { class: 'tis-prov', text: 'Exit: EMA fast crosses below EMA slow. Long only. Parameters are frozen into the result hash when you run.' }));
+    if (!st.rules) st.rules = defaultRules();
+    var tfs = DECISION.filter(function (tf) { return st.data.horizons[tf] && st.data.horizons[tf].length; });
+    var sel = h('select', { id: 'b-tf', class: 'tis-select' }, tfs.map(function (tf) { return h('option', { value: tf, text: tf }); }));
+    p.appendChild(ruleBuilder('entry', 'Enter long when ALL of these are true (on a closed bar)', 8));
+    p.appendChild(ruleBuilder('exit', 'Exit when ANY of these is true', 8));
+    var preview = h('pre', { id: 'rb-preview', 'data-notr': '', class: 'tis-m tis-prov', style: 'white-space:pre-wrap;max-height:9em;overflow:auto;margin:4px 0', 'aria-live': 'polite' });
+    p.appendChild(h('details', null, [h('summary', { text: 'Rule summary and exact rule data' }), preview]));
+    p.appendChild(h('div', { class: 'tis-form' }, [h('label', { for: 'b-tf' }, ['Horizon', sel]),
+      numInput('b-stop', 'ATR(14) stop multiple (blank = off)'), numInput('b-fee', 'Fee per side (bps)'), numInput('b-slip', 'Slippage per side (bps)'), numInput('b-cap', 'Initial capital'), numInput('b-pct', 'Position size (% of equity)')]));
+    p.appendChild(h('p', { class: 'tis-prov', text: 'Long only. Fee, slippage, capital and position size are required (0 is allowed for fee and slippage) and are checked against limits. Parameters are frozen into the result hash when you run.' }));
     var out = h('div', { id: 'b-out', 'aria-live': 'polite' });
-    var btn = h('button', { class: 'tis-btn pri', type: 'button', text: 'Run replay', onclick: run }), cancel = h('button', { class: 'tis-btn', type: 'button', text: 'Cancel', hidden: 'hidden', onclick: function () { cancelJobs(); } });
+    var btn = h('button', { class: 'tis-btn pri', type: 'button', text: 'Run replay', onclick: run }), cancel = h('button', { class: 'tis-btn', type: 'button', text: 'Cancel', hidden: 'hidden', onclick: function () { cancelJobs('backtest'); } });
     p.appendChild(h('div', { style: 'display:flex;gap:8px;margin:8px 0' }, [btn, cancel])); p.appendChild(out);
     backtestExtras(p, getRules);
     function n(id) { var x = $(id).value; return x === '' ? null : Number(x); }
+    function build() {
+      return { schemaVersion: BT.RULE_SCHEMA, side: 'long', initialCapital: n('b-cap'), entry: { all: st.rules.entry }, exit: { any: st.rules.exit },
+        stop: n('b-stop') === null ? null : { type: 'atr', n: 14, mult: n('b-stop') }, execution: { fill: 'next-open', feeBps: n('b-fee'), slippageBps: n('b-slip') }, sizing: { type: 'fraction', pct: n('b-pct') } };
+    }
+    function label() { return 'Entry: ' + st.rules.entry.map(function (c) { return operandText(c.left) + ' ' + OP_LABEL[c.op] + ' ' + operandText(c.right); }).join(' AND ') + ' · Exit: ' + st.rules.exit.map(function (c) { return operandText(c.left) + ' ' + OP_LABEL[c.op] + ' ' + operandText(c.right); }).join(' OR '); }
+    function showPreview() {
+      var r = build(), v = BT.validateRules(r);
+      preview.textContent = label() + (n('b-stop') !== null ? ' · stop ' + n('b-stop') + '×ATR(14)' : '') + '\n' + (v.ok ? '✓ valid' : '✕ ' + v.errors.join('; ')) + '\n' + JSON.stringify({ entry: r.entry, exit: r.exit });
+    }
+    st.onRulesChanged = function () { showPreview(); if (st.data) S.put('settings', rulesKey(), st.rules, S.gen()).catch(function () {}); };
+    ['b-stop', 'b-fee', 'b-slip', 'b-cap', 'b-pct'].forEach(function (id) { $(id).addEventListener('input', showPreview); });
+    showPreview();
     function getRules() {
       clear(out);
-      var tf = $('b-tf').value, bars = B.closedAsOf(st.data.horizons[tf], Date.now());
-      var entry = [{ left: { ind: 'ema', n: n('b-fast') }, op: 'crossesAbove', right: { ind: 'ema', n: n('b-slow') } }];
-      if (n('b-adx') !== null) entry.push({ left: { ind: 'adx', n: 14 }, op: '>', right: { const: n('b-adx') } });
-      var rules = { schemaVersion: '1.0', side: 'long', initialCapital: n('b-cap'), entry: { all: entry }, exit: { any: [{ left: { ind: 'ema', n: n('b-fast') }, op: 'crossesBelow', right: { ind: 'ema', n: n('b-slow') } }] },
-        stop: n('b-stop') === null ? null : { type: 'atr', n: 14, mult: n('b-stop') }, execution: { fill: 'next-open', feeBps: n('b-fee'), slippageBps: n('b-slip') }, sizing: { type: 'fraction', pct: n('b-pct') } };
+      var tf = $('b-tf').value, rules = build();
       var v = BT.validateRules(rules); if (!v.ok) { out.appendChild(h('div', { class: 'tis-note err', role: 'alert', text: 'Cannot run: ' + v.errors.join('; ') })); return null; }
-      return { tf: tf, bars: bars, rules: rules, label: 'EMA ' + n('b-fast') + '/' + n('b-slow') + (n('b-adx') !== null ? ', ADX>' + n('b-adx') : '') + (n('b-stop') !== null ? ', stop ' + n('b-stop') + '×ATR' : '') + ', fee ' + n('b-fee') + ' bps, slip ' + n('b-slip') + ' bps' };
+      // Strict: complete, closed bars whose availability is known (observed on receipt for providers, declared for imports).
+      var bars = B.closedAsOf(st.data.horizons[tf], Date.now(), { mode: 'assumed', requireComplete: true });
+      if (bars.length < 2) { out.appendChild(h('div', { class: 'tis-note warn', text: 'Not enough closed ' + tf + ' bars (' + bars.length + ') to replay.' })); return null; }
+      if (bars.length > BT.LIMITS.maxBars) { out.appendChild(h('div', { class: 'tis-note err', text: 'This period has ' + bars.length + ' bars; the replay limit is ' + BT.LIMITS.maxBars + '.' })); return null; }
+      return { tf: tf, bars: bars, rules: JSON.parse(JSON.stringify(rules)), inst: st.data.inst, label: label() + ', fee ' + n('b-fee') + ' bps, slip ' + n('b-slip') + ' bps' };
     }
     function run() {
       var g = getRules(); if (!g) return;
       var tf = g.tf, bars = g.bars, rules = g.rules;
       var ppy = { '1h': 8760, '4h': 2190, '1d': 365, '1w': 52 }[tf];
       btn.disabled = true; cancel.hidden = false; out.appendChild(h('div', { class: 'tis-note', text: 'Running on ' + bars.length + ' closed ' + tf + ' bars…' }));
-      runJob('backtest', { bars: bars, rules: rules, opts: { periodsPerYear: ppy, seed: 42 } }, 20000).then(function (r) {
+      runJob('backtest', { bars: bars, rules: rules, opts: { periodsPerYear: ppy, seed: 42 } }, 20000, 'backtest').then(function (r) {
+          if (!st.data || st.data.inst !== g.inst || !out.isConnected) return; // instrument changed: discard
           renderBacktest(out, r.result, tf, bars);
           if (r.result.ok) logTrial({ atUtc: new Date().toISOString(), kind: 'replay', tf: tf, params: g.label, net: r.result.stats.netReturnPct, trades: r.result.stats.trades, hash: r.result.inputHash }).then(function () { if (st.onTrial) st.onTrial(); });
         })
-        .catch(function (e) { clear(out); out.appendChild(h('div', { class: 'tis-note ' + (e.code === 'cancelled' ? 'warn' : 'err'), text: e.code === 'cancelled' ? 'Cancelled.' : 'Failed: ' + e.message })); })
+        .catch(function (e) { if (!out.isConnected) return; clear(out); out.appendChild(h('div', { class: 'tis-note ' + (e.code === 'cancelled' ? 'warn' : 'err'), role: 'alert', text: e.code === 'cancelled' ? 'Cancelled.' : e.code === 'limit' ? e.message : 'Failed: ' + e.message })); })
         .then(function () { btn.disabled = false; cancel.hidden = true; });
     }
   }
@@ -344,13 +491,28 @@
   function tabData(p) {
     var d = st.data;
     if (d) {
-      var hz = d.horizons[st.tf] || [], f = freshness();
-      var kv = [['Provider', d.source.name], ['Data status', d.source.dataStatus + (d.fromCache ? ' (from local cache)' : '')], ['Venue', d.source.venue], ['Price basis', d.source.priceBasis], ['Session', d.source.session], ['Adjustment', d.source.adjustment],
-        ['Provider timestamp', d.source.providerTimestampNote || 'bar open time'], ['Received (UTC)', d.source.receivedAtUtc || 'n/a'], ['Delay', d.source.delayNote || 'n/a'], ['Bars at ' + st.tf, String(hz.length)],
-        ['Last closed bar', f.lastClosed ? T.chart.utc(f.lastClosed.openTimeUtc) : 'none'], ['Missing-bar gaps', String(d.gaps.filter(function (g) { return g.kind === 'missing'; }).length)], ['Rejected invalid bars', String(d.quality.invalid || 0)], ['Conflicting duplicates', String(d.quality.conflicts || 0)],
-        ['Bar availability', d.source.dataStatus === 'imported' ? 'unknown for imported files; treated as known at bar close' : 'known at bar close'], ['Compute', st.workerMode || 'web worker']];
+      var hz = d.horizons[st.tf] || [], f = freshness(), base = finestBase(), bb = d.base[base] || [];
+      var cov = bb.length ? B.coverage(bb, base, calendarOf(d.inst), Date.parse(bb[0].openTimeUtc), Date.parse(bb[bb.length - 1].openTimeUtc) + 1) : null;
+      var incomplete = hz.filter(function (b) { return b.status === 'closed' && b.complete === false; }).length;
+      var hist = d.source.history;
+      var kv = [['Provider', d.source.name], ['Data status', d.source.dataStatus + (d.fromCache ? ' (from local cache)' : '')], ['Venue', d.source.venue], ['Price basis', d.source.priceBasis], ['Session / calendar', d.source.session + ' · ' + B.CALENDARS[calendarOf(d.inst)].name], ['Adjustment', d.source.adjustment],
+        ['Provider timestamp', d.source.providerTimestampNote || 'bar open time'], ['Requested → received (UTC)', (d.source.requestedAtUtc || 'n/a') + ' → ' + (d.source.receivedAtUtc || 'n/a')], ['Measured round trip', d.source.roundTripMs != null ? d.source.roundTripMs + ' ms' : 'n/a'],
+        ['Newest candle (open, status)', d.source.newestCandleOpenUtc ? d.source.newestCandleOpenUtc + ' · ' + d.source.newestCandleStatus : 'n/a'], ['Last closed candle at ' + st.tf, f.lastClosed ? T.chart.utc(f.lastClosed.closeTimeUtc) + ' (' + dur(f.candleAge) + ' ago)' : 'none'], ['Update method', d.source.delayNote || 'n/a'],
+        ['History budget', hist ? hist.label + ' · received ' + Object.keys(hist.barsReceived).map(function (k) { return k + ' ' + hist.barsReceived[k]; }).join(', ') + ' bars · limit ' + hist.budget.maxBars + ' bars and ' + hist.budget.maxPages + ' requests per timeframe' : 'file as imported (limit 200,000 rows)'],
+        ['Bars at ' + st.tf, String(hz.length)], ['Coverage of ' + base + ' bars', cov ? (cov.coverage === null ? 'n/a' : (cov.coverage * 100).toFixed(2) + '% (' + cov.present + ' of ' + cov.expected + ' expected slots)') : 'n/a'],
+        ['Missing-bar gaps', String(d.gaps.length) + (d.gaps.some(function (g) { return g.kind === 'missing-or-holiday'; }) ? ' (holidays are not in the calendar and may appear as gaps)' : '')],
+        ['Closed but incomplete ' + st.tf + ' bars', String(incomplete) + (incomplete ? ' (excluded from evidence)' : '')], ['Provider revisions of closed candles', String((d.revisions || []).length)],
+        ['Rejected invalid bars', String(d.quality.invalid || 0)], ['Conflicting duplicates', String(d.quality.conflicts || 0)],
+        ['Bar availability', d.source.dataStatus === 'imported' ? 'not stated in the file: known only from the import time (' + (bb[0] && bb[0].observedAtUtc || 'n/a') + ')' : 'not stated by the provider: known from the time each candle was received'],
+        ['Compute', st.workerMode || 'web worker'], ['Storage', S.usingMemory() ? 'in memory only (this browser blocks local storage): data is lost on reload' : 'this device (IndexedDB)']];
       p.appendChild(h('div', { class: 'tis-lbl', text: 'Source details' }));
-      p.appendChild(h('div', { class: 'tis-panel tis-pb', style: 'max-width:720px' }, kv.map(function (x) { return h('div', { class: 'tis-kv' }, [h('span', { text: x[0] }), h('span', { class: 'tis-m', text: x[1] || 'n/a' })]); })));
+      p.appendChild(kvBox(kv));
+      if ((d.revisions || []).length) p.appendChild(table(['Timeframe', 'Candle open (UTC)', 'Detected (UTC)', 'Previous close', 'Current close'], d.revisions.slice(-50).reverse().map(function (r) { return [r.timeframe, utcShort(r.openTimeUtc), utcShort(r.detectedAtUtc), fmt(r.previous.close), fmt(r.current.close)]; }), [3, 4]));
+      if (cov && cov.missingCount) p.appendChild(h('p', { class: 'tis-prov', text: 'First missing slots (UTC): ' + cov.missing.slice(0, 10).map(utcShort).join(', ') + (cov.missingCount > 10 ? ' …' : '') + '. ' + cov.note }));
+      p.appendChild(h('div', { class: 'tis-lbl', text: 'Indicator methodology and availability (' + st.tf + ')' }));
+      p.appendChild(table(['Indicator', 'Version', 'Formula', 'Units', 'Parameters', 'Warm-up bars', 'First value (UTC)', 'Value on latest bar'], I.methodology(B.closedAsOf(hz, Date.now(), { mode: 'strict' })).map(function (m) {
+        return [m.id + (m.correlatedGroup ? ' (correlated)' : ''), m.version, m.formula, m.units, JSON.stringify(m.params).replace(/[{}"]/g, '').replace(/,/g, ', '), String(m.warmupBars), m.firstReadyUtc ? utcShort(m.firstReadyUtc) : 'not yet (needs more bars)', m.readyNow ? 'yes' : 'n/a'];
+      }), [5]));
     }
     p.appendChild(h('div', { class: 'tis-lbl', text: 'Market capability matrix (verified only)' }));
     var tbl = h('table', { class: 'tis-t' }, [h('thead', null, [h('tr', null, ['Market', 'Provider', 'Status', 'Delay', 'Volume', 'Timeframes', 'Rights / verification'].map(function (x) { return h('th', { text: x }); }))])]), tb = h('tbody');
@@ -359,69 +521,132 @@
     p.appendChild(h('div', { class: 'tis-lbl', text: 'Saved snapshots' }));
     var snapBox = h('div'); p.appendChild(snapBox);
     S.all('snapshots').then(function (rows) {
-      if (!rows.length) { snapBox.appendChild(h('p', { class: 'tis-prov', text: 'None yet. "Save snapshot" stores what was knowable now, with a content hash.' })); return; }
-      rows.filter(function (r) { return r.value && r.value.snapshot; }).sort(function (a, b) { return a.value.snapshot.asOfUtc < b.value.snapshot.asOfUtc ? 1 : -1; }).slice(0, 20).forEach(function (r) { var s = r.value.snapshot; snapBox.appendChild(h('div', { class: 'tis-kv' }, [h('span', { text: s.instrumentId + ' · as-of ' + s.asOfUtc.slice(0, 16).replace('T', ' ') + ' UTC' }), h('span', { class: 'tis-m', text: (C.validateAnalysisSnapshot(s).ok ? '✓ ' : '✕ hash mismatch ') + s.contentHash.slice(0, 12) + '…' })])); });
+      rows = rows.filter(function (r) { return r.value && r.value.snapshot; });
+      if (!rows.length) { snapBox.appendChild(h('p', { class: 'tis-prov', text: 'None yet. "Save snapshot" stores what was knowable now as a hashed evidence packet.' })); return; }
+      rows.sort(function (a, b) { return a.value.snapshot.asOfUtc < b.value.snapshot.asOfUtc ? 1 : -1; }).slice(0, 20).forEach(function (r) {
+        var s = r.value.snapshot, v = s.kind === 'evidence-packet' ? C.validateEvidencePacket(s) : C.validateAnalysisSnapshot(s);
+        snapBox.appendChild(h('div', { class: 'tis-kv' }, [h('span', { text: s.instrumentId + ' · as-of ' + s.asOfUtc.slice(0, 16).replace('T', ' ') + ' UTC · ' + (s.mode ? s.mode + ' mode' : 'legacy snapshot') }), h('span', { class: 'tis-m', text: (v.ok ? '✓ ' : '✕ ' + v.errors[0] + ' ') + s.contentHash.slice(0, 12) + '…' })]));
+      });
     });
     p.appendChild(h('div', { class: 'tis-lbl', text: 'Your data on this device' }));
     var est = h('span', { class: 'tis-prov' }); S.estimate().then(function (e) { if (e && e.quota) est.textContent = 'Storage used ' + (e.usage / 1048576).toFixed(1) + ' MB of ' + (e.quota / 1048576).toFixed(0) + ' MB available to this site.'; });
+    var incJ = h('input', { type: 'checkbox', id: 'tis-export-journal' }), incD = h('input', { type: 'checkbox', id: 'tis-export-datasets' });
+    p.appendChild(h('div', { style: 'display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:6px;font-size:13px' }, [h('label', { for: 'tis-export-journal', style: 'display:flex;gap:4px;align-items:center' }, [incJ, 'Include my journal (private)']), h('label', { for: 'tis-export-datasets', style: 'display:flex;gap:4px;align-items:center' }, [incD, 'Include imported price files'])]));
     p.appendChild(h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:center' }, [h('button', { class: 'tis-btn', type: 'button', onclick: exportData, text: 'Export (JSON)' }), h('label', { class: 'tis-btn', for: 'tis-import-json' }, ['Import (JSON)']), h('input', { id: 'tis-import-json', type: 'file', accept: 'application/json,.json', class: 'tis-sr', onchange: importData }), h('button', { class: 'tis-btn', type: 'button', onclick: clearData, text: 'Erase all local data' }), est]));
+    p.appendChild(h('p', { class: 'tis-prov', text: 'Restoring a backup checks every record first and then replaces the stored data in one step: if anything is invalid, nothing changes.' }));
   }
 
-  /* ---------- Snapshots, export/import ---------- */
-  function saveSnapshot() {
-    var a = st.analysis; if (!a || !st.data) { announce('Nothing to save yet'); return; }
-    var asOf = a.asOfUtc, ev = [], scores = {}, conflicts = [], gaps = [];
+  /* ---------- Evidence packets, export, restore, erase ---------- */
+  function datasetRefs(closed) {
+    return DECISION.filter(function (tf) { return closed[tf] && closed[tf].length; }).map(function (tf) {
+      var b = closed[tf];
+      return { id: st.data.inst.source + ':' + st.data.inst.id + ':' + tf, sourceId: st.data.source.id || 'csv', instrumentId: st.data.inst.id, timeframe: tf, calendar: calendarOf(st.data.inst),
+        adjustment: b[0].adjustment, firstOpenUtc: b[0].openTimeUtc, lastCloseUtc: b[b.length - 1].closeTimeUtc, bars: b.length, contentHash: C.datasetHash(b) };
+    });
+  }
+  function buildPacket(asOfUtc, mode, results, closed) {
+    var ev = [], scores = {}, conflicts = [], gaps = [];
     DECISION.forEach(function (tf) {
-      var r = a.horizons[tf] && a.horizons[tf].regime; if (!r) return;
-      var lastBar = a.closed[tf][a.closed[tf].length - 1];
-      r.evidence.forEach(function (e) { ev.push({ id: tf + ':' + e.id, type: 'indicator', sourceId: st.data.source.id || 'csv', availableAtUtc: lastBar.availableAtUtc || lastBar.closeTimeUtc, observedAtUtc: asOf, value: { raw: e.raw, contribution: e.contribution }, quality: e.ready ? 'ok' : 'unavailable', methodologyVersion: e.version }); });
+      var r = results[tf]; if (!r) return;
+      var bars = closed[tf], lastBar = bars[bars.length - 1], anyAssumed = bars.some(function (b) { return b.availabilityAssumed; }), av = null;
+      // Indicator evidence is knowable once its LAST input is knowable; if any input's availability is assumed, so is the evidence.
+      if (!anyAssumed) bars.forEach(function (b) { var k = b.availableAtUtc || b.observedAtUtc || null; if (k === null) av = undefined; else if (av !== undefined && (av === null || k > av)) av = k; });
+      if (av === undefined) av = null;
+      r.evidence.forEach(function (e) {
+        ev.push({ id: tf + ':' + e.id, type: 'indicator', sourceId: st.data.source.id || 'csv', availableAtUtc: av, assumedAvailableAtUtc: av ? undefined : lastBar.closeTimeUtc, observedAtUtc: asOfUtc,
+          value: { raw: e.raw, contribution: e.contribution, formula: e.formula, group: e.group, barCloseUtc: e.barCloseUtc }, quality: e.ready ? 'ok' : 'unavailable', methodologyVersion: e.version });
+      });
       scores[tf] = { regime: r.regime, score: r.score, groups: r.groups };
       r.conflicts.forEach(function (c) { conflicts.push(Object.assign({ horizon: tf }, c)); }); r.gaps.forEach(function (g) { gaps.push(tf + ': ' + g); });
     });
-    var snap = C.buildAnalysisSnapshot({ instrumentId: st.data.inst.id, asOfUtc: asOf.replace(/\.\d+Z$/, 'Z'), horizons: DECISION, evidence: ev, indicatorConfig: { regime: T.regime.DEFAULT_CONFIG, formulaSet: I.FORMULA_SET_VERSION }, deterministicScores: scores, conflicts: conflicts, gaps: gaps });
-    // The hashed snapshot stays exactly as built; its evidence items are stored beside it, not inside it.
-    var record = { snapshot: snap, evidence: ev.filter(function (e) { return snap.evidenceIds.indexOf(e.id) >= 0; }) };
-    S.put('snapshots', snap.id, record).then(function () { announce('Snapshot saved, hash ' + snap.contentHash.slice(0, 12)); setNotice('ok', 'Snapshot saved (' + snap.id + '). It records only evidence that was available at ' + snap.asOfUtc + '.'); if (st.tab === 'data') renderTab(); }).catch(storageWarn);
+    var events = EV.asOf(EV.filter(st.events, { instrumentId: st.data.inst.id }), asOfUtc);
+    events.known.forEach(function (e) { ev.push(EV.toEvidence(e, asOfUtc)); });
+    if (mode === 'assumed') events.unknownAvailability.forEach(function (e) { ev.push(Object.assign(EV.toEvidence(e, asOfUtc), { assumedAvailableAtUtc: e.eventTimeUtc })); });
+    return C.buildEvidencePacket({ instrumentId: st.data.inst.id, asOfUtc: asOfUtc, mode: mode, horizons: DECISION, evidence: ev,
+      methodology: { formulaSet: I.FORMULA_SET_VERSION, regime: T.regime.METHODOLOGY_VERSION, config: T.regime.DEFAULT_CONFIG, events: EV.VERSION },
+      datasets: datasetRefs(closed), provenance: { provider: st.data.source.name, venue: st.data.source.venue, receivedAtUtc: st.data.source.receivedAtUtc || null, revisions: (st.data.revisions || []).length, app: 'AnyConverter Trading Studio', assumptions: [] },
+      scores: scores, conflicts: conflicts, gaps: gaps });
+  }
+  function savePacket(packet, andDownload) {
+    var record = { snapshot: packet, evidence: [] };
+    return S.put('snapshots', packet.id, record, S.gen()).then(function () {
+      if (andDownload) download('evidence-packet-' + packet.instrumentId + '-' + packet.asOfUtc.replace(/[:]/g, '') + '-' + packet.mode + '.json', record);
+      announce('Snapshot saved, hash ' + packet.contentHash.slice(0, 12));
+      setNotice('ok', 'Snapshot saved (' + packet.id + ', ' + packet.mode + ' mode). It holds ' + packet.evidence.length + ' evidence items known at ' + packet.asOfUtc + ', the dataset hashes and the methodology; ' + packet.excluded.length + ' item(s) were excluded.');
+      if (st.tab === 'data') renderTab();
+    }).catch(storageWarn);
+  }
+  function saveSnapshot() {
+    var a = st.analysis; if (!a || !st.data || a.inst !== st.data.inst) { announce('Nothing to save yet'); return; }
+    var results = {}; DECISION.forEach(function (tf) { results[tf] = a.horizons[tf] && a.horizons[tf].regime; });
+    savePacket(buildPacket(a.asOfUtc.replace(/\.\d+Z$/, 'Z'), 'strict', results, a.closed), false);
   }
   function download(name, obj) { var url = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 1)], { type: 'application/json' })); var a = h('a', { href: url, download: name }); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 2000); }
-  function exportData() { S.exportAll().then(function (o) { download('trading-studio-export-' + o.exportedAtUtc.slice(0, 10) + '.json', o); }); }
-  function importData(e) {
-    var file = e.target.files[0]; if (!file) return;
-    if (file.size > 20 * 1048576) { setNotice('err', 'File too large (max 20 MB).'); return; }
-    file.text().then(function (t) { return S.importAll(JSON.parse(t)); }).then(function (n) { setNotice('ok', 'Imported ' + n + ' records.'); return loadWatchlist().then(function () { renderWatchlist(); renderTab(); }); })
-      .catch(function (err) { setNotice('err', 'Import failed: ' + err.message + '. Nothing was changed.'); });
-    e.target.value = '';
+  function exportData() {
+    var j = $('tis-export-journal'), d = $('tis-export-datasets');
+    S.exportAll({ includeJournal: !!(j && j.checked), includeDatasets: !!(d && d.checked) }).then(function (o) { download('trading-studio-export-' + o.exportedAtUtc.slice(0, 10) + '.json', o); });
   }
-  function clearData() { if (!confirm('Erase watchlists, snapshots and cached data stored by this tool on this device?')) return; S.clearAll().then(function () { setNotice('ok', 'Local data erased.'); return loadWatchlist(); }).then(function () { renderWatchlist(); renderTab(); }); }
+  // Forget everything held in memory for the current session (used after erase and after restore).
+  function resetSession() {
+    cancelJobs(); if (st.loadCtl) st.loadCtl.abort(); st.loadSeq++; clearTimeout(st.pollTimer);
+    st.current = null; st.data = null; st.analysis = null; st.tm = null; st.compare = null; st.notes = []; st.journal = { fills: [], orders: [], plans: {}, initialCash: {}, fx: [] }; st.events = [];
+    if ($('tis-compare')) $('tis-compare').value = '';
+    clear($('tis-quote')); clear($('tis-fresh')); clear($('tis-inspector-body')); $('tis-insp-tf').textContent = '—';
+  }
+  function reloadAll() {
+    return Promise.all([loadWatchlist(), loadJournalAndEvents()]).then(function () {
+      renderWatchlist(); renderTab();
+      setState('empty', 'Choose an instrument from the watchlist, add a Coinbase product id, or import a CSV file. Nothing loads until you choose.');
+    });
+  }
+  function importData(e) {
+    var file = e.target.files[0]; e.target.value = ''; if (!file) return;
+    if (file.size > 50 * 1048576) { setNotice('err', 'File too large (max 50 MB).'); return; }
+    file.text().then(function (t) { var obj; try { obj = JSON.parse(t); } catch (x) { throw new Error('the file is not valid JSON'); } return S.restoreAll(obj); })
+      .then(function (n) { resetSession(); return reloadAll().then(function () { setNotice('ok', 'Restored ' + n + ' records. Watchlists, snapshots, journal and events were reloaded.'); }); })
+      .catch(function (err) { setNotice('err', 'Restore failed: ' + err.message + '. Nothing was changed.'); });
+  }
+  function clearData() {
+    if (!confirm('Erase watchlists, snapshots, journal, events, imported files and cached data stored by this tool on this device?')) return;
+    resetSession();
+    S.clearAll().then(function () { return reloadAll(); }).then(function () { setNotice('ok', 'Local data erased. Nothing from before the erase is kept in this page.'); }).catch(storageWarn);
+  }
 
   /* ---------- CSV import dialog ---------- */
   function openImport() { var d = $('tis-import'); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); $('csv-errors').textContent = ''; }
+  function datasetKey(id) { return 'csv|' + id; }
   function doImport(ev) {
     ev.preventDefault();
     var file = $('csv-file').files[0], errBox = clear($('csv-errors'));
     if (!file) { errBox.appendChild(h('div', { class: 'tis-note err', text: 'Choose a file.' })); return; }
     if (file.size > 30 * 1048576) { errBox.appendChild(h('div', { class: 'tis-note err', text: 'File too large (max 30 MB).' })); return; }
-    var id = $('csv-symbol').value.trim().slice(0, 40) || 'IMPORTED';
-    var meta = { instrumentId: id, venue: $('csv-venue').value.trim().slice(0, 60) || 'Unknown venue', timeframe: $('csv-tf').value, currency: $('csv-ccy').value.trim().slice(0, 8) || 'n/a',
+    var id = $('csv-symbol').value.trim().slice(0, 40) || 'IMPORTED', observed = new Date().toISOString();
+    var meta = { instrumentId: id, venue: $('csv-venue').value.trim().slice(0, 60) || 'Unknown venue', timeframe: $('csv-tf').value, currency: ($('csv-ccy').value.trim().slice(0, 8) || 'n/a').toUpperCase(),
       adjustment: $('csv-adj').value, sourceId: 'csv:' + file.name.slice(0, 80), timeZone: $('csv-tz').value || undefined, calendar: $('csv-cal').value };
+    var keep = $('csv-keep') && $('csv-keep').checked;
     file.text().then(function (text) {
-      var r = B.parseCsv(text, meta, { nowMs: Date.now() });
+      var r = B.parseCsv(text, meta, { nowMs: Date.now(), observedAtUtc: observed });
       if (!r.ok) { errBox.appendChild(h('div', { class: 'tis-note err', role: 'alert' }, ['Nothing was imported. ' + r.errors.slice(0, 8).join(' · ') + (r.errors.length > 8 ? ' · …' : '')])); return; }
-      var inst = { id: id, source: 'csv', name: id + ' (imported)', assetClass: $('csv-ac').value };
+      if (!r.bars.some(function (b) { return b.status === 'closed'; })) { errBox.appendChild(h('div', { class: 'tis-note err', role: 'alert', text: 'Nothing was imported: the file has no closed bars.' })); return; }
+      var inst = { id: id, source: 'csv', name: id + ' (imported)', assetClass: $('csv-ac').value, calendar: r.calendar, kept: !!keep };
+      var source = { id: 'csv', name: 'CSV import: ' + file.name, venue: meta.venue, priceBasis: 'as provided in file', session: r.calendar === 'xnys' ? 'regular session only' : '24/7', adjustment: meta.adjustment, dataStatus: 'imported', receivedAtUtc: observed, delayNote: 'historical file' };
       st.watchlist = st.watchlist.filter(function (w) { return !(w.source === 'csv' && w.id === id); }).concat([inst]); saveWatchlist();
-      st.current = inst; st.tf = meta.timeframe === '30m' ? '1h' : meta.timeframe; clearTimeout(st.pollTimer);
-      var base = {}; base[meta.timeframe] = r.bars;
-      if (meta.timeframe !== '1d' && meta.timeframe !== '1w') { var dly = B.aggregate(r.bars, '1d', Date.now()); if (dly.length) base['1d'] = dly; }
-      applyData(inst, base, { id: 'csv', name: 'CSV import: ' + file.name, venue: meta.venue, priceBasis: 'as provided in file', session: meta.calendar === 'session' ? 'exchange sessions (gaps between sessions expected)' : '24/7', adjustment: meta.adjustment, dataStatus: 'imported', receivedAtUtc: new Date().toISOString(), delayNote: 'historical file' },
-        r.gaps, false, { invalid: 0, conflicts: 0, coverage: r.coverage });
-      var d = $('tis-import'); if (d.close) d.close(); else d.removeAttribute('open');
-      setNotice(r.gaps.length ? 'warn' : 'ok', 'Imported ' + r.bars.length + ' bars' + (r.duplicatesSkipped ? ', ' + r.duplicatesSkipped + ' exact duplicates skipped' : '') + (r.gaps.length ? ', ' + r.gaps.length + ' gap(s) kept as missing bars (not filled)' : '') + (r.ambiguousTimes ? ', ' + r.ambiguousTimes + ' DST-ambiguous times resolved to the earlier instant' : '') + '. The file was read on this device only.');
+      var finish = function (savedNote) {
+        resetInstrumentState(); st.current = inst; st.tf = meta.timeframe === '30m' ? '1h' : meta.timeframe;
+        var base = {}; base[meta.timeframe] = r.bars;
+        applyData(inst, base, source, r.gaps, false, { invalid: 0, conflicts: 0, coverage: r.coverage });
+        var d = $('tis-import'); if (d.close) d.close(); else d.removeAttribute('open');
+        setNotice(r.gaps.length ? 'warn' : 'ok', 'Imported ' + r.bars.length + ' bars' + (r.duplicatesSkipped ? ', ' + r.duplicatesSkipped + ' exact duplicates skipped' : '') + (r.gaps.length ? ', ' + r.gaps.length + ' gap(s) kept as missing bars (not filled)' : '') + (r.ambiguousTimes ? ', ' + r.ambiguousTimes + ' DST-ambiguous times resolved to the earlier instant' : '') + '. The file was read on this device only. ' + savedNote);
+      };
+      if (!keep) { S.del('datasets', datasetKey(id)).catch(function () {}); return finish('It is kept for this visit only.'); }
+      S.put('datasets', datasetKey(id), { meta: { inst: inst, source: source, gaps: r.gaps, coverage: r.coverage, timeframe: meta.timeframe }, bars: r.bars, savedAtUtc: observed }, S.gen())
+        .then(function () { finish('A copy is kept on this device so it reopens later.'); }, function () { finish('It could not be kept on this device (storage full?) and is available for this visit only.'); });
     });
   }
 
   /* ---------- Watchlist ---------- */
   function loadWatchlist() { return S.get('watchlists', 'default').then(function (w) { st.watchlist = Array.isArray(w) && w.length ? w : DEFAULT_WATCHLIST.slice(); }).catch(function () { st.watchlist = DEFAULT_WATCHLIST.slice(); }); }
-  function saveWatchlist() { S.put('watchlists', 'default', st.watchlist).catch(storageWarn); }
+  function saveWatchlist() { S.put('watchlists', 'default', st.watchlist, S.gen()).catch(storageWarn); }
   function addSymbol(ev) {
     ev.preventDefault();
     var v = $('tis-symbol').value.trim().toUpperCase();
@@ -430,26 +655,55 @@
     if (!st.watchlist.some(function (w) { return w.id === v && w.source === 'coinbase'; })) { st.watchlist.push(inst); saveWatchlist(); }
     $('tis-symbol').value = ''; select(inst);
   }
+  // Everything tied to the previously open instrument is dropped, so nothing carries over to the next one.
+  function resetInstrumentState() {
+    cancelJobs(); if (st.loadCtl) st.loadCtl.abort(); st.loadSeq++; clearTimeout(st.pollTimer);
+    st.data = null; st.analysis = null; st.tm = null; st.compare = null; st.notes = []; st.rules = null; st.onRulesChanged = null;
+    if ($('tis-compare')) $('tis-compare').value = '';
+    if ($('tis-compare-legend')) $('tis-compare-legend').textContent = '';
+    if ($('tis-notes')) clear($('tis-notes'));
+    clear($('tis-quote')); clear($('tis-fresh')); clear($('tis-inspector-body'));
+  }
   function select(inst) {
-    st.current = inst; st.data = null; st.analysis = null; renderWatchlist(); clearTimeout(st.pollTimer); setNotice(null);
-    S.put('settings', 'last', { id: inst.id, source: inst.source, tf: st.tf }).catch(function () {});
-    if (inst.source === 'coinbase') loadCoinbase(inst);
-    else setState('error', 'Imported files are not kept between visits. Import the file again to analyse it.');
+    resetInstrumentState();
+    st.current = inst; renderWatchlist(); setNotice(null); renderTab();
+    S.put('settings', 'last', { id: inst.id, source: inst.source, tf: st.tf }, S.gen()).catch(function () {});
+    S.get('settings', 'rules|' + inst.source + '|' + inst.id).then(function (r) { // saved rule-builder state for this instrument
+      if (st.current !== inst || st.rules || !r || !Array.isArray(r.entry) || !Array.isArray(r.exit)) return;
+      var v = BT.validateRules({ schemaVersion: BT.RULE_SCHEMA, side: 'long', initialCapital: 1, entry: { all: r.entry }, exit: { any: r.exit }, stop: null, execution: { fill: 'next-open', feeBps: 0, slippageBps: 0 }, sizing: { type: 'fraction', pct: 1 } });
+      if (v.ok) st.rules = r;
+    }).catch(function () {});
+    if (inst.source === 'coinbase') { loadCoinbase(inst); return; }
+    setState('loading');
+    S.get('datasets', datasetKey(inst.id)).then(function (ds) {
+      if (st.current !== inst) return;
+      if (!ds || !Array.isArray(ds.bars) || !ds.bars.length) { setState('error', 'This imported file was not kept on this device. Import it again to analyse it.'); return; }
+      var base = {}; base[ds.meta.timeframe] = ds.bars;
+      st.tf = ds.meta.timeframe === '30m' ? '1h' : ds.meta.timeframe;
+      applyData(inst, base, Object.assign({}, ds.meta.source, { reopenedAtUtc: new Date().toISOString() }), ds.meta.gaps || [], true, { invalid: 0, conflicts: 0, coverage: ds.meta.coverage });
+    }).catch(function () { if (st.current === inst) setState('error', 'The saved file could not be read from this device. Import it again.'); });
   }
 
   /* ====================== Phase 01 increment 2: journal, events, time machine, risk/backtest extras, compare, notes ====================== */
   var J = T.journal, EV = T.events;
-  st.journal = { fills: [], orders: [], plans: {}, initialCash: null };
+  st.journal = { fills: [], orders: [], plans: {}, initialCash: {}, fx: [] };
   st.events = [];
   // Re-render after the current event (a change fired by blur) has finished, so the focused field is not removed mid-event.
   function later(fn) { setTimeout(fn, 0); }
   function finestBase() { return Object.keys(st.data.base).sort(function (a, b) { return C.TIMEFRAMES[a] - C.TIMEFRAMES[b]; })[0]; }
   function assetClassOf(inst) { return inst.assetClass || (inst.source === 'coinbase' ? 'crypto' : 'any'); }
-  function saveJournal() { return S.put('journal', 'default', st.journal).catch(storageWarn); }
-  function saveEvents() { return S.put('events', 'default', st.events).catch(storageWarn); }
+  function saveJournal() { return S.put('journal', 'default', st.journal, S.gen()).catch(storageWarn); }
+  // Variant that reports a failed write so the caller can roll back its in-memory change.
+  function saveJournalOrFail() { return S.put('journal', 'default', st.journal, S.gen()).then(function (ok) { if (ok === false) throw new Error('stale'); }); }
+  function saveEvents() { return S.put('events', 'default', st.events, S.gen()).catch(storageWarn); }
   function loadJournalAndEvents() {
     return Promise.all([S.get('journal', 'default'), S.get('events', 'default')]).then(function (r) {
-      if (r[0] && Array.isArray(r[0].fills)) st.journal = Object.assign({ fills: [], orders: [], plans: {}, initialCash: null }, r[0]);
+      if (r[0] && Array.isArray(r[0].fills)) {
+        st.journal = Object.assign({ fills: [], orders: [], plans: {}, initialCash: {}, fx: [] }, r[0]);
+        if (typeof st.journal.initialCash === 'number') { var c0 = (st.journal.fills[0] || {}).currency || 'USD', o = {}; o[c0] = st.journal.initialCash; st.journal.initialCash = o; } // older single-currency journals
+        if (!st.journal.initialCash || typeof st.journal.initialCash !== 'object') st.journal.initialCash = {};
+        if (!Array.isArray(st.journal.fx)) st.journal.fx = [];
+      }
       if (Array.isArray(r[1])) st.events = r[1];
     }).catch(function () {});
   }
@@ -461,12 +715,14 @@
   function signedFmt(x) { return x === null || x === undefined ? 'n/a' : (x >= 0 ? '+' : '') + fmt(x, 2); }
 
   /* ---------- Journal ---------- */
+  // The instrument's currency, or null when the source did not state one (never assumed).
+  function instCurrency() { var b = st.data && st.data.horizons[finestBase()], c = b && b[0] && b[0].currency; return c && !/^n\/a$/i.test(c) ? String(c).toUpperCase() : null; }
   function tabJournal(p) {
     p.appendChild(h('div', { class: 'tis-note info', text: 'Paper trading and your own records only. Nothing here can send an order to any exchange or broker. The journal is stored on this device and is only exported when you ask.' }));
-    var cashIn = h('input', { id: 'j-cash', class: 'tis-input tis-m', type: 'number', step: 'any', value: st.journal.initialCash === null ? '' : st.journal.initialCash, onchange: function () { st.journal.initialCash = this.value === '' ? null : Number(this.value); saveJournal(); later(renderTab); } });
-    p.appendChild(h('div', { class: 'tis-form' }, [h('label', { for: 'j-cash' }, ['Starting cash (for the cash ledger)', cashIn])]));
+    var L = J.ledger(st.journal.fills, { initialCash: st.journal.initialCash });
+    var ccys = L.currencies.slice(); if (instCurrency() && ccys.indexOf(instCurrency()) < 0) ccys.push(instCurrency()); ccys.sort();
     // New paper order
-    p.appendChild(h('div', { class: 'tis-lbl', text: 'New paper order' + (st.data ? ' · ' + st.data.inst.id : '') }));
+    p.appendChild(h('div', { class: 'tis-lbl', text: 'New paper order' + (st.data ? ' · ' + st.data.inst.id + ' (' + (instCurrency() || 'currency not stated') + ')' : '') }));
     if (!st.data) p.appendChild(h('p', { class: 'tis-prov', text: 'Load an instrument to place paper orders against its bars.' }));
     else {
       p.appendChild(h('div', { class: 'tis-form' }, [sel('j-side', 'Side', [['buy', 'Buy'], ['sell', 'Sell']], 'buy'), sel('j-type', 'Type', [['market', 'Market (next bar open)'], ['limit', 'Limit'], ['stop', 'Stop']], 'market'),
@@ -476,25 +732,62 @@
     }
     var out = h('div', { id: 'j-out', 'aria-live': 'polite' }); p.appendChild(out);
     // Imports
-    p.appendChild(h('div', { class: 'tis-lbl', text: 'Import executions (CSV: time, symbol, side, qty, price, fee, id)' }));
-    p.appendChild(h('div', { style: 'display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap' }, [sel('j-tz', 'Time zone of times without offset', TZ_OPTIONS, ''), fileBtn('j-file', 'Import fills CSV', '.csv,text/csv,text/plain', importFills)]));
-    var L = J.ledger(st.journal.fills, { initialCash: st.journal.initialCash === null ? 0 : st.journal.initialCash });
+    p.appendChild(h('div', { class: 'tis-lbl', text: 'Import executions (CSV: time, symbol, side, qty, price, fee, id, currency)' }));
+    p.appendChild(h('div', { style: 'display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap' }, [sel('j-tz', 'Time zone of times without offset', TZ_OPTIONS, ''),
+      h('label', { for: 'j-ccy' }, ['Currency for rows without one', h('input', { id: 'j-ccy', type: 'text', class: 'tis-input tis-m', maxlength: '8', placeholder: 'e.g. USD', value: instCurrency() || '' })]), fileBtn('j-file', 'Import fills CSV', '.csv,text/csv,text/plain', importFills)]));
     // Positions
     p.appendChild(h('div', { class: 'tis-lbl', text: 'Open positions' }));
     var marks = {};
-    if (st.data) { var fb = st.data.horizons[finestBase()], lc = B.closedAsOf(fb, Date.now()).pop(); if (lc) marks[st.data.inst.id] = { price: lc.close, asOfUtc: lc.closeTimeUtc, source: st.data.source.name }; }
+    if (st.data) { var fb = st.data.horizons[finestBase()], lc = fb.filter(function (b) { return b.status === 'closed'; }).pop(); if (lc) marks[st.data.inst.id] = { price: lc.close, asOfUtc: lc.closeTimeUtc, source: st.data.source.name, currency: instCurrency() || 'n/a' }; }
     var mtm = J.markToMarket(L.positions, marks);
     if (!mtm.length) p.appendChild(h('p', { class: 'tis-prov', text: 'No open positions.' }));
-    else p.appendChild(table(['Instrument', 'Qty', 'Avg price', 'Mark (time, source)', 'Unrealized'], mtm.map(function (x) { return [x.instrumentId, fmt(x.qty, 6), fmt(x.avgPrice), x.mark ? fmt(x.mark.price) + ' (' + utcShort(x.mark.asOfUtc) + ', ' + x.mark.source + ')' : 'no current price', x.unrealized === null ? 'unknown' : signedFmt(x.unrealized)]; }), [1, 2, 4]));
-    // Ledger summary + reconciliation
-    p.appendChild(h('div', { class: 'tis-lbl', text: 'Ledger' }));
-    p.appendChild(kvBox([['Fills', st.journal.fills.length], ['Realized P&L (before fees)', signedFmt(L.realizedTotal)], ['Fees', fmt(L.fees, 2)], ['Realized net', signedFmt(L.realizedTotal - L.fees)], ['Cash (from starting cash and all fills)', st.journal.initialCash === null ? 'set starting cash' : fmt(L.cash, 2)]]));
-    var stmt = h('input', { id: 'j-stmt', class: 'tis-input tis-m', type: 'number', step: 'any', placeholder: 'statement cash' });
-    var recOut = h('span', { class: 'tis-prov' });
-    p.appendChild(h('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px' }, [h('label', { for: 'j-stmt', class: 'tis-sr', text: 'Statement cash' }), stmt, h('button', { class: 'tis-btn', type: 'button', text: 'Reconcile with statement cash', onclick: function () {
-      var r = J.reconcile(L, { cash: stmt.value === '' ? undefined : Number(stmt.value) });
-      recOut.textContent = r.ok ? '✓ Ledger matches the statement (±0.01).' : '✕ ' + r.differences.map(function (d) { return d.item + ': ledger ' + fmt(d.ledger, 2) + ' vs statement ' + fmt(d.statement, 2); }).join('; ');
-    } }), recOut]));
+    else p.appendChild(table(['Instrument', 'Currency', 'Qty', 'Avg price', 'Mark (time, source)', 'Unrealized'], mtm.map(function (x) { return [x.instrumentId, x.currency, fmt(x.qty, 6), fmt(x.avgPrice), x.mark ? fmt(x.mark.price) + ' (' + utcShort(x.mark.asOfUtc) + ', ' + x.mark.source + ')' : 'no current price', x.unrealized === null ? 'unknown' + (x.note ? ': ' + x.note : '') : signedFmt(x.unrealized)]; }), [2, 3, 5]));
+    // Per-currency ledger, never summed across currencies
+    p.appendChild(h('div', { class: 'tis-lbl', text: 'Ledger by currency' }));
+    var cashRow = h('div', { class: 'tis-form' }, ccys.map(function (c) {
+      var v = st.journal.initialCash[c];
+      return h('label', { for: 'j-cash-' + c }, ['Starting cash ' + c, h('input', { id: 'j-cash-' + c, class: 'tis-input tis-m', type: 'number', step: 'any', value: v === undefined ? '' : v, onchange: function () {
+        var n = this.value === '' ? null : Number(this.value);
+        if (n !== null && !(isFinite(n) && Math.abs(n) <= 1e15)) { setNotice('err', 'Starting cash must be a number.'); return; }
+        if (n === null) delete st.journal.initialCash[c]; else st.journal.initialCash[c] = n; saveJournal(); later(renderTab);
+      } })]);
+    }));
+    p.appendChild(cashRow);
+    p.appendChild(table(['Currency', 'Realized (before fees)', 'Fees', 'Realized net', 'Cash'], L.currencies.map(function (c) { var a = L.byCurrency[c]; return [c, signedFmt(a.realized), fmt(a.fees, 2), signedFmt(a.realized - a.fees), a.cash === null ? 'set starting cash' : fmt(a.cash, 2)]; }), [1, 2, 3, 4]));
+    L.warnings.forEach(function (w) { p.appendChild(h('div', { class: 'tis-note warn', text: w })); });
+    // Base-currency view with sourced FX rates
+    var base = st.journal.base || instCurrency() || L.currencies.filter(function (c) { return c !== 'n/a'; })[0] || 'USD';
+    var baseSel = h('select', { id: 'j-base', class: 'tis-select', onchange: function () { st.journal.base = this.value; saveJournal(); later(renderTab); } }, ccys.concat(['USD', 'EUR', 'GBP', 'DKK', 'PKR', 'JPY']).filter(function (c, i, a) { return a.indexOf(c) === i; }).map(function (c) { var o = h('option', { value: c, text: c }); if (c === base) o.selected = true; return o; }));
+    p.appendChild(h('div', { class: 'tis-lbl', text: 'Portfolio in one currency' }));
+    p.appendChild(h('div', { class: 'tis-form' }, [h('label', { for: 'j-base' }, ['Base currency', baseSel])]));
+    L.currencies.filter(function (c) { return c !== base && c !== 'n/a'; }).forEach(function (c) {
+      var r = st.journal.fx.filter(function (x) { return x.from === c && x.to === base; })[0] || {};
+      var val = h('input', { id: 'j-fx-' + c, class: 'tis-input tis-m', type: 'number', step: 'any', value: r.value === undefined ? '' : r.value });
+      var src = h('input', { id: 'j-fxsrc-' + c, class: 'tis-input', type: 'text', maxlength: '80', placeholder: 'e.g. ECB reference rate', value: r.source || '' });
+      var at = h('input', { id: 'j-fxat-' + c, class: 'tis-input tis-m', type: 'datetime-local', value: r.asOfUtc ? r.asOfUtc.slice(0, 16) : '' });
+      p.appendChild(h('div', { class: 'tis-form' }, [h('label', { for: 'j-fx-' + c }, ['1 ' + c + ' = ? ' + base, val]), h('label', { for: 'j-fxsrc-' + c }, ['Rate source', src]), h('label', { for: 'j-fxat-' + c }, ['Rate as of (UTC)', at]),
+        h('button', { class: 'tis-btn', type: 'button', text: 'Save rate', onclick: function () {
+          var v = val.value === '' ? NaN : Number(val.value), iso = at.value ? at.value + ':00Z' : '';
+          if (!(v > 0 && isFinite(v))) { setNotice('err', 'The rate must be a positive number.'); return; }
+          if (!src.value.trim() || !C.isIsoUtc(iso)) { setNotice('err', 'A rate needs its source and the time it applies to.'); return; }
+          st.journal.fx = st.journal.fx.filter(function (x) { return !(x.from === c && x.to === base); }).concat([{ from: c, to: base, value: v, source: src.value.trim().slice(0, 80), asOfUtc: iso }]);
+          saveJournal(); later(renderTab);
+        } })]));
+    });
+    var con = J.consolidate(L, base, st.journal.fx);
+    p.appendChild(con.ok ? kvBox([['Base currency', base], ['Realized (before fees)', signedFmt(con.realized)], ['Fees', fmt(con.fees, 2)], ['Cash', con.cash === null ? 'set starting cash for every currency' : fmt(con.cash, 2)], ['Rates used', con.rates.length ? con.rates.map(function (r) { return '1 ' + r.from + ' = ' + r.value + ' ' + r.to + ' (' + r.source + ', ' + utcShort(r.asOfUtc) + ' UTC)'; }).join('; ') : 'none needed']], 'max-width:720px;margin-top:6px')
+      : h('div', { class: 'tis-note warn', text: 'Not combined: ' + con.errors.join('; ') + '. Each currency is shown separately above; enter a sourced rate to combine them (missing FX rate).' }));
+    // Reconciliation per currency
+    var recOut = h('span', { class: 'tis-prov' }), stmtInputs = {};
+    p.appendChild(h('div', { style: 'display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-top:6px' }, L.currencies.map(function (c) { stmtInputs[c] = h('input', { id: 'j-stmt-' + c, class: 'tis-input tis-m', type: 'number', step: 'any', placeholder: 'statement cash ' + c }); return h('label', { for: 'j-stmt-' + c }, ['Statement cash ' + c, stmtInputs[c]]); }).concat([
+      h('button', { class: 'tis-btn', type: 'button', text: 'Reconcile with statement cash', onclick: function () {
+        var cash = {}; Object.keys(stmtInputs).forEach(function (c) { if (stmtInputs[c].value !== '') cash[c] = Number(stmtInputs[c].value); });
+        var r = J.reconcile(L, { cash: cash });
+        recOut.textContent = !Object.keys(cash).length ? 'Enter at least one statement amount.' : r.ok ? '✓ Ledger matches the statement (±0.01).' : '✕ ' + r.differences.map(function (d) { return d.item + ': ' + (d.note || 'ledger ' + fmt(d.ledger, 2) + ' vs statement ' + fmt(d.statement, 2)); }).join('; ');
+      } }), recOut])));
+    var modeSel = h('select', { id: 'j-mode', class: 'tis-select', onchange: function () { st.autopsyMode = this.value; } }, [h('option', { value: 'strict', text: 'Strict (known availability)' }), h('option', { value: 'assumed', text: 'Assumption (at bar close)' })]);
+    modeSel.value = st.autopsyMode || 'strict';
+    p.appendChild(h('div', { class: 'tis-form', style: 'margin-top:8px' }, [h('label', { for: 'j-mode' }, ['Autopsy evidence mode', modeSel])]));
     // Trades + autopsy
     p.appendChild(h('div', { class: 'tis-lbl', text: 'Closed trades' }));
     if (!L.trades.length) p.appendChild(h('p', { class: 'tis-prov', text: 'No closed round trips yet.' }));
@@ -514,7 +807,7 @@
     else p.appendChild(table(['Created (UTC)', 'Instrument', 'Side', 'Type', 'Qty', 'Price', 'Status'], st.journal.orders.slice(-50).reverse().map(function (o) { return [utcShort(o.createdAtUtc), o.instrumentId, o.side, o.type, fmt(o.qty, 6), o.limitPrice || o.stopPrice ? fmt(o.limitPrice || o.stopPrice) : 'market', o.status]; }), [4, 5]));
     p.appendChild(h('div', { class: 'tis-lbl', text: 'Fills (latest 100)' }));
     if (st.journal.fills.length) p.appendChild(table(['Time (UTC)', 'Instrument', 'Side', 'Qty', 'Price', 'Fee', 'Source', 'Id'], st.journal.fills.slice(-100).reverse().map(function (f) { return [utcShort(f.timeUtc), f.instrumentId, f.side, fmt(f.qty, 6), fmt(f.price), fmt(f.fee, 2), f.source === 'paper' ? 'paper (simulated)' : f.source, f.id]; }), [3, 4, 5]));
-    p.appendChild(h('div', { style: 'margin-top:10px' }, [h('button', { class: 'tis-btn', type: 'button', text: 'Erase journal', onclick: function () { if (!confirm('Erase all paper orders, fills and plans on this device?')) return; st.journal = { fills: [], orders: [], plans: {}, initialCash: null }; saveJournal(); renderTab(); } })]));
+    p.appendChild(h('div', { style: 'margin-top:10px' }, [h('button', { class: 'tis-btn', type: 'button', text: 'Erase journal', onclick: function () { if (!confirm('Erase all paper orders, fills and plans on this device?')) return; st.journal = { fills: [], orders: [], plans: {}, initialCash: {}, fx: [] }; saveJournal(); renderTab(); } })]));
   }
   function table(head, rows, numericCols) {
     numericCols = numericCols || [];
@@ -523,35 +816,33 @@
   }
   function jv(id) { var e = $(id); return !e || e.value === '' ? null : Number(e.value); }
   function placeOrder() {
-    var out = clear($('j-out')), type = $('j-type').value, qty = jv('j-qty'), px = jv('j-px');
-    var errs = [];
-    if (!(qty > 0)) errs.push('quantity must be > 0');
-    if (type !== 'market' && !(px > 0)) errs.push('limit/stop price is required for ' + type + ' orders');
-    if (errs.length) { out.appendChild(h('div', { class: 'tis-note err', role: 'alert', text: errs.join('; ') + '.' })); return; }
-    var now = new Date().toISOString().replace(/\.\d+Z$/, 'Z'), id = 'o' + Date.now().toString(36);
+    var out = clear($('j-out')), type = $('j-type').value, qty = jv('j-qty'), px = jv('j-px'), fee = jv('j-fee'), slip = jv('j-slip');
+    var now = new Date().toISOString().replace(/\.\d+Z$/, 'Z'), id = 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     var order = { id: id, instrumentId: st.data.inst.id, side: $('j-side').value, type: type, qty: qty, limitPrice: type === 'limit' ? px : null, stopPrice: type === 'stop' ? px : null,
-      createdAtUtc: now, status: 'working', currency: (st.data.horizons[finestBase()][0] || {}).currency || 'n/a', feeBps: jv('j-fee') || 0, slippageBps: jv('j-slip') || 0 };
-    var lastClose = B.closedAsOf(st.data.horizons[finestBase()], Date.now()).pop();
+      createdAtUtc: now, status: 'working', currency: instCurrency() || 'n/a', feeBps: fee === null ? 0 : fee, slippageBps: slip === null ? 0 : slip };
+    var errs = [];
+    var v = J.validateOrder(order); errs = errs.concat(v.errors);
+    ['j-pstop', 'j-ptarget', 'j-prisk'].forEach(function (k) { var x = jv(k); if ($(k).value !== '' && !(x > 0 && x <= 1e12)) errs.push($(k).previousSibling.textContent.toLowerCase() + ' must be a positive number'); });
+    if (errs.length) { out.appendChild(h('div', { class: 'tis-note err', role: 'alert', text: 'Order not placed: ' + errs.join('; ') + '.' })); return; }
+    var lastClose = B.closedAsOf(st.data.horizons[finestBase()], Date.now(), { mode: 'assumed' }).pop();
+    var prev = JSON.parse(JSON.stringify(st.journal));
     st.journal.orders.push(order);
     st.journal.plans[id] = { createdAtUtc: now, entry: type === 'market' ? (lastClose ? lastClose.close : null) : px, stop: jv('j-pstop'), target: jv('j-ptarget'), riskAmount: jv('j-prisk'), thesis: $('j-thesis').value.slice(0, 300) };
-    saveJournal().then(function () { renderTab(); setNotice('ok', 'Paper order placed (' + order.side + ' ' + qty + ' ' + order.instrumentId + ', ' + type + '). It fills only against bars that close after ' + utcShort(now) + ' UTC.'); });
+    saveJournalOrFail().then(function () { renderTab(); setNotice('ok', 'Paper order placed (' + order.side + ' ' + qty + ' ' + order.instrumentId + ', ' + type + '). It fills only against bars that close after ' + utcShort(now) + ' UTC.'); },
+      function () { st.journal = prev; renderTab(); setNotice('err', 'The order could not be saved on this device, so it was not placed.'); });
   }
   function updateOrders() {
-    var bars = st.data.horizons[finestBase()], filled = 0, expired = 0, fills = [];
-    st.journal.orders.forEach(function (o) {
-      if (o.status !== 'working' || o.instrumentId !== st.data.inst.id) return;
-      var r = J.simulateOrder(o, bars, { feeBps: o.feeBps, slippageBps: o.slippageBps });
-      if (r.status === 'filled') { o.status = 'filled'; fills.push(r.fill); filled++; } else if (r.status === 'expired') { o.status = 'expired'; expired++; }
-    });
-    var m = J.mergeFills(st.journal.fills, fills);
-    if (m.ok) st.journal.fills = m.fills;
-    saveJournal().then(function () { renderTab(); setNotice('ok', filled + ' paper order(s) filled, ' + expired + ' expired. Working orders wait for the next closed bar.'); });
+    var r = J.settleOrders(st.journal, st.data.inst.id, st.data.horizons[finestBase()]);
+    if (!r.ok) { setNotice('err', 'No orders were changed: ' + r.errors.slice(0, 4).join('; ')); return; }
+    var prev = st.journal; st.journal = r.state;
+    saveJournalOrFail().then(function () { renderTab(); setNotice('ok', r.filled + ' paper order(s) filled, ' + r.expired + ' expired' + (r.rejected ? ', ' + r.rejected + ' rejected as invalid' : '') + '. Working orders wait for the next closed bar.'); },
+      function () { st.journal = prev; renderTab(); setNotice('err', 'The results could not be saved on this device, so no order was changed.'); });
   }
   function importFills(e) {
     var file = e.target.files[0]; e.target.value = ''; if (!file) return;
     if (file.size > 20 * 1048576) { setNotice('err', 'File too large (max 20 MB).'); return; }
     file.text().then(function (text) {
-      var r = J.parseFillsCsv(text, { timeZone: $('j-tz').value || undefined });
+      var r = J.parseFillsCsv(text, { timeZone: $('j-tz').value || undefined, currency: ($('j-ccy').value || '').trim().toUpperCase() || undefined });
       if (!r.ok) { setNotice('err', 'Nothing was imported. ' + r.errors.slice(0, 6).join(' · ')); return; }
       var m = J.mergeFills(st.journal.fills, r.fills);
       if (!m.ok) { setNotice('err', 'Nothing was imported. ' + m.errors.slice(0, 6).join(' · ')); return; }
@@ -565,7 +856,7 @@
     var planFill = st.journal.fills.find(function (f) { return tr.fills.indexOf(f.id) >= 0 && f.orderId && st.journal.plans[f.orderId]; });
     var plan = planFill ? st.journal.plans[planFill.orderId] : null;
     var evs = EV.filter(st.events, { instrumentId: tr.instrumentId });
-    var a = J.autopsy(tr, st.journal.fills, bars, plan, evs);
+    var a = J.autopsy(tr, st.journal.fills, bars, plan, evs, { mode: st.autopsyMode || 'strict' });
     box.appendChild(h('div', { class: 'tis-panel tis-pb', style: 'margin-top:10px' }, [
       h('div', { class: 'tis-lbl', text: 'Autopsy · ' + a.instrumentId + ' ' + a.side + ' (v' + a.version + ')' }),
       kvBox([['Entry → exit (UTC)', utcShort(a.entryTimeUtc) + ' → ' + utcShort(a.exitTimeUtc)], ['Holding time', a.holdingHours === null ? 'open' : a.holdingHours.toFixed(1) + ' h'], ['Quantity', fmt(a.qty, 6)], ['Average entry / exit', fmt(a.avgEntry) + ' / ' + fmt(a.avgExit)], ['Realized / fees / net', signedFmt(a.realized) + ' / ' + fmt(a.fees, 2) + ' / ' + signedFmt(a.net)]], 'max-width:640px;margin:6px 0'),
@@ -593,6 +884,7 @@
     p.appendChild(h('div', { style: 'display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap' }, [sel('e-tz', 'Time zone of times without offset', TZ_OPTIONS, ''), fileBtn('e-file', 'Import events CSV', '.csv,text/csv,text/plain', importEvents),
       h('button', { class: 'tis-btn', type: 'button', text: 'Erase events', onclick: function () { if (!confirm('Erase imported events?')) return; st.events = []; saveEvents(); renderTab(); } })]));
     p.appendChild(h('p', { class: 'tis-prov', text: 'Columns: kind (economic, corporate, news, fundamental), title, event_time, available_at, value, unit, vintage, series, symbols, asset_class, source, url, text, metric, period.' }));
+    p.appendChild(h('p', { class: 'tis-prov', text: 'Economic series: a CSV downloaded from FRED or ALFRED (St. Louis Fed) is also accepted. ALFRED vintage columns (SERIES_YYYYMMDD) make each value known only from the end of its release day (New York); a plain FRED download has no release dates, so its values are listed as availability unknown and are never used as point-in-time evidence.' }));
     if (!st.events.length) { p.appendChild(h('div', { class: 'tis-empty' }, [h('b', { text: 'No events imported' }), h('p', { text: 'Charts and indicators work without them; the evidence simply shows that news and macro context are unknown.' })])); return; }
     var f = st.evFilter;
     var kinds = h('fieldset', { style: 'border:0;display:flex;gap:10px;flex-wrap:wrap;align-items:center' }, [h('legend', { class: 'tis-sr', text: 'Kinds' })].concat(EV.KINDS.map(function (k) {
@@ -637,7 +929,10 @@
     var file = e.target.files[0]; e.target.value = ''; if (!file) return;
     if (file.size > 30 * 1048576) { setNotice('err', 'File too large (max 30 MB).'); return; }
     file.text().then(function (text) {
-      var r = EV.parseEventsCsv(text, { timeZone: $('e-tz').value || undefined });
+      // A FRED or ALFRED download (first column observation_date or DATE) is read as economic data with vintage availability.
+      var fred = /^\uFEFF?"?(observation_date|date)"?\s*,/i.test(text);
+      var r = fred ? EV.parseFredCsv(text, { title: file.name.replace(/\.csv$/i, '').slice(0, 80) }) : EV.parseEventsCsv(text, { timeZone: $('e-tz').value || undefined });
+      if (fred && r.ok) r.duplicatesMerged = r.duplicatesMerged || 0;
       if (!r.ok) { setNotice('err', 'Nothing was imported. ' + r.errors.slice(0, 6).join(' · ')); return; }
       var merged = EV.dedupe(st.events.concat(r.events));
       st.events = merged.events;
@@ -650,76 +945,96 @@
   function tabTimeMachine(p) {
     p.appendChild(h('div', { class: 'tis-note info', text: 'Rebuilds what was knowable at a past moment: only bars that had closed and events that had been published by then. Later data is excluded, so indicators cannot repaint.' }));
     if (!st.data) { p.appendChild(h('p', { class: 'tis-prov', text: 'Load an instrument first.' })); return; }
-    var fb = st.data.horizons[finestBase()], first = Date.parse(fb[0].closeTimeUtc), last = Date.parse(B.closedAsOf(fb, Date.now()).pop().closeTimeUtc);
+    var fb = st.data.horizons[finestBase()], lastClosed = B.closedAsOf(fb, Date.now(), { mode: 'assumed' }).pop();
+    if (!fb.length || !lastClosed) { p.appendChild(h('p', { class: 'tis-prov', text: 'This dataset has no closed bars yet, so there is no past moment to rebuild.' })); return; }
+    var first = Date.parse(fb[0].closeTimeUtc), last = Date.parse(lastClosed.closeTimeUtc);
     var step = C.TIMEFRAMES[finestBase()], cur = st.tm ? Date.parse(st.tm.asOfUtc) : Math.max(first, last - 7 * 864e5);
-    var input = h('input', { id: 'tm-at', class: 'tis-input tis-m', type: 'datetime-local', step: '60', value: new Date(cur).toISOString().slice(0, 16), min: new Date(first).toISOString().slice(0, 16), max: new Date(last).toISOString().slice(0, 16) });
+    var input = h('input', { id: 'tm-at', class: 'tis-input tis-m', type: 'datetime-local', step: '60', style: 'min-width:15em', value: new Date(cur).toISOString().slice(0, 16), min: new Date(first).toISOString().slice(0, 16), max: new Date(last).toISOString().slice(0, 16) });
     var slider = h('input', { id: 'tm-slider', type: 'range', min: String(first), max: String(last), step: String(step), value: String(Math.round(cur / step) * step), style: 'width:100%', 'aria-label': 'As-of moment' });
     slider.addEventListener('input', function () { input.value = new Date(Number(slider.value)).toISOString().slice(0, 16); });
     slider.addEventListener('change', function () { rebuild(Number(slider.value)); });
     input.addEventListener('change', function () { var ms = Date.parse(input.value + ':00Z'); if (!isNaN(ms)) rebuild(ms); });
     p.appendChild(h('div', { class: 'tis-form' }, [h('label', { for: 'tm-at' }, ['As-of moment (UTC)', input])]));
     p.appendChild(h('div', { style: 'margin:6px 0' }, [slider, h('div', { class: 'tis-prov', style: 'display:flex;justify-content:space-between' }, [h('span', { text: utcShort(new Date(first).toISOString()) }), h('span', { text: utcShort(new Date(last).toISOString()) + ' (latest closed bar)' })])]));
+    var modeSel = h('select', { id: 'tm-mode', class: 'tis-select' }, [h('option', { value: 'strict', text: 'Strict (known availability)' }), h('option', { value: 'assumed', text: 'Assumption (at bar close)' })]);
+    modeSel.value = st.tmMode || 'strict';
+    modeSel.addEventListener('change', function () { st.tmMode = modeSel.value; rebuild(st.tm ? Date.parse(st.tm.asOfUtc) : cur); });
+    p.appendChild(h('div', { class: 'tis-form' }, [h('label', { for: 'tm-mode' }, ['Replay mode', modeSel])]));
+    p.appendChild(h('p', { class: 'tis-prov', text: 'Strict uses only data whose availability time is known (stated by the source, or the time this app received it). Assumption also uses data with unknown availability, treated as available at bar close, and records every such assumption.' }));
     var out = h('div', { id: 'tm-out' }); p.appendChild(out);
-    function rebuild(ms) { st.tm = timeMachine(ms); renderTimeMachine(out); }
-    if (!st.tm) st.tm = timeMachine(cur);
+    function rebuild(ms) { st.tm = timeMachine(ms, st.tmMode); st.tm.inst = st.data.inst; renderTimeMachine(out); }
+    if (!st.tm || st.tm.inst !== st.data.inst) { st.tm = timeMachine(cur, st.tmMode); st.tm.inst = st.data.inst; }
     renderTimeMachine(out);
   }
-  function timeMachine(asOfMs) {
-    var asOfUtc = new Date(asOfMs).toISOString().replace(/\.\d+Z$/, 'Z'), base = {};
-    Object.keys(st.data.base).forEach(function (tf) { base[tf] = B.closedAsOf(st.data.base[tf], asOfMs); });
-    var res = { asOfUtc: asOfUtc, horizons: {}, violations: 0 };
+  function timeMachine(asOfMs, mode) {
+    mode = mode === 'assumed' ? 'assumed' : 'strict';
+    var asOfUtc = new Date(asOfMs).toISOString().replace(/\.\d+Z$/, 'Z'), cal = calendarOf(st.data.inst), base = {}, closed = {};
+    var res = { asOfUtc: asOfUtc, mode: mode, horizons: {}, violations: [] };
+    Object.keys(st.data.base).forEach(function (tf) { base[tf] = B.closedAsOf(st.data.base[tf], asOfMs, { mode: mode }); });
     DECISION.forEach(function (tf) {
-      var bars = base[tf] ? base[tf] : null;
-      if (!bars) {
+      var bars, everClosed, unknown = 0, incomplete = 0;
+      if (st.data.base[tf]) {
+        everClosed = st.data.base[tf].filter(function (b) { return b.status === 'closed' && Date.parse(b.closeTimeUtc) <= asOfMs; });
+        bars = base[tf];
+      } else {
         var src = Object.keys(base).filter(function (b) { return C.TIMEFRAMES[b] < C.TIMEFRAMES[tf] && (tf === '1w' ? b === '1d' : C.TIMEFRAMES[tf] % C.TIMEFRAMES[b] === 0); }).sort(function (a, b) { return C.TIMEFRAMES[b] - C.TIMEFRAMES[a]; })[0];
-        bars = src ? B.closedAsOf(B.aggregate(base[src], tf, asOfMs), asOfMs) : [];
+        var agg = src ? B.aggregate(base[src], tf, asOfMs, { calendar: cal }) : [];
+        everClosed = src ? B.aggregate(st.data.base[src].filter(function (b) { return b.status === 'closed' && Date.parse(b.closeTimeUtc) <= asOfMs; }), tf, asOfMs, { calendar: cal }).filter(function (b) { return b.status === 'closed'; }) : [];
+        bars = B.closedAsOf(agg, asOfMs, { mode: mode, requireComplete: true });
+        incomplete = agg.filter(function (b) { return b.status === 'closed' && b.complete === false; }).length;
       }
-      bars.forEach(function (b) { if (Date.parse(b.closeTimeUtc) > asOfMs) res.violations++; });
+      unknown = Math.max(0, everClosed.length - bars.length - incomplete);
+      closed[tf] = bars;
+      // Independent re-check of every bar that will be used (does not trust closedAsOf).
+      bars.forEach(function (b) {
+        if (b.status !== 'closed' || Date.parse(b.closeTimeUtc) > asOfMs) res.violations.push(tf + ' ' + b.openTimeUtc + ': closed after the as-of moment');
+        var k = b.availableAtUtc || b.observedAtUtc;
+        if (b.availabilityAssumed) { if (mode !== 'assumed') res.violations.push(tf + ' ' + b.openTimeUtc + ': assumed availability in strict mode'); }
+        else if (!k) res.violations.push(tf + ' ' + b.openTimeUtc + ': no availability time');
+        else if (Date.parse(k) > asOfMs) res.violations.push(tf + ' ' + b.openTimeUtc + ': available after the as-of moment');
+      });
       var r = bars.length >= 2 ? T.regime.evaluate(bars) : null;
-      res.horizons[tf] = { bars: bars.length, lastBar: bars.length ? bars[bars.length - 1] : null, regime: r };
+      res.horizons[tf] = { bars: bars.length, excludedUnknown: unknown, incomplete: incomplete, assumed: bars.filter(function (b) { return b.availabilityAssumed; }).length, lastBar: bars.length ? bars[bars.length - 1] : null, regime: r };
     });
     var evs = EV.asOf(EV.filter(st.events, { instrumentId: st.data.inst.id }), asOfUtc);
-    evs.known.forEach(function (e) { if (Date.parse(e.availableAtUtc) > asOfMs) res.violations++; });
+    evs.known.forEach(function (e) { if (Date.parse(e.availableAtUtc) > asOfMs) res.violations.push('event ' + e.id + ': published after the as-of moment'); });
     res.events = evs;
+    var results = {}; DECISION.forEach(function (tf) { results[tf] = res.horizons[tf].regime; });
+    res.packet = buildPacket(asOfUtc, mode, results, closed);
+    res.check = C.verifyPacket(res.packet);
     return res;
   }
   function renderTimeMachine(out) {
     clear(out);
-    var tm = st.tm, now = st.analysis;
-    out.appendChild(h('div', { class: 'tis-note ' + (tm.violations ? 'err' : 'ok'), text: tm.violations ? '✕ ' + tm.violations + ' item(s) dated after the as-of moment were found.' : '✓ Every bar used had closed, and every event had been published, by ' + utcShort(tm.asOfUtc) + ' UTC.' }));
+    var tm = st.tm, now = st.analysis, unknown = 0, assumed = 0, used = 0;
+    DECISION.forEach(function (tf) { unknown += tm.horizons[tf].excludedUnknown; assumed += tm.horizons[tf].assumed; used += tm.horizons[tf].bars; });
+    var bad = tm.violations.length + tm.check.violations.length;
+    out.appendChild(h('div', { class: 'tis-note ' + (bad ? 'err' : 'ok'), role: bad ? 'alert' : null, text: bad ? '✕ ' + bad + ' availability check(s) failed: ' + tm.violations.concat(tm.check.violations.map(function (v) { return v.id + ' ' + v.reason; })).slice(0, 5).join('; ')
+      : '✓ Independently re-checked: every bar used had closed by ' + utcShort(tm.asOfUtc) + ' UTC, ' + (tm.mode === 'strict' ? 'and every item had a known availability time at or before it' : 'and every item without a known availability time is listed as an assumption') + ' (' + tm.check.checked + ' evidence items checked).' }));
+    if (!used) out.appendChild(h('div', { class: 'tis-note warn', text: tm.mode === 'strict' ? 'No bar had a known availability time at this moment. Coinbase does not publish when a candle became available, so bars are only known from the time this app received them (' + (st.data.source.receivedAtUtc ? utcShort(st.data.source.receivedAtUtc) + ' UTC' : 'unknown') + '). Choose a later moment, or switch to Assumption mode to replay with bars treated as available at their close.' : 'No closed bars at this moment.' }));
+    if (tm.mode === 'strict' && unknown) out.appendChild(h('div', { class: 'tis-note info', text: unknown + ' closed bar(s) with unknown availability at this moment were excluded (strict mode never substitutes the close time).' }));
+    if (tm.mode === 'assumed') out.appendChild(h('div', { class: 'tis-note warn', text: 'Assumption mode: ' + assumed + ' bar(s) with unknown availability are treated as available at their close. This is an assumption, not evidence; it is recorded in the snapshot (' + tm.packet.provenance.assumptions.length + ' assumption(s)).' }));
     var rows = DECISION.map(function (tf) {
-      var x = tm.horizons[tf], r = x.regime, n = now && now.horizons[tf] && now.horizons[tf].regime;
-      return [tf, String(x.bars), x.lastBar ? utcShort(x.lastBar.closeTimeUtc) : 'none', x.lastBar ? (x.lastBar.availableAtUtc ? utcShort(x.lastBar.availableAtUtc) : 'unknown (imported): treated as at close') : 'n/a',
+      var x = tm.horizons[tf], r = x.regime, n = now && now.horizons[tf] && now.horizons[tf].regime, lb = x.lastBar;
+      return [tf, String(x.bars), String(x.excludedUnknown) + (x.incomplete ? ' (+' + x.incomplete + ' incomplete)' : ''), lb ? utcShort(lb.closeTimeUtc) : 'none',
+        lb ? (lb.availabilityAssumed ? 'unknown · assumed at close' : lb.availableAtUtc ? utcShort(lb.availableAtUtc) : lb.observedAtUtc ? 'received ' + utcShort(lb.observedAtUtc) : 'unknown') : 'n/a',
         r ? r.regime + ' (' + (r.score === null ? 'n/a' : r.score.toFixed(2)) + ')' : 'insufficient data', n ? n.regime + ' (' + (n.score === null ? 'n/a' : n.score.toFixed(2)) + ')' : 'n/a', r ? (r.conflicts.length ? r.conflicts.map(function (c) { return c.groups.join(' vs '); }).join(', ') : 'none') : 'n/a'];
     });
     out.appendChild(h('div', { class: 'tis-lbl', text: 'Then vs now' }));
-    out.appendChild(table(['Horizon', 'Closed bars', 'Last bar closed (UTC)', 'Available (UTC)', 'Regime then', 'Regime now', 'Conflicts then'], rows, [1]));
+    out.appendChild(table(['Horizon', 'Bars used', 'Excluded (unknown availability)', 'Last bar closed (UTC)', 'Availability', 'Regime then', 'Regime now', 'Conflicts then'], rows, [1, 2]));
     var gapsThen = []; DECISION.forEach(function (tf) { var r = tm.horizons[tf].regime; if (r) r.gaps.forEach(function (g) { gapsThen.push(tf + ': ' + g); }); });
     out.appendChild(h('div', { class: 'tis-lbl', text: 'Known and unknown at that moment' }));
-    out.appendChild(kvBox([['Events known', tm.events.known.length], ['Events with unknown availability (not used)', tm.events.unknownAvailability.length], ['Events published later (excluded)', tm.events.notYetAvailable], ['Older data vintages replaced', tm.events.supersededVintages], ['Evidence gaps', gapsThen.length ? gapsThen.slice(0, 6).join('; ') : 'none']]));
+    out.appendChild(kvBox([['Mode', tm.mode === 'strict' ? 'Strict (known availability only)' : 'Assumption (unknown treated as at close)'], ['Events known', tm.events.known.length], ['Events with unknown availability', tm.events.unknownAvailability.length + (tm.mode === 'strict' ? ' (not used)' : ' (used as assumptions)')], ['Events published later (excluded)', tm.events.notYetAvailable], ['Older data vintages replaced', tm.events.supersededVintages], ['Evidence items excluded from the snapshot', tm.packet.excluded.length], ['Evidence gaps', gapsThen.length ? gapsThen.slice(0, 6).join('; ') : 'none']]));
     if (tm.events.known.length) out.appendChild(eventList(tm.events.known.slice(0, 20), 'Events known then'));
     out.appendChild(h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px' }, [
       h('button', { class: 'tis-btn', type: 'button', text: 'Show this moment on the chart', onclick: function () {
-        var bars = B.closedAsOf(st.data.horizons[st.tf] || [], Date.parse(tm.asOfUtc)); if (!bars.length) return;
+        var bars = B.closedAsOf(st.data.horizons[st.tf] || [], Date.parse(tm.asOfUtc), { mode: tm.mode }); if (!bars.length) { announce('No bars known at this moment'); return; }
         var closes = bars.map(function (b) { return b.close; });
         st.chart.setData(bars, [{ label: 'EMA9', values: I.ema(closes, 9), color: 's1' }, { label: 'EMA21', values: I.ema(closes, 21), color: 's2', dash: [5, 3] }], []);
         st.chart.setMarkers([{ openTimeUtc: bars[bars.length - 1].openTimeUtc, label: 'as-of', text: 'Time-machine moment ' + utcShort(tm.asOfUtc) + ' UTC' }]);
         st.tmChart = true; $('tis-tm-back').hidden = false; $('tis-canvas').focus(); announce('Chart shows bars known at ' + utcShort(tm.asOfUtc));
       } }),
-      h('button', { class: 'tis-btn pri', type: 'button', text: 'Save snapshot of this moment', onclick: function () { saveSnapshotAt(tm); } })]));
-  }
-  function saveSnapshotAt(tm) {
-    var ev = [], scores = {}, conflicts = [], gaps = [];
-    DECISION.forEach(function (tf) {
-      var x = tm.horizons[tf], r = x.regime; if (!r) return;
-      r.evidence.forEach(function (e) { ev.push({ id: tf + ':' + e.id, type: 'indicator', sourceId: st.data.source.id || 'csv', availableAtUtc: x.lastBar.availableAtUtc || x.lastBar.closeTimeUtc, observedAtUtc: tm.asOfUtc, value: { raw: e.raw, contribution: e.contribution }, quality: e.ready ? 'ok' : 'unavailable', methodologyVersion: e.version }); });
-      scores[tf] = { regime: r.regime, score: r.score, groups: r.groups };
-      r.conflicts.forEach(function (c) { conflicts.push(Object.assign({ horizon: tf }, c)); }); r.gaps.forEach(function (g) { gaps.push(tf + ': ' + g); });
-    });
-    tm.events.known.forEach(function (e) { ev.push(EV.toEvidence(e, tm.asOfUtc)); });
-    var snap = C.buildAnalysisSnapshot({ instrumentId: st.data.inst.id, asOfUtc: tm.asOfUtc, horizons: DECISION, evidence: ev, indicatorConfig: { regime: T.regime.DEFAULT_CONFIG, formulaSet: I.FORMULA_SET_VERSION }, deterministicScores: scores, conflicts: conflicts, gaps: gaps });
-    var record = { snapshot: snap, evidence: ev.filter(function (e) { return snap.evidenceIds.indexOf(e.id) >= 0; }) };
-    S.put('snapshots', snap.id, record).then(function () { download('snapshot-' + st.data.inst.id + '-' + tm.asOfUtc.replace(/[:]/g, '') + '.json', record); setNotice('ok', 'Snapshot of ' + utcShort(tm.asOfUtc) + ' UTC saved and downloaded (hash ' + snap.contentHash.slice(0, 12) + '…).'); }).catch(storageWarn);
+      h('button', { class: 'tis-btn pri', type: 'button', text: 'Save snapshot of this moment', disabled: bad || !used ? '' : null, onclick: function () { if (bad || !used) return; savePacket(tm.packet, true); } })]));
   }
 
   /* ---------- Risk extras: drawdown, correlation, concentration ---------- */
@@ -745,11 +1060,23 @@
       }), [1, 2]));
       corrBox.appendChild(h('p', { class: 'tis-prov', text: 'Pearson r on days present for both instruments; correlation is not stable over time and is not a hedge guarantee.' }));
     });
-    p.appendChild(h('div', { class: 'tis-lbl', text: 'Concentration of open journal positions' }));
-    var L = J.ledger(st.journal.fills), pos = L.positions.map(function (x) { return { key: x.instrumentId, value: x.qty * x.avgPrice }; });
-    var con = K.concentration(pos);
-    if (!con.ok) p.appendChild(h('p', { class: 'tis-prov', text: 'No open positions in the journal.' }));
-    else { p.appendChild(table(['Instrument', 'Weight (at cost)'], con.weights.map(function (w) { return [w.key, (w.weight * 100).toFixed(1) + '%']; }), [1])); p.appendChild(h('p', { class: 'tis-prov', text: 'Herfindahl index ' + con.herfindahl.toFixed(3) + ' (1 = everything in one instrument). Weights use cost, not current value, and mix currencies if positions are in different currencies.' })); }
+    p.appendChild(h('div', { class: 'tis-lbl', text: 'Portfolio exposure of open journal positions (per currency, at cost)' }));
+    var L = J.ledger(st.journal.fills, { initialCash: st.journal.initialCash }), byC = {};
+    L.positions.forEach(function (x) { (byC[x.currency] = byC[x.currency] || []).push({ key: x.instrumentId, value: x.qty * x.avgPrice }); });
+    var cs = Object.keys(byC).sort();
+    if (!cs.length) { p.appendChild(h('p', { class: 'tis-prov', text: 'No open positions in the journal.' })); return; }
+    cs.forEach(function (c) {
+      var con = K.concentration(byC[c]), gross = byC[c].reduce(function (s, x) { return s + Math.abs(x.value); }, 0), net = byC[c].reduce(function (s, x) { return s + x.value; }, 0);
+      var cash = L.byCurrency[c] ? L.byCurrency[c].cash : null;
+      p.appendChild(h('div', { class: 'tis-prov', style: 'margin-top:6px', text: c + ': gross ' + fmt(gross, 2) + ', net ' + signedFmt(net) + (cash !== null ? ', cash ' + fmt(cash, 2) + ', gross ÷ (cash + net) ' + ((cash + net) > 0 ? (gross / (cash + net)).toFixed(2) + '×' : 'n/a') : ', set starting cash in the Journal for leverage') + (con.ok ? ', Herfindahl ' + con.herfindahl.toFixed(3) : '') }));
+      if (con.ok) p.appendChild(table(['Instrument', 'Value at cost (' + c + ')', 'Weight'], con.weights.map(function (w) { var x = byC[c].filter(function (y) { return y.key === w.key; })[0]; return [w.key, signedFmt(x.value), (w.weight * 100).toFixed(1) + '%']; }), [1, 2]));
+    });
+    var base = st.journal.base, rates = st.journal.fx || [];
+    if (cs.length > 1) {
+      var tot = 0, miss = [];
+      cs.forEach(function (c) { var g = byC[c].reduce(function (s, x) { return s + Math.abs(x.value); }, 0); if (c === base) tot += g; else { var r = rates.filter(function (x) { return x.from === c && x.to === base; })[0]; if (r) tot += g * r.value; else miss.push(c); } });
+      p.appendChild(h('div', { class: 'tis-note ' + (miss.length || !base ? 'warn' : 'info'), text: !base ? 'Positions are in several currencies; choose a base currency and enter sourced rates in the Journal to see a combined exposure.' : miss.length ? 'Combined exposure needs a ' + miss.join(', ') + ' to ' + base + ' rate (missing FX rate). Currencies are shown separately.' : 'Combined gross exposure ≈ ' + fmt(tot, 2) + ' ' + base + ' using the sourced rates saved in the Journal.' }));
+    }
   }
 
   /* ---------- Backtest extras: walk-forward and trial log ---------- */
@@ -774,20 +1101,26 @@
     function run() {
       clear(out);
       var g = getRules(); if (!g) return;
-      var n = function (id) { return Number($(id).value); }, bars = g.bars;
-      var parts = BT.walkForward(bars.length, { trainBars: n('wf-train'), embargoBars: n('wf-embargo'), testBars: n('wf-test') });
-      if (!parts.length) { out.appendChild(h('div', { class: 'tis-note err', text: 'Not enough bars (' + bars.length + ') for one training + embargo + test window.' })); return; }
-      out.appendChild(h('div', { class: 'tis-note', text: 'Running ' + parts.length + ' fold(s)…' }));
-      // One deterministic replay over the full history; each fold reads its own window from the equity curve, so test windows never influence parameters.
-      runJob('backtest', { bars: bars, rules: g.rules, opts: { seed: 42 } }, 20000).then(function (r) {
+      var raw = function (id) { return $(id).value === '' ? NaN : Number($(id).value); }, bars = g.bars;
+      var o = { trainBars: raw('wf-train'), embargoBars: raw('wf-embargo'), testBars: raw('wf-test') };
+      var plan = BT.walkForward(bars.length, o); // validates and bounds the parameters before any work is queued
+      if (!plan.ok) { out.appendChild(h('div', { class: 'tis-note err', role: 'alert', text: 'Cannot run: ' + plan.errors.join('; ') + '.' })); return; }
+      if (!plan.folds.length) { out.appendChild(h('div', { class: 'tis-note err', text: 'Not enough bars (' + bars.length + ') for one training + embargo + test window.' })); return; }
+      var warm = BT.requiredWarmup(g.rules);
+      out.appendChild(h('div', { class: 'tis-note', text: 'Running ' + plan.folds.length + ' fold(s), each evaluated separately…' }));
+      runJob('walkforward', { bars: bars, rules: g.rules, opts: Object.assign({ seed: 42 }, o) }, 60000, 'backtest').then(function (r) {
+        if (!out.isConnected || !st.data || st.data.inst !== g.inst) return;
         clear(out); r = r.result; if (!r.ok) { out.appendChild(h('div', { class: 'tis-note err', text: r.errors.join('; ') })); return; }
-        var eq = r.equity, bench = r.benchmark, seg = function (a, b) { return a > 0 ? (eq[b] / eq[a - 1] - 1) * 100 : (eq[b] / g.rules.initialCapital - 1) * 100; }, bseg = function (a, b) { return a > 0 ? (bench[b] / bench[a - 1] - 1) * 100 : (bench[b] / g.rules.initialCapital - 1) * 100; };
-        var rows = parts.map(function (pt, i) { return [String(i + 1), utcShort(bars[pt.train[0]].openTimeUtc) + ' → ' + utcShort(bars[pt.train[1]].closeTimeUtc), utcShort(bars[pt.test[0]].openTimeUtc) + ' → ' + utcShort(bars[pt.test[1]].closeTimeUtc), seg(pt.train[0], pt.train[1]).toFixed(2) + '%', seg(pt.test[0], pt.test[1]).toFixed(2) + '%', bseg(pt.test[0], pt.test[1]).toFixed(2) + '%']; });
-        out.appendChild(table(['Fold', 'Train window (UTC)', 'Test window (UTC)', 'Train return', 'Test return', 'Test benchmark'], rows, [3, 4, 5]));
-        var pos = parts.filter(function (pt) { return seg(pt.test[0], pt.test[1]) > bseg(pt.test[0], pt.test[1]); }).length;
-        out.appendChild(h('p', { class: 'tis-prov', text: pos + ' of ' + parts.length + ' test windows beat buy-and-hold. Parameters were fixed by you before the run (not optimized); embargo of ' + n('wf-embargo') + ' bars separates training and test windows. Few folds give weak evidence.' }));
-        logTrial({ atUtc: new Date().toISOString(), kind: 'walk-forward', tf: g.tf, params: g.label, net: null, trades: r.trades.length, hash: r.inputHash }).then(showTrials);
-      }).catch(function (e) { clear(out); out.appendChild(h('div', { class: 'tis-note err', text: e.message })); });
+        var pc = function (x) { return x === null || x === undefined ? 'n/a' : (x >= 0 ? '+' : '') + x.toFixed(2) + '%'; };
+        var rows = r.folds.map(function (f) {
+          var oos = f.outOfSample.stats, ins = f.inSample.stats;
+          return [String(f.fold), utcShort(bars[f.train[0]].openTimeUtc) + ' → ' + utcShort(bars[f.train[1]].closeTimeUtc), utcShort(bars[f.test[0]].openTimeUtc) + ' → ' + utcShort(bars[f.test[1]].closeTimeUtc),
+            ins ? pc(ins.netReturnPct) : f.inSample.error, oos ? pc(oos.netReturnPct) : f.outOfSample.error, oos ? pc(oos.benchmarkReturnPct) : 'n/a', oos ? String(oos.trades) : 'n/a', String(f.warmupBarsUsed) + (f.warmupShort ? ' (short)' : '')];
+        });
+        out.appendChild(table(['Fold', 'Train window (UTC)', 'Test window (UTC)', 'Train return', 'Test return', 'Test benchmark', 'Test trades', 'Warm-up bars'], rows, [3, 4, 5, 6, 7]));
+        out.appendChild(h('p', { class: 'tis-prov', text: r.summary.beatBenchmark + ' of ' + r.summary.evaluated + ' test windows beat buy-and-hold (mean test return ' + pc(r.summary.meanOutOfSampleReturnPct) + '). ' + r.policy + ' Warm-up needed: ' + warm + ' bars. Rules hash ' + r.rulesHash.slice(0, 12) + '… (identical in every fold). Few folds give weak evidence.' }));
+        logTrial({ atUtc: new Date().toISOString(), kind: 'walk-forward', tf: g.tf, params: g.label, net: r.summary.meanOutOfSampleReturnPct, trades: r.folds.reduce(function (s, f) { return s + (f.outOfSample.stats ? f.outOfSample.stats.trades : 0); }, 0), hash: r.rulesHash }).then(showTrials);
+      }).catch(function (e) { if (!out.isConnected) return; clear(out); out.appendChild(h('div', { class: 'tis-note err', text: e.message })); });
     }
   }
 
@@ -862,6 +1195,15 @@
     $('tis-compare').addEventListener('change', applyCompare);
     $('tis-note-form').addEventListener('submit', addNote);
     $('tis-tm-back').addEventListener('click', function () { renderChart(); });
+    var hist = $('tis-history');
+    if (hist) {
+      hist.addEventListener('change', function () {
+        st.history = HISTORY_PRESETS[hist.value] ? hist.value : 'standard';
+        S.put('settings', 'history', st.history, S.gen()).catch(function () {});
+        if (st.current && st.current.source === 'coinbase') loadCoinbase(st.current);
+      });
+      S.get('settings', 'history').then(function (v) { if (HISTORY_PRESETS[v]) { st.history = v; hist.value = v; } }).catch(function () {});
+    }
     $('tis-refresh').addEventListener('click', function () { if (st.current && st.current.source === 'coinbase') loadCoinbase(st.current); });
     window.addEventListener('online', function () { renderFreshness(); if (st.current && st.current.source === 'coinbase') loadCoinbase(st.current); });
     window.addEventListener('offline', renderFreshness);

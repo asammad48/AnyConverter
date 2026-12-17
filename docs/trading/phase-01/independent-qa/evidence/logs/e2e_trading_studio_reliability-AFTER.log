@@ -1,0 +1,12 @@
+  ✓ offline: chip says offline and the chart stays usable
+  ✓ reconnect: data reloads and the chip returns to polled
+  ✓ provider down after a visit: cached bars shown and labelled as cached
+  ✓ without IndexedDB the tool still works (in-memory storage)
+  ✓ malicious names, event text and imported JSON are shown as text only — {"xss":0,"imgs":0}
+  ✓ javascript: links are refused at import
+  ✓ unknown export schema fails safely
+  ✓ provider requests carry no cookies, auth, referrer or keys — 5 requests
+  ✓ 10,000 bars: worker compute p95 ≤ 2,000 ms — compute p50 91 ms / p95 123 ms; import-to-evidence p50 484 ms / p95 608 ms; longest main-thread task while switching horizons 52 ms
+  ✓ switching horizons: no main-thread task > 200 ms — max 52 ms
+
+10 passed, 0 failed

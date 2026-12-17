@@ -7,6 +7,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
   function num(x) { return typeof x === 'number' && isFinite(x); }
+  var LIMITS = { maxBps: 1000, maxMoney: 1e15, maxPrice: 1e12 };
 
   /* Position size from fixed fractional risk.
    * risk budget = accountSize * riskPct/100
@@ -16,13 +17,20 @@
     var e = [];
     ['accountSize', 'riskPct', 'entry', 'stop'].forEach(function (k) { if (!num(p[k])) e.push(k + ' is required'); });
     if (e.length) return { ok: false, errors: e };
-    var mult = num(p.multiplier) ? p.multiplier : 1, lot = num(p.lotStep) && p.lotStep > 0 ? p.lotStep : 1;
-    var fee = num(p.feeBps) ? p.feeBps : 0, slip = num(p.slippageBps) ? p.slippageBps : 0;
-    if (p.accountSize <= 0) e.push('account size must be > 0');
+    // Optional inputs: absent means the default; present but invalid is an error (never silently replaced).
+    function opt(k, dflt, min, max, label) {
+      if (p[k] === undefined || p[k] === null) return dflt;
+      if (!num(p[k]) || p[k] < min || p[k] > max) { e.push(label + ' must be a number from ' + min + ' to ' + max); return dflt; }
+      return p[k];
+    }
+    var mult = opt('multiplier', 1, 1e-9, 1e6, 'contract multiplier'), lot = opt('lotStep', 1, 1e-12, 1e9, 'lot step');
+    var fee = opt('feeBps', 0, 0, LIMITS.maxBps, 'fee (bps)'), slip = opt('slippageBps', 0, 0, LIMITS.maxBps, 'slippage (bps)');
+    if (mult <= 0) e.push('contract multiplier must be > 0');
+    if (lot <= 0) e.push('lot step must be > 0');
+    if (p.accountSize <= 0 || p.accountSize > LIMITS.maxMoney) e.push('account size must be > 0 and at most ' + LIMITS.maxMoney);
     if (p.riskPct <= 0 || p.riskPct > 100) e.push('risk % must be between 0 and 100');
-    if (p.entry <= 0 || p.stop <= 0) e.push('prices must be > 0');
+    if (p.entry <= 0 || p.stop <= 0 || p.entry > LIMITS.maxPrice || p.stop > LIMITS.maxPrice) e.push('prices must be > 0 and at most ' + LIMITS.maxPrice);
     if (p.entry === p.stop) e.push('stop distance is zero: size is undefined');
-    if (fee < 0 || slip < 0) e.push('costs cannot be negative');
     if (e.length) return { ok: false, errors: e };
     var side = p.stop < p.entry ? 'long' : 'short';
     var budget = p.accountSize * p.riskPct / 100;
@@ -78,7 +86,7 @@
 
   /* Convert an amount between currencies with explicit rate provenance; refuses without a rate. */
   function convert(amount, rate) {
-    if (!num(amount) || !rate || !num(rate.value) || rate.value <= 0) return { ok: false, errors: ['an FX rate with a value is required'] };
+    if (!num(amount) || !rate || !num(rate.value) || rate.value <= 0 || rate.value > 1e9) return { ok: false, errors: ['an FX rate with a value is required'] };
     if (!rate.source || !rate.asOfUtc) return { ok: false, errors: ['FX rate needs source and asOfUtc (provenance)'] };
     return { ok: true, value: amount * rate.value, provenance: { pair: rate.pair, source: rate.source, asOfUtc: rate.asOfUtc } };
   }
@@ -88,6 +96,6 @@
     return slippagesBps.map(function (s) { return feesBps.map(function (f) { return grossReturnPct - (f + s) * 2 / 100; }); });
   }
 
-  return { positionSize: positionSize, riskReward: riskReward, maxDrawdown: maxDrawdown, correlation: correlation,
+  return { LIMITS: LIMITS, positionSize: positionSize, riskReward: riskReward, maxDrawdown: maxDrawdown, correlation: correlation,
     concentration: concentration, convert: convert, costGrid: costGrid };
 });

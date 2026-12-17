@@ -1,6 +1,7 @@
 /* Trading Intelligence Studio - compute worker. Runs indicator/regime/backtest jobs off the main thread. */
 /* global importScripts */
 importScripts('contracts.js', 'indicators.js', 'regime.js', 'backtest.js');
+/* Each channel (analysis, backtest) gets its own worker instance, so cancelling one never cancels the other. */
 self.onmessage = function (ev) {
   var job = ev.data, started = Date.now();
   try {
@@ -13,6 +14,7 @@ self.onmessage = function (ev) {
           indicators: bars.length ? self.TIS.indicators.computeStandardSet(bars) : null };
       });
     } else if (job.kind === 'backtest') out = self.TIS.backtest.run(job.bars, job.rules, job.opts);
+    else if (job.kind === 'walkforward') out = self.TIS.backtest.runWalkForward(job.bars, job.rules, job.opts);
     else throw new Error('unknown job kind ' + job.kind);
     self.postMessage({ id: job.id, status: 'succeeded', result: out, elapsedMs: Date.now() - started });
   } catch (e) {

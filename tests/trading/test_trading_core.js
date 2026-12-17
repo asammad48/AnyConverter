@@ -17,7 +17,7 @@ function eq(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Er
 function near(a, b, tol, m) { if (a === null || Math.abs(a - b) > (tol || 1e-9)) throw new Error((m || '') + ' expected ≈' + b + ' got ' + a); }
 function truthy(x, m) { if (!x) throw new Error(m || 'expected truthy'); }
 
-const META = { instrumentId: 'TEST-USD', venue: 'TEST', timeframe: '1h', currency: 'USD', adjustment: 'not-applicable', sourceId: 'fixture' };
+const META = { instrumentId: 'TEST-USD', venue: 'TEST', timeframe: '1h', currency: 'USD', adjustment: 'not-applicable', sourceId: 'fixture', availableAtClose: true };
 function mk(openMs, o, h, l, c, v, tf) { return B.makeBar(Object.assign({}, META, { timeframe: tf || '1h' }), openMs, o, h, l, c, v === undefined ? 100 : v); }
 function series(closes, tf) { const t0 = Date.UTC(2026, 0, 5); const step = C.TIMEFRAMES[tf || '1h']; return closes.map((c, i) => { const o = i ? closes[i - 1] : c; return mk(t0 + i * step, o, Math.max(o, c) + 0.5, Math.min(o, c) - 0.5, c, 100, tf); }); }
 function rnd(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
@@ -169,7 +169,7 @@ t('leakage test: changing bars after k does not change any fill before k', () =>
   eq(JSON.stringify(a), JSON.stringify(b));
 });
 t('independent reproduction: identical inputs give identical hash and results', () => { const bars = randomBars(200, 5); const a = T.run(bars, rules()), b = T.run(bars, rules()); eq(a.inputHash, b.inputHash); eq(a.stats, b.stats); });
-t('walk-forward partitions keep an embargo between train and test', () => { const p = T.walkForward(100, { trainBars: 50, embargoBars: 5, testBars: 20 }); eq(p.length, 2); eq(p[0].train, [0, 49]); eq(p[0].test, [55, 74]); truthy(p[0].test[0] - p[0].train[1] > 5); });
+t('walk-forward partitions keep an embargo between train and test', () => { const w = T.walkForward(100, { trainBars: 50, embargoBars: 5, testBars: 20 }); eq(w.ok, true); const p = w.folds; eq(p.length, 2); eq(p[0].train, [0, 49]); eq(p[0].test, [55, 74]); truthy(p[0].test[0] - p[0].train[1] > 5); });
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

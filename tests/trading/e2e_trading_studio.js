@@ -47,7 +47,8 @@ function mockCandles(granularity, nowMs) {
   await page.waitForSelector('#tis-chart-wrap:not([hidden])', { timeout: 15000 });
   await page.waitForFunction(() => document.querySelector('#tis-inspector-body .tis-lbl'), null, { timeout: 15000 });
   check('chart renders from provider adapter', await page.isVisible('#tis-canvas'));
-  check('freshness chip shows delayed polling', /Delayed/.test(await page.textContent('#tis-fresh')));
+  // Correction cycle D-21: the chip states what was measured (polled, candle age) instead of an unmeasured delay claim.
+  check('freshness chip shows measured polling state', /Polled · last candle closed .* ago/.test(await page.textContent('#tis-fresh')));
   const readout = await page.textContent('#tis-readout');
   check('readout shows UTC time and exact OHLC', /UTC · O .* H .* L .* C /.test(readout), readout.slice(0, 90));
   check('forming bar is labelled provisional', /PROVISIONAL/.test(readout));
@@ -100,7 +101,7 @@ function mockCandles(granularity, nowMs) {
   check('snapshot listed with verified hash', /✓ [0-9a-f]{12}/.test(await page.textContent('#tis-tabpanel')));
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#tis-tabpanel button:has-text("Export (JSON)")')]);
   const exported = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
-  check('export contains snapshot and watchlist', exported.schema === 'tis-export-1.0' && exported.snapshots.length === 1 && exported.watchlists.length === 1);
+  check('export contains snapshot and watchlist', exported.schema === 'tis-export-2.0' && exported.snapshots.length === 1 && exported.watchlists.length === 1);
 
   // Persistence: reload keeps watchlist and snapshot; restore from export after erase
   await page.reload({ waitUntil: 'domcontentloaded' });
@@ -111,13 +112,13 @@ function mockCandles(granularity, nowMs) {
   await page.waitForFunction(() => /erased/.test(document.getElementById('tis-notice-area').textContent));
   const tmp = path.join(TMP, 'export.json'); fs.writeFileSync(tmp, JSON.stringify(exported));
   await page.setInputFiles('#tis-import-json', tmp);
-  await page.waitForFunction(() => /Imported \d+ records/.test(document.getElementById('tis-notice-area').textContent));
+  await page.waitForFunction(() => /Restored \d+ records/.test(document.getElementById('tis-notice-area').textContent));
   check('restore from export brings back the watchlist', /TESTCSV/.test(await page.textContent('#tis-watch-list')));
 
   // Journey 3: time machine, matrix drill-down, notes, events, journal and autopsy, walk-forward and trial log, risk extras
   await page.click('#tis-watch-list button:has-text("TESTCSV")').catch(() => {});
   if (!(await page.isVisible('#tis-chart-wrap'))) {
-    await page.click('#tis-open-import'); await page.setInputFiles('#csv-file', FIX); await page.fill('#csv-symbol', 'TESTCSV'); await page.selectOption('#csv-ac', 'equity');
+    await page.click('#tis-open-import'); await page.setInputFiles('#csv-file', FIX); await page.fill('#csv-symbol', 'TESTCSV'); await page.fill('#csv-ccy', 'USD'); await page.selectOption('#csv-ac', 'equity');
     await page.click('#csv-form button[type=submit]'); await page.waitForFunction(() => /Imported \d+ bars/.test(document.getElementById('tis-notice-area').textContent));
   }
   await page.waitForFunction(() => document.querySelector('#tis-inspector-body .tis-lbl'));
@@ -136,20 +137,24 @@ function mockCandles(granularity, nowMs) {
   check('events: feed HTML shown as text', await page.$('#tis-tabpanel b:has-text("not html")') === null);
   await page.click('#tab-time');
   await page.fill('#tm-at', '2026-06-22T12:00'); await page.dispatchEvent('#tm-at', 'change');
-  await page.waitForFunction(() => /Every bar used had closed/.test(document.getElementById('tm-out').textContent));
+  await page.waitForFunction(() => /re-checked/.test(document.getElementById('tm-out').textContent));
+  // Correction cycle D-01/D-02: imported bars have no stated availability, so strict mode (default) uses none of them.
+  check('time machine (strict): imported bars with unknown availability are excluded', /No bar had a known availability time/.test(await page.textContent('#tm-out')));
+  await page.selectOption('#tm-mode', 'assumed');
+  await page.waitForFunction(() => /Assumption mode/.test(document.getElementById('tm-out').textContent));
   const tmText = await page.textContent('#tm-out');
-  check('time machine: no item dated after the as-of moment', /✓ Every bar used/.test(tmText));
+  check('time machine (assumption): no item dated after the as-of moment, assumption stated', /✓ Independently re-checked: every bar used had closed/.test(tmText) && /Assumption mode: \d+ bar/.test(tmText));
   check('time machine: CPI shows initial value, revision excluded', /Events published later \(excluded\)\s*1/.test(tmText) || /value 0\.20 %/.test(tmText));
   await page.click('#tm-out button:has-text("Show this moment on the chart")');
   check('time machine: chart rewinds to the as-of moment', /2026-06-22 1[01]:00 UTC/.test(await page.textContent('#tis-readout')));
   await page.click('#tis-tm-back');
-  await page.click('#tab-journal'); await page.fill('#j-cash', '5000'); await page.dispatchEvent('#j-cash', 'change');
+  await page.click('#tab-journal'); await page.fill('#j-cash-USD', '5000'); await page.dispatchEvent('#j-cash-USD', 'change'); await page.waitForTimeout(100);
   await page.setInputFiles('#j-file', path.join(__dirname, 'fixtures', 'fills_testcsv.csv'));
   await page.waitForFunction(() => /Imported 4 fill/.test(document.getElementById('tis-notice-area').textContent));
   const jText = await page.textContent('#tis-tabpanel');
-  check('journal: realized P&L from FIFO fills (+25.00 before fees)', /Realized P&L \(before fees\)\s*\+25\.00/.test(jText), jText.match(/Realized P&L[^R]*/) && jText.match(/Realized P&L[^R]*/)[0]);
-  check('journal: open position marked to the last closed bar', /TESTCSV\s*3\.000000\s*99\.0000/.test(jText));
-  await page.fill('#j-stmt', String(5000 - 500 - 505 + 1030 - 297 - 2.3)); await page.click('#tis-tabpanel button:has-text("Reconcile")');
+  check('journal: realized P&L from FIFO fills (USD +25.00 before fees, 2.30 fees)', /USD\s*\+25\.00\s*2\.30/.test(jText), (jText.match(/Ledger by currency[\s\S]{0,200}/) || [''])[0]);
+  check('journal: open position marked to the last closed bar', /TESTCSV\s*USD\s*3\.000000\s*99\.0000\s*[0-9.]+ \(/.test(jText));
+  await page.fill('#j-stmt-USD', String(5000 - 500 - 505 + 1030 - 297 - 2.3)); await page.click('#tis-tabpanel button:has-text("Reconcile")');
   check('journal: reconciles with statement cash', /Ledger matches the statement/.test(await page.textContent('#tis-tabpanel')));
   await page.setInputFiles('#j-file', path.join(__dirname, 'fixtures', 'fills_testcsv.csv'));
   await page.waitForFunction(() => /Imported 0 fill/.test(document.getElementById('tis-notice-area').textContent));

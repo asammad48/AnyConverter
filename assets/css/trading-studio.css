@@ -121,3 +121,6 @@ table.tis-t .n { text-align: right; font-family: var(--tis-mono); font-variant-n
   .tis-toolbar { padding: 8px; }
 }
 .tis-quickpick { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 12px 0 8px; }
+/* Checkboxes meet the 24 x 24 px minimum target size (WCAG 2.2 2.5.8). */
+#tis-app input[type="checkbox"], #tis-import input[type="checkbox"] { width: 24px; height: 24px; margin: 0 6px 0 0; vertical-align: middle; accent-color: var(--tis-pri-bg); }
+.tis-check { display: flex; align-items: center; gap: 4px; margin-top: 10px; min-height: 24px; }

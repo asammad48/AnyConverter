@@ -1,0 +1,2 @@
+Run started 2026-12-17T16:15:47.770Z (UTC), browser chromium, base http://localhost:3000
+BLOCKED_EXTERNAL api.exchange.coinbase.com not reachable from this environment: {"error":"fetch failed"}

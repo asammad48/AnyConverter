@@ -31,8 +31,8 @@ function bigCsv(n) {
     await p.waitForFunction(() => /Offline/.test(document.getElementById('tis-fresh').textContent));
     check('offline: chip says offline and the chart stays usable', await p.isVisible('#tis-canvas'));
     await ctx.setOffline(false); await p.evaluate(() => window.dispatchEvent(new Event('online')));
-    await p.waitForFunction(() => /Delayed/.test(document.getElementById('tis-fresh').textContent), null, { timeout: 15000 });
-    check('reconnect: data reloads and the chip returns to delayed', true);
+    await p.waitForFunction(() => /Polled/.test(document.getElementById('tis-fresh').textContent), null, { timeout: 15000 });
+    check('reconnect: data reloads and the chip returns to polled', true);
     await ctx.close();
   }
   // 2. Cached data shown when the provider fails later
@@ -43,7 +43,7 @@ function bigCsv(n) {
     await p.unroute(/api\.exchange\.coinbase\.com/); await p.route(/api\.exchange\.coinbase\.com/, r => r.abort('failed'));
     await p.reload(); await p.click('#tis-watch-list button:has-text("BTC-USD")');
     await p.waitForFunction(() => /earlier data|Cached/.test(document.getElementById('tis-app').textContent), null, { timeout: 30000 });
-    check('provider down after a visit: cached bars shown and labelled historical', /Cached \(historical\)|historical/.test(await p.textContent('#tis-app')));
+    check('provider down after a visit: cached bars shown and labelled as cached', /Cached ·/.test(await p.textContent('#tis-fresh')) || /marked as cached/.test(await p.textContent('#tis-app')));
     await ctx.close();
   }
   // 3. No IndexedDB (private mode / blocked storage): memory fallback
@@ -75,7 +75,7 @@ function bigCsv(n) {
     check('javascript: links are refused at import', /https URL/.test(await p.textContent('#tis-notice-area')));
     const wrong = path.join(TMP, 'wrong.json'); fs.writeFileSync(wrong, '{"schema":"other"}');
     await p.click('#tab-data'); await p.setInputFiles('#tis-import-json', wrong); await p.waitForTimeout(300);
-    check('unknown export schema fails safely', /Unsupported file/.test(await p.textContent('#tis-notice-area')));
+    check('unknown export schema fails safely', /unsupported file[\s\S]*Nothing was changed/i.test(await p.textContent('#tis-notice-area')));
     await ctx.close();
   }
   // 5. No secrets, cookies or personal data in network requests

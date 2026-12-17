@@ -51,5 +51,16 @@ t('rejects non-https links, unknown kinds, revisions before release and bad numb
   eq(E.parseEventsCsv(h + 'news,ok,2026-01-01T00:00:00Z,,s,,\nnews,bad,nope,,s,,\n').events.length, 0);
 });
 t('feed text with HTML is kept as plain text (rendered with textContent)', () => { const x = E.parseEventsCsv('kind,title,event_time,source,text\nnews,<img src=x onerror=alert(1)>,2026-01-01T00:00:00Z,s,<script>1</script>\n'); ok(x.ok); eq(x.events[0].title, '<img src=x onerror=alert(1)>'); });
+t('FRED/ALFRED vintages: value known only from its vintage date (end of day New York); plain FRED has unknown availability', () => {
+  const alfred = 'observation_date,CPIAUCSL_20230112,CPIAUCSL_20230214\n2022-12-01,298.8,298.9\n2023-01-01,.,299.2\n';
+  const r = E.parseFredCsv(alfred, { title: 'CPI', unit: 'index' }); ok(r.ok, r.errors.join());
+  eq(r.events.length, 3, 'initial Dec, revised Dec, first Jan');
+  const dec = r.events.filter(e => e.eventTimeUtc === '2022-12-01T00:00:00Z');
+  eq(dec.map(e => e.availableAtUtc), ['2023-01-13T04:59:59Z', '2023-02-15T04:59:59Z']);
+  const v = at => E.asOf(r.events, at).known.filter(e => e.eventTimeUtc === '2022-12-01T00:00:00Z').map(e => e.value);
+  eq(v('2023-01-12T12:00:00Z'), [], 'not yet known during the release day'); eq(v('2023-01-20T00:00:00Z'), [298.8]); eq(v('2023-03-01T00:00:00Z'), [298.9]);
+  const plain = E.parseFredCsv('DATE,UNRATE\n2024-01-01,3.7\n'); ok(plain.ok); eq(plain.events[0].availableAtUtc, null);
+  eq(E.parseFredCsv('when,x\n1,2\n').ok, false); eq(E.parseFredCsv('DATE,X\n2024-01-01,abc\n').ok, false);
+});
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

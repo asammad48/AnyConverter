@@ -67,6 +67,7 @@
               </div>
               <span id="tis-fresh" aria-live="polite"></span>
               <span class="tis-sp"></span>
+              <label class="tis-hist"><span class="sr-only">History depth</span><select id="tis-history" class="tis-select" aria-label="History depth"><option value="standard">Standard (900 h, 600 d)</option><option value="extended">Extended (3,000 h, 1,200 d)</option><option value="maximum">Maximum (9,000 h, 3,000 d)</option></select></label>
               <button class="tis-btn" type="button" id="tis-refresh">Refresh</button>
               <button class="tis-btn pri" type="button" id="tis-snapshot">Save snapshot</button>
             </div>
@@ -142,8 +143,9 @@
           <label>Time zone of times without offset<select id="csv-tz" class="tis-select"><option value="">Times include Z / offset</option><option value="UTC">UTC</option><option value="America/New_York">America/New_York</option><option value="Europe/London">Europe/London</option><option value="Europe/Copenhagen">Europe/Copenhagen</option><option value="Europe/Madrid">Europe/Madrid</option><option value="Asia/Karachi">Asia/Karachi</option><option value="Asia/Tokyo">Asia/Tokyo</option></select></label>
           <label>Price adjustment<select id="csv-adj" class="tis-select"><option value="unadjusted">Unadjusted</option><option value="split-adjusted">Split-adjusted</option><option value="split-dividend-adjusted">Split and dividend adjusted</option><option value="not-applicable">Not applicable</option></select></label>
           <label>Asset class<select id="csv-ac" class="tis-select"><option value="equity">Equity / ETF</option><option value="crypto">Crypto</option><option value="fx">FX</option><option value="commodity">Commodity / future</option><option value="index">Index</option><option value="any" selected>Other</option></select></label>
-          <label>Market hours<select id="csv-cal" class="tis-select"><option value="24x7">24/7 (gaps are missing data)</option><option value="session">Exchange sessions (gaps may be closures)</option></select></label>
+          <label>Market hours<select id="csv-cal" class="tis-select"><option value="24x7">24/7 (gaps are missing data)</option><option value="xnys">NYSE sessions (09:30–16:00 New York, gaps may be holidays)</option></select></label>
         </div>
+        <label class="tis-check"><input type="checkbox" id="csv-keep"> Keep this file on this device so it reopens after a reload</label>
         <div id="csv-errors" aria-live="assertive"></div>
         <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="tis-btn" type="button" id="csv-cancel">Cancel</button><button class="tis-btn pri" type="submit">Import</button></div>
       </form>

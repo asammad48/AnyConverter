@@ -223,6 +223,32 @@
     realizedVol: { version: '1.0.0', group: 'volatility', units: 'annualized fraction', params: { n: 20, periodsPerYear: 8760 }, warmup: function (p) { return p.n + 1; }, run: function (c, p) { return { value: realizedVol(c.close, p.n, p.periodsPerYear) }; } }
   };
 
+  var FORMULAS = {
+    sma: 'Simple moving average: mean of the last n closes.',
+    ema: 'Exponential moving average: alpha = 2/(n+1), seeded with the SMA of the first n closes.',
+    rsi: 'Wilder RSI: 100 - 100/(1 + average gain / average loss), Wilder smoothing (alpha = 1/n) seeded with the mean of the first n changes; no movement gives 50.',
+    macd: 'MACD line = EMA(fast) - EMA(slow); signal = EMA(signal) of the line; histogram = line - signal.',
+    stoch: 'Stochastic %K = (close - lowest low n) / (highest high n - lowest low n) x 100, smoothed by an SMA of kSmooth; %D = SMA(dSmooth) of %K; zero range gives 50.',
+    adx: 'Wilder ADX/DMI: smoothed +DM, -DM and true range (seeded with the sum of the first n); DX = 100 x |+DI - -DI| / (+DI + -DI); ADX = Wilder average of DX.',
+    atr: 'Average true range: Wilder smoothing of max(high - low, |high - previous close|, |low - previous close|); the first bar has no true range.',
+    bollinger: 'Bollinger Bands: SMA(n) +/- k x population standard deviation of the last n closes.',
+    donchian: 'Donchian channel: highest high and lowest low of the last n bars including the current bar.',
+    obv: 'On-balance volume: running sum of +volume on up closes and -volume on down closes; unavailable from the first missing volume.',
+    realizedVol: 'Realized volatility: sample standard deviation of the last n log returns x sqrt(periods per year).'
+  };
+  /* Methodology and availability of every registry indicator on a bar series: formula, version, units, parameters,
+   * warm-up, first bar with a value, and whether a value exists on the latest bar. */
+  function methodology(bars, overrides) {
+    overrides = overrides || {};
+    return Object.keys(REGISTRY).map(function (id) {
+      var r = compute(id, bars || [], overrides[id]), last = (bars || []).length - 1, firstKey = Object.keys(r.series)[0];
+      return { id: id, version: r.version, formulaSet: FORMULA_SET_VERSION, group: r.group, correlatedGroup: r.correlatedGroup, units: r.units, params: r.params,
+        formula: FORMULAS[id], warmupBars: r.warmupBars, firstReadyIndex: r.firstReadyIndex,
+        firstReadyUtc: r.firstReadyIndex >= 0 ? bars[r.firstReadyIndex].closeTimeUtc : null,
+        readyNow: last >= 0 && r.series[firstKey][last] !== null };
+    });
+  }
+
   function compute(id, bars, params) {
     var def = REGISTRY[id]; if (!def) throw new Error('unknown indicator ' + id);
     var p = Object.assign({}, def.params, params || {});
@@ -242,5 +268,5 @@
   return { FORMULA_SET_VERSION: FORMULA_SET_VERSION, REGISTRY: REGISTRY, sma: sma, ema: ema, rma: rma, rsi: rsi, macd: macd,
     stochastic: stochastic, trueRange: trueRange, atr: atr, bollinger: bollinger, donchian: donchian, obv: obv, adx: adx, vwap: vwap,
     pivotsClassic: pivotsClassic, logReturns: logReturns, realizedVol: realizedVol, swingLevels: swingLevels,
-    compute: compute, computeStandardSet: computeStandardSet, columns: cols };
+    compute: compute, computeStandardSet: computeStandardSet, columns: cols, FORMULAS: FORMULAS, methodology: methodology };
 });

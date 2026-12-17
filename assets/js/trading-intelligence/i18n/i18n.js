@@ -73,10 +73,67 @@
     ['Trade plan recorded', 'Plan registrado', 'Plan registreret'], ['Plan written before entry', 'Plan escrito antes de entrar', 'Plan skrevet før indgang'], ['Stop defined before entry', 'Stop definido antes de entrar', 'Stop defineret før indgang'],
     ['Evidence at entry uses only bars closed before entry. Later items are hindsight and are listed, not blamed: correlation is not cause.', 'La evidencia en la entrada usa solo barras cerradas antes de entrar. Lo posterior es a posteriori y se lista, no se culpa: correlación no es causa.', 'Evidensen ved indgang bruger kun barer lukket før indgang. Senere elementer er bagklogskab og listes uden at blive gjort ansvarlige: korrelation er ikke årsag.'],
     ['trend-up', 'tendencia alcista', 'optrend'], ['trend-down', 'tendencia bajista', 'nedtrend'], ['range', 'rango', 'sidelæns'], ['transition', 'transición', 'overgang'], ['insufficient-data', 'datos insuficientes', 'utilstrækkelige data'],
-    ['Ether / US Dollar', 'Ether / dólar estadounidense', 'Ether / amerikansk dollar']
+    ['Ether / US Dollar', 'Ether / dólar estadounidense', 'Ether / amerikansk dollar'],
+    ['Replay mode', 'Modo de reproducción', 'Genafspilningstilstand'],
+    ['Strict (known availability)', 'Estricto (disponibilidad conocida)', 'Streng (kendt tilgængelighed)'],
+    ['Assumption (at bar close)', 'Supuesto (al cierre de la barra)', 'Antagelse (ved barens lukning)'],
+    ['Strict uses only data whose availability time is known (stated by the source, or the time this app received it). Assumption also uses data with unknown availability, treated as available at bar close, and records every such assumption.', 'El modo estricto usa solo datos con hora de disponibilidad conocida (indicada por la fuente o la hora en que esta app los recibió). El modo supuesto también usa datos con disponibilidad desconocida, tratados como disponibles al cierre de la barra, y registra cada supuesto.', 'Streng bruger kun data med kendt tilgængelighedstidspunkt (oplyst af kilden eller tidspunktet, hvor appen modtog dem). Antagelse bruger også data med ukendt tilgængelighed, behandlet som tilgængelige ved barens lukning, og registrerer hver antagelse.'],
+    ['Autopsy evidence mode', 'Modo de evidencia de la autopsia', 'Evidenstilstand for obduktion'],
+    ['Bars used', 'Barras usadas', 'Brugte barer'],
+    ['Excluded (unknown availability)', 'Excluidas (disponibilidad desconocida)', 'Udeladt (ukendt tilgængelighed)'],
+    ['Availability', 'Disponibilidad', 'Tilgængelighed'],
+    ['Ledger by currency', 'Libro por divisa', 'Regnskab pr. valuta'],
+    ['Portfolio in one currency', 'Cartera en una divisa', 'Portefølje i én valuta'],
+    ['Base currency', 'Divisa base', 'Basisvaluta'],
+    ['Rate source', 'Fuente del tipo', 'Kursens kilde'],
+    ['Rate as of (UTC)', 'Tipo a fecha de (UTC)', 'Kurs pr. (UTC)'],
+    ['Save rate', 'Guardar tipo', 'Gem kurs'],
+    ['Currency for rows without one', 'Divisa para filas sin divisa', 'Valuta for rækker uden valuta'],
+    ['Currency', 'Divisa', 'Valuta'],
+    ['Fees', 'Comisiones', 'Gebyrer'],
+    ['Realized net', 'Realizado neto', 'Realiseret netto'],
+    ['Cash', 'Efectivo', 'Kontanter'],
+    ['Rates used', 'Tipos usados', 'Anvendte kurser'],
+    ['Reconcile with statement cash', 'Conciliar con el efectivo del extracto', 'Afstem med kontoudtogets kontanter'],
+    ['Enter long when ALL of these are true (on a closed bar)', 'Entrar largo cuando TODAS estas condiciones se cumplan (en una barra cerrada)', 'Gå lang, når ALLE disse er sande (på en lukket bar)'],
+    ['Exit when ANY of these is true', 'Salir cuando CUALQUIERA de estas se cumpla', 'Luk, når NOGEN af disse er sande'],
+    ['+ Add condition', '+ Añadir condición', '+ Tilføj betingelse'],
+    ['Rule summary and exact rule data', 'Resumen de la regla y datos exactos', 'Regeloversigt og præcise regeldata'],
+    ['Indicator', 'Indicador', 'Indikator'],
+    ['Price', 'Precio', 'Pris'],
+    ['Number', 'Número', 'Tal'],
+    ['crosses above', 'cruza por encima de', 'krydser over'],
+    ['crosses below', 'cruza por debajo de', 'krydser under'],
+    ['is above', 'está por encima de', 'er over'],
+    ['is below', 'está por debajo de', 'er under'],
+    ['is at or above', 'está en o por encima de', 'er på eller over'],
+    ['is at or below', 'está en o por debajo de', 'er på eller under'],
+    ['and', 'y', 'og'],
+    ['or', 'o', 'eller'],
+    ['Contract multiplier (optional, default 1)', 'Multiplicador del contrato (opcional, por defecto 1)', 'Kontraktmultiplikator (valgfri, standard 1)'],
+    ['Currency conversion (your rate, with its source)', 'Conversión de divisas (tu tipo, con su fuente)', 'Valutaomregning (din kurs med kilde)'],
+    ['Amount', 'Importe', 'Beløb'],
+    ['Pair (e.g. EUR/USD)', 'Par (p. ej. EUR/USD)', 'Par (f.eks. EUR/USD)'],
+    ['Rate (1 base = ? quote)', 'Tipo (1 base = ? cotizada)', 'Kurs (1 basis = ? kvote)'],
+    ['Convert', 'Convertir', 'Omregn'],
+    ['Portfolio exposure of open journal positions (per currency, at cost)', 'Exposición de las posiciones abiertas del diario (por divisa, a coste)', 'Eksponering for åbne journalpositioner (pr. valuta, til kostpris)'],
+    ['History depth', 'Profundidad del historial', 'Historikdybde'],
+    ['History budget', 'Presupuesto de historial', 'Historikbudget'],
+    ['Standard (900 h, 600 d)', 'Estándar (900 h, 600 d)', 'Standard (900 t, 600 d)'],
+    ['Extended (3,000 h, 1,200 d)', 'Ampliado (3.000 h, 1.200 d)', 'Udvidet (3.000 t, 1.200 d)'],
+    ['Maximum (9,000 h, 3,000 d)', 'Máximo (9.000 h, 3.000 d)', 'Maksimum (9.000 t, 3.000 d)'],
+    ['Walk-forward check (same frozen parameters on consecutive out-of-sample windows)', 'Prueba walk-forward (mismos parámetros congelados en ventanas fuera de muestra consecutivas)', 'Walk-forward-test (samme fastlåste parametre på på hinanden følgende out-of-sample-vinduer)'],
+    ['Warm-up bars', 'Barras de calentamiento', 'Opvarmningsbarer'],
+    ['Test trades', 'Operaciones de prueba', 'Testhandler'],
+    ['Economic series: a CSV downloaded from FRED or ALFRED (St. Louis Fed) is also accepted. ALFRED vintage columns (SERIES_YYYYMMDD) make each value known only from the end of its release day (New York); a plain FRED download has no release dates, so its values are listed as availability unknown and are never used as point-in-time evidence.', 'Series económicas: también se acepta un CSV descargado de FRED o ALFRED (Fed de St. Louis). Las columnas de versión de ALFRED (SERIE_AAAAMMDD) hacen que cada valor se conozca solo desde el final de su día de publicación (Nueva York); una descarga simple de FRED no tiene fechas de publicación, así que sus valores se muestran con disponibilidad desconocida y nunca se usan como evidencia histórica.', 'Økonomiske serier: en CSV hentet fra FRED eller ALFRED (St. Louis Fed) accepteres også. ALFRED-versionskolonner (SERIE_ÅÅÅÅMMDD) gør hver værdi kendt først fra slutningen af udgivelsesdagen (New York); en almindelig FRED-fil har ingen udgivelsesdatoer, så værdierne vises med ukendt tilgængelighed og bruges aldrig som historisk evidens.'],
   ];
   // Pieces of messages assembled at run time. Longest first.
   var FRAG = [
+    ['New paper order · ', 'Nueva orden simulada · ', 'Ny papirordre · '],
+    ['Starting cash ', 'Efectivo inicial ', 'Startkontanter '],
+    ['Statement cash ', 'Efectivo del extracto ', 'Kontoudtogets kontanter '],
+    ['currency not stated', 'divisa no indicada', 'valuta ikke oplyst'],
+    ['Rule summary', 'Resumen de la regla', 'Regeloversigt'],
     ['no plan: planned vs actual cannot be compared', 'sin plan: no se puede comparar lo previsto con lo real', 'ingen plan: planlagt og faktisk kan ikke sammenlignes'], ['Size within planned risk (+5%)', 'Tamaño dentro del riesgo previsto (+5 %)', 'Størrelse inden for planlagt risiko (+5 %)'],
     ['Entry slippage vs plan', 'Deslizamiento de entrada frente al plan', 'Indgangsslippage mod plan'], ['Exited at or before the planned stop', 'Salida en o antes del stop previsto', 'Udgang ved eller før planlagt stop'], [' (positive = worse)', ' (positivo = peor)', ' (positiv = værre)'],
     ['Missing context: ', 'Contexto ausente: ', 'Manglende kontekst: '], ['no events imported: news and macro context unknown', 'no hay eventos importados: contexto de noticias y macro desconocido', 'ingen begivenheder importeret: nyheds- og makrokontekst ukendt'], [' gap(s) in bars before entry', ' hueco(s) en barras antes de la entrada', ' hul(ler) i barer før indgang'],
@@ -93,7 +150,16 @@
     ['As of ', 'A fecha de ', 'Pr. '], [' known · ', ' conocidos · ', ' kendte · '], [' with unknown availability · ', ' con disponibilidad desconocida · ', ' med ukendt tilgængelighed · '], [' not yet available (hidden) · ', ' aún no disponibles (ocultos) · ', ' endnu ikke tilgængelige (skjult) · '], [' older data vintage(s) replaced by a later release.', ' versión(es) anterior(es) sustituida(s) por una publicación posterior.', ' ældre dataversion(er) erstattet af en senere udgivelse.'],
     ['Fundamentals for ', 'Fundamentales de ', 'Fundamentale data for '], ['✓ Every bar used had closed, and every event had been published, by ', '✓ Todas las barras usadas estaban cerradas y todos los eventos publicados a las ', '✓ Alle brugte barer var lukket, og alle begivenheder offentliggjort, senest '], ['Historical drawdown of ', 'Caída histórica de ', 'Historisk drawdown for '],
     [' trial(s) recorded. The more variations you try, the more likely the best one looks good by luck; report the count with any result.', ' prueba(s) registradas. Cuantas más variantes pruebes, más probable es que la mejor parezca buena por suerte; indica el número con cualquier resultado.', ' forsøg registreret. Jo flere varianter du prøver, desto mere sandsynligt ser den bedste god ud af held; oplys antallet med ethvert resultat.'],
-    [' test windows beat buy-and-hold.', ' ventanas de prueba superan a comprar y mantener.', ' testvinduer slog køb og hold.'], ['Snapshot saved', 'Instantánea guardada', 'Øjebliksbillede gemt'], ['Research and education only.', 'Solo investigación y formación.', 'Kun til research og uddannelse.']
+    [' test windows beat buy-and-hold.', ' ventanas de prueba superan a comprar y mantener.', ' testvinduer slog køb og hold.'], ['Snapshot saved', 'Instantánea guardada', 'Øjebliksbillede gemt'], ['Research and education only.', 'Solo investigación y formación.', 'Kun til research og uddannelse.'],
+    ['Assumption mode: ', 'Modo supuesto: ', 'Antagelsestilstand: '],
+    [' bar(s) with unknown availability are treated as available at their close. This is an assumption, not evidence; it is recorded in the snapshot (', ' barra(s) con disponibilidad desconocida se tratan como disponibles a su cierre. Es un supuesto, no una evidencia; queda registrado en la instantánea (', ' bar(er) med ukendt tilgængelighed behandles som tilgængelige ved lukning. Det er en antagelse, ikke evidens; den registreres i øjebliksbilledet ('],
+    [' closed bar(s) with unknown availability at this moment were excluded (strict mode never substitutes the close time).', ' barra(s) cerrada(s) con disponibilidad desconocida en este momento se excluyeron (el modo estricto nunca sustituye la hora de cierre).', ' lukket/lukkede bar(er) med ukendt tilgængelighed blev udeladt (streng tilstand erstatter aldrig lukketidspunktet).'],
+    ['✓ Independently re-checked: every bar used had closed by ', '✓ Verificado de forma independiente: todas las barras usadas estaban cerradas a las ', '✓ Uafhængigt efterprøvet: alle brugte barer var lukket senest '],
+    ['Not combined: ', 'Sin combinar: ', 'Ikke samlet: '],
+    ['needs a ', 'necesita un tipo ', 'kræver en kurs '],
+    ['Order not placed: ', 'Orden no colocada: ', 'Ordre ikke afgivet: '],
+    ['Cannot run: ', 'No se puede ejecutar: ', 'Kan ikke køre: '],
+    ['Background computation is unavailable', 'El cálculo en segundo plano no está disponible', 'Baggrundsberegning er ikke tilgængelig'],
   ];
   if (lang !== 'es' && lang !== 'da') { root.TIS = root.TIS || {}; root.TIS.i18n = { lang: 'en', t: function (s) { return s; } }; return; }
   var col = lang === 'es' ? 1 : 2, map = {}, frags = FRAG.map(function (r) { return [r[0], r[col]]; }).sort(function (a, b) { return b[0].length - a[0].length; });
@@ -108,7 +174,7 @@
   var busy = false;
   function translateNode(node) {
     if (node.nodeType === 3) { var v = node.nodeValue, n = t(v); if (n !== v) node.nodeValue = n; return; }
-    if (node.nodeType !== 1 || node.tagName === 'SCRIPT' || node.tagName === 'STYLE' || node.classList.contains('tis-m') && node.tagName === 'TD') return;
+    if (node.nodeType !== 1 || node.tagName === 'SCRIPT' || node.tagName === 'STYLE' || node.classList.contains('tis-m') && node.tagName === 'TD' || node.hasAttribute('data-notr')) return;
     ['placeholder', 'aria-label', 'title'].forEach(function (a) { var v = node.getAttribute(a); if (v) { var n = t(v); if (n !== v) node.setAttribute(a, n); } });
     for (var c = node.firstChild; c; c = c.nextSibling) translateNode(c);
   }

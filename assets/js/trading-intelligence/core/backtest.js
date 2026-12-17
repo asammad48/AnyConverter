@@ -13,7 +13,8 @@
   if (isNode) module.exports = api; else { root.TIS = root.TIS || {}; root.TIS.backtest = api; }
 })(typeof self !== 'undefined' ? self : this, function (I, C) {
   'use strict';
-  var ENGINE_VERSION = '1.0.0', RULE_SCHEMA = '1.0';
+  var ENGINE_VERSION = '1.1.0', RULE_SCHEMA = '1.0';
+  var LIMITS = { maxBps: 1000, minCapital: 1, maxCapital: 1e15, maxBars: 500000, maxFolds: 1000, maxWindow: 1e7 };
   var OPS = ['crossesAbove', 'crossesBelow', '>', '<', '>=', '<='];
   var IND = ['ema', 'sma', 'rsi', 'adx', 'atr', 'macdHist', 'stochK', 'donchianUpperPrev', 'donchianLowerPrev'];
   var FIELDS = ['open', 'high', 'low', 'close'];
@@ -27,6 +28,7 @@
     if ('ind' in o) {
       if (IND.indexOf(o.ind) < 0) e.push(path + '.ind "' + o.ind + '" not in whitelist');
       if ('n' in o && !(Number.isInteger(o.n) && o.n >= 2 && o.n <= 500)) e.push(path + '.n must be an integer 2..500');
+      if ('const' in o && !(Math.abs(o.const) <= 1e12)) e.push(path + '.const out of range');
       keys.forEach(function (k) { if (['ind', 'n'].indexOf(k) < 0) e.push(path + '.' + k + ' not allowed'); });
       return;
     }
@@ -46,14 +48,14 @@
     }
     conds(r.entry && r.entry.all, 'entry.all');
     if (r.exit) conds(r.exit.any, 'exit.any');
-    if (r.stop && !(r.stop.type === 'atr' && ok(r.stop.mult) && r.stop.mult > 0 && Number.isInteger(r.stop.n))) e.push('stop must be {type:"atr", n, mult>0}');
+    if (r.stop && !(r.stop.type === 'atr' && ok(r.stop.mult) && r.stop.mult > 0 && r.stop.mult <= 50 && Number.isInteger(r.stop.n) && r.stop.n >= 2 && r.stop.n <= 500)) e.push('stop must be {type:"atr", n 2..500, mult >0..50}');
     var x = r.execution || {};
     if (x.fill !== 'next-open') e.push('execution.fill must be "next-open"');
-    if (!(ok(x.feeBps) && x.feeBps >= 0)) e.push('execution.feeBps required (>= 0)');
-    if (!(ok(x.slippageBps) && x.slippageBps >= 0)) e.push('execution.slippageBps required (>= 0)');
+    if (!(ok(x.feeBps) && x.feeBps >= 0 && x.feeBps <= LIMITS.maxBps)) e.push('execution.feeBps must be a number from 0 to ' + LIMITS.maxBps);
+    if (!(ok(x.slippageBps) && x.slippageBps >= 0 && x.slippageBps <= LIMITS.maxBps)) e.push('execution.slippageBps must be a number from 0 to ' + LIMITS.maxBps);
     var s = r.sizing || {};
     if (!(s.type === 'fraction' && ok(s.pct) && s.pct > 0 && s.pct <= 100)) e.push('sizing must be {type:"fraction", pct 0..100}');
-    if (!(ok(r.initialCapital) && r.initialCapital > 0)) e.push('initialCapital required');
+    if (!(ok(r.initialCapital) && r.initialCapital >= LIMITS.minCapital && r.initialCapital <= LIMITS.maxCapital)) e.push('initialCapital must be from ' + LIMITS.minCapital + ' to ' + LIMITS.maxCapital);
     return { ok: e.length === 0, errors: e };
   }
 
@@ -92,9 +94,15 @@
   // Deterministic PRNG for reproducible bootstrap.
   function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
+  /* opts.tradeFromIndex : no signal before this bar (earlier bars are indicator warm-up only).
+   * opts.forceExitAtEnd : close any open position at the last bar's close (costs applied), so a window ends flat. */
   function run(bars, rules, opts) {
     opts = opts || {};
     var v = validateRules(rules); if (!v.ok) return { ok: false, errors: v.errors };
+    if (!Array.isArray(bars) || bars.length < 2) return { ok: false, errors: ['need at least 2 closed bars to replay a strategy'] };
+    if (bars.length > LIMITS.maxBars) return { ok: false, errors: ['too many bars (' + bars.length + ' > ' + LIMITS.maxBars + ')'] };
+    var tradeFrom = Number.isInteger(opts.tradeFromIndex) && opts.tradeFromIndex > 0 ? opts.tradeFromIndex : 0;
+    if (tradeFrom >= bars.length - 1) return { ok: false, errors: ['trading window is empty after the warm-up'] };
     var provisional = bars.filter(function (b) { return b.status !== 'closed'; });
     if (provisional.length) return { ok: false, errors: ['backtests use closed bars only; ' + provisional.length + ' provisional bar(s) supplied'] };
     var cols = I.columns(bars), cache = {}, n = bars.length, x = rules.execution;
@@ -139,7 +147,8 @@
         stoppedThisBar = true; stop = null;
       }
       // 3) Decide on this CLOSED bar; executes next bar.
-      if (i < n - 1) {
+      if (opts.forceExitAtEnd && i === n - 1 && qty > 0) { fill(i, 'sell', b.close, 'forced exit at the end of the window (close)', -1); stop = null; }
+      if (i < n - 1 && i >= tradeFrom) {
         if (qty === 0 && !stoppedThisBar) {
           var all = rules.entry.all.map(function (c) { return condAt(c, cols, cache, i); });
           var stopReady = !rules.stop || (ok(stopAtr[i]) && stopAtr[i] > 0); // never enter without the protective stop the rules require
@@ -154,13 +163,13 @@
     var last = bars[n - 1];
     var openPosition = qty > 0 ? { qty: qty, markPrice: last.close, unrealized: qty * last.close - (openTrade.entry.price * openTrade.entry.qty + openTrade.entry.fee) } : null;
 
-    // Benchmark: buy at the first bar open, hold to last close, same costs.
-    var bq = rules.initialCapital / (bars[0].open * (1 + slip) * (1 + fee));
-    var bench = bars.map(function (bb) { return bq * bb.close; });
+    // Benchmark: buy at the first tradable bar's open, hold to the last close, same costs.
+    var bq = rules.initialCapital / (bars[tradeFrom].open * (1 + slip) * (1 + fee));
+    var bench = bars.map(function (bb, k) { return k < tradeFrom ? rules.initialCapital : bq * bb.close; });
 
     var ppy = opts.periodsPerYear || null;
     var rets = trades.map(function (t) { return t.returnPct; });
-    var stats = summarize(equity, rules.initialCapital, bench, trades, fills, ppy, opts.seed || 42, n);
+    var stats = summarize(equity.slice(tradeFrom), rules.initialCapital, bench.slice(tradeFrom), trades, fills, ppy, opts.seed || 42, n - tradeFrom);
     // Reconciliation: cash flows from fills must reproduce final cash exactly.
     var recon = rules.initialCapital;
     fills.forEach(function (f) { recon += f.side === 'buy' ? -(f.price * f.qty + f.fee) : (f.price * f.qty - f.fee); });
@@ -170,7 +179,7 @@
       assumptions: { fill: 'next bar open after a closed-bar signal', sameBar: 'stop first', gapThroughStop: 'filled at open',
         feeBps: x.feeBps, slippageBps: x.slippageBps, side: 'long only', annualization: ppy ? ppy + ' periods/year' : 'not annualized' },
       inputHash: C.sha256Hex(C.canonicalJson({ rules: rules, bars: bars.map(function (q) { return [q.openTimeUtc, q.open, q.high, q.low, q.close]; }) })),
-      tradeReturns: rets, ambiguousBars: ambiguous };
+      tradeReturns: rets, ambiguousBars: ambiguous, tradeFromIndex: tradeFrom, positionAtStart: 0, openPositionAtEnd: openPosition };
   }
 
   function summarize(equity, cap, bench, trades, fills, ppy, seed, nBars) {
@@ -194,16 +203,70 @@
       sampleWarning: trades.length < 30 ? 'fewer than 30 trades: results are statistically weak' : null };
   }
 
-  /* Walk-forward partitions over bar indices with an embargo gap between train and test to avoid overlap leakage. */
+  /* Walk-forward partitions over bar indices: train | embargo | test, rolling forward by testBars.
+   * All window sizes must be whole numbers within limits, and the number of folds is capped, so bad input can never loop forever. */
   function walkForward(nBars, o) {
+    o = o || {}; var e = [];
+    function int(name, min) { var v = o[name]; if (!(Number.isInteger(v) && v >= min && v <= LIMITS.maxWindow)) e.push(name + ' must be a whole number from ' + min + ' to ' + LIMITS.maxWindow); }
+    int('trainBars', 1); int('testBars', 1); int('embargoBars', 0);
+    var maxFolds = o.maxFolds === undefined ? 200 : o.maxFolds;
+    if (!(Number.isInteger(maxFolds) && maxFolds >= 1 && maxFolds <= LIMITS.maxFolds)) e.push('maxFolds must be a whole number from 1 to ' + LIMITS.maxFolds);
+    if (!(Number.isInteger(nBars) && nBars >= 0 && nBars <= LIMITS.maxWindow)) e.push('number of bars out of range');
+    if (e.length) return { ok: false, errors: e, folds: [] };
     var parts = [], start = 0;
-    while (start + o.trainBars + o.embargoBars + o.testBars <= nBars) {
-      parts.push({ train: [start, start + o.trainBars - 1], embargo: [start + o.trainBars, start + o.trainBars + o.embargoBars - 1],
+    while (start + o.trainBars + o.embargoBars + o.testBars <= nBars && parts.length < maxFolds) {
+      parts.push({ train: [start, start + o.trainBars - 1], embargo: o.embargoBars ? [start + o.trainBars, start + o.trainBars + o.embargoBars - 1] : null,
         test: [start + o.trainBars + o.embargoBars, start + o.trainBars + o.embargoBars + o.testBars - 1] });
       start += o.testBars;
     }
-    return parts;
+    if (!parts.length) return { ok: false, errors: ['not enough bars (' + nBars + ') for one train + embargo + test window'], folds: [] };
+    return { ok: true, errors: [], folds: parts, truncated: start + o.trainBars + o.embargoBars + o.testBars <= nBars };
   }
 
-  return { ENGINE_VERSION: ENGINE_VERSION, RULE_SCHEMA: RULE_SCHEMA, INDICATOR_WHITELIST: IND, validateRules: validateRules, run: run, walkForward: walkForward };
+  // Bars an indicator rule set needs before its first possible signal (largest look-back, +1 for crossovers).
+  function requiredWarmup(rules) {
+    var need = 1;
+    function op(o) {
+      if (!o || !('ind' in o)) return;
+      var n = o.n, w = { ema: (n || 21) + 1, sma: (n || 20) + 1, rsi: (n || 14) + 2, adx: 2 * (n || 14) + 1, atr: (n || 14) + 2, macdHist: 26 + 9 + 1, stochK: (n || 14) + 6, donchianUpperPrev: (n || 20) + 2, donchianLowerPrev: (n || 20) + 2 }[o.ind] || 1;
+      need = Math.max(need, w);
+    }
+    ((rules.entry && rules.entry.all) || []).concat((rules.exit && rules.exit.any) || []).forEach(function (c) { op(c.left); op(c.right); });
+    if (rules.stop) need = Math.max(need, rules.stop.n + 2);
+    return need;
+  }
+
+  /* Genuine walk-forward evaluation with frozen parameters.
+   * Each fold runs two isolated replays: in-sample on the training window, out-of-sample on the test window.
+   * The out-of-sample replay sees warm-up bars before the test window only to compute indicators (no trading there), starts flat
+   * and is forced flat at the end of the window. Embargo bars sit between the training and test windows. The same rule hash is
+   * used in every fold, and nothing from a test window can influence another fold. */
+  function runWalkForward(bars, rules, o) {
+    o = o || {};
+    var v = validateRules(rules); if (!v.ok) return { ok: false, errors: v.errors };
+    var wf = walkForward(bars.length, o); if (!wf.ok) return { ok: false, errors: wf.errors };
+    var warm = o.warmupBars === undefined ? requiredWarmup(rules) : o.warmupBars;
+    if (!(Number.isInteger(warm) && warm >= 0 && warm <= LIMITS.maxWindow)) return { ok: false, errors: ['warmupBars must be a whole number >= 0'] };
+    var frozen = JSON.parse(JSON.stringify(rules)), rulesHash = C.sha256Hex(C.canonicalJson(frozen));
+    var folds = wf.folds.map(function (p, k) {
+      if (C.sha256Hex(C.canonicalJson(rules)) !== rulesHash) throw new Error('rules changed during walk-forward');
+      var ins = run(bars.slice(p.train[0], p.train[1] + 1), frozen, { forceExitAtEnd: true, seed: o.seed || 42 });
+      var from = Math.max(0, p.test[0] - warm), tradeFrom = p.test[0] - from;
+      var oos = tradeFrom > 0 || from === p.test[0] ? run(bars.slice(from, p.test[1] + 1), frozen, { tradeFromIndex: tradeFrom, forceExitAtEnd: true, seed: o.seed || 42 }) : null;
+      var warmShort = p.test[0] - from < warm;
+      return { fold: k + 1, train: p.train, embargo: p.embargo, test: p.test, rulesHash: rulesHash, warmupBarsUsed: p.test[0] - from, warmupShort: warmShort,
+        inSample: ins.ok ? { stats: ins.stats, trades: ins.trades.length } : { error: ins.errors.join('; ') },
+        outOfSample: oos && oos.ok ? { tradeFromIndex: oos.tradeFromIndex, positionAtStart: oos.positionAtStart, openPositionAtEnd: oos.openPositionAtEnd, fills: oos.fills.map(function (f) { return { index: f.index, side: f.side, price: f.price, timeUtc: f.timeUtc, reason: f.reason }; }), stats: oos.stats, reconciled: oos.reconciliation.ok }
+          : { error: oos ? oos.errors.join('; ') : 'no out-of-sample window' } };
+    });
+    var good = folds.filter(function (f) { return f.outOfSample.stats; });
+    var beat = good.filter(function (f) { return f.outOfSample.stats.netReturnPct > f.outOfSample.stats.benchmarkReturnPct; }).length;
+    return { ok: true, engineVersion: ENGINE_VERSION, rulesHash: rulesHash, warmupBars: warm, embargoBars: o.embargoBars, folds: folds,
+      summary: { folds: folds.length, evaluated: good.length, beatBenchmark: beat,
+        meanOutOfSampleReturnPct: good.length ? good.reduce(function (s, f) { return s + f.outOfSample.stats.netReturnPct; }, 0) / good.length : null },
+      policy: 'Parameters frozen before the run (not optimized). Warm-up bars feed indicators only. Embargo of ' + o.embargoBars + ' bars between training and test. Each fold starts flat and ends flat.' };
+  }
+
+  return { ENGINE_VERSION: ENGINE_VERSION, RULE_SCHEMA: RULE_SCHEMA, LIMITS: LIMITS, INDICATOR_WHITELIST: IND, FIELDS: FIELDS, OPS: OPS, validateRules: validateRules, run: run,
+    walkForward: walkForward, requiredWarmup: requiredWarmup, runWalkForward: runWalkForward };
 });

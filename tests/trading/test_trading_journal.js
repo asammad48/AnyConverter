@@ -10,7 +10,7 @@ function eq(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Er
 function near(a, b, m) { if (a === null || Math.abs(a - b) > 1e-9) throw new Error((m || '') + ' expected ≈' + b + ' got ' + a); }
 function ok(x, m) { if (!x) throw new Error(m || 'expected truthy'); }
 const F = (id, side, qty, price, fee, time, inst) => ({ id, instrumentId: inst || 'X', side, qty, price, fee: fee || 0, currency: 'USD', timeUtc: time || '2026-01-05T0' + id.slice(-1) + ':00:00Z', source: 'manual' });
-const META = { instrumentId: 'X', venue: 'T', timeframe: '1h', currency: 'USD', sourceId: 'f' };
+const META = { instrumentId: 'X', venue: 'T', timeframe: '1h', currency: 'USD', sourceId: 'f', availableAtClose: true };
 function bars(n, seed, start) { let s = seed; const r = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; let p = 100; const out = []; for (let i = 0; i < n; i++) { const o = p, c = o * (1 + (r() - 0.5) * 0.03); out.push(B.makeBar(META, (start || Date.UTC(2026, 0, 1)) + i * 36e5, o, Math.max(o, c) * 1.002, Math.min(o, c) * 0.998, c, 100)); p = c; } return out; }
 
 console.log('Ledger (hand-calculated)');
