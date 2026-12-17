@@ -2,7 +2,7 @@
  * Data stays on this device. Export/import are explicit user actions. Falls back to memory if IndexedDB is unavailable. */
 (function (root) {
   'use strict';
-  var DB = 'anyconverter-trading-studio', VERSION = 1, STORES = ['settings', 'watchlists', 'snapshots', 'cache'];
+  var DB = 'anyconverter-trading-studio', VERSION = 2, STORES = ['settings', 'watchlists', 'snapshots', 'cache', 'journal', 'events'];
   var EXPORT_SCHEMA = 'tis-export-1.0';
   var memory = {}, dbp = null;
   STORES.forEach(function (s) { memory[s] = {}; });
@@ -46,15 +46,20 @@
   function estimate() { return root.navigator && navigator.storage && navigator.storage.estimate ? navigator.storage.estimate() : Promise.resolve(null); }
 
   // Export everything except the bar cache (re-fetchable). Nothing secret is stored, so nothing to redact.
-  function exportAll() {
-    return Promise.all(['settings', 'watchlists', 'snapshots'].map(all)).then(function (r) {
-      return { schema: EXPORT_SCHEMA, exportedAtUtc: new Date().toISOString(), settings: r[0], watchlists: r[1], snapshots: r[2] };
+  // The journal is private: it is only included when the user ticks the option.
+  var EXPORTABLE = ['settings', 'watchlists', 'snapshots', 'events', 'journal'];
+  function exportAll(opts) {
+    var stores = EXPORTABLE.filter(function (s) { return s !== 'journal' || (opts && opts.includeJournal); });
+    return Promise.all(stores.map(all)).then(function (r) {
+      var out = { schema: EXPORT_SCHEMA, exportedAtUtc: new Date().toISOString(), includesJournal: stores.indexOf('journal') >= 0 };
+      stores.forEach(function (s, i) { out[s] = r[i]; });
+      return out;
     });
   }
   function importAll(obj) {
     if (!obj || obj.schema !== EXPORT_SCHEMA) return Promise.reject(new Error('Unsupported file: expected ' + EXPORT_SCHEMA));
     var ops = [];
-    ['settings', 'watchlists', 'snapshots'].forEach(function (s) {
+    EXPORTABLE.forEach(function (s) {
       if (!Array.isArray(obj[s])) return;
       obj[s].forEach(function (row) { if (row && typeof row.key === 'string' && row.key.length < 200) ops.push(put(s, row.key, row.value)); });
     });

@@ -22,6 +22,7 @@ No frameworks. No build step. Pure HTML + CSS + Vanilla JS.
 - Tool JS: `/assets/js/tools/[tool-name].js` — one file per tool
 - Shared JS: `/assets/js/shared.js` — nav, footer, lang switcher only
 - Images: `/assets/img/` — SVG icons only, no raster images in UI
+- Narrow exception (Trading Studio, owner-authorized 2026-12-17): `/trading-studio/` (and `/es/`, `/da/`) may load its own vanilla-JS module folder `assets/js/trading-intelligence/` (core, providers, storage, ui, i18n) and one page stylesheet `assets/css/trading-studio.css`. Same rules otherwise: no frameworks, no build step, `defer` scripts, no backend. See `docs/trading/phase-01/DECISIONS.md`.
 
 ## NEVER DO
 - Never use React, Vue, Angular, or any JS framework for the standard tool catalog (narrow exception: `/creative-studio/` is permitted to bundle isolated, statically built client modules under `assets/creative-studio/` per ADR-001/002)
@@ -29,7 +30,7 @@ No frameworks. No build step. Pure HTML + CSS + Vanilla JS.
 - Never use `document.write()`
 - Never block rendering — all scripts use `defer`
 - Never hardcode the AdSense publisher ID — always use `ca-pub-XXXXXXXXXX`
-- Never create files outside the defined structure above
+- Never create files outside the defined structure above (including the Creative Studio and Trading Studio exceptions it names)
 - Never add `console.log` in production code
 - Never use `!important` in CSS except for utility overrides
 - Never introduce a backend server, Cloudflare Worker, database, or server-side API (narrow exception: the stateless, owner-authorized Kaggle proxy in `workers/kaggle-proxy/`, used only by `/creative-studio/`; it stores no data and holds no secrets in the repo)

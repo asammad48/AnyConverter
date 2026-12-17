@@ -68,6 +68,13 @@
         var gx = X(idx) - cw / 2; ctx.strokeStyle = col.cursor; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(gx, L.padT); ctx.lineTo(gx, h - L.padB); ctx.stroke(); ctx.setLineDash([]);
         ctx.fillStyle = col.text; ctx.fillText('gap ' + gp.missingBars, gx + 3, L.padT + 8);
       });
+      (state.markers || []).forEach(function (mk, n) {
+        var idx = state.bars.findIndex(function (b) { return b.openTimeUtc === mk.openTimeUtc; }) - v.from;
+        if (idx < 0 || idx >= bars.length) return;
+        var mx2 = X(idx), my = Y(bars[idx].high) - 14;
+        ctx.fillStyle = col.info; ctx.beginPath(); ctx.moveTo(mx2 - 6, my - 6); ctx.lineTo(mx2 + 6, my - 6); ctx.lineTo(mx2, my + 2); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = col.text; ctx.fillText(String(mk.label || n + 1).slice(0, 3), mx2 + 8, my - 4);
+      });
       var last = bars[bars.length - 1], ly = Y(last.close);
       ctx.fillStyle = col.info; ctx.fillRect(w - L.padR + 2, ly - 9, L.padR - 4, 18); ctx.fillStyle = '#fff'; ctx.fillText(fmt(last.close), w - L.padR + 6, ly);
       ctx.fillStyle = col.text; ctx.textBaseline = 'alphabetic';
@@ -81,6 +88,7 @@
       var b = state.bars[i]; if (!b) return '';
       var s = utc(b.openTimeUtc) + ' · O ' + fmt(b.open) + ' H ' + fmt(b.high) + ' L ' + fmt(b.low) + ' C ' + fmt(b.close) + ' · Vol ' + (b.volume === null ? 'n/a' : fmt(b.volume, 2));
       state.overlays.forEach(function (o) { s += ' · ' + o.label + ' ' + fmt(o.values[i]); });
+      (state.markers || []).forEach(function (mk) { if (mk.openTimeUtc === b.openTimeUtc) s += ' · Note: ' + mk.text; });
       return s + ' · ' + (b.status === 'provisional' ? 'PROVISIONAL (bar still forming)' : 'closed');
     }
     function setCursor(i) {
@@ -103,6 +111,8 @@
     });
     canvas.addEventListener('wheel', function (e) { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); state.view = Math.max(30, Math.min(1000, state.view + (e.deltaY > 0 ? 20 : -20))); draw(); }, { passive: false });
     return {
+      cursorBar: function () { return state.bars[state.cursor] || null; },
+      setMarkers: function (m) { state.markers = m || []; if (readout && state.cursor >= 0) readout.textContent = describe(state.cursor); draw(); },
       setData: function (bars, overlays, gaps) { state.bars = bars; state.overlays = overlays || []; state.gaps = gaps || []; state.cursor = bars.length - 1; if (readout) readout.textContent = describe(state.cursor); draw(); },
       redraw: draw, describe: describe, setCursor: setCursor, destroy: function () { if (ro) ro.disconnect(); }
     };

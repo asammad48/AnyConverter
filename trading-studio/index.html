@@ -8,7 +8,10 @@
   <!-- Phase 01 pre-release: kept out of search until owner and legal review approve public release (see docs/trading/phase-01/DECISIONS.md). Switch to "index, follow" at release. -->
   <meta name="robots" content="noindex, nofollow">
   <link rel="canonical" href="https://anyconverter.io/trading-studio/">
-  <!-- hreflang alternates (en/es/da/x-default) are added at release together with the /es/ and /da/ translations. -->
+  <link rel="alternate" hreflang="en" href="https://anyconverter.io/trading-studio/">
+  <link rel="alternate" hreflang="es" href="https://anyconverter.io/es/trading-studio/">
+  <link rel="alternate" hreflang="da" href="https://anyconverter.io/da/trading-studio/">
+  <link rel="alternate" hreflang="x-default" href="https://anyconverter.io/trading-studio/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Trading Intelligence Studio Online Free | AnyConverter">
   <meta property="og:description" content="Free trading research studio: charts, technical indicators across 1h to weekly, source timestamps, risk maths and backtests.">
@@ -56,7 +59,7 @@
             <div class="tis-toolbar">
               <form id="tis-add" class="tis-toolbar" style="padding:0;border:0;background:none" role="search" aria-label="Add instrument">
                 <label for="tis-symbol" class="tis-sr">Coinbase product id</label>
-                <input id="tis-symbol" class="tis-input tis-m" placeholder="Add product, e.g. SOL-USD" autocomplete="off" spellcheck="false" maxlength="21" style="width:210px">
+                <input type="text" id="tis-symbol" class="tis-input tis-m" placeholder="Add product, e.g. SOL-USD" autocomplete="off" spellcheck="false" maxlength="21" style="width:210px">
                 <button class="tis-btn" type="submit">Add</button>
               </form>
               <button class="tis-btn" type="button" id="tis-open-import">Import CSV</button>
@@ -82,9 +85,16 @@
                 <div id="tis-state"></div>
                 <figure id="tis-chart-wrap" class="tis-chart-wrap" hidden style="margin:0">
                   <canvas id="tis-canvas" tabindex="0" role="img" aria-describedby="tis-chart-caption tis-readout"></canvas>
-                  <figcaption id="tis-chart-caption" class="tis-sr"></figcaption>
                   <div id="tis-readout" class="tis-readout" aria-live="polite"></div>
-                  <div class="tis-legend"><span><b class="s1">━</b> EMA 9</span><span><b class="s2">╍</b> EMA 21</span><span>Hollow body = up · solid = down · dashed = bar still forming · ←/→ to read bars, +/− to zoom</span></div>
+                  <div class="tis-legend"><span><b class="s1">━</b> EMA 9</span><span><b class="s2">╍</b> EMA 21</span><span id="tis-compare-legend"></span><span>Hollow body = up · solid = down · dashed = bar still forming · ←/→ to read bars, +/− to zoom</span></div>
+                  <div class="tis-chart-tools">
+                    <label for="tis-compare" class="tis-sr">Compare with another instrument</label>
+                    <select id="tis-compare" class="tis-select"><option value="">Compare with… (none)</option></select>
+                    <form id="tis-note-form" class="tis-noteform"><label for="tis-note-text" class="tis-sr">Note for the selected bar</label><input type="text" id="tis-note-text" class="tis-input" maxlength="200" placeholder="Note on the selected bar"><button class="tis-btn" type="submit">Add note</button></form>
+                    <button class="tis-btn" type="button" id="tis-tm-back" hidden>Back to the latest data</button>
+                  </div>
+                  <ol id="tis-notes" class="tis-notes"></ol>
+                  <figcaption id="tis-chart-caption" class="tis-sr"></figcaption>
                 </figure>
               </section>
               <section class="tis-panel" aria-labelledby="tis-insp-h">
@@ -93,12 +103,13 @@
               </section>
             </div>
             <div class="tis-tabs" role="tablist" id="tis-tabs" aria-label="Analysis panels">
-              <button role="tab" id="tab-matrix" data-tab="matrix" aria-controls="tis-tabpanel">Indicator matrix</button>
-              <button role="tab" id="tab-risk" data-tab="risk" aria-controls="tis-tabpanel">Risk</button>
-              <button role="tab" id="tab-backtest" data-tab="backtest" aria-controls="tis-tabpanel">Backtest</button>
-              <button role="tab" id="tab-data" data-tab="data" aria-controls="tis-tabpanel">Data &amp; sources</button>
-              <button role="tab" id="tab-events" data-tab="events" aria-controls="tis-tabpanel">News &amp; events</button>
-              <button role="tab" id="tab-journal" data-tab="journal" aria-controls="tis-tabpanel">Journal</button>
+              <button type="button" role="tab" id="tab-matrix" data-tab="matrix" aria-controls="tis-tabpanel">Indicator matrix</button>
+              <button type="button" role="tab" id="tab-risk" data-tab="risk" aria-controls="tis-tabpanel">Risk</button>
+              <button type="button" role="tab" id="tab-backtest" data-tab="backtest" aria-controls="tis-tabpanel">Backtest</button>
+              <button type="button" role="tab" id="tab-data" data-tab="data" aria-controls="tis-tabpanel">Data &amp; sources</button>
+              <button type="button" role="tab" id="tab-time" data-tab="time" aria-controls="tis-tabpanel">Time machine</button>
+              <button type="button" role="tab" id="tab-events" data-tab="events" aria-controls="tis-tabpanel">News &amp; events</button>
+              <button type="button" role="tab" id="tab-journal" data-tab="journal" aria-controls="tis-tabpanel">Journal</button>
             </div>
             <div class="tis-tabpanel" role="tabpanel" id="tis-tabpanel" tabindex="0"></div>
           </div>
@@ -124,14 +135,15 @@
         <h2 id="csv-h" style="font-size:18px;margin-bottom:6px">Import OHLCV from a CSV file</h2>
         <p class="tis-prov" style="margin-bottom:10px">Columns: time, open, high, low, close and optionally volume. The file is read on this device and never uploaded. Only import data you have the rights to use.</p>
         <div class="tis-form">
-          <label for="csv-file">File<input id="csv-file" type="file" accept=".csv,text/csv,text/plain" required></label>
-          <label for="csv-symbol">Instrument<input id="csv-symbol" class="tis-input" maxlength="40" placeholder="e.g. AAPL"></label>
-          <label for="csv-venue">Venue / source<input id="csv-venue" class="tis-input" maxlength="60" placeholder="e.g. NASDAQ via vendor"></label>
-          <label for="csv-ccy">Currency<input id="csv-ccy" class="tis-input" maxlength="8" placeholder="USD"></label>
-          <label for="csv-tf">Bar timeframe<select id="csv-tf" class="tis-select"><option value="30m">30m</option><option value="1h" selected>1h</option><option value="4h">4h</option><option value="1d">1D</option><option value="1w">1W</option></select></label>
-          <label for="csv-tz">Time zone of times without offset<select id="csv-tz" class="tis-select"><option value="">Times include Z / offset</option><option value="UTC">UTC</option><option value="America/New_York">America/New_York</option><option value="Europe/London">Europe/London</option><option value="Europe/Copenhagen">Europe/Copenhagen</option><option value="Europe/Madrid">Europe/Madrid</option><option value="Asia/Karachi">Asia/Karachi</option><option value="Asia/Tokyo">Asia/Tokyo</option></select></label>
-          <label for="csv-adj">Price adjustment<select id="csv-adj" class="tis-select"><option value="unadjusted">Unadjusted</option><option value="split-adjusted">Split-adjusted</option><option value="split-dividend-adjusted">Split and dividend adjusted</option><option value="not-applicable">Not applicable</option></select></label>
-          <label for="csv-cal">Market hours<select id="csv-cal" class="tis-select"><option value="24x7">24/7 (gaps are missing data)</option><option value="session">Exchange sessions (gaps may be closures)</option></select></label>
+          <label>File<input id="csv-file" type="file" accept=".csv,text/csv,text/plain" required></label>
+          <label>Instrument<input type="text" id="csv-symbol" class="tis-input" maxlength="40" placeholder="e.g. AAPL"></label>
+          <label>Venue / source<input type="text" id="csv-venue" class="tis-input" maxlength="60" placeholder="e.g. NASDAQ via vendor"></label>
+          <label>Currency<input type="text" id="csv-ccy" class="tis-input" maxlength="8" placeholder="USD"></label>
+          <label>Bar timeframe<select id="csv-tf" class="tis-select"><option value="30m">30m</option><option value="1h" selected>1h</option><option value="4h">4h</option><option value="1d">1D</option><option value="1w">1W</option></select></label>
+          <label>Time zone of times without offset<select id="csv-tz" class="tis-select"><option value="">Times include Z / offset</option><option value="UTC">UTC</option><option value="America/New_York">America/New_York</option><option value="Europe/London">Europe/London</option><option value="Europe/Copenhagen">Europe/Copenhagen</option><option value="Europe/Madrid">Europe/Madrid</option><option value="Asia/Karachi">Asia/Karachi</option><option value="Asia/Tokyo">Asia/Tokyo</option></select></label>
+          <label>Price adjustment<select id="csv-adj" class="tis-select"><option value="unadjusted">Unadjusted</option><option value="split-adjusted">Split-adjusted</option><option value="split-dividend-adjusted">Split and dividend adjusted</option><option value="not-applicable">Not applicable</option></select></label>
+          <label>Asset class<select id="csv-ac" class="tis-select"><option value="equity">Equity / ETF</option><option value="crypto">Crypto</option><option value="fx">FX</option><option value="commodity">Commodity / future</option><option value="index">Index</option><option value="any" selected>Other</option></select></label>
+          <label>Market hours<select id="csv-cal" class="tis-select"><option value="24x7">24/7 (gaps are missing data)</option><option value="session">Exchange sessions (gaps may be closures)</option></select></label>
         </div>
         <div id="csv-errors" aria-live="assertive"></div>
         <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="tis-btn" type="button" id="csv-cancel">Cancel</button><button class="tis-btn pri" type="submit">Import</button></div>
@@ -184,8 +196,11 @@
   <script src="/assets/js/trading-intelligence/core/regime.js?v=20261217p1" defer></script>
   <script src="/assets/js/trading-intelligence/core/risk.js?v=20261217p1" defer></script>
   <script src="/assets/js/trading-intelligence/core/backtest.js?v=20261217p1" defer></script>
+  <script src="/assets/js/trading-intelligence/core/journal.js?v=20261217p1" defer></script>
+  <script src="/assets/js/trading-intelligence/core/events.js?v=20261217p1" defer></script>
   <script src="/assets/js/trading-intelligence/providers/providers.js?v=20261217p1" defer></script>
   <script src="/assets/js/trading-intelligence/storage/store.js?v=20261217p1" defer></script>
+  <script src="/assets/js/trading-intelligence/i18n/i18n.js?v=20261217p1" defer></script>
   <script src="/assets/js/trading-intelligence/ui/chart.js?v=20261217p1" defer></script>
   <script src="/assets/js/trading-intelligence/ui/app.js?v=20261217p1" defer></script>
 </body>

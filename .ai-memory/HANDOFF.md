@@ -1,8 +1,9 @@
-# Trading Intelligence Studio — Phase 01, increment 1 (2026-12-16)
+# Trading Intelligence Studio — Phase 01 (2026-12-17)
 
-Branch `claude/modest-noether-7wm6pf` from `main` @ `dd9558a6`. New pre-release route `/trading-studio/` (noindex, not in sitemap/nav, listed in `tools/pre-release-routes.json`). Core engine, Coinbase crypto adapter, IndexedDB storage, worker and workspace UI are in `assets/js/trading-intelligence/`. Tests: `tests/trading/` (68 unit, 13 parity, 26 Chromium browser checks); site suite unchanged at 54/58. Live provider, Firefox/Safari, journal, news/events and ES/DA pages are open. Details: [Phase 01 handoff](../docs/trading/phase-01/PHASE_HANDOFF.md). No push/merge/deploy without owner authorization.
+Branch `claude/modest-noether-7wm6pf`. All Phase 01 work packages implemented: EN/ES/DA pre-release pages (`noindex`, listed in `tools/pre-release-routes.json`), core engine, journal and autopsy, events, Evidence-Time Machine, risk/backtest extras, i18n. CLAUDE.md now names `assets/js/trading-intelligence/` and `assets/css/trading-studio.css` as an owner-authorized exception. Tests in `tests/trading/` all pass; site suite unchanged at 54/58. Open: live Coinbase check, second live asset class, legal review, Firefox/Safari, release. Details: [Phase 01 handoff](../docs/trading/phase-01/PHASE_HANDOFF.md).
 
 ---
+
 
 # Local Creative Studio continuation
 

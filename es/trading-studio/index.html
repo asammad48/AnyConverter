@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estudio de Análisis de Trading Online Gratis | AnyConverter</title>
+  <meta name="description" content="Estudio de análisis de trading gratis: velas, RSI, MACD, ADX, ATR y más de 1h a semanal, con hora de cada fuente, cálculo de riesgo y backtests.">
+  <!-- Phase 01 pre-release: kept out of search until owner and legal review approve public release (see docs/trading/phase-01/DECISIONS.md). Switch to "index, follow" at release. -->
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="canonical" href="https://anyconverter.io/es/trading-studio/">
+  <link rel="alternate" hreflang="en" href="https://anyconverter.io/trading-studio/">
+  <link rel="alternate" hreflang="es" href="https://anyconverter.io/es/trading-studio/">
+  <link rel="alternate" hreflang="da" href="https://anyconverter.io/da/trading-studio/">
+  <link rel="alternate" hreflang="x-default" href="https://anyconverter.io/trading-studio/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Estudio de Análisis de Trading Online Gratis | AnyConverter">
+  <meta property="og:description" content="Estudio de análisis de trading gratis: gráficos, indicadores técnicos de 1h a semanal, hora de cada fuente, cálculo de riesgo y backtests.">
+  <meta property="og:url" content="https://anyconverter.io/es/trading-studio/">
+  <meta property="og:site_name" content="AnyConverter">
+  <meta property="og:image" content="https://anyconverter.io/assets/img/og-image.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Estudio de Análisis de Trading","url":"https://anyconverter.io/es/trading-studio/","description":"Espacio de análisis de trading en el navegador con velas, indicadores técnicos de horario a semanal, origen de los datos, cálculo de riesgo y backtests simulados. Solo investigación y formación.","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"AnyConverter","url":"https://anyconverter.io"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Esta herramienta da señales de compra o venta?","acceptedAnswer":{"@type":"Answer","text":"No. Muestra la evidencia de los indicadores, dónde coincide o se contradice y de qué datos procede. Nunca te dice que compres o vendas y no puede enviar órdenes."}},{"@type":"Question","name":"¿De dónde salen los datos de mercado?","acceptedAnswer":{"@type":"Answer","text":"Los precios de cripto vienen de la API pública de datos de mercado de Coinbase Exchange, consultada aproximadamente cada minuto, por lo que pueden ir hasta un minuto por detrás. También puedes importar tu propio CSV. Cada gráfico muestra la fuente, el mercado y la hora."}},{"@type":"Question","name":"¿Por qué algunos indicadores muestran n/a?","acceptedAnswer":{"@type":"Answer","text":"Un indicador necesita suficientes barras anteriores para ser válido (su calentamiento). Hasta entonces, o si falta un dato como el volumen, muestra n/a en lugar de un número inventado."}},{"@type":"Question","name":"¿Se suben mis datos a algún sitio?","acceptedAnswer":{"@type":"Answer","text":"No. Las listas, instantáneas y archivos importados se quedan en tu navegador. Las únicas peticiones de red son de datos públicos de mercado del proveedor que elijas."}}]}</script>
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#B04A45">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{font-family:'Inter',system-ui,sans-serif;background:var(--color-bg,#F7F6F3);color:var(--color-text,#151515)}
+    body{min-height:100vh;display:flex;flex-direction:column}
+    .site-header{position:sticky;top:0;z-index:100;height:56px;background:var(--color-surface,#fff);border-bottom:1px solid var(--color-border,#DDD8D0)}
+    .hero{padding:28px 24px 16px;max-width:1280px;margin:0 auto}
+    .hero h1{font-size:clamp(1.6rem,3.5vw,2.1rem);font-weight:700;line-height:1.2;margin-bottom:10px}
+    .hero-desc{font-size:1.02rem;color:var(--color-text-2,#3F3A36);max-width:760px;line-height:1.6}
+    .tis-skel{height:420px}
+    @font-face{font-family:'Inter';font-display:swap}
+  </style>
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261217ui">
+  <link rel="stylesheet" href="/assets/css/trading-studio.css?v=20261217p1">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://anyconverter.io/es/"},{"@type":"ListItem","position":2,"name":"Estudio de Análisis de Trading","item":"https://anyconverter.io/es/trading-studio/"}]}</script>
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+  <main id="main-content">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <ol><li><a href="/es/">Inicio</a></li><li aria-current="page">Estudio de Análisis de Trading</li></ol>
+    </nav>
+    <section class="hero">
+      <h1>Estudio de Análisis de Trading</h1>
+      <p class="hero-desc">Analiza un mercado en horizontes de 1 hora, 4 horas, diario y semanal: velas, indicadores estándar, dónde coinciden o se contradicen y de qué dato exacto sale cada número. Incluye cálculo de riesgo y backtests simulados. Funciona en tu navegador.</p>
+    </section>
+    <div class="tis-page">
+      <p class="tis-notice" role="note"><span aria-hidden="true">ⓘ</span><span><strong>Solo investigación y formación.</strong> No es asesoramiento de inversión, no da instrucciones de compra o venta y no envía órdenes. Los precios pueden llegar con retraso o ser erróneos; comprueba la fuente y la hora de cada gráfico. Los resultados pasados no predicen los futuros.</span></p>
+      <div class="tis-layout">
+        <div class="tis-main">
+          <div class="tis-app" id="tis-app">
+            <div class="tis-toolbar">
+              <form id="tis-add" class="tis-toolbar" style="padding:0;border:0;background:none" role="search" aria-label="Añadir instrumento">
+                <label for="tis-symbol" class="tis-sr">Id de producto de Coinbase</label>
+                <input type="text" id="tis-symbol" class="tis-input tis-m" placeholder="Add product, e.g. SOL-USD" autocomplete="off" spellcheck="false" maxlength="21" style="width:210px">
+                <button class="tis-btn" type="submit">Add</button>
+              </form>
+              <button class="tis-btn" type="button" id="tis-open-import">Import CSV</button>
+              <div class="tis-seg" id="tis-tf" role="group" aria-label="Marco temporal">
+                <button type="button" data-tf="30m" aria-pressed="false">30m</button><button type="button" data-tf="1h" aria-pressed="true">1h</button><button type="button" data-tf="4h" aria-pressed="false">4h</button><button type="button" data-tf="1d" aria-pressed="false">1D</button><button type="button" data-tf="1w" aria-pressed="false">1W</button>
+              </div>
+              <span id="tis-fresh" aria-live="polite"></span>
+              <span class="tis-sp"></span>
+              <button class="tis-btn" type="button" id="tis-refresh">Refresh</button>
+              <button class="tis-btn pri" type="button" id="tis-snapshot">Save snapshot</button>
+            </div>
+            <div class="tis-progress" hidden><i id="tis-progress"></i></div>
+            <div id="tis-notice-area" style="padding:0 12px"></div>
+            <div class="tis-grid">
+              <section class="tis-panel tis-watch" aria-labelledby="tis-watch-h">
+                <h2 class="tis-ph" id="tis-watch-h">Watchlist</h2>
+                <ul id="tis-watch-list"></ul>
+                <p style="padding:8px 12px;font-size:12px;color:var(--color-text-2);line-height:1.5">Live: crypto via Coinbase. Other markets: import a licensed CSV. Equities, FX and futures feeds stay off until verified.</p>
+              </section>
+              <section class="tis-panel" aria-label="Gráfico">
+                <div class="tis-quote" id="tis-quote"></div>
+                <div class="tis-skel" id="tis-skel" hidden></div>
+                <div id="tis-state"></div>
+                <figure id="tis-chart-wrap" class="tis-chart-wrap" hidden style="margin:0">
+                  <canvas id="tis-canvas" tabindex="0" role="img" aria-describedby="tis-chart-caption tis-readout"></canvas>
+                  <div id="tis-readout" class="tis-readout" aria-live="polite"></div>
+                  <div class="tis-legend"><span><b class="s1">━</b> EMA 9</span><span><b class="s2">╍</b> EMA 21</span><span id="tis-compare-legend"></span><span>Cuerpo hueco = sube · relleno = baja · discontinuo = barra en formación · ←/→ para leer barras, +/− para zoom</span></div>
+                  <div class="tis-chart-tools">
+                    <label for="tis-compare" class="tis-sr">Comparar con otro instrumento</label>
+                    <select id="tis-compare" class="tis-select"><option value="">Compare with… (none)</option></select>
+                    <form id="tis-note-form" class="tis-noteform"><label for="tis-note-text" class="tis-sr">Nota para la barra seleccionada</label><input type="text" id="tis-note-text" class="tis-input" maxlength="200" placeholder="Note on the selected bar"><button class="tis-btn" type="submit">Add note</button></form>
+                    <button class="tis-btn" type="button" id="tis-tm-back" hidden>Back to the latest data</button>
+                  </div>
+                  <ol id="tis-notes" class="tis-notes"></ol>
+                  <figcaption id="tis-chart-caption" class="tis-sr"></figcaption>
+                </figure>
+              </section>
+              <section class="tis-panel" aria-labelledby="tis-insp-h">
+                <h2 class="tis-ph" id="tis-insp-h">Evidence inspector <span class="tis-sp"></span><span class="tis-chip" id="tis-insp-tf">—</span></h2>
+                <div class="tis-pb" id="tis-inspector-body"><p class="tis-prov">Select an instrument.</p></div>
+              </section>
+            </div>
+            <div class="tis-tabs" role="tablist" id="tis-tabs" aria-label="Paneles de análisis">
+              <button type="button" role="tab" id="tab-matrix" data-tab="matrix" aria-controls="tis-tabpanel">Indicator matrix</button>
+              <button type="button" role="tab" id="tab-risk" data-tab="risk" aria-controls="tis-tabpanel">Risk</button>
+              <button type="button" role="tab" id="tab-backtest" data-tab="backtest" aria-controls="tis-tabpanel">Backtest</button>
+              <button type="button" role="tab" id="tab-data" data-tab="data" aria-controls="tis-tabpanel">Data &amp; sources</button>
+              <button type="button" role="tab" id="tab-time" data-tab="time" aria-controls="tis-tabpanel">Time machine</button>
+              <button type="button" role="tab" id="tab-events" data-tab="events" aria-controls="tis-tabpanel">News &amp; events</button>
+              <button type="button" role="tab" id="tab-journal" data-tab="journal" aria-controls="tis-tabpanel">Journal</button>
+            </div>
+            <div class="tis-tabpanel" role="tabpanel" id="tis-tabpanel" tabindex="0"></div>
+          </div>
+          <div id="tis-live" class="tis-sr" aria-live="polite"></div>
+          <!-- Ad slot 2: 728x90 leaderboard below tool output (responsive on mobile).
+               AdSense: replace ca-pub-XXXXXXXXXX with the real publisher ID only at deployment, as on every tool page. -->
+          <div class="ad-slot ad-slot--leaderboard">
+            <p class="tis-ad-cap">Publicidad</p>
+            <div class="adsbygoogle" style="display:block" aria-hidden="true" data-ad-client="ca-pub-XXXXXXXXXX"></div>
+          </div>
+        </div>
+        <!-- Ad slot 1: 300x600 sticky sidebar, shown only at 1600px and wider so the workspace keeps its width.
+             AdSense: replace ca-pub-XXXXXXXXXX at deployment. -->
+        <aside class="tis-rail" aria-label="Publicidad">
+          <p class="tis-ad-cap">Publicidad</p>
+          <div class="ad-slot"><div class="adsbygoogle" style="display:block" aria-hidden="true" data-ad-client="ca-pub-XXXXXXXXXX"></div></div>
+        </aside>
+      </div>
+    </div>
+
+    <dialog class="tis-dialog" id="tis-import" aria-labelledby="csv-h">
+      <form id="csv-form" method="dialog" style="padding:16px">
+        <h2 id="csv-h" style="font-size:18px;margin-bottom:6px">Importar OHLCV desde un archivo CSV</h2>
+        <p class="tis-prov" style="margin-bottom:10px">Columnas: time, open, high, low, close y opcionalmente volume. El archivo se lee en este dispositivo y nunca se sube. Importa solo datos que tengas derecho a usar.</p>
+        <div class="tis-form">
+          <label>Archivo<input id="csv-file" type="file" accept=".csv,text/csv,text/plain" required></label>
+          <label>Instrumento<input type="text" id="csv-symbol" class="tis-input" maxlength="40" placeholder="p. ej. AAPL"></label>
+          <label>Mercado / fuente<input type="text" id="csv-venue" class="tis-input" maxlength="60" placeholder="p. ej. NASDAQ vía proveedor"></label>
+          <label>Moneda<input type="text" id="csv-ccy" class="tis-input" maxlength="8" placeholder="USD"></label>
+          <label>Marco temporal de la barra<select id="csv-tf" class="tis-select"><option value="30m">30m</option><option value="1h" selected>1h</option><option value="4h">4h</option><option value="1d">1D</option><option value="1w">1W</option></select></label>
+          <label>Zona horaria de horas sin desfase<select id="csv-tz" class="tis-select"><option value="">Las horas incluyen Z / desfase</option><option value="UTC">UTC</option><option value="America/New_York">America/New_York</option><option value="Europe/London">Europe/London</option><option value="Europe/Copenhagen">Europe/Copenhagen</option><option value="Europe/Madrid">Europe/Madrid</option><option value="Asia/Karachi">Asia/Karachi</option><option value="Asia/Tokyo">Asia/Tokyo</option></select></label>
+          <label>Ajuste de precios<select id="csv-adj" class="tis-select"><option value="unadjusted">Sin ajustar</option><option value="split-adjusted">Ajustado por splits</option><option value="split-dividend-adjusted">Ajustado por splits y dividendos</option><option value="not-applicable">No aplicable</option></select></label>
+          <label>Clase de activo<select id="csv-ac" class="tis-select"><option value="equity">Acción / ETF</option><option value="crypto">Cripto</option><option value="fx">Divisas</option><option value="commodity">Materia prima / futuro</option><option value="index">Índice</option><option value="any" selected>Otro</option></select></label>
+          <label>Horario de mercado<select id="csv-cal" class="tis-select"><option value="24x7">24/7 (los huecos son datos ausentes)</option><option value="session">Sesiones de bolsa (los huecos pueden ser cierres)</option></select></label>
+        </div>
+        <div id="csv-errors" aria-live="assertive"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="tis-btn" type="button" id="csv-cancel">Cancelar</button><button class="tis-btn pri" type="submit">Importar</button></div>
+      </form>
+    </dialog>
+
+    <section class="how-to-use">
+      <h2>Cómo usar el Estudio de Análisis de Trading</h2>
+      <ol class="steps">
+        <li>Elige un par cripto de la lista (o añade un id de producto de Coinbase como SOL-USD), o importa tu propio CSV OHLCV.</li>
+        <li>Elige un horizonte: 1h, 4h, diario o semanal. Pasa el cursor, toca o usa las flechas en el gráfico para leer los valores exactos de cada barra.</li>
+        <li>Lee el inspector de evidencia: el régimen determinista, cómo coinciden o chocan tendencia, momento, estructura y volumen, y la barra de origen de cada número.</li>
+        <li>Usa la pestaña Riesgo para calcular el tamaño de posición y Backtest para reproducir una regla sobre barras históricas cerradas con tus comisiones y deslizamiento.</li>
+        <li>Guarda una instantánea para conservar un registro con hash de lo que se sabía en ese momento, y exporta tus datos cuando quieras.</li>
+      </ol>
+    </section>
+    <section class="seo-content">
+      <h2>Metodología y límites</h2>
+      <p>Los indicadores siguen definiciones publicadas habituales: EMA iniciada con una media simple, suavizado de Wilder para RSI, ATR y ADX, y desviación típica poblacional para las Bandas de Bollinger. Se compararon con una implementación independiente de código abierto. Un valor solo aparece tras el periodo de calentamiento del indicador; antes muestra n/a.</p>
+      <h3>Sin mirar al futuro</h3>
+      <ul>
+        <li>Las señales y el inspector usan solo barras cerradas. La barra en formación se dibuja discontinua y nunca se usa como señal confirmada.</li>
+        <li>Las barras de 4 horas y semanales se construyen con barras cerradas de 1 hora y diarias en UTC; una barra superior solo cuenta cuando ha cerrado.</li>
+        <li>Los backtests actúan en la apertura de la barra siguiente a la señal y aplican tus comisiones y deslizamiento. Si una barra pudiera tocar el stop y una salida, se supone primero el stop.</li>
+      </ul>
+      <h3>Los indicadores correlacionados cuentan una vez</h3>
+      <p>RSI, estocástico y MACD miden cosas relacionadas, así que juntos forman un único voto de momento. El inspector muestra cada valor bruto, su aportación normalizada y dónde discrepan los grupos, en lugar de una puntuación sin explicar.</p>
+    </section>
+    <!-- Ad slot 3: 336x280 rectangle above FAQ. AdSense: replace ca-pub-XXXXXXXXXX at deployment. -->
+    <div class="ad-slot ad-slot--rectangle" style="margin:0 auto 32px">
+      <p class="tis-ad-cap">Publicidad</p>
+      <div class="adsbygoogle" style="display:block" aria-hidden="true" data-ad-client="ca-pub-XXXXXXXXXX"></div>
+    </div>
+    <section class="faq">
+      <h2>Preguntas frecuentes</h2>
+      <div class="faq-list">
+        <details class="faq-item"><summary class="faq-question">¿Esta herramienta da señales de compra o venta? <span class="faq-icon">+</span></summary><div class="faq-answer">No. Muestra la evidencia de los indicadores, dónde coincide o se contradice y de qué datos procede. Nunca te dice que compres o vendas y no puede enviar órdenes.</div></details>
+        <details class="faq-item"><summary class="faq-question">¿De dónde salen los datos de mercado? <span class="faq-icon">+</span></summary><div class="faq-answer">Los precios de cripto vienen de la API pública de Coinbase Exchange, consultada aproximadamente cada minuto, por lo que pueden ir hasta un minuto por detrás. También puedes importar tu propio CSV. Cada gráfico muestra la fuente, el mercado y la hora.</div></details>
+        <details class="faq-item"><summary class="faq-question">¿Por qué algunos indicadores muestran n/a? <span class="faq-icon">+</span></summary><div class="faq-answer">Un indicador necesita suficientes barras anteriores para ser válido (su calentamiento). Hasta entonces, o si falta un dato como el volumen, muestra n/a en lugar de un número inventado.</div></details>
+        <details class="faq-item"><summary class="faq-question">¿Se suben mis datos a algún sitio? <span class="faq-icon">+</span></summary><div class="faq-answer">No. Las listas, instantáneas y archivos importados se quedan en tu navegador. Las únicas peticiones de red son de datos públicos de mercado del proveedor que elijas.</div></details>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+  <script src="/assets/js/shared/analytics.js" defer></script>
+  <script src="/assets/js/shared.js?v=20261217ui" defer></script>
+  <script src="/assets/js/trading-intelligence/core/contracts.js?v=20261217p1" defer></script>
+  <script src="/assets/js/trading-intelligence/core/bars.js?v=20261217p1" defer></script>
+  <script src="/assets/js/trading-intelligence/core/indicators.js?v=20261217p1" defer></script>
+  <script src="/assets/js/trading-intelligence/core/regime.js?v=20261217p1" defer></script>
+  <script src="/assets/js/trading-intelligence/core/risk.js?v=20261217p1" defer></script>
+  <script src="/assets/js/trading-intelligence/core/backtest.js?v=20261217p1" defer></script>
+  <script src="/assets/js/trading-intelligence/core/journal.js?v=20261217p1" defer></script>
+  <script src="/assets/js/trading-intelligence/core/events.js?v=20261217p1" defer></script>
+  <script src="/assets/js/trading-intelligence/providers/providers.js?v=20261217p1" defer></script>
+  <script src="/assets/js/trading-intelligence/storage/store.js?v=20261217p1" defer></script>
+  <script src="/assets/js/trading-intelligence/i18n/i18n.js?v=20261217p1" defer></script>
+  <script src="/assets/js/trading-intelligence/ui/chart.js?v=20261217p1" defer></script>
+  <script src="/assets/js/trading-intelligence/ui/app.js?v=20261217p1" defer></script>
+</body>
+</html>

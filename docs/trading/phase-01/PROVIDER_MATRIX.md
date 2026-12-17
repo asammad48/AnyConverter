@@ -12,3 +12,10 @@ Nothing here is a licence. Every enabled row still needs owner/legal review befo
 | Indices | — | Disabled | — | — | — | — | — | BLOCKED_EXTERNAL | — | — | — | — | — |
 
 The spec's release target is two asset classes. Only crypto has a wired live source; equities depend on an owner decision about a licensed provider. Until then the second class is "imported licensed CSV".
+
+## News, economic releases, corporate events, fundamentals
+| Source | Status | Notes |
+|---|---|---|
+| User CSV import | Enabled | Rights are the user's responsibility; event time and availability time kept separately; https links only |
+| FRED / ALFRED | Not wired | Needs an API key and has no browser CORS; would need an owner-approved relay (not allowed by CLAUDE.md today) |
+| Licensed news feed | BLOCKED_EXTERNAL | Redistribution permission required |

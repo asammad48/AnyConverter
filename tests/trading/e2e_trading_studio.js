@@ -62,6 +62,13 @@ function mockCandles(granularity, nowMs) {
   await page.click('#tab-matrix'); await page.waitForSelector('#tis-tabpanel table');
   check('indicator matrix has 4 decision horizons', (await page.$$eval('#tis-tabpanel thead th', ths => ths.map(t => t.textContent))).filter(t => ['1h', '4h', '1d', '1w'].includes(t)).length === 4);
 
+  await page.click('#tis-watch-list button:has-text("ETH-USD")'); await page.waitForFunction(() => document.querySelector('#tis-inspector-body .tis-lbl') && /Ether/.test(document.getElementById("tis-quote").textContent));
+  await page.click('#tis-watch-list button:has-text("BTC-USD")'); await page.waitForFunction(() => /BTC-USD|Bitcoin/.test(document.getElementById('tis-quote').textContent));
+  await page.waitForSelector('#tis-chart-wrap:not([hidden])');
+  await page.selectOption('#tis-compare', 'ETH-USD');
+  await page.waitForFunction(() => /ETH-USD rebased/.test(document.getElementById('tis-compare-legend').textContent));
+  check('compare overlay from cached instrument, labelled with cache time', /ETH-USD rebased \(cached/.test(await page.textContent('#tis-compare-legend')));
+
   // Journey 2: CSV import (synthetic test fixture), backtest, risk, snapshot
   await page.click('#tis-open-import');
   await page.setInputFiles('#csv-file', FIX);
@@ -105,6 +112,60 @@ function mockCandles(granularity, nowMs) {
   await page.setInputFiles('#tis-import-json', tmp); fs.unlinkSync(tmp);
   await page.waitForFunction(() => /Imported \d+ records/.test(document.getElementById('tis-notice-area').textContent));
   check('restore from export brings back the watchlist', /TESTCSV/.test(await page.textContent('#tis-watch-list')));
+
+  // Journey 3: time machine, matrix drill-down, notes, events, journal and autopsy, walk-forward and trial log, risk extras
+  await page.click('#tis-watch-list button:has-text("TESTCSV")').catch(() => {});
+  if (!(await page.isVisible('#tis-chart-wrap'))) {
+    await page.click('#tis-open-import'); await page.setInputFiles('#csv-file', FIX); await page.fill('#csv-symbol', 'TESTCSV'); await page.selectOption('#csv-ac', 'equity');
+    await page.click('#csv-form button[type=submit]'); await page.waitForFunction(() => /Imported \d+ bars/.test(document.getElementById('tis-notice-area').textContent));
+  }
+  await page.waitForFunction(() => document.querySelector('#tis-inspector-body .tis-lbl'));
+  await page.click('#tab-matrix'); await page.click('#tis-tabpanel .tis-cellbtn >> nth=0');
+  check('matrix cell drill-down shows formula and source bar', /Formula[\s\S]*Source bar closed/.test(await page.textContent('#tis-drill')));
+  await page.focus('#tis-canvas'); await page.keyboard.press('ArrowLeft');
+  await page.fill('#tis-note-text', 'Fixture note'); await page.click('#tis-note-form button');
+  await page.waitForFunction(() => /Fixture note/.test(document.getElementById('tis-notes').textContent));
+  check('note attached to the selected bar and shown in the readout', /Note: Fixture note/.test(await page.textContent('#tis-readout')));
+  await page.click('#tab-events'); await page.setInputFiles('#e-file', path.join(__dirname, 'fixtures', 'events_testcsv.csv'));
+  await page.waitForFunction(() => /Imported 5 event/.test(document.getElementById('tis-notice-area').textContent));
+  const evText = await page.textContent('#tis-tabpanel');
+  check('events: unknown availability listed separately', /Availability unknown[\s\S]*Undated synthetic rumour/.test(evText));
+  check('events: latest vintage only (revision replaces initial)', /value 0\.30 % \(revision 1\)/.test(evText) && /1 older data vintage/.test(evText));
+  check('events: fundamentals applied to equity instrument', /Synthetic revenue|revenue/i.test(evText));
+  check('events: feed HTML shown as text', await page.$('#tis-tabpanel b:has-text("not html")') === null);
+  await page.click('#tab-time');
+  await page.fill('#tm-at', '2026-06-22T12:00'); await page.dispatchEvent('#tm-at', 'change');
+  await page.waitForFunction(() => /Every bar used had closed/.test(document.getElementById('tm-out').textContent));
+  const tmText = await page.textContent('#tm-out');
+  check('time machine: no item dated after the as-of moment', /✓ Every bar used/.test(tmText));
+  check('time machine: CPI shows initial value, revision excluded', /Events published later \(excluded\)\s*1/.test(tmText) || /value 0\.20 %/.test(tmText));
+  await page.click('#tm-out button:has-text("Show this moment on the chart")');
+  check('time machine: chart rewinds to the as-of moment', /2026-06-22 1[01]:00 UTC/.test(await page.textContent('#tis-readout')));
+  await page.click('#tis-tm-back');
+  await page.click('#tab-journal'); await page.fill('#j-cash', '5000'); await page.dispatchEvent('#j-cash', 'change');
+  await page.setInputFiles('#j-file', path.join(__dirname, 'fixtures', 'fills_testcsv.csv'));
+  await page.waitForFunction(() => /Imported 4 fill/.test(document.getElementById('tis-notice-area').textContent));
+  const jText = await page.textContent('#tis-tabpanel');
+  check('journal: realized P&L from FIFO fills (+25.00 before fees)', /Realized P&L \(before fees\)\s*\+25\.00/.test(jText), jText.match(/Realized P&L[^R]*/) && jText.match(/Realized P&L[^R]*/)[0]);
+  check('journal: open position marked to the last closed bar', /TESTCSV\s*3\.000000\s*99\.0000/.test(jText));
+  await page.fill('#j-stmt', String(5000 - 500 - 505 + 1030 - 297 - 2.3)); await page.click('#tis-tabpanel button:has-text("Reconcile")');
+  check('journal: reconciles with statement cash', /Ledger matches the statement/.test(await page.textContent('#tis-tabpanel')));
+  await page.setInputFiles('#j-file', path.join(__dirname, 'fixtures', 'fills_testcsv.csv'));
+  await page.waitForFunction(() => /Imported 0 fill/.test(document.getElementById('tis-notice-area').textContent));
+  check('journal: re-importing the same file adds nothing', /4 duplicate/.test(await page.textContent('#tis-notice-area')));
+  await page.click('#tis-tabpanel button:has-text("Autopsy")');
+  const au = await page.textContent('#j-autopsy');
+  check('autopsy: entry evidence, hindsight labels and missing plan', /Known at entry/.test(au) && /hindsight/.test(au) && /Trade plan recorded/.test(au));
+  check('autopsy: event after entry labelled hindsight', /hindsight\s*Synthetic headline/.test(au) || /hindsight Synthetic headline/.test(au));
+  await page.click('#tab-backtest');
+  for (const [id, v] of [['b-fee', '10'], ['b-slip', '5'], ['b-cap', '10000'], ['b-pct', '100']]) await page.fill('#' + id, v);
+  await page.click('#tis-tabpanel button:has-text("Run walk-forward")');
+  await page.waitForSelector('#wf-out table', { timeout: 20000 });
+  check('walk-forward folds with embargo reported', /test windows beat buy-and-hold/.test(await page.textContent('#wf-out')));
+  check('trial log counts runs', /[1-9]\d* trial\(s\) recorded/.test(await page.textContent('#tis-tabpanel')));
+  await page.click('#tab-risk');
+  check('risk: drawdown and concentration shown', /Max drawdown/.test(await page.textContent('#tis-tabpanel')) && /Herfindahl/.test(await page.textContent('#tis-tabpanel')));
+  await page.screenshot({ path: path.join(OUT, 'desktop-journal-risk.png') });
 
   // Negative: invalid CSV imports nothing
   await page.click('#tis-open-import');

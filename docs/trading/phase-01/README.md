@@ -1,34 +1,44 @@
 # Phase 01 — Trading Intelligence Studio (conventional platform)
 
-**Status:** `IN PROGRESS — increment 1 of Phase 01` · not deployed · route kept out of search (`noindex`) and out of navigation/sitemap.
-**Branch:** `claude/modest-noether-7wm6pf` (from `main` @ `dd9558a6`). No push, merge or deployment without owner authorization.
+**Status:** implementation complete for everything that can be built and verified without outside parties · `AWAITING_OWNER_APPROVAL` for release · `BLOCKED_EXTERNAL` items listed below · not deployed.
+Pages `/trading-studio/`, `/es/trading-studio/`, `/da/trading-studio/` are `noindex`, outside the sitemap and navigation, and listed in `tools/pre-release-routes.json`.
+**Branch:** `claude/modest-noether-7wm6pf` (from `main` @ `dd9558a6`).
 
-Spec: Phase 01 README (uploaded). Design: AnyConverter design-system artifact, screens S1–S10 and the ad-slot placement card.
+## Work packages
+| ID | What exists | Verified by | Status |
+|---|---|---|---|
+| P1-01 | Route in EN/ES/DA, pre-release guard in SEO audit and parity suite, CLAUDE.md exception for the module folder | Site suite 54/58 before and after (same 4 pre-existing failures); locale journeys | Done (release switch pending owner) |
+| P1-02 | Contracts v1.0, bar validation, gaps vs zero volume, duplicates/conflicts, DST-aware CSV import, UTC aggregation, Coinbase crypto adapter with retry/backoff/cancel | 68 core unit tests; mocked-provider browser journeys | Done in code · **live Coinbase call NOT_TESTED** · equities feed BLOCKED_EXTERNAL |
+| P1-03 | Canvas chart with exact readout (pointer/touch/keyboard), watchlist, 1h/4h/1D/1W sync, volume with explicit n/a, comparison overlay (rebased, cached), bar notes | Browser journeys | Done |
+| P1-04 | Indicator engine and registry v1.0.0 | Golden vectors, warm-up, prefix no-lookahead, 13/13 parity, 10k bars ≈ 130 ms in browser worker | Done (market breadth needs a data source) |
+| P1-05 | Regime/confluence v1.2.0, conflicts, sensitivity, evidence trace, matrix drill-down | Unit + browser | Done |
+| P1-06 | News, economic releases (with vintages), corporate events, fundamentals per asset class — from user-licensed CSV, point-in-time, deduplicated, filtered, links https-only, feed text shown as text | 9 unit tests + browser | Done for imports · **no licensed live feed (BLOCKED_EXTERNAL)** |
+| P1-07 | Position sizing with costs, R:R, drawdown, realized volatility, correlation between cached instruments, journal concentration, FX conversion with provenance | Hand-calculated unit tests + browser | Done |
+| P1-08 | Rule replay (next-open, stop-first, gap-through, costs, reconciliation), walk-forward folds with embargo, trial log, bootstrap interval | Integrity unit tests + browser | Done |
+| P1-09 | Paper orders (market/limit/stop against closed bars), fill CSV import (time zones, duplicates, conflicts), FIFO ledger (partials, shorts, reversals), mark-to-market, statement reconciliation, deterministic autopsy with hindsight separation | 23 unit tests + browser | Done |
+| P1-10 | Worker job manager (timeout, cancel, fallback), IndexedDB with memory fallback, cache-first loading, offline/online handling, provider failure states | Reliability journeys (offline, reconnect, cached fallback, no IndexedDB) | Done · low-memory device NOT_TESTED |
+| P1-11 | Hashed snapshots, Evidence-Time Machine (as-of replay of bars and events, then vs now, lookahead audit, snapshot export) | Unit + browser | Done |
+| P1-12 | Accessibility basics, ES/DA, security checks, performance | Browser journeys; html-validate (only site-wide inline-style rule left) | Code done · **release AWAITING_OWNER_APPROVAL** |
 
-## What this increment delivers
-| Area | Files | State |
-|---|---|---|
-| Data contracts v1.0 (MarketBar, EvidenceItem, AnalysisSnapshot, ComputeJob), canonical JSON, pure-JS SHA-256, `availableAtUtc <= asOfUtc` predicate | `assets/js/trading-intelligence/core/contracts.js` | Done, unit-tested |
-| Bars: validation, OHLC invariants, duplicates/conflicts, gaps (missing ≠ zero volume), DST-aware time zones, CSV import (all-or-nothing), UTC aggregation with closed/provisional buckets | `core/bars.js` | Done, unit-tested |
-| Indicator engine + registry v1.0.0: SMA, EMA, RSI, MACD, stochastic, ADX/DMI, ATR, Bollinger, Donchian, OBV, VWAP (session), classic pivots, log returns, realized vol, swing support/resistance | `core/indicators.js` | Done; parity 13/13 vs independent library; prefix no-lookahead test |
-| Deterministic regime/confluence v1.2.0: grouped evidence, correlated oscillators = one vote, conflicts, gaps, sensitivity | `core/regime.js` | Done, unit-tested |
-| Risk lab arithmetic (sizing with costs, R:R, drawdown, correlation, concentration, FX with provenance, cost grid) | `core/risk.js` | Done, hand-calculated tests |
-| Strategy replay engine v1.0.0 (whitelisted rules, next-open fills, stop-first, gap-through, costs, ledger reconciliation, bootstrap CI, walk-forward partitions) | `core/backtest.js` | Done, integrity tests |
-| Market provider: Coinbase Exchange public REST (crypto) with timeout/retry/backoff/cancel; capability matrix | `providers/providers.js` | Adapter tested with mocked responses; **live: NOT_TESTED** (host blocked in build env) |
-| Local persistence (IndexedDB, memory fallback), export/import JSON, erase | `storage/store.js` | Done, browser-tested |
-| Compute worker + job manager (timeout, cancel, main-thread fallback) | `core/compute-worker.js`, `ui/app.js` | Done |
-| Workspace page: watchlist, chart (hover/touch/keyboard readout), freshness/status chips, evidence inspector, indicator matrix (1h/4h/1D/1W), Risk, Backtest, Data & sources, snapshots, CSV import dialog, designed empty/loading/error/stale/offline/quota/partial/invalid-import states, 3 ad slots | `trading-studio/index.html`, `ui/chart.js`, `ui/app.js`, `assets/css/trading-studio.css` | Done for these panels |
-
-## Not yet built (shown as "not available in this build", never advertised)
-News, macro events and fundamentals (P1-06) · Trade journal, paper orders and autopsy (P1-09) · Evidence-Time Machine view (P1-11 UI; the snapshot contract and storage exist) · Signal Disagreement Matrix as its own screen (the matrix tab covers the basics) · Spanish and Danish pages · licensed equities/FX/futures feeds.
+## Still needs someone outside this build
+1. **Live Coinbase verification** in a real browser (the host is blocked here) and Coinbase market-data terms reviewed.
+2. **Second live asset class**: choose and license an equities/ETF data source (or approve shipping with crypto live + licensed CSV import).
+3. **Legal review**: market-data redistribution and financial-promotion rules for the target countries.
+4. **Browsers not available here**: Firefox, Safari, physical phones, a screen-reader pass.
+5. **Release decision**: remove the three routes from `tools/pre-release-routes.json`, switch robots to `index, follow`, add to sitemap, hubs and counts, deploy, verify the live SHA and rollback.
 
 ## How to run the checks
 ```bash
 node tests/trading/test_trading_core.js
 ```
 ```bash
-npm install --prefix /tmp/ref technicalindicators@3.1.0
-TIS_REF_MODULE=/tmp/ref/node_modules/technicalindicators node tests/trading/test_indicator_parity.js
+node tests/trading/test_trading_journal.js
+```
+```bash
+node tests/trading/test_trading_events.js
+```
+```bash
+TIS_REF_MODULE=/path/to/node_modules/technicalindicators node tests/trading/test_indicator_parity.js
 ```
 ```bash
 python3 -m http.server 8765 --bind 127.0.0.1
@@ -36,4 +46,9 @@ python3 -m http.server 8765 --bind 127.0.0.1
 ```bash
 node tests/trading/e2e_trading_studio.js
 ```
-Results: see `TEST_LOG.md`. Requirement mapping: `TRACEABILITY.csv`.
+```bash
+node tests/trading/e2e_trading_studio_locales.js
+```
+```bash
+node tests/trading/e2e_trading_studio_reliability.js
+```

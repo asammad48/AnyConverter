@@ -96,3 +96,11 @@ table.tis-t .n { text-align: right; font-family: var(--tis-mono); font-variant-n
 .tis-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .tis-ad-cap { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--color-text-2); text-align: center; margin: 0 0 4px; }
 .tis-rail .ad-slot { min-height: 600px; width: 300px; }
+.tis-chart-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 0 14px 8px; }
+.tis-noteform { display: flex; gap: 6px; flex: 1; min-width: 240px; }
+.tis-noteform .tis-input { flex: 1; min-width: 0; }
+.tis-notes { margin: 0 14px 10px 32px; font-size: 12.5px; color: var(--color-text-2); }
+.tis-notes li { margin: 2px 0; }
+.tis-cellbtn { border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; padding: 2px 4px; border-radius: 4px; text-decoration: underline dotted; min-height: 28px; }
+.tis-cellbtn:hover { background: var(--color-surface-2); }
+.tis-tabpanel label:has(> select), .tis-tabpanel label:has(> input:not([type="checkbox"])) { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--color-text-2); }

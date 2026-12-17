@@ -1,26 +1,24 @@
-# Test log — Phase 01, increment 1 (2026-12-16)
+# Test log — Phase 01 (2026-12-17)
 
-Environment: Linux container, Node v22.23.5, Intel Xeon @ 2.30 GHz, Chromium (Playwright 1.65). Firefox and Safari not installed here.
+Environment: Linux container, Node v22.23.5, 4 vCPU Intel Xeon, Chromium 158 (Playwright, headless). Firefox, Safari and physical devices are not available here.
 
-| Suite | Command | Result |
-|---|---|---|
-| Core unit tests | `node tests/trading/test_trading_core.js` | **68 / 68 passed** |
-| Indicator parity vs technicalindicators 3.1.0 | `TIS_REF_MODULE=… node tests/trading/test_indicator_parity.js` | **13 / 13 passed** (exits 2 = NOT_TESTED when the reference is absent) |
-| Browser journeys, Chromium desktop 1440×1000 + mobile 390×844 | `node tests/trading/e2e_trading_studio.js` | **26 / 26 passed** — `evidence/e2e-chromium.log` |
-| Browser journeys, Firefox | `BROWSER=firefox node tests/trading/e2e_trading_studio.js` | **NOT_TESTED** (Firefox binary not installed in this environment) |
-| Safari / physical devices | — | **NOT_TESTED** |
-| Site regression `node tests/run_all_tests.js` | before changes (main @ dd9558a6) | 54 / 58 — failing: Sitemap Integrity, S29 Internal Links & Sitemap, S30 Retrospective Ship, Playwright Visual Regression |
-| Site regression | after changes | 54 / 58 — **the same 4 suites**, no new failures |
+| Suite | Result |
+|---|---|
+| `tests/trading/test_trading_core.js` (contracts, bars, time zones, indicators, no-lookahead, regime, risk, backtest) | **68 / 68** |
+| `tests/trading/test_trading_journal.js` (ledger, fills import, paper orders, reconciliation, autopsy) | **23 / 23** |
+| `tests/trading/test_trading_events.js` (point-in-time events, vintages, dedupe, fundamentals, injection) | **9 / 9** |
+| `tests/trading/test_indicator_parity.js` vs technicalindicators 3.1.0 | **13 / 13** (exits 2 = NOT_TESTED if the reference is absent) |
+| `tests/trading/e2e_trading_studio.js` (desktop + mobile journeys) | **45 / 45**; 1 of 5 runs ended early with an unexplained timeout that did not reproduce in 4 later runs — recorded as intermittent |
+| `tests/trading/e2e_trading_studio_locales.js` (ES, DA) | **18 / 18** |
+| `tests/trading/e2e_trading_studio_reliability.js` (offline, reconnect, cache fallback, no IndexedDB, injection, request privacy, performance) | **10 / 10** |
+| `node tests/run_all_tests.js` (whole site) | 54 / 58 before and after; the same 4 suites fail on `main` without these changes (Sitemap Integrity, S29 Internal Links & Sitemap, S30 Retrospective Ship, Visual Regression) |
+| html-validate 9.4.0 on the 3 pages | only `no-inline-style` remains (same convention as other tool pages) |
+| Firefox / Safari / physical devices / screen reader | **NOT_TESTED** |
+| Live Coinbase from a real browser | **NOT_TESTED** (all provider checks use mocked responses) |
 
-## Browser journeys covered (Chromium)
-1. Empty state; nothing fetched until the user chooses; 3 ad slots; one h1.
-2. Live-analysis path via the Coinbase adapter with **mocked** provider responses: chart, UTC readout with exact OHLC, provisional bar label, keyboard cursor, inspector trace, 4h/1D/1W via aggregation, 30m disabled, 4-horizon matrix.
-3. CSV import (synthetic test fixture with one missing bar), backtest with fees/slippage/ATR stop (ledger reconciles), risk refusal of empty inputs and hand-checked sizing, snapshot save with verified hash, JSON export, reload persistence, erase and restore from export.
-4. Negative: invalid CSV imports nothing and names the row; provider 429 shows the rate-limit state with retry; no uncaught page errors.
-5. Mobile 390 px: chart first, no horizontal overflow.
-
-## Performance (budget: ≤ 2 s for 10,000 bars)
-Standard indicator set + regime on 10,000 bars in Node: p50 32 ms, max 76 ms (7 runs). Browser p50/p95 on a reference desktop: not yet measured.
-
-## Not verified yet
-Live Coinbase call from a real browser (host blocked here) · Firefox · Safari · screen reader · low-memory device · long offline/reconnect cycles.
+## Performance (budget from the spec)
+From `evidence/perf-chromium.txt` (5 runs, 10,000 one-hour bars, headless Chromium, 4 vCPU):
+- Indicator set + regime for all four horizons in the worker: p50 123 ms, p95 159 ms (budget ≤ 2,000 ms).
+- File import to visible evidence: p50 674 ms, p95 746 ms (budget for a usable cached workspace ≤ 3,000 ms).
+- Longest main-thread task while switching horizons: 67 ms (budget: nothing over 200 ms).
+Headless numbers on a server CPU; a reference desktop run is still worth recording before release.

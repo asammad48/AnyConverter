@@ -1,0 +1,6 @@
+kind,title,event_time,available_at,value,unit,vintage,series,symbols,asset_class,source,url,text
+economic,Synthetic CPI m/m,2026-06-10T12:30:00Z,2026-06-10T12:30:00Z,0.2,%,initial,CPI,,any,Test fixture,https://example.com/cpi,
+economic,Synthetic CPI m/m,2026-06-10T12:30:00Z,2026-07-10T12:30:00Z,0.3,%,revision 1,CPI,,any,Test fixture,https://example.com/cpi,
+news,Synthetic headline about TESTCSV,2026-06-22T08:00:00Z,2026-06-22T08:05:00Z,,,,,TESTCSV,equity,Test fixture,https://example.com/n1,Fixture text <b>not html</b>
+news,Undated synthetic rumour,2026-06-23T08:00:00Z,,,,,,TESTCSV,equity,Test fixture,,
+fundamental,Synthetic revenue,2026-06-15T20:00:00Z,2026-06-15T20:05:00Z,12.5,USD bn,,,TESTCSV,equity,Test fixture,,
