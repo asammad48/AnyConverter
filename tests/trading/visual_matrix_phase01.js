@@ -1,7 +1,7 @@
 /* Phase 01 independent QA: visual matrix (7 tabs x 3 languages x 2 themes x 3 sizes). Needs a static server on BASE_URL. */
 // Visual QA matrix: 7 tabs x 3 languages x 2 themes x 3 sizes. Checks every combination; stores a screenshot subset.
 const pw = require('playwright'), fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '..', '..'), OUT = path.join(ROOT, 'docs/trading/phase-01/independent-qa/evidence/visual');
+const ROOT = path.join(__dirname, '..', '..'), OUT = process.env.EVIDENCE_DIR || path.join(ROOT, 'docs/trading/phase-01/independent-qa/evidence/visual');
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:8765';
 const TABS = ['matrix', 'time', 'events', 'journal', 'risk', 'backtest', 'data'];
 const LANGS = { en: '/trading-studio/', es: '/es/trading-studio/', da: '/da/trading-studio/' };

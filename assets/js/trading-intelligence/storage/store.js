@@ -9,8 +9,13 @@
   var DB = 'anyconverter-trading-studio', VERSION = 3;
   var STORES = ['settings', 'watchlists', 'snapshots', 'cache', 'journal', 'events', 'datasets'];
   var EXPORT_SCHEMA = 'tis-export-2.0', LEGACY_SCHEMAS = ['tis-export-1.0'];
-  var EXPORTABLE = ['settings', 'watchlists', 'snapshots', 'events', 'journal', 'datasets'];
-  var LIMITS = { maxKey: 200, maxValueBytes: 25 * 1048576, maxWatchlist: 500, maxEvents: 100000, maxDatasetBars: 200000, maxFills: 50000, maxOrders: 5000 };
+  var EXPORTABLE = ['settings', 'watchlists', 'snapshots', 'events', 'journal', 'datasets', 'cache'];
+  /* Retention budgets (explicit, enforced):
+   * maxVersionsPerBar : versions kept per revised candle (the original and the latest ones; see bars.mergeRefresh)
+   * maxCacheEntries   : cached market-data series (instrument x timeframe x history depth); least recently saved evicted first
+   * maxCacheBytes     : total size of cached market data (JSON length); evicted oldest first until within budget */
+  var LIMITS = { maxKey: 200, maxValueBytes: 25 * 1048576, maxWatchlist: 500, maxEvents: 100000, maxDatasetBars: 200000, maxFills: 50000, maxOrders: 5000,
+    maxVersionsPerBar: 10, maxCacheEntries: 60, maxCacheBytes: 60 * 1048576, maxCacheBars: 20000 };
   var memory = {}, dbp = null, generation = 0, usingMemory = false;
   STORES.forEach(function (s) { memory[s] = {}; });
   function open() {
@@ -31,7 +36,8 @@
       if (!db) { var m = fn(null); return m && m.result !== undefined ? m.result : (m && typeof m === 'object' && 'result' in m ? undefined : m); }
       return new Promise(function (resolve, reject) {
         var t = db.transaction(stores, mode), out = fn(t);
-        t.oncomplete = function () { resolve(out && out.result !== undefined ? out.result : out); };
+        // An IDBRequest resolves to its result, which is undefined for a missing key (never the request object itself).
+        t.oncomplete = function () { resolve(out && typeof out === 'object' && 'readyState' in out ? out.result : out); };
         t.onerror = function () { reject(t.error); };
         t.onabort = function () { reject(t.error || new Error('storage transaction aborted (quota?)')); };
       });
@@ -63,13 +69,29 @@
   }
   function estimate() { return root.navigator && root.navigator.storage && root.navigator.storage.estimate ? root.navigator.storage.estimate() : Promise.resolve(null); }
 
-  /* Export. The bar cache is never exported (re-fetchable). The journal and imported datasets are private/large and are only
-   * included when the user asks. Nothing secret is stored, so nothing needs redacting. */
+  /* Cache budget: evict the least recently saved market-data series until both the entry and the size budgets hold. */
+  function pruneCache(limits) {
+    limits = limits || LIMITS;
+    return all('cache').then(function (rows) {
+      var sized = rows.map(function (r) { var n = 0; try { n = JSON.stringify(r.value).length; } catch (e) { n = Infinity; } return { key: r.key, at: (r.value && r.value.savedAtUtc) || '', bytes: n }; })
+        .sort(function (a, b) { return a.at < b.at ? -1 : a.at > b.at ? 1 : 0; });
+      var total = sized.reduce(function (s, r) { return s + r.bytes; }, 0), gone = [];
+      while (sized.length && (sized.length > limits.maxCacheEntries || total > limits.maxCacheBytes)) { var r = sized.shift(); total -= r.bytes; gone.push(r.key); }
+      return Promise.all(gone.map(function (k) { return del('cache', k); })).then(function () { return { evicted: gone.length, evictedKeys: gone, entries: sized.length, bytes: total, limits: { entries: limits.maxCacheEntries, bytes: limits.maxCacheBytes } }; });
+    });
+  }
+
+  /* Export. The journal, imported datasets and the market-data history (cache: candles with their observation times and
+   * revision versions) are only included when the user asks. Nothing secret is stored, so nothing needs redacting.
+   * opts.validateSnapshot(record) -> {ok, errors}: records that fail are left out and listed in the result (never exported). */
   function exportAll(opts) {
     opts = opts || {};
-    var stores = EXPORTABLE.filter(function (s) { return (s !== 'journal' || opts.includeJournal) && (s !== 'datasets' || opts.includeDatasets); });
+    var stores = EXPORTABLE.filter(function (s) { return (s !== 'journal' || opts.includeJournal) && (s !== 'datasets' || opts.includeDatasets) && (s !== 'cache' || opts.includeCache); });
     return Promise.all(stores.map(all)).then(function (r) {
-      var out = { schema: EXPORT_SCHEMA, exportedAtUtc: new Date().toISOString(), includesJournal: stores.indexOf('journal') >= 0, includesDatasets: stores.indexOf('datasets') >= 0 };
+      var out = { schema: EXPORT_SCHEMA, exportedAtUtc: new Date().toISOString(), includesJournal: stores.indexOf('journal') >= 0, includesDatasets: stores.indexOf('datasets') >= 0, includesCache: stores.indexOf('cache') >= 0 };
+      var si = stores.indexOf('snapshots'), refused = [];
+      if (si >= 0 && opts.validateSnapshot) r[si] = r[si].filter(function (row) { var v = opts.validateSnapshot(row.value); if (!v.ok) refused.push({ key: row.key, errors: v.errors }); return v.ok; });
+      Object.defineProperty(out, 'refusedSnapshots', { value: refused, enumerable: false });
       stores.forEach(function (s, i) { out[s] = r[i]; });
       return out;
     });
@@ -95,8 +117,9 @@
     } else if (store === 'snapshots') {
       var C = T().contracts, s = v && v.snapshot;
       if (!s || !C) { e.push(where + ': missing snapshot'); return; }
-      var ok = s.kind === 'evidence-packet' ? C.validateEvidencePacket(s) : C.validateAnalysisSnapshot(s);
-      if (!ok.ok) e.push(where + ': ' + ok.errors.slice(0, 2).join('; '));
+      // Current packets must pass the full contract; older schemas are accepted only if they verify and can be migrated explicitly.
+      var ok = s.kind === 'evidence-packet' && s.schemaVersion === C.PACKET_SCHEMA ? C.validateEvidencePacket(s) : C.migrateSnapshot(v);
+      if (!ok.ok) e.push(where + ': ' + (ok.errors || []).slice(0, 2).join('; '));
       if (v.evidence !== undefined && !Array.isArray(v.evidence)) e.push(where + ': evidence must be a list');
     } else if (store === 'events') {
       if (!Array.isArray(v) || v.length > LIMITS.maxEvents) { e.push(where + ': must be a list of events'); return; }
@@ -117,13 +140,22 @@
       var C2 = T().contracts;
       if (!v || !v.meta || !Array.isArray(v.bars) || v.bars.length > LIMITS.maxDatasetBars) { e.push(where + ': invalid dataset'); return; }
       for (var k = 0; k < v.bars.length && e.length < 50; k++) { var r2 = C2.validateMarketBar(v.bars[k]); if (!r2.ok) { e.push(where + '.bars[' + k + ']: ' + r2.errors[0]); break; } }
+    } else if (store === 'cache') {
+      var C3 = T().contracts;
+      if (!v || !Array.isArray(v.bars) || v.bars.length > LIMITS.maxCacheBars || (v.savedAtUtc != null && !isIso(v.savedAtUtc))) { e.push(where + ': invalid market-data history'); return; }
+      for (var q = 0; q < v.bars.length && e.length < 50; q++) {
+        var b = v.bars[q], r3 = C3.validateMarketBar(b);
+        if (!r3.ok) { e.push(where + '.bars[' + q + ']: ' + r3.errors[0]); break; }
+        if (b.versions !== undefined && (!Array.isArray(b.versions) || b.versions.length > LIMITS.maxVersionsPerBar || b.versions.some(function (x) { return !x || !isIso(x.firstObservedAtUtc) || ['open', 'high', 'low', 'close'].some(function (f) { return !(typeof x[f] === 'number' && isFinite(x[f]) && x[f] > 0); }); }))) { e.push(where + '.bars[' + q + ']: invalid version history'); break; }
+        if (b.firstObservedAtUtc !== undefined && !isIso(b.firstObservedAtUtc)) { e.push(where + '.bars[' + q + ']: invalid first observation time'); break; }
+      }
     }
   }
   function validateBackup(obj) {
     var e = [];
     if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return { ok: false, errors: ['not a backup file'] };
     if (obj.schema !== EXPORT_SCHEMA && LEGACY_SCHEMAS.indexOf(obj.schema) < 0) return { ok: false, errors: ['unsupported file: expected ' + EXPORT_SCHEMA] };
-    var allowed = ['schema', 'exportedAtUtc', 'includesJournal', 'includesDatasets'].concat(EXPORTABLE);
+    var allowed = ['schema', 'exportedAtUtc', 'includesJournal', 'includesDatasets', 'includesCache'].concat(EXPORTABLE);
     Object.keys(obj).forEach(function (k) { if (allowed.indexOf(k) < 0) e.push('unknown section "' + k + '"'); });
     EXPORTABLE.forEach(function (s) {
       if (obj[s] === undefined) return;
@@ -148,7 +180,8 @@
     }).then(function () { return v.stores.reduce(function (n, s) { return n + obj[s].length; }, 0); });
   }
   root.TIS = root.TIS || {};
-  root.TIS.store = { open: open, get: get, put: put, del: del, all: all, clearAll: clearAll, estimate: estimate, exportAll: exportAll,
+  root.TIS.store = { open: open, get: get, put: put, del: del, all: all, clearAll: clearAll, estimate: estimate, exportAll: exportAll, pruneCache: pruneCache,
     validateBackup: validateBackup, restoreAll: restoreAll, importAll: restoreAll, gen: function () { return generation; },
     usingMemory: function () { return usingMemory; }, EXPORT_SCHEMA: EXPORT_SCHEMA, LIMITS: LIMITS };
+  if (typeof module === 'object' && module.exports && typeof self === 'undefined') module.exports = root.TIS.store;
 })(typeof self !== 'undefined' ? self : this);

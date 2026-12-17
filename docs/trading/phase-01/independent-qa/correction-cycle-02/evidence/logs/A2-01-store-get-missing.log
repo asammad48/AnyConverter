@@ -1,0 +1,3 @@
+store.get(missing key) in the browser (IndexedDB). Baseline 89bd9a35 served on :8798, corrected tree on :3000.
+http://localhost:8798 get(missing) -> [object IDBRequest]
+http://localhost:3000 get(missing) -> undefined

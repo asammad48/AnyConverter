@@ -1,6 +1,6 @@
 /* Trading Intelligence Studio - compute worker. Runs indicator/regime/backtest jobs off the main thread. */
 /* global importScripts */
-importScripts('contracts.js', 'indicators.js', 'regime.js', 'backtest.js');
+importScripts('contracts.js', 'bars.js', 'indicators.js', 'regime.js', 'backtest.js');
 /* Each channel (analysis, backtest) gets its own worker instance, so cancelling one never cancels the other. */
 self.onmessage = function (ev) {
   var job = ev.data, started = Date.now();

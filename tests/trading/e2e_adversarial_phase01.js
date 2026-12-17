@@ -233,7 +233,8 @@ let browser;
     for (const [id, v] of [['r-acct', '10000'], ['r-risk', '1'], ['r-entry', '100'], ['r-stop', '95'], ['r-mult', '0']]) await p.fill('#' + id, v);
     await p.click('#tis-tabpanel button:has-text("Calculate")');
     ok(/multiplier/i.test(await p.textContent('#r-out')), 'multiplier 0 refused, not silently replaced');
-    ok(/USD: gross [\d,.]+/.test(await p.textContent('#tis-tabpanel')), 'exposure per currency');
+    // Cycle 2 (QA2-24): exposure at acquisition cost and at market are separate rows; the open fixture position is 3 @ 99 = 297.00 at cost.
+    ok(/Currency USD[\s\S]*At acquisition cost\s*297\.00/.test(await p.textContent('#tis-tabpanel')), 'exposure per currency at cost');
     ok(errors.length === 0, errors.join(' | '));
     await ctx.close();
   });

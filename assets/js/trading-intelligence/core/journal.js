@@ -102,6 +102,7 @@
       var feeClose = f.qty ? f.fee * closeQty / f.qty : 0, feeOpen = f.fee - feeClose;
       if (closeQty > EPS) {
         p.open.fills.push(f.id); p.open.fees += feeClose;
+        p.open.allocations.push({ fillId: f.id, role: 'exit', qty: closeQty, price: f.price, fee: feeClose });
         while (remaining > EPS && p.lots.length && Math.sign(p.lots[0].qty) === -dir) {
           var lot = p.lots[0], take = Math.min(remaining, Math.abs(lot.qty));
           var pnl = (f.price - lot.price) * take * (lot.qty > 0 ? 1 : -1);
@@ -113,8 +114,9 @@
         if (Math.abs(p.qty) < EPS) { p.qty = 0; p.open.exitTimeUtc = f.timeUtc; p.open.net = p.open.realized - p.open.fees; trades.push(p.open); p.open = null; }
       }
       if (openQty > EPS) {
-        if (!p.open) p.open = { instrumentId: f.instrumentId, currency: f.currency, side: dir > 0 ? 'long' : 'short', fills: [], entryTimeUtc: f.timeUtc, realized: 0, fees: 0, maxQty: 0, reversedFrom: closeQty > EPS ? f.id : undefined };
+        if (!p.open) p.open = { instrumentId: f.instrumentId, currency: f.currency, side: dir > 0 ? 'long' : 'short', fills: [], allocations: [], entryTimeUtc: f.timeUtc, realized: 0, fees: 0, maxQty: 0, reversedFrom: closeQty > EPS ? f.id : undefined };
         p.open.fills.push(f.id); p.open.fees += feeOpen;
+        p.open.allocations.push({ fillId: f.id, role: 'entry', qty: openQty, price: f.price, fee: feeOpen });
         p.lots.push({ qty: openQty * dir, price: f.price, timeUtc: f.timeUtc, fillId: f.id }); p.qty += openQty * dir;
         p.open.maxQty = Math.max(p.open.maxQty, Math.abs(p.qty));
       }
@@ -142,15 +144,16 @@
       if (c !== base) {
         var r = (rates || []).filter(function (x) { return x && x.from === c && x.to === base; })[0];
         if (!r) { e.push('needs a ' + c + ' to ' + base + ' rate'); return; }
-        if (!num(r.value) || r.value <= 0 || r.value > 1e9) { e.push('the ' + c + ' to ' + base + ' rate must be a positive number'); return; }
-        if (!r.source || !C.isIsoUtc(r.asOfUtc)) { e.push('the ' + c + ' to ' + base + ' rate needs a source and an as-of time (UTC)'); return; }
-        rate = r.value; used.push({ from: c, to: base, value: r.value, source: r.source, asOfUtc: r.asOfUtc });
+        var vr = C.validateFxRate(r); // the same validation as every other FX path
+        if (!vr.ok) { e.push('the ' + c + ' to ' + base + ' rate is invalid: ' + vr.errors.join('; ')); return; }
+        rate = r.value; used.push({ from: c, to: base, value: r.value, source: r.source, asOfUtc: r.asOfUtc, verification: vr.verification });
       }
       if (a.cash === null) cashKnown = false; else out.cash += a.cash * rate;
       out.realized += a.realized * rate; out.fees += a.fees * rate;
     });
     if (e.length) return { ok: false, errors: e };
-    return { ok: true, base: base, cash: cashKnown ? out.cash : null, realized: out.realized, fees: out.fees, rates: used };
+    return { ok: true, base: base, cash: cashKnown ? out.cash : null, realized: out.realized, fees: out.fees, rates: used,
+      verification: { userDeclared: used.filter(function (r) { return r.verification === 'user-declared'; }).length, verified: used.filter(function (r) { return r.verification === 'verified'; }).length } };
   }
 
   // Unrealized P&L marked at supplied prices {instrumentId: {price, asOfUtc, source, currency}}. Missing or wrong-currency marks stay unknown.
@@ -163,8 +166,19 @@
     });
   }
 
-  /* Reconcile with a statement {cash: {CCY: amount} | number (single currency), positions?: {instrument: qty}}. */
+  /* Reconcile with a statement {cash: {CCY: amount} | number (single currency), positions?: {instrument: qty}}.
+   * ok: every item the statement covers matches. fullyVerified: additionally, every ledger balance (cash per currency and positions)
+   * was covered; anything not covered is listed in unverified, never reported as matching. */
   function reconcile(led, statement, tol) {
+    var res = reconcileItems(led, statement, tol), covered = {};
+    var stc = statement && statement.cash !== undefined ? (num(statement.cash) ? (led.currencies.length === 1 ? [led.currencies[0]] : []) : Object.keys(statement.cash || {})) : [];
+    stc.forEach(function (c) { covered[c] = true; });
+    var unverified = led.currencies.filter(function (c) { return !covered[c]; }).map(function (c) { return 'cash ' + c; });
+    if (!res.positionsChecked) unverified.push('positions');
+    res.unverified = unverified; res.fullyVerified = res.ok && unverified.length === 0;
+    return res;
+  }
+  function reconcileItems(led, statement, tol) {
     tol = num(tol) ? tol : 0.01;
     var diffs = [];
     if (statement && statement.cash !== undefined) {
@@ -228,16 +242,19 @@
     var vo = validateOrder(Object.assign({ feeBps: 0, slippageBps: 0, currency: 'n/a' }, order));
     if (!vo.ok) return { status: 'rejected', fill: null, errors: vo.errors };
     var slip = (num(opts.slippageBps) ? opts.slippageBps : 0) / 1e4, feeRate = (num(opts.feeBps) ? opts.feeBps : 0) / 1e4;
-    var after = bars.filter(function (b) { return b.status === 'closed' && Date.parse(b.openTimeUtc) >= Date.parse(order.createdAtUtc); });
+    var after = bars.filter(function (b) { return b.status === 'closed' && Date.parse(b.openTimeUtc) >= Date.parse(order.createdAtUtc); }), skipped = 0;
     for (var i = 0; i < after.length; i++) {
       var b = after[i], px = null, buy = order.side === 'buy';
+      if (b.complete === false) { skipped++; continue; } // an incomplete candle never produces a fill
       if (order.expiresAtUtc && Date.parse(b.openTimeUtc) > Date.parse(order.expiresAtUtc)) return { status: 'expired', fill: null };
       if (order.type === 'market') px = b.open * (buy ? 1 + slip : 1 - slip);
       else if (order.type === 'limit') { if (buy && b.low <= order.limitPrice) px = Math.min(b.open, order.limitPrice); if (!buy && b.high >= order.limitPrice) px = Math.max(b.open, order.limitPrice); }
       else if (order.type === 'stop') { if (buy && b.high >= order.stopPrice) px = Math.max(b.open, order.stopPrice) * (1 + slip); if (!buy && b.low <= order.stopPrice) px = Math.min(b.open, order.stopPrice) * (1 - slip); }
-      if (px !== null) return { status: 'filled', fill: { id: 'paper_' + order.id, orderId: order.id, instrumentId: order.instrumentId, side: order.side, qty: order.qty, price: px, fee: px * order.qty * feeRate, currency: order.currency || 'n/a', timeUtc: b.openTimeUtc, source: 'paper', note: order.type + ' order filled on bar ' + b.openTimeUtc } };
+      if (px !== null) return { status: 'filled', skippedIncomplete: skipped, fill: { id: 'paper_' + order.id, orderId: order.id, instrumentId: order.instrumentId, side: order.side, qty: order.qty, price: px, fee: px * order.qty * feeRate, currency: order.currency || 'n/a', timeUtc: b.openTimeUtc, source: 'paper',
+        note: order.type + ' order filled on bar ' + b.openTimeUtc + (skipped ? ' (' + skipped + ' incomplete candle(s) skipped)' : ''),
+        barQuality: { openTimeUtc: b.openTimeUtc, timeframe: b.timeframe, status: b.status, complete: b.complete !== false, versionId: b.versionId || 'v1', skippedIncomplete: skipped } } };
     }
-    return { status: 'working', fill: null };
+    return { status: 'working', fill: null, skippedIncomplete: skipped };
   }
 
   /* Deterministic autopsy of a closed round trip.
@@ -246,12 +263,12 @@
   function autopsy(trade, fills, bars, plan, events, opts) {
     var mode = (opts && opts.mode) || 'strict';
     var byId = {}; fills.forEach(function (f) { byId[f.id] = f; });
-    var tf = trade.fills.map(function (id) { return byId[id]; }).filter(Boolean);
     var entryMs = Date.parse(trade.entryTimeUtc), exitMs = trade.exitTimeUtc ? Date.parse(trade.exitTimeUtc) : null;
-    var entryFills = tf.filter(function (f) { return (f.side === 'buy') === (trade.side === 'long'); });
-    var exitFills = tf.filter(function (f) { return (f.side === 'buy') !== (trade.side === 'long'); });
+    // Quantities and prices come from this trade's own allocations: a reversing fill counts only the part that belongs to this trade.
+    var allocs = trade.allocations || trade.fills.map(function (id) { var f = byId[id]; return f ? { fillId: id, role: (f.side === 'buy') === (trade.side === 'long') ? 'entry' : 'exit', qty: f.qty, price: f.price, fee: f.fee } : null; }).filter(Boolean);
+    var entryFills = allocs.filter(function (a) { return a.role === 'entry'; }), exitFills = allocs.filter(function (a) { return a.role === 'exit'; });
     var vwap = function (list) { var q = list.reduce(function (s, f) { return s + f.qty; }, 0); return q ? list.reduce(function (s, f) { return s + f.qty * f.price; }, 0) / q : null; };
-    var avgEntry = vwap(entryFills), avgExit = vwap(exitFills), qty = entryFills.reduce(function (s, f) { return s + f.qty; }, 0);
+    var avgEntry = vwap(entryFills), avgExit = vwap(exitFills), qty = entryFills.reduce(function (s, f) { return s + f.qty; }, 0), exitQty = exitFills.reduce(function (s, f) { return s + f.qty; }, 0);
     var at = function (ms) { var closed = B.closedAsOf(bars, ms, { mode: mode }); if (closed.length < 30) return { available: false, reason: closed.length === 0 && bars.length ? (mode === 'strict' ? 'no bar with a known availability time before this moment (strict mode)' : 'no closed bars before this moment') : 'fewer than 30 closed bars before this time' }; var r = R.evaluate(closed); return { available: true, mode: mode, assumedBars: closed.filter(function (b) { return b.availabilityAssumed; }).length, barCloseUtc: closed[closed.length - 1].closeTimeUtc, regime: r.regime, score: r.score, groups: r.groups, conflicts: r.conflicts, gaps: r.gaps }; };
     var checks = [], timeline = [];
     timeline.push({ timeUtc: trade.entryTimeUtc, kind: 'entry', knownAtEntry: true, text: trade.side + ' entry, ' + entryFills.length + ' fill(s), avg ' + avgEntry });
@@ -278,7 +295,7 @@
     if (gapsNearEntry.length) missing.push(gapsNearEntry.length + ' gap(s) in bars before entry');
     if (!events || !events.length) missing.push('no events imported: news and macro context unknown');
     return { version: VERSION, instrumentId: trade.instrumentId, side: trade.side, entryTimeUtc: trade.entryTimeUtc, exitTimeUtc: trade.exitTimeUtc || null,
-      holdingHours: exitMs ? (exitMs - entryMs) / 36e5 : null, qty: qty, avgEntry: avgEntry, avgExit: avgExit, realized: trade.realized, fees: trade.fees, net: trade.net,
+      holdingHours: exitMs ? (exitMs - entryMs) / 36e5 : null, qty: qty, exitQty: exitQty, avgEntry: avgEntry, avgExit: avgExit, allocations: allocs, realized: trade.realized, fees: trade.fees, net: trade.net,
       evidenceAtEntry: bars.length ? at(entryMs) : { available: false, reason: 'no bars' }, evidenceAtExit: exitMs && bars.length ? at(exitMs) : null,
       checks: checks, timeline: timeline, missingContext: missing,
       disclaimer: 'Evidence at entry uses only bars closed before entry. Later items are hindsight and are listed, not blamed: correlation is not cause.' };

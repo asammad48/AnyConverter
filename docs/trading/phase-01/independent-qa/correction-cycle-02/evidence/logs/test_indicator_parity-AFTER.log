@@ -1,0 +1,15 @@
+  ✓ SMA(20)          n=581 max|diff|=9.95e-14 tol=1e-9
+  ✓ EMA(21)          n=580 max|diff|=7.11e-14 tol=1e-9
+  ✓ RSI(14)          n=586 max|diff|=4.99e-3 tol=0.005
+  ✓ MACD line        n=575 max|diff|=8.53e-14 tol=1e-9
+  ✓ MACD signal      n=567 max|diff|=6.42e-14 tol=1e-9
+  ✓ ATR(14)          n=586 max|diff|=1.78e-15 tol=1e-9
+  ✓ Bollinger upper  n=581 max|diff|=9.95e-14 tol=1e-9
+  ✓ Bollinger lower  n=581 max|diff|=9.95e-14 tol=1e-9
+  ✓ Stoch %K(14,1)   n=587 max|diff|=0.00e+0 tol=1e-9
+  ✓ ADX(14)          n=573 max|diff|=2.84e-14 tol=1e-9
+  ✓ +DI(14)          n=573 max|diff|=0.00e+0 tol=1e-9
+  ✓ -DI(14)          n=573 max|diff|=0.00e+0 tol=1e-9
+  ✓ OBV              n=599 max|diff|=0.00e+0 tol=1e-9
+
+13/13 parity checks passed

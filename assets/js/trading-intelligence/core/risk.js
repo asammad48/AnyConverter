@@ -1,10 +1,11 @@
 /* Trading Intelligence Studio - risk laboratory arithmetic. No advice defaults: every input is explicit.
  * Functions return {ok:false, errors} instead of a number when inputs are missing, zero or contradictory. */
 (function (root, factory) {
-  var api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
+  var isNode = typeof module === 'object' && module.exports;
+  var api = factory(isNode ? require('./contracts.js') : root.TIS.contracts, isNode ? require('./bars.js') : root.TIS.bars);
+  if (isNode) module.exports = api;
   else { root.TIS = root.TIS || {}; root.TIS.risk = api; }
-})(typeof self !== 'undefined' ? self : this, function () {
+})(typeof self !== 'undefined' ? self : this, function (C, B) {
   'use strict';
   function num(x) { return typeof x === 'number' && isFinite(x); }
   var LIMITS = { maxBps: 1000, maxMoney: 1e15, maxPrice: 1e12 };
@@ -85,10 +86,37 @@
   }
 
   /* Convert an amount between currencies with explicit rate provenance; refuses without a rate. */
+  // Currency conversion with a sourced rate; the rate is checked by the same validator as every other FX path (contracts.validateFxRate).
   function convert(amount, rate) {
-    if (!num(amount) || !rate || !num(rate.value) || rate.value <= 0 || rate.value > 1e9) return { ok: false, errors: ['an FX rate with a value is required'] };
-    if (!rate.source || !rate.asOfUtc) return { ok: false, errors: ['FX rate needs source and asOfUtc (provenance)'] };
-    return { ok: true, value: amount * rate.value, provenance: { pair: rate.pair, source: rate.source, asOfUtc: rate.asOfUtc } };
+    if (!num(amount)) return { ok: false, errors: ['amount must be a number'] };
+    var v = C.validateFxRate(rate);
+    if (!v.ok) return { ok: false, errors: v.errors };
+    return { ok: true, value: amount * rate.value, provenance: { pair: rate.from + '/' + rate.to, source: rate.source, asOfUtc: rate.asOfUtc, verification: v.verification } };
+  }
+
+  /* Exposure per currency, two separate figures (never mixed):
+   * atCost   : quantity x average acquisition price (what was paid).
+   * atMarket : quantity x current mark, only for positions with a mark in the same currency; others are listed as unmarked
+   *            and are NOT valued at cost in this figure. */
+  function exposure(positions, marks) {
+    var by = {};
+    (positions || []).forEach(function (p) {
+      var c = by[p.currency] || (by[p.currency] = { atCost: { gross: 0, net: 0 }, atMarket: { gross: 0, net: 0, unmarked: [], marks: [] } });
+      var cost = p.qty * p.avgPrice; c.atCost.gross += Math.abs(cost); c.atCost.net += cost;
+      var m = marks && marks[p.instrumentId];
+      if (m && num(m.price) && (!m.currency || m.currency === p.currency)) { var mv = p.qty * m.price; c.atMarket.gross += Math.abs(mv); c.atMarket.net += mv; c.atMarket.marks.push({ instrumentId: p.instrumentId, price: m.price, asOfUtc: m.asOfUtc || null, source: m.source || null }); }
+      else c.atMarket.unmarked.push(p.instrumentId);
+    });
+    return { byCurrency: by };
+  }
+
+  /* Pair two return series on IDENTICAL intervals: a return counts only when both series have a bar at the same start AND the same
+   * end, and that end is the next calendar slot after the start in both. Intervals that touch a gap in either series are skipped. */
+  function alignedReturns(a, b, calendarId) {
+    function rets(bars) { var m = {}; (bars || []).forEach(function (x, i) { if (i && B.isNextSlot(bars[i - 1], x, calendarId)) m[bars[i - 1].openTimeUtc + '>' + x.openTimeUtc] = Math.log(x.close / bars[i - 1].close); }); return m; }
+    var ra = rets(a), rb = rets(b), pairs = [], total = Object.keys(ra).length;
+    Object.keys(ra).sort().forEach(function (k) { if (k in rb) { var p = k.split('>'); pairs.push({ fromOpenUtc: p[0], toOpenUtc: p[1], a: ra[k], b: rb[k] }); } });
+    return { pairs: pairs, skipped: total - pairs.length };
   }
 
   // Cost sensitivity grid for a round trip: net return per trade for fee/slippage combinations.
@@ -97,5 +125,5 @@
   }
 
   return { LIMITS: LIMITS, positionSize: positionSize, riskReward: riskReward, maxDrawdown: maxDrawdown, correlation: correlation,
-    concentration: concentration, convert: convert, costGrid: costGrid };
+    concentration: concentration, convert: convert, exposure: exposure, alignedReturns: alignedReturns, costGrid: costGrid };
 });

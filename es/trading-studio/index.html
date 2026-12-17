@@ -133,7 +133,7 @@
     <dialog class="tis-dialog" id="tis-import" aria-labelledby="csv-h">
       <form id="csv-form" method="dialog" style="padding:16px">
         <h2 id="csv-h" style="font-size:18px;margin-bottom:6px">Importar OHLCV desde un archivo CSV</h2>
-        <p class="tis-prov" style="margin-bottom:10px">Columnas: time, open, high, low, close y opcionalmente volume. El archivo se lee en este dispositivo y nunca se sube. Importa solo datos que tengas derecho a usar.</p>
+        <p class="tis-prov" style="margin-bottom:10px">Columnas: time, open, high, low, close y, opcionalmente, volume y available_at (hora ISO con Z o desfase: cuándo se publicó cada barra; sin ella, la disponibilidad es desconocida). Las filas diarias pueden ser fechas (AAAA-MM-DD), leídas como fechas de sesión de la bolsa. El archivo se lee en este dispositivo y nunca se sube. Importa solo datos que tengas derecho a usar.</p>
         <div class="tis-form">
           <label>Archivo<input id="csv-file" type="file" accept=".csv,text/csv,text/plain" required></label>
           <label>Instrumento<input type="text" id="csv-symbol" class="tis-input" maxlength="40" placeholder="p. ej. AAPL"></label>

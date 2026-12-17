@@ -133,7 +133,7 @@
     <dialog class="tis-dialog" id="tis-import" aria-labelledby="csv-h">
       <form id="csv-form" method="dialog" style="padding:16px">
         <h2 id="csv-h" style="font-size:18px;margin-bottom:6px">Import OHLCV from a CSV file</h2>
-        <p class="tis-prov" style="margin-bottom:10px">Columns: time, open, high, low, close and optionally volume. The file is read on this device and never uploaded. Only import data you have the rights to use.</p>
+        <p class="tis-prov" style="margin-bottom:10px">Columns: time, open, high, low, close and optionally volume and available_at (ISO time with Z or offset: when each bar was published; without it, availability is unknown). Daily rows may be dates (YYYY-MM-DD), read as exchange session dates. The file is read on this device and never uploaded. Only import data you have the rights to use.</p>
         <div class="tis-form">
           <label>File<input id="csv-file" type="file" accept=".csv,text/csv,text/plain" required></label>
           <label>Instrument<input type="text" id="csv-symbol" class="tis-input" maxlength="40" placeholder="e.g. AAPL"></label>

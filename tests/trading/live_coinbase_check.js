@@ -7,7 +7,7 @@
  * Behind an HTTPS proxy run Node with NODE_USE_ENV_PROXY=1 (Node >= 22.21); the browser is given HTTPS_PROXY explicitly. */
 const pw = require('playwright'), fs = require('fs'), path = require('path');
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:8765';
-const OUT = path.join(__dirname, '..', '..', 'docs', 'trading', 'phase-01', 'independent-qa', 'evidence', 'live');
+const OUT = process.env.EVIDENCE_DIR || path.join(__dirname, '..', '..', 'docs', 'trading', 'phase-01', 'independent-qa', 'evidence', 'live');
 fs.mkdirSync(OUT, { recursive: true });
 const API = 'https://api.exchange.coinbase.com';
 const log = [], ok = (name, cond, detail) => { log.push((cond ? 'PASS ' : 'FAIL ') + name + (detail ? ' :: ' + detail : '')); return cond; };
@@ -63,6 +63,23 @@ const num = s => Number(String(s).replace(/,/g, ''));
     log.push('  ' + tag + ' load ' + loadMs + ' ms · ' + pick(/Requested → received \(UTC\).{0,50}/) + ' · ' + pick(/Measured round trip[^A-Z]*/) + ' · ' + pick(/History budget.{0,140}/));
     ok(tag + ': Data tab states provider, measured round trip and history budget', /Coinbase/.test(data) && /round trip/i.test(data) && /budget|presupuesto/i.test(data)) || fail++;
     await p.screenshot({ path: path.join(OUT, 'live-' + product + (page.includes('/es/') ? '-es' : '') + '.png') });
+    await ctx.close();
+  }
+  // History persistence on LIVE data: a reload keeps each candle's first observation; only its last observation moves.
+  {
+    const ctx = await b.newContext(), p = await ctx.newPage();
+    await p.route(/googletag|clarity|googlesyndication/, r => r.abort());
+    const readCache = () => p.evaluate(async () => { const rows = await window.TIS.store.all('cache'); const r = rows.filter(x => /\|BTC-USD\|1h\|/.test(x.key))[0]; return r ? r.value.bars.map(x => [x.openTimeUtc, x.firstObservedAtUtc, x.lastObservedAtUtc, (x.versions || []).length]) : null; });
+    const load = async () => { await p.goto(BASE + '/trading-studio/'); await p.waitForSelector('#tis-watch-list button'); await p.click('#tis-watch-list button:has-text("BTC-USD")'); await p.waitForFunction(() => document.querySelector('#tis-inspector-body .tis-lbl'), null, { timeout: 60000 }); await p.waitForTimeout(1500); };
+    await load(); const first = await readCache();
+    await p.waitForTimeout(3000); await load(); const second = await readCache();
+    const byOpen = {}; (second || []).forEach(x => { byOpen[x[0]] = x; });
+    const closedOld = (first || []).filter(x => Date.parse(x[0]) < Date.now() - 3 * 36e5);
+    const kept = closedOld.filter(x => byOpen[x[0]] && byOpen[x[0]][1] === x[1]).length, moved = closedOld.filter(x => byOpen[x[0]] && byOpen[x[0]][2] > x[2]).length;
+    const revised = (second || []).filter(x => x[3] > 1);
+    ok('live reload: first observation kept for every older closed candle (' + kept + ' of ' + closedOld.length + ')', closedOld.length > 0 && kept === closedOld.length) || fail++;
+    ok('live reload: last observation moved forward (' + moved + ' of ' + closedOld.length + ')', moved === closedOld.length) || fail++;
+    log.push('  live reload: ' + revised.length + ' candle(s) came back with different values and were stored as new versions' + (revised.length ? ': ' + revised.slice(0, 5).map(x => x[0]).join(', ') : ''));
     await ctx.close();
   }
   await b.close();

@@ -1,0 +1,10 @@
+FAIL QA2-01/02/04 refresh keeps first observations; a revised candle gets a persistent version history that survives reload, export/restore and is removed by erase :: first observation shown
+FAIL QA2-03 the time machine resolves the revised candle to the vintage known at the as-of moment :: page.evaluate: TypeError: Cannot read properties of undefined (reading '1')
+FAIL QA2-05 the time machine makes no verification claim when nothing could be established :: no ✓ claim with zero usable evidence: ✓ Independently re-checked: every bar used had closed by 2026-07-14 00:00 UTC, and every item had a known availability time at or before it (0 evidence items ch
+FAIL QA2-06 backtest: strict mode makes no decision on data of unknown availability; assumption mode lists every assumed bar and trades exactly as the engine :: page.selectOption: Timeout 30000ms exceeded.
+FAIL QA2-20 a snapshot that fails the evidence contract is neither saved nor exported :: page.evaluate: TypeError: Cannot set properties of undefined (setting 'quality')
+FAIL QA2-21 a legacy 1.0 snapshot is listed as legacy and migrated explicitly into a valid packet with recorded assumptions :: legacy snapshot listed with a migrate action
+FAIL QA2-22 journal autopsy of a reversed position shows the quantities and prices allocated to that trade :: short trade quantities 10 / 10: Quantity15.000000
+FAIL QA2-24 journal FX rates are validated by the shared validator and labelled user-declared :: future-dated rate refused
+PASS A2-01 a fresh profile with a rate-limited provider shows the error state (missing cache keys are not mistaken for cached data)
+1 passed, 8 failed

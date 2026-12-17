@@ -137,9 +137,11 @@ function mockCandles(granularity, nowMs) {
   check('events: feed HTML shown as text', await page.$('#tis-tabpanel b:has-text("not html")') === null);
   await page.click('#tab-time');
   await page.fill('#tm-at', '2026-06-22T12:00'); await page.dispatchEvent('#tm-at', 'change');
-  await page.waitForFunction(() => /re-checked/.test(document.getElementById('tm-out').textContent));
+  await page.waitForFunction(() => /re-checked|Nothing to verify/.test(document.getElementById('tm-out').textContent));
   // Correction cycle D-01/D-02: imported bars have no stated availability, so strict mode (default) uses none of them.
   check('time machine (strict): imported bars with unknown availability are excluded', /No bar had a known availability time/.test(await page.textContent('#tm-out')));
+  // Correction cycle 2 QA2-05: with nothing usable, no "verified" claim is made.
+  check('time machine (strict): no verification claim when nothing could be checked', /Nothing to verify/.test(await page.textContent('#tm-out')) && !/✓ Independently re-checked/.test(await page.textContent('#tm-out')));
   await page.selectOption('#tm-mode', 'assumed');
   await page.waitForFunction(() => /Assumption mode/.test(document.getElementById('tm-out').textContent));
   const tmText = await page.textContent('#tm-out');

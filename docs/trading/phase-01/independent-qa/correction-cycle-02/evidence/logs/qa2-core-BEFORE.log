@@ -1,0 +1,28 @@
+FAIL QA2-01 first observation is immutable; last observation is tracked separately on refresh :: first observation set on receipt expected "2026-01-05T02:00:00.000Z" got undefined
+FAIL QA2-02 revised candles keep a version history (values and observation times per version) :: versions array
+FAIL QA2-03 the as-of resolver returns the vintage known at each moment, and every engine uses it :: resolveAsOf is not implemented
+FAIL QA2-04 version histories are bounded by an explicit retention budget and persist through storage :: storage limits are declared
+FAIL QA2-05 no availability claim when availability cannot be established :: an empty packet is not reported as verified expected false got true
+FAIL QA2-06 strict and assumption backtests enforce availability at each decision time and record assumptions :: availability report
+FAIL QA2-07 revised values never reach decisions made before the revision was observed :: point-in-time replay matches what was knowable before the revision expected [[33,"buy",95.559345],[37,"sell",93.225288],[44,"buy",94.962055],[54,"sell",92.856341],[89,"buy",87.721469],[93,"sell",85.60574],[97,"buy",87.56522],[106,"sell",86.603634],[111,"buy",88.474757],[121,"sell",87.157408]] got [[33,"buy",95.559345],[37,"sell",93.225288],[44,"buy",94.962055],[54,"sell",92.856341],[61,"buy",91.233855],[63,"sell",91.504818],[89,"buy",87.721469],[93,"sell",85.60574],[97,"buy",87.56522],[106,"sell",86.603634],[111,"buy",88.474757],[121,"sell",87.157408]]
+FAIL QA2-07b aggregated horizons (4h, 1d, 1w) carry point-in-time versions built from their constituents :: Cannot read properties of undefined (reading 'map')
+FAIL QA2-08 gap-aware execution: a signal whose next bar is missing is not filled across the gap; gaps are reported :: gap report
+FAIL QA2-09 entries whose calculated protective stop is invalid (≤ 0) are rejected before execution :: no entry with a negative stop expected 0 got 28
+FAIL QA2-10 strategy and benchmark pay identical terminal execution costs :: benchmark final value pays exit slippage and fee expected ≈9011.66841071402 got 9148.437552118186
+FAIL QA2-11 the result hash covers every computation-affecting option and input field :: hash changes with {"forceExitAtEnd":true}
+FAIL QA2-12 annualization follows the exchange calendar :: annualization is not implemented
+FAIL QA2-13 aggregation checks the exact constituent timestamps; duplicates and off-slot bars never complete a bucket :: duplicate hour cannot replace the missing one expected [false,23] got [true,24]
+FAIL QA2-14 incomplete status propagates through every aggregation level :: daily bar built from an incomplete 4h bar is incomplete expected [false,1] got [true,null]
+FAIL QA2-15 weekend and after-hours bars are rejected on the NYSE regular-session calendar :: Saturday rejected expected false got true
+FAIL QA2-16 date-only daily rows are exchange session dates (no timezone shift, no timezone required) :: row 2: timestamp "2026-01-05" has no timezone; choose the file timezone,row 3: timestamp "2026-01-06" has no timezone; choose the file timezone
+FAIL QA2-17 verified NYSE holidays and early closes; dates outside the verified range are refused :: holiday is not implemented
+FAIL QA2-18 timestamps are validated field by field (date, hour, minute, second, offset) :: 2026-02-30T10:00:00Z expected null got 1772445600000
+FAIL QA2-08b realized volatility and indicator returns skip missing periods :: B.contiguousReturns is not a function
+FAIL QA2-19 dataset hashes cover every financially and historically relevant field :: hash ignores firstObservedAtUtc
+FAIL QA2-20 packets: assumed times, full schema, scores and evidence references are verified against the inputs :: assumed times checked expected ["e1:assumed-after-as-of","e2:assumed-time-invalid"] got []
+FAIL QA2-21 legacy snapshots are migrated explicitly, never silently trusted :: migrateSnapshot is not implemented
+FAIL QA2-22 reversing fills are allocated per trade; autopsy uses the allocated quantities and prices :: long trade allocations expected [{"fillId":"f1","role":"entry","qty":5,"price":100,"fee":1},{"fillId":"f2","role":"exit","qty":5,"price":110,"fee":1}] got undefined
+FAIL QA2-23 paper orders never fill on incomplete candles; fills state the bar they used :: fills on the first complete candle expected [102,"2026-01-05T04:00:00.000Z"] got [100,"2026-01-05T00:00:00.000Z"]
+FAIL QA2-24 FX rates are validated identically everywhere and labelled user-declared vs verified :: validateFxRate is not implemented
+FAIL QA2-25 correlation pairs identical return intervals; reconciliation reports what it could not verify :: alignedReturns is not implemented
+0 passed, 27 failed

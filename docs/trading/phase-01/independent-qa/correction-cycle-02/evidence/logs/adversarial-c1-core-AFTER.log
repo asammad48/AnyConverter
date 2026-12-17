@@ -1,0 +1,22 @@
+PASS D-01 strict replay never treats unknown availability as known at candle close
+PASS D-02 separate strict and assumption-based replay modes; assumptions are recorded
+PASS D-03a aggregation distinguishes a closed bucket from a complete bucket (daily from 23 of 24 hours)
+PASS D-03b exchange-session-aware calendar: NYSE regular session slots and weekend closure
+PASS D-03c CSV import accepts session-aligned equity bars (09:30 New York) instead of rejecting them
+PASS D-04 aggregated bars inherit unknown availability and the packet verifier flags every predicate
+PASS D-05 evidence packet hash covers values, methodology, datasets and provenance
+PASS D-06 every financial input is validated (multiplier, lot, fees, slippage, capital, quantity, prices)
+PASS D-07 walk-forward runs isolated folds with warm-up, embargo and frozen parameters
+PASS D-08 zero, negative, non-finite or excessive walk-forward parameters are refused quickly (no hang)
+PASS D-09 currency-specific ledgers; base-currency consolidation only with sourced FX rates
+PASS D-10a duplicate-fill detection compares the whole fill (currency, order, fee)
+PASS D-10b reversal fill fees are allocated pro rata between the closing and the new trade
+PASS D-10c paper-order settlement is atomic and does not mutate state on failure
+PASS D-11 backup restore validates everything and is all-or-nothing
+PASS A-01 in-memory storage fallback returns stored values (found during correction)
+PASS D-17 provider: empty responses, cancellation without retries, timeouts reported correctly
+PASS D-18 gaps and coverage are recalculated after a refresh merge
+PASS D-19 provider revisions of closed candles are detected and recorded, not silently overwritten
+PASS D-22 empty, single-bar and provisional-only datasets do not crash any engine
+PASS D-25 indicator methodology registry: warm-up, units, formula and readiness for every indicator
+21 passed, 0 failed

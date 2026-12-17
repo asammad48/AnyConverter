@@ -133,7 +133,7 @@
     <dialog class="tis-dialog" id="tis-import" aria-labelledby="csv-h">
       <form id="csv-form" method="dialog" style="padding:16px">
         <h2 id="csv-h" style="font-size:18px;margin-bottom:6px">Importér OHLCV fra en CSV-fil</h2>
-        <p class="tis-prov" style="margin-bottom:10px">Kolonner: time, open, high, low, close og eventuelt volume. Filen læses på denne enhed og uploades aldrig. Importér kun data, du har ret til at bruge.</p>
+        <p class="tis-prov" style="margin-bottom:10px">Kolonner: time, open, high, low, close og eventuelt volume og available_at (ISO-tid med Z eller forskydning: hvornår hver bar blev offentliggjort; uden den er tilgængeligheden ukendt). Daglige rækker kan være datoer (ÅÅÅÅ-MM-DD), læst som børsens sessionsdatoer. Filen læses på denne enhed og uploades aldrig. Importér kun data, du har ret til at bruge.</p>
         <div class="tis-form">
           <label>Fil<input id="csv-file" type="file" accept=".csv,text/csv,text/plain" required></label>
           <label>Instrument<input type="text" id="csv-symbol" class="tis-input" maxlength="40" placeholder="f.eks. AAPL"></label>

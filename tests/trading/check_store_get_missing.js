@@ -1,0 +1,3 @@
+/* Correction cycle 2, A2-01: store.get for a missing key must resolve to undefined, not the IDBRequest. Usage: node tests/trading/check_store_get_missing.js <base url> [...]. */
+const pw=require('playwright');(async()=>{const b=await pw.chromium.launch();for (const base of process.argv.slice(2)){const p=await b.newPage();await p.route(/googletag|clarity|googlesyndication|fonts\.|coinbase/,r=>r.abort());await p.goto(base+'/trading-studio/');await p.waitForSelector('#tis-watch-list button');
+const r=await p.evaluate(async()=>{const v=await window.TIS.store.get('cache','no-such-key');return v===undefined?'undefined':Object.prototype.toString.call(v);});console.log(base,'get(missing) ->',r);await p.close();}await b.close();})();

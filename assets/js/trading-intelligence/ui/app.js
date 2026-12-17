@@ -106,21 +106,45 @@
     var mine = function () { return st.loadSeq === seq && st.current === inst && !ctl.signal.aborted; }; // ignore late answers for anything else
     setState('loading');
     var prog = function (p) { if (mine()) $('tis-progress').style.width = Math.round(p * 100) + '%'; };
-    // Show cached bars first (labelled as cached), then refresh.
-    Promise.all([S.get('cache', cacheKey(inst, '1h')), S.get('cache', cacheKey(inst, '1d'))]).then(function (c) {
-      if (mine() && c[0] && c[1] && (!st.data || st.data.inst !== inst)) applyData(inst, { '1h': c[0].bars, '1d': c[1].bars }, Object.assign({}, c[0].source, { dataStatus: 'cached', cachedAtUtc: c[0].savedAtUtc }), c[0].gaps.concat(c[1].gaps), true);
-    }).catch(function () {});
-    return Promise.all([P.coinbaseCandles(inst.id, '1h', preset.h1, { signal: ctl.signal, onProgress: prog }), P.coinbaseCandles(inst.id, '1d', preset.d1, { signal: ctl.signal })])
+    // Show cached bars first (labelled as cached), then refresh. The refresh is MERGED into the cached history, so first observation
+    // times and revision versions survive reloads (they are the evidence for point-in-time replay).
+    var cached = Promise.all([S.get('cache', cacheKey(inst, '1h')), S.get('cache', cacheKey(inst, '1d'))]).then(function (c) {
+      var usable = function (x) { return x && Array.isArray(x.bars) && x.bars.length; };
+      if (mine() && usable(c[0]) && usable(c[1]) && (!st.data || st.data.inst !== inst)) applyData(inst, { '1h': c[0].bars, '1d': c[1].bars }, Object.assign({}, c[0].source, { dataStatus: 'cached', cachedAtUtc: c[0].savedAtUtc }), (c[0].gaps || []).concat(c[1].gaps || []), true);
+      return c;
+    }).catch(function () { return [null, null]; });
+    return Promise.all([P.coinbaseCandles(inst.id, '1h', preset.h1, { signal: ctl.signal, onProgress: prog }), P.coinbaseCandles(inst.id, '1d', preset.d1, { signal: ctl.signal }), cached])
       .then(function (r) {
         if (!mine()) return;
-        var saved = new Date().toISOString(), gen = S.gen();
-        S.put('cache', cacheKey(inst, '1h'), { bars: r[0].bars, gaps: r[0].gaps, source: r[0].source, savedAtUtc: saved }, gen).catch(storageWarn);
-        S.put('cache', cacheKey(inst, '1d'), { bars: r[1].bars, gaps: r[1].gaps, source: r[1].source, savedAtUtc: saved }, gen).catch(storageWarn);
-        var src = Object.assign({}, r[0].source, { history: { preset: st.history, label: preset.label, barsReceived: { '1h': r[0].bars.length, '1d': r[1].bars.length }, budget: P.HISTORY } });
-        applyData(inst, { '1h': r[0].bars, '1d': r[1].bars }, src, r[0].gaps.concat(r[1].gaps), false, { invalid: r[0].invalid.length + r[1].invalid.length, conflicts: r[0].conflicts.length + r[1].conflicts.length, coverage: r[0].coverage });
+        var c = r[2] || [], m1 = mergeWithHistory(c[0], r[0].bars), md = mergeWithHistory(c[1], r[1].bars);
+        persistSeries(inst, '1h', m1, r[0].source); persistSeries(inst, '1d', md, r[1].source);
+        var src = Object.assign({}, r[0].source, { history: { preset: st.history, label: preset.label, barsReceived: { '1h': r[0].bars.length, '1d': r[1].bars.length }, barsKept: { '1h': m1.bars.length, '1d': md.bars.length }, budget: P.HISTORY } });
+        applyData(inst, { '1h': m1.bars, '1d': md.bars }, src, m1.gaps.concat(md.gaps), false, { invalid: r[0].invalid.length + r[1].invalid.length + m1.invalid.length + md.invalid.length, conflicts: r[0].conflicts.length + r[1].conflicts.length, coverage: m1.coverage });
+        if (m1.revisions.length + md.revisions.length) setNotice('warn', 'Since the last visit the provider revised ' + (m1.revisions.length + md.revisions.length) + ' closed candle(s). Each version is kept; replays use the version known at the time.');
         schedulePoll(inst);
       })
       .catch(function (e) { if (e.code === 'cancelled' || !mine()) return; showLoadError(e, inst); });
+  }
+  // Merge a fresh provider series into the stored history (keeps first observations and versions; bounded by the version budget).
+  function mergeWithHistory(cachedEntry, freshBars) {
+    var old = cachedEntry && Array.isArray(cachedEntry.bars) ? cachedEntry.bars : [];
+    var m = B.mergeRefresh(old, freshBars, { maxVersions: S.LIMITS.maxVersionsPerBar });
+    if (m.bars.length > S.LIMITS.maxCacheBars) { m.bars = m.bars.slice(-S.LIMITS.maxCacheBars); m.trimmed = true; }
+    return m;
+  }
+  function persistSeries(inst, tf, m, source) {
+    S.put('cache', cacheKey(inst, tf), { bars: m.bars, gaps: m.gaps, source: source, savedAtUtc: new Date().toISOString() }, S.gen())
+      .then(function () { return S.pruneCache(); }).then(function (r) { if (r && r.evicted) st.cacheEvicted = (st.cacheEvicted || 0) + r.evicted; }).catch(storageWarn);
+  }
+  // Revision history of the loaded series, from the versions stored with each candle (persists across reloads).
+  function revisionsOf(base) {
+    var out = [];
+    Object.keys(base || {}).forEach(function (tf) {
+      (base[tf] || []).forEach(function (b) {
+        var v = b.versions || []; for (var k = 1; k < v.length; k++) out.push({ timeframe: tf, openTimeUtc: b.openTimeUtc, versionId: v[k].versionId, detectedAtUtc: v[k].firstObservedAtUtc, lastSeenUtc: v[k].lastObservedAtUtc, previous: v[k - 1], current: v[k], dropped: (b.droppedVersions || []).length });
+      });
+    });
+    return out.sort(function (a, b) { return a.detectedAtUtc < b.detectedAtUtc ? -1 : 1; });
   }
   function storageWarn() { setNotice('warn', 'Could not save to local storage (it may be full). Export your data and clear the cache in the Data tab.'); }
   function schedulePoll(inst) {
@@ -132,11 +156,11 @@
       Promise.all([P.coinbaseCandles(inst.id, '1h', 1, {}), P.coinbaseCandles(inst.id, '1d', 1, {})]).then(function (r) {
         if (st.current !== inst || st.loadSeq !== seq || !st.data || st.data.inst !== inst) return;
         // Merge with revision detection and recompute gaps and coverage on the merged series.
-        var m1 = B.mergeRefresh(st.data.base['1h'], r[0].bars), md = B.mergeRefresh(st.data.base['1d'], r[1].bars);
-        var revisions = (st.data.revisions || []).concat(m1.revisions.map(function (x) { return Object.assign({ timeframe: '1h' }, x); }), md.revisions.map(function (x) { return Object.assign({ timeframe: '1d' }, x); }));
+        var m1 = mergeWithHistory({ bars: st.data.base['1h'] }, r[0].bars), md = mergeWithHistory({ bars: st.data.base['1d'] }, r[1].bars);
+        persistSeries(inst, '1h', m1, r[0].source); persistSeries(inst, '1d', md, r[1].source);
         var src = Object.assign({}, r[0].source, { history: st.data.source.history });
-        applyData(inst, { '1h': m1.bars, '1d': md.bars }, src, m1.gaps.concat(md.gaps), false, { invalid: m1.invalid.length + md.invalid.length, conflicts: m1.conflicts.length + md.conflicts.length, coverage: m1.coverage }, revisions);
-        if (m1.revisions.length + md.revisions.length) setNotice('warn', 'The provider revised ' + (m1.revisions.length + md.revisions.length) + ' closed candle(s). The latest values are shown; each change is logged in Data & sources.');
+        applyData(inst, { '1h': m1.bars, '1d': md.bars }, src, m1.gaps.concat(md.gaps), false, { invalid: m1.invalid.length + md.invalid.length, conflicts: m1.conflicts.length + md.conflicts.length, coverage: m1.coverage });
+        if (m1.revisions.length + md.revisions.length) setNotice('warn', 'The provider revised ' + (m1.revisions.length + md.revisions.length) + ' closed candle(s). Each version is kept; replays use the version known at the time (Data & sources).');
         st.retry = 0; schedulePoll(inst);
       }).catch(function () { st.retry = (st.retry || 0) + 1; renderFreshness(); clearTimeout(st.pollTimer); st.pollTimer = setTimeout(function () { schedulePoll(inst); }, Math.min(300000, 15000 * Math.pow(2, st.retry))); });
     }, 60000);
@@ -156,7 +180,7 @@
     if (inst !== st.current) return; // never show data for an instrument the user has left
     var sameInstrument = st.data && st.data.inst === inst;
     var hz = deriveHorizons(base, calendarOf(inst));
-    st.data = { inst: inst, base: base, horizons: hz, source: source, gaps: gaps || [], fromCache: fromCache, quality: quality || {}, loadedAt: Date.now(), revisions: revisions || (sameInstrument && st.data.revisions) || [] };
+    st.data = { inst: inst, base: base, horizons: hz, source: source, gaps: gaps || [], fromCache: fromCache, quality: quality || {}, loadedAt: Date.now(), revisions: revisionsOf(base) };
     setState('ready'); renderWatchlist(); renderQuote(); renderChart(); renderFreshness();
     // A refresh of the same instrument must not rebuild tabs with forms or results the user is working in.
     if (sameInstrument) refreshDisplayTab(); else renderTab();
@@ -182,6 +206,8 @@
     $('tis-inspector-body').setAttribute('aria-busy', 'true');
     runJob('analysis', { horizons: horizons }, 10000, 'analysis').then(function (r) {
       if (!st.data || st.data.inst !== inst) return;
+      // The fallback analyses at most the most recent N bars per horizon: record exactly what was analysed.
+      Object.keys(r.result.truncated || {}).forEach(function (tf) { horizons[tf] = horizons[tf].slice(-FALLBACK.maxAnalysisBarsPerHorizon); });
       st.analysis = { inst: inst, horizons: r.result.horizons, closed: horizons, elapsedMs: r.elapsedMs, roundTripMs: performance.now() - t0, asOfUtc: new Date().toISOString(), fallback: !!r.fallback, truncated: r.result.truncated || {} };
       $('tis-inspector-body').removeAttribute('aria-busy');
       if (r.fallback && !st.fallbackNoticed) { st.fallbackNoticed = true; setNotice('warn', 'Background computation is unavailable in this browser, so analysis runs on the main thread in small steps and uses at most the latest ' + FALLBACK.maxAnalysisBarsPerHorizon.toLocaleString('en-US') + ' bars per horizon; replays are limited to ' + FALLBACK.maxBacktestBars.toLocaleString('en-US') + ' bars.'); }
@@ -351,9 +377,10 @@
       clear(fxOut);
       var at = $('r-fx-at').value, iso = at ? at + ':00Z' : '', pair = $('r-fx-pair').value.trim().toUpperCase();
       if (iso && !C.isIsoUtc(iso)) iso = '';
-      var r = K.convert(v('r-fx-amt'), { pair: pair, value: v('r-fx-rate'), source: $('r-fx-src').value.trim(), asOfUtc: iso });
-      if (!r.ok || !/^[A-Z0-9]{2,8}\/[A-Z0-9]{2,8}$/.test(pair)) { fxOut.appendChild(h('div', { class: 'tis-note err', role: 'alert', text: (r.ok ? ['pair must look like EUR/USD'] : r.errors).join('; ') + '.' })); return; }
-      fxOut.appendChild(kvBox([['Result', fmt(r.value, 4) + ' ' + pair.split('/')[1]], ['Rate used', '1 ' + pair.split('/')[0] + ' = ' + v('r-fx-rate') + ' ' + pair.split('/')[1]], ['Source and time', r.provenance.source + ', ' + utcShort(r.provenance.asOfUtc) + ' UTC']], 'max-width:520px'));
+      if (!/^[A-Z0-9]{2,8}\/[A-Z0-9]{2,8}$/.test(pair)) { fxOut.appendChild(h('div', { class: 'tis-note err', role: 'alert', text: 'pair must look like EUR/USD.' })); return; }
+      var r = K.convert(v('r-fx-amt'), { from: pair.split('/')[0], to: pair.split('/')[1], value: v('r-fx-rate'), source: $('r-fx-src').value.trim(), asOfUtc: iso });
+      if (!r.ok) { fxOut.appendChild(h('div', { class: 'tis-note err', role: 'alert', text: r.errors.join('; ') + '.' })); return; }
+      fxOut.appendChild(kvBox([['Result', fmt(r.value, 4) + ' ' + pair.split('/')[1]], ['Rate used', '1 ' + pair.split('/')[0] + ' = ' + v('r-fx-rate') + ' ' + pair.split('/')[1]], ['Source and time', r.provenance.source + ', ' + utcShort(r.provenance.asOfUtc) + ' UTC'], ['Verification', 'user-declared (typed in; not independently verified)']], 'max-width:520px'));
     } })])); p.appendChild(fxOut);
     riskExtras(p);
   }
@@ -427,9 +454,15 @@
     p.appendChild(ruleBuilder('exit', 'Exit when ANY of these is true', 8));
     var preview = h('pre', { id: 'rb-preview', 'data-notr': '', class: 'tis-m tis-prov', style: 'white-space:pre-wrap;max-height:9em;overflow:auto;margin:4px 0', 'aria-live': 'polite' });
     p.appendChild(h('details', null, [h('summary', { text: 'Rule summary and exact rule data' }), preview]));
-    p.appendChild(h('div', { class: 'tis-form' }, [h('label', { for: 'b-tf' }, ['Horizon', sel]),
+    var modeSel = h('select', { id: 'b-mode', class: 'tis-select' }, [h('option', { value: 'strict', text: 'Strict' }), h('option', { value: 'assumed', text: 'Assumption' })]);
+    modeSel.value = st.btMode || 'strict'; modeSel.addEventListener('change', function () { st.btMode = modeSel.value; });
+    var gapSel = h('select', { id: 'b-gap', class: 'tis-select' }, [h('option', { value: 'skip-signal', text: 'Skip at a gap' }), h('option', { value: 'next-available', text: 'Next bar (flagged)' })]);
+    gapSel.value = st.btGap || 'skip-signal'; gapSel.addEventListener('change', function () { st.btGap = gapSel.value; });
+    p.appendChild(h('div', { class: 'tis-form' }, [h('label', { for: 'b-tf' }, ['Horizon', sel]), h('label', { for: 'b-mode' }, ['Data availability', modeSel]), h('label', { for: 'b-gap' }, ['Gap policy', gapSel]),
       numInput('b-stop', 'ATR(14) stop multiple (blank = off)'), numInput('b-fee', 'Fee per side (bps)'), numInput('b-slip', 'Slippage per side (bps)'), numInput('b-cap', 'Initial capital'), numInput('b-pct', 'Position size (% of equity)')]));
-    p.appendChild(h('p', { class: 'tis-prov', text: 'Long only. Fee, slippage, capital and position size are required (0 is allowed for fee and slippage) and are checked against limits. Parameters are frozen into the result hash when you run.' }));
+    p.appendChild(h('p', { class: 'tis-prov', text: 'Long only. Fee, slippage, capital and position size are required (0 is allowed for fee and slippage) and are checked against limits. Parameters and every option are frozen into the result hash when you run.' }));
+    p.appendChild(h('p', { class: 'tis-prov', text: 'Gap policy: an entry signal whose next bar is missing is skipped, or filled at the next available bar and flagged; exits are always filled at the next available bar.' }));
+    p.appendChild(h('p', { class: 'tis-prov', text: 'Strict: each decision uses only bars whose availability time is known (stated by the source, or when this app received them) and at or before that decision; a revised candle is used only from the moment the revision was observed. Assumption: bars with unknown availability are treated as available at their close, and every such bar is listed with the result.' }));
     var out = h('div', { id: 'b-out', 'aria-live': 'polite' });
     var btn = h('button', { class: 'tis-btn pri', type: 'button', text: 'Run replay', onclick: run }), cancel = h('button', { class: 'tis-btn', type: 'button', text: 'Cancel', hidden: 'hidden', onclick: function () { cancelJobs('backtest'); } });
     p.appendChild(h('div', { style: 'display:flex;gap:8px;margin:8px 0' }, [btn, cancel])); p.appendChild(out);
@@ -452,7 +485,8 @@
       var tf = $('b-tf').value, rules = build();
       var v = BT.validateRules(rules); if (!v.ok) { out.appendChild(h('div', { class: 'tis-note err', role: 'alert', text: 'Cannot run: ' + v.errors.join('; ') })); return null; }
       // Strict: complete, closed bars whose availability is known (observed on receipt for providers, declared for imports).
-      var bars = B.closedAsOf(st.data.horizons[tf], Date.now(), { mode: 'assumed', requireComplete: true });
+      // Closed, complete bars with their full observation and version history: the engine resolves availability and vintages per decision.
+      var now = Date.now(), bars = st.data.horizons[tf].filter(function (b) { return b.status === 'closed' && b.complete !== false && Date.parse(b.closeTimeUtc) <= now; });
       if (bars.length < 2) { out.appendChild(h('div', { class: 'tis-note warn', text: 'Not enough closed ' + tf + ' bars (' + bars.length + ') to replay.' })); return null; }
       if (bars.length > BT.LIMITS.maxBars) { out.appendChild(h('div', { class: 'tis-note err', text: 'This period has ' + bars.length + ' bars; the replay limit is ' + BT.LIMITS.maxBars + '.' })); return null; }
       return { tf: tf, bars: bars, rules: JSON.parse(JSON.stringify(rules)), inst: st.data.inst, label: label() + ', fee ' + n('b-fee') + ' bps, slip ' + n('b-slip') + ' bps' };
@@ -460,9 +494,9 @@
     function run() {
       var g = getRules(); if (!g) return;
       var tf = g.tf, bars = g.bars, rules = g.rules;
-      var ppy = { '1h': 8760, '4h': 2190, '1d': 365, '1w': 52 }[tf];
+      var cal = calendarOf(st.data.inst), mode = $('b-mode').value, gap = $('b-gap').value;
       btn.disabled = true; cancel.hidden = false; out.appendChild(h('div', { class: 'tis-note', text: 'Running on ' + bars.length + ' closed ' + tf + ' bars…' }));
-      runJob('backtest', { bars: bars, rules: rules, opts: { periodsPerYear: ppy, seed: 42 } }, 20000, 'backtest').then(function (r) {
+      runJob('backtest', { bars: bars, rules: rules, opts: { mode: mode, gapPolicy: gap, calendar: cal, seed: 42 } }, 20000, 'backtest').then(function (r) {
           if (!st.data || st.data.inst !== g.inst || !out.isConnected) return; // instrument changed: discard
           renderBacktest(out, r.result, tf, bars);
           if (r.result.ok) logTrial({ atUtc: new Date().toISOString(), kind: 'replay', tf: tf, params: g.label, net: r.result.stats.netReturnPct, trades: r.result.stats.trades, hash: r.result.inputHash }).then(function () { if (st.onTrial) st.onTrial(); });
@@ -477,6 +511,16 @@
     var s = r.stats, pct = function (x) { return x === null ? 'n/a' : (x >= 0 ? '+' : '') + x.toFixed(2) + '%'; };
     if (s.sampleWarning) out.appendChild(h('div', { class: 'tis-note warn', text: '⚠ ' + s.sampleWarning + '.' }));
     out.appendChild(h('div', { class: 'tis-note ' + (r.reconciliation.ok ? 'ok' : 'err'), text: r.reconciliation.ok ? '✓ Ledger reconciles to raw fills.' : '✕ Ledger does not reconcile.' }));
+    var av = r.availability, gp = r.gaps;
+    if (av) {
+      if (!av.decisionsEvaluated) out.appendChild(h('div', { class: 'tis-note warn', role: 'alert', text: 'No decision could be made: ' + av.decisionsSkippedUnavailable + ' decision time(s) had no data with an established availability. ' + (av.mode === 'strict' ? 'These bars were only received recently (or the file states no publication time), so a strict replay of the past has nothing it could have known. Choose Assumption mode to replay with bars treated as available at their close.' : '') }));
+      out.appendChild(kvBox([['Data availability', av.mode === 'strict' ? 'strict: known availability only' : 'assumption: unknown availability treated as bar close'], ['Decisions evaluated', String(av.decisionsEvaluated)], ['Decisions skipped (data not yet available)', String(av.decisionsSkippedUnavailable)],
+        ['Bars with assumed availability', av.assumedBars ? av.assumedBars + ' (' + av.assumptionRuns.map(function (x) { return utcShort(x.fromOpenUtc) + ' → ' + utcShort(x.toOpenUtc) + ', ' + x.bars + ' bars'; }).slice(0, 3).join('; ') + (av.assumptionRuns.length > 3 ? '; …' : '') + ')' : 'none'],
+        ['Data vintages used', av.revisionViews > 1 ? av.revisionViews + ' (revised candles used only after each revision was observed)' : '1 (no revised candles)'],
+        ['Missing bars between bars', String(gp.missingSlotsBetweenBars)], ['Entry signals skipped at a gap', String(gp.signalsSkippedForGap)], ['Fills after a gap', String(gp.fillsAfterGap)], ['Decisions with a gap in the indicator look-back', String(gp.decisionsWithGapInLookback)],
+        ['Entries refused (invalid protective stop)', String(r.rejectedEntries.length)]], 'max-width:640px;margin-top:6px'));
+      if (r.rejectedEntries.length) out.appendChild(h('p', { class: 'tis-prov', text: 'Refused entries: ' + r.rejectedEntries.slice(0, 3).map(function (x) { return utcShort(bars[x.index].openTimeUtc) + ' (' + x.reason + ')'; }).join('; ') + (r.rejectedEntries.length > 3 ? '; …' : '') }));
+    }
     var rows = [['Period', T.chart.utc(bars[0].openTimeUtc) + ' → ' + T.chart.utc(bars[bars.length - 1].closeTimeUtc) + ' (' + bars.length + ' ' + tf + ' bars)'], ['Net return (after costs)', pct(s.netReturnPct)], ['Benchmark: buy and hold', pct(s.benchmarkReturnPct)],
       ['Annualized (' + r.assumptions.annualization + ')', pct(s.annualizedReturnPct)], ['Max drawdown', pct(-s.maxDrawdownPct)], ['Trades', String(s.trades)], ['Mean trade return', pct(s.meanTradeReturnPct)],
       ['95% interval of mean trade return', s.meanTradeReturnCI95 ? pct(s.meanTradeReturnCI95.low) + ' … ' + pct(s.meanTradeReturnCI95.high) : 'needs ≥ 5 trades'], ['Turnover (× capital)', s.turnover.toFixed(2)], ['Time in market', s.exposurePct.toFixed(1) + '%'], ['Win rate (secondary)', s.winRatePct === null ? 'n/a' : s.winRatePct.toFixed(1) + '%'], ['Input hash', r.inputHash.slice(0, 16) + '…']];
@@ -500,14 +544,16 @@
         ['Newest candle (open, status)', d.source.newestCandleOpenUtc ? d.source.newestCandleOpenUtc + ' · ' + d.source.newestCandleStatus : 'n/a'], ['Last closed ' + st.tf + ' candle (open → close)', f.lastClosed ? T.chart.utc(f.lastClosed.openTimeUtc) + ' → ' + T.chart.utc(f.lastClosed.closeTimeUtc) + ' (closed ' + dur(f.candleAge) + ' ago)' : 'none'], ['Update method', d.source.delayNote || 'n/a'],
         ['History budget', hist ? hist.label + ' · received ' + Object.keys(hist.barsReceived).map(function (k) { return k + ' ' + hist.barsReceived[k]; }).join(', ') + ' bars · limit ' + hist.budget.maxBars + ' bars and ' + hist.budget.maxPages + ' requests per timeframe' : 'file as imported (limit 200,000 rows)'],
         ['Bars at ' + st.tf, String(hz.length)], ['Coverage of ' + base + ' bars', cov ? (cov.coverage === null ? 'n/a' : (cov.coverage * 100).toFixed(2) + '% (' + cov.present + ' of ' + cov.expected + ' expected slots)') : 'n/a'],
-        ['Missing-bar gaps', String(d.gaps.length) + (d.gaps.some(function (g) { return g.kind === 'missing-or-holiday'; }) ? ' (holidays are not in the calendar and may appear as gaps)' : '')],
-        ['Closed but incomplete ' + st.tf + ' bars', String(incomplete) + (incomplete ? ' (excluded from evidence)' : '')], ['Provider revisions of closed candles', String((d.revisions || []).length)],
+        ['Missing-bar gaps', String(d.gaps.length) + (d.gaps.some(function (g) { return /not verified/.test(g.kind); }) ? ' (some fall outside the verified NYSE calendar range and may be holidays)' : '')],
+        ['Closed but incomplete ' + st.tf + ' bars', String(incomplete) + (incomplete ? ' (excluded from evidence)' : '')], ['Provider revisions of closed candles', String((d.revisions || []).length) + ' (every version is kept, up to ' + S.LIMITS.maxVersionsPerBar + ' per candle)'],
         ['Rejected invalid bars', String(d.quality.invalid || 0)], ['Conflicting duplicates', String(d.quality.conflicts || 0)],
-        ['Bar availability', d.source.dataStatus === 'imported' ? 'not stated in the file: known only from the import time (' + (bb[0] && bb[0].observedAtUtc || 'n/a') + ')' : 'not stated by the provider: known from the time each candle was received'],
+        ['Bar availability', d.source.dataStatus === 'imported' ? (bb.some(function (b) { return b.availableAtUtc; }) ? 'stated per bar by the file (available_at column)' : 'not stated in the file: known only from the import time (' + (bb[0] && bb[0].firstObservedAtUtc || 'n/a') + ')') : 'not stated by the provider: known from the time each candle was first received'],
+        ['Newest closed ' + base + ' candle observed', (function () { var lc = bb.filter(function (b) { return b.status === 'closed'; }).pop(); return lc ? 'first ' + (lc.firstObservedAtUtc ? utcShort(lc.firstObservedAtUtc) + ' UTC' : 'unknown') + ' · last confirmed ' + (lc.lastObservedAtUtc ? utcShort(lc.lastObservedAtUtc) + ' UTC' : 'unknown') + ' · version ' + (lc.versionId || 'v1') : 'n/a'; })()],
+        ['Retention budget', 'up to ' + S.LIMITS.maxVersionsPerBar + ' versions per candle · ' + S.LIMITS.maxCacheEntries + ' cached series · ' + Math.round(S.LIMITS.maxCacheBytes / 1048576) + ' MB of market data · ' + S.LIMITS.maxCacheBars + ' bars per series' + (st.cacheEvicted ? ' · ' + st.cacheEvicted + ' older series evicted this session' : '')],
         ['Compute', st.workerMode || 'web worker'], ['Storage', S.usingMemory() ? 'in memory only (this browser blocks local storage): data is lost on reload' : 'this device (IndexedDB)']];
       p.appendChild(h('div', { class: 'tis-lbl', text: 'Source details' }));
       p.appendChild(kvBox(kv));
-      if ((d.revisions || []).length) p.appendChild(table(['Timeframe', 'Candle open (UTC)', 'Detected (UTC)', 'Previous close', 'Current close'], d.revisions.slice(-50).reverse().map(function (r) { return [r.timeframe, utcShort(r.openTimeUtc), utcShort(r.detectedAtUtc), fmt(r.previous.close), fmt(r.current.close)]; }), [3, 4]));
+      if ((d.revisions || []).length) { p.appendChild(h('div', { class: 'tis-lbl', text: 'Candle version history' })); p.appendChild(table(['Timeframe', 'Candle open (UTC)', 'Version', 'First observed (UTC)', 'Last confirmed (UTC)', 'Previous close', 'This close'], d.revisions.slice(-50).reverse().map(function (r) { return [r.timeframe, utcShort(r.openTimeUtc), r.versionId + (r.dropped ? ' (older versions dropped by the budget)' : ''), utcShort(r.detectedAtUtc), utcShort(r.lastSeenUtc), fmt(r.previous.close), fmt(r.current.close)]; }), [5, 6])); }
       if (cov && cov.missingCount) p.appendChild(h('p', { class: 'tis-prov', text: 'First missing slots (UTC): ' + cov.missing.slice(0, 10).map(utcShort).join(', ') + (cov.missingCount > 10 ? ' …' : '') + '. ' + cov.note }));
       p.appendChild(h('div', { class: 'tis-lbl', text: 'Indicator methodology and availability (' + st.tf + ')' }));
       p.appendChild(table(['Indicator', 'Version', 'Formula', 'Units', 'Parameters', 'Warm-up bars', 'First value (UTC)', 'Value on latest bar'], I.methodology(B.closedAsOf(hz, Date.now(), { mode: 'strict' })).map(function (m) {
@@ -523,15 +569,21 @@
     S.all('snapshots').then(function (rows) {
       rows = rows.filter(function (r) { return r.value && r.value.snapshot; });
       if (!rows.length) { snapBox.appendChild(h('p', { class: 'tis-prov', text: 'None yet. "Save snapshot" stores what was knowable now as a hashed evidence packet.' })); return; }
+      var legacyCount = 0;
       rows.sort(function (a, b) { return a.value.snapshot.asOfUtc < b.value.snapshot.asOfUtc ? 1 : -1; }).slice(0, 20).forEach(function (r) {
-        var s = r.value.snapshot, v = s.kind === 'evidence-packet' ? C.validateEvidencePacket(s) : C.validateAnalysisSnapshot(s);
-        snapBox.appendChild(h('div', { class: 'tis-kv' }, [h('span', { text: s.instrumentId + ' · as-of ' + s.asOfUtc.slice(0, 16).replace('T', ' ') + ' UTC · ' + (s.mode ? s.mode + ' mode' : 'legacy snapshot') }), h('span', { class: 'tis-m', text: (v.ok ? '✓ ' : '✕ ' + v.errors[0] + ' ') + s.contentHash.slice(0, 12) + '…' })]));
+        var s = r.value.snapshot, current = s.kind === 'evidence-packet' && s.schemaVersion === C.PACKET_SCHEMA, v = current ? C.validateEvidencePacket(s) : null;
+        if (!current) legacyCount++;
+        var label = s.instrumentId + ' · as-of ' + String(s.asOfUtc).slice(0, 16).replace('T', ' ') + ' UTC · ' + (current ? s.mode + ' mode' + (s.provenance && s.provenance.migration ? ' · migrated from ' + s.provenance.migration.from : '') : 'legacy schema ' + s.schemaVersion + ' (not verified against the current contract)');
+        snapBox.appendChild(h('div', { class: 'tis-kv' }, [h('span', { text: label }), h('span', { class: 'tis-m', text: (current ? (v.ok ? '✓ ' : '✕ ' + v.errors[0] + ' ') : '— ') + String(s.contentHash).slice(0, 12) + '…' })]));
       });
+      if (legacyCount) snapBox.appendChild(h('div', { style: 'margin-top:6px' }, [h('button', { class: 'tis-btn', type: 'button', id: 'tis-migrate', text: 'Migrate ' + legacyCount + ' legacy snapshot(s)', onclick: migrateLegacySnapshots }),
+        h('span', { class: 'tis-prov', text: ' Legacy availability times become recorded assumptions; a snapshot whose own hash fails is left unchanged.' })]));
     });
     p.appendChild(h('div', { class: 'tis-lbl', text: 'Your data on this device' }));
     var est = h('span', { class: 'tis-prov' }); S.estimate().then(function (e) { if (e && e.quota) est.textContent = 'Storage used ' + (e.usage / 1048576).toFixed(1) + ' MB of ' + (e.quota / 1048576).toFixed(0) + ' MB available to this site.'; });
-    var incJ = h('input', { type: 'checkbox', id: 'tis-export-journal' }), incD = h('input', { type: 'checkbox', id: 'tis-export-datasets' });
-    p.appendChild(h('div', { style: 'display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:6px;font-size:13px' }, [h('label', { for: 'tis-export-journal', style: 'display:flex;gap:4px;align-items:center' }, [incJ, 'Include my journal (private)']), h('label', { for: 'tis-export-datasets', style: 'display:flex;gap:4px;align-items:center' }, [incD, 'Include imported price files'])]));
+    var incJ = h('input', { type: 'checkbox', id: 'tis-export-journal' }), incD = h('input', { type: 'checkbox', id: 'tis-export-datasets' }), incC = h('input', { type: 'checkbox', id: 'tis-export-cache' });
+    p.appendChild(h('div', { style: 'display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:6px;font-size:13px' }, [h('label', { for: 'tis-export-journal', style: 'display:flex;gap:4px;align-items:center' }, [incJ, 'Include my journal (private)']), h('label', { for: 'tis-export-datasets', style: 'display:flex;gap:4px;align-items:center' }, [incD, 'Include imported price files']),
+      h('label', { for: 'tis-export-cache', style: 'display:flex;gap:4px;align-items:center' }, [incC, 'Include market-data history (candle observation times and versions)'])]));
     p.appendChild(h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:center' }, [h('button', { class: 'tis-btn', type: 'button', onclick: exportData, text: 'Export (JSON)' }), h('label', { class: 'tis-btn', for: 'tis-import-json' }, ['Import (JSON)']), h('input', { id: 'tis-import-json', type: 'file', accept: 'application/json,.json', class: 'tis-sr', onchange: importData }), h('button', { class: 'tis-btn', type: 'button', onclick: clearData, text: 'Erase all local data' }), est]));
     p.appendChild(h('p', { class: 'tis-prov', text: 'Restoring a backup checks every record first and then replaces the stored data in one step: if anything is invalid, nothing changes.' }));
   }
@@ -541,7 +593,7 @@
     return DECISION.filter(function (tf) { return closed[tf] && closed[tf].length; }).map(function (tf) {
       var b = closed[tf];
       return { id: st.data.inst.source + ':' + st.data.inst.id + ':' + tf, sourceId: st.data.source.id || 'csv', instrumentId: st.data.inst.id, timeframe: tf, calendar: calendarOf(st.data.inst),
-        adjustment: b[0].adjustment, firstOpenUtc: b[0].openTimeUtc, lastCloseUtc: b[b.length - 1].closeTimeUtc, bars: b.length, contentHash: C.datasetHash(b) };
+        adjustment: b[0].adjustment, currency: b[0].currency, venue: b[0].venue, firstOpenUtc: b[0].openTimeUtc, lastCloseUtc: b[b.length - 1].closeTimeUtc, bars: b.length, contentHash: C.datasetHash(b) };
     });
   }
   function buildPacket(asOfUtc, mode, results, closed) {
@@ -550,7 +602,7 @@
       var r = results[tf]; if (!r) return;
       var bars = closed[tf], lastBar = bars[bars.length - 1], anyAssumed = bars.some(function (b) { return b.availabilityAssumed; }), av = null;
       // Indicator evidence is knowable once its LAST input is knowable; if any input's availability is assumed, so is the evidence.
-      if (!anyAssumed) bars.forEach(function (b) { var k = b.availableAtUtc || b.observedAtUtc || null; if (k === null) av = undefined; else if (av !== undefined && (av === null || k > av)) av = k; });
+      if (!anyAssumed) bars.forEach(function (b) { var k = b.availableAtUtc || b.firstObservedAtUtc || b.observedAtUtc || null; if (k === null) av = undefined; else if (av !== undefined && (av === null || k > av)) av = k; });
       if (av === undefined) av = null;
       r.evidence.forEach(function (e) {
         ev.push({ id: tf + ':' + e.id, type: 'indicator', sourceId: st.data.source.id || 'csv', availableAtUtc: av, assumedAvailableAtUtc: av ? undefined : lastBar.closeTimeUtc, observedAtUtc: asOfUtc,
@@ -567,8 +619,13 @@
       datasets: datasetRefs(closed), provenance: { provider: st.data.source.name, venue: st.data.source.venue, receivedAtUtc: st.data.source.receivedAtUtc || null, revisions: (st.data.revisions || []).length, app: 'AnyConverter Trading Studio', assumptions: [] },
       scores: scores, conflicts: conflicts, gaps: gaps });
   }
-  function savePacket(packet, andDownload) {
-    var record = { snapshot: packet, evidence: [] };
+  /* A packet is saved (or downloaded) only when it passes the full contract: schema, hash and every availability predicate
+   * (validateEvidencePacket), it holds evidence, and its dataset hashes, scores and evidence references re-derive from the exact
+   * bars it was built from (verifyPacketInputs). Otherwise nothing is stored and the reason is shown. */
+  function savePacket(packet, closed, andDownload) {
+    var v = C.validateEvidencePacket(packet), vi = v.ok ? C.verifyPacketInputs(packet, closed, function (bars) { return T.regime.evaluate(bars); }) : { ok: false, errors: [] };
+    if (!v.ok || !vi.ok || v.status === 'no-evidence') { setNotice('err', 'Snapshot not saved: ' + (v.status === 'no-evidence' ? 'it holds no evidence whose availability could be established' : v.errors.concat(vi.errors).slice(0, 3).join('; ')) + '.'); return Promise.resolve(false); }
+    var record = { snapshot: packet, evidence: [], inputCheck: { ok: true, checkedAtUtc: new Date().toISOString(), datasets: packet.datasets.length } };
     return S.put('snapshots', packet.id, record, S.gen()).then(function () {
       if (andDownload) download('evidence-packet-' + packet.instrumentId + '-' + packet.asOfUtc.replace(/[:]/g, '') + '-' + packet.mode + '.json', record);
       announce('Snapshot saved, hash ' + packet.contentHash.slice(0, 12));
@@ -579,12 +636,36 @@
   function saveSnapshot() {
     var a = st.analysis; if (!a || !st.data || a.inst !== st.data.inst) { announce('Nothing to save yet'); return; }
     var results = {}; DECISION.forEach(function (tf) { results[tf] = a.horizons[tf] && a.horizons[tf].regime; });
-    savePacket(buildPacket(a.asOfUtc.replace(/\.\d+Z$/, 'Z'), 'strict', results, a.closed), false);
+    // Keep millisecond precision: truncating the as-of time could place it before an observation made in the same second.
+    savePacket(buildPacket(a.asOfUtc, 'strict', results, a.closed), a.closed, false);
   }
   function download(name, obj) { var url = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 1)], { type: 'application/json' })); var a = h('a', { href: url, download: name }); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 2000); }
+  // Only packets that pass the current contract are exported; legacy snapshots must be migrated first.
+  function exportableSnapshot(rec) {
+    var s = rec && rec.snapshot;
+    if (!s) return { ok: false, errors: ['no snapshot'] };
+    if (s.kind !== 'evidence-packet' || s.schemaVersion !== C.PACKET_SCHEMA) return { ok: false, errors: ['legacy snapshot (schema ' + s.schemaVersion + '): migrate it first'] };
+    return C.validateEvidencePacket(s);
+  }
   function exportData() {
-    var j = $('tis-export-journal'), d = $('tis-export-datasets');
-    S.exportAll({ includeJournal: !!(j && j.checked), includeDatasets: !!(d && d.checked) }).then(function (o) { download('trading-studio-export-' + o.exportedAtUtc.slice(0, 10) + '.json', o); });
+    var j = $('tis-export-journal'), d = $('tis-export-datasets'), c = $('tis-export-cache');
+    S.exportAll({ includeJournal: !!(j && j.checked), includeDatasets: !!(d && d.checked), includeCache: !!(c && c.checked), validateSnapshot: exportableSnapshot }).then(function (o) {
+      download('trading-studio-export-' + o.exportedAtUtc.slice(0, 10) + '.json', o);
+      if (o.refusedSnapshots.length) setNotice('warn', 'Exported, but ' + o.refusedSnapshots.length + ' snapshot(s) were not exported because they do not pass the evidence contract: ' + o.refusedSnapshots.slice(0, 3).map(function (r) { return r.key + ' (' + r.errors[0] + ')'; }).join('; ') + '.');
+      else setNotice('ok', 'Exported ' + (o.snapshots ? o.snapshots.length : 0) + ' verified snapshot(s)' + (o.includesCache ? ' and the market-data history with its candle versions' : '') + '.');
+    });
+  }
+  // Explicit migration of legacy snapshots: each must verify against its own hash; the migrated packet replaces it.
+  function migrateLegacySnapshots() {
+    S.all('snapshots').then(function (rows) {
+      var legacy = rows.filter(function (r) { var s = r.value && r.value.snapshot; return s && !(s.kind === 'evidence-packet' && s.schemaVersion === C.PACKET_SCHEMA); }), done = 0, failed = [];
+      return Promise.all(legacy.map(function (r) {
+        var m = C.migrateSnapshot(r.value);
+        if (!m.ok) { failed.push(r.key + ': ' + m.errors[0]); return null; }
+        done++;
+        return S.put('snapshots', m.packet.id, { snapshot: m.packet, evidence: [], migratedFrom: { key: r.key, schemaVersion: r.value.snapshot.schemaVersion } }, S.gen()).then(function () { return S.del('snapshots', r.key); });
+      })).then(function () { setNotice(failed.length ? 'warn' : 'ok', 'Migrated ' + done + ' legacy snapshot(s) to evidence packet ' + C.PACKET_SCHEMA + (failed.length ? '; ' + failed.length + ' could not be migrated and were left unchanged: ' + failed.slice(0, 3).join('; ') : '') + '.'); renderTab(); });
+    });
   }
   // Forget everything held in memory for the current session (used after erase and after restore).
   function resetSession() {
@@ -767,15 +848,16 @@
       var at = h('input', { id: 'j-fxat-' + c, class: 'tis-input tis-m', type: 'datetime-local', value: r.asOfUtc ? r.asOfUtc.slice(0, 16) : '' });
       p.appendChild(h('div', { class: 'tis-form' }, [h('label', { for: 'j-fx-' + c }, ['1 ' + c + ' = ? ' + base, val]), h('label', { for: 'j-fxsrc-' + c }, ['Rate source', src]), h('label', { for: 'j-fxat-' + c }, ['Rate as of (UTC)', at]),
         h('button', { class: 'tis-btn', type: 'button', text: 'Save rate', onclick: function () {
-          var v = val.value === '' ? NaN : Number(val.value), iso = at.value ? at.value + ':00Z' : '';
-          if (!(v > 0 && isFinite(v))) { setNotice('err', 'The rate must be a positive number.'); return; }
-          if (!src.value.trim() || !C.isIsoUtc(iso)) { setNotice('err', 'A rate needs its source and the time it applies to.'); return; }
-          st.journal.fx = st.journal.fx.filter(function (x) { return !(x.from === c && x.to === base); }).concat([{ from: c, to: base, value: v, source: src.value.trim().slice(0, 80), asOfUtc: iso }]);
+          var rate = { from: c, to: base, value: val.value === '' ? NaN : Number(val.value), source: src.value.trim().slice(0, 80), asOfUtc: at.value ? at.value + ':00Z' : '', verification: 'user-declared' };
+          var vr = C.validateFxRate(rate, { nowMs: Date.now() }); // the same validator the ledger, converter and exposure use
+          if (!vr.ok) { setNotice('err', 'Rate not saved: ' + vr.errors.join('; ') + '.'); return; }
+          st.journal.fx = st.journal.fx.filter(function (x) { return !(x.from === c && x.to === base); }).concat([rate]);
           saveJournal(); later(renderTab);
         } })]));
     });
     var con = J.consolidate(L, base, st.journal.fx);
-    p.appendChild(con.ok ? kvBox([['Base currency', base], ['Realized (before fees)', signedFmt(con.realized)], ['Fees', fmt(con.fees, 2)], ['Cash', con.cash === null ? 'set starting cash for every currency' : fmt(con.cash, 2)], ['Rates used', con.rates.length ? con.rates.map(function (r) { return '1 ' + r.from + ' = ' + r.value + ' ' + r.to + ' (' + r.source + ', ' + utcShort(r.asOfUtc) + ' UTC)'; }).join('; ') : 'none needed']], 'max-width:720px;margin-top:6px')
+    p.appendChild(con.ok ? kvBox([['Base currency', base], ['Realized (before fees)', signedFmt(con.realized)], ['Fees', fmt(con.fees, 2)], ['Cash', con.cash === null ? 'set starting cash for every currency' : fmt(con.cash, 2)], ['Rates used', con.rates.length ? con.rates.map(function (r) { return '1 ' + r.from + ' = ' + r.value + ' ' + r.to + ' (' + r.source + ', ' + utcShort(r.asOfUtc) + ' UTC, ' + r.verification + ')'; }).join('; ') : 'none needed'],
+      ['Rate verification', con.rates.length ? con.verification.userDeclared + ' user-declared (typed in, not independently verified) · ' + con.verification.verified + ' verified' : 'n/a']], 'max-width:720px;margin-top:6px')
       : h('div', { class: 'tis-note warn', text: 'Not combined: ' + con.errors.join('; ') + '. Each currency is shown separately above; enter a sourced rate to combine them (missing FX rate).' }));
     // Reconciliation per currency
     var recOut = h('span', { class: 'tis-prov' }), stmtInputs = {};
@@ -783,7 +865,7 @@
       h('button', { class: 'tis-btn', type: 'button', text: 'Reconcile with statement cash', onclick: function () {
         var cash = {}; Object.keys(stmtInputs).forEach(function (c) { if (stmtInputs[c].value !== '') cash[c] = Number(stmtInputs[c].value); });
         var r = J.reconcile(L, { cash: cash });
-        recOut.textContent = !Object.keys(cash).length ? 'Enter at least one statement amount.' : r.ok ? '✓ Ledger matches the statement (±0.01).' : '✕ ' + r.differences.map(function (d) { return d.item + ': ' + (d.note || 'ledger ' + fmt(d.ledger, 2) + ' vs statement ' + fmt(d.statement, 2)); }).join('; ');
+        recOut.textContent = !Object.keys(cash).length ? 'Enter at least one statement amount.' : r.ok ? '✓ Ledger matches the statement (±0.01) for ' + Object.keys(cash).map(function (c) { return 'cash ' + c; }).join(', ') + '.' + (r.unverified.length ? ' Not verified: ' + r.unverified.join(', ') + ' (no statement figure).' : ' Every balance verified.') : '✕ ' + r.differences.map(function (d) { return d.item + ': ' + (d.note || 'ledger ' + fmt(d.ledger, 2) + ' vs statement ' + fmt(d.statement, 2)); }).join('; ') + (r.unverified.length ? ' · Not verified: ' + r.unverified.join(', ') : '');
       } }), recOut])));
     var modeSel = h('select', { id: 'j-mode', class: 'tis-select', onchange: function () { st.autopsyMode = this.value; } }, [h('option', { value: 'strict', text: 'Strict (known availability)' }), h('option', { value: 'assumed', text: 'Assumption (at bar close)' })]);
     modeSel.value = st.autopsyMode || 'strict';
@@ -859,7 +941,8 @@
     var a = J.autopsy(tr, st.journal.fills, bars, plan, evs, { mode: st.autopsyMode || 'strict' });
     box.appendChild(h('div', { class: 'tis-panel tis-pb', style: 'margin-top:10px' }, [
       h('div', { class: 'tis-lbl', text: 'Autopsy · ' + a.instrumentId + ' ' + a.side + ' (v' + a.version + ')' }),
-      kvBox([['Entry → exit (UTC)', utcShort(a.entryTimeUtc) + ' → ' + utcShort(a.exitTimeUtc)], ['Holding time', a.holdingHours === null ? 'open' : a.holdingHours.toFixed(1) + ' h'], ['Quantity', fmt(a.qty, 6)], ['Average entry / exit', fmt(a.avgEntry) + ' / ' + fmt(a.avgExit)], ['Realized / fees / net', signedFmt(a.realized) + ' / ' + fmt(a.fees, 2) + ' / ' + signedFmt(a.net)]], 'max-width:640px;margin:6px 0'),
+      kvBox([['Entry → exit (UTC)', utcShort(a.entryTimeUtc) + ' → ' + utcShort(a.exitTimeUtc)], ['Holding time', a.holdingHours === null ? 'open' : a.holdingHours.toFixed(1) + ' h'], ['Quantity entered / exited', fmt(a.qty, 6) + ' / ' + fmt(a.exitQty, 6)], ['Average entry / exit', fmt(a.avgEntry) + ' / ' + (a.avgExit === null ? 'open' : fmt(a.avgExit))],
+        ['Fill allocations', a.allocations.map(function (x) { return x.role + ' ' + x.fillId + ': ' + fmt(x.qty, 6) + ' @ ' + fmt(x.price) + ', fee ' + fmt(x.fee, 2); }).join('; ')], ['Realized / fees / net', signedFmt(a.realized) + ' / ' + fmt(a.fees, 2) + ' / ' + signedFmt(a.net)]], 'max-width:640px;margin:6px 0'),
       h('div', { class: 'tis-lbl', text: 'Known at entry (only bars closed before entry)' }),
       evidenceLine(a.evidenceAtEntry),
       h('div', { class: 'tis-lbl', text: 'At exit (for comparison; not used to judge the entry)' }),
@@ -1000,7 +1083,7 @@
     evs.known.forEach(function (e) { if (Date.parse(e.availableAtUtc) > asOfMs) res.violations.push('event ' + e.id + ': published after the as-of moment'); });
     res.events = evs;
     var results = {}; DECISION.forEach(function (tf) { results[tf] = res.horizons[tf].regime; });
-    res.packet = buildPacket(asOfUtc, mode, results, closed);
+    res.packet = buildPacket(asOfUtc, mode, results, closed); res.closed = closed;
     res.check = C.verifyPacket(res.packet);
     return res;
   }
@@ -1009,8 +1092,10 @@
     var tm = st.tm, now = st.analysis, unknown = 0, assumed = 0, used = 0;
     DECISION.forEach(function (tf) { unknown += tm.horizons[tf].excludedUnknown; assumed += tm.horizons[tf].assumed; used += tm.horizons[tf].bars; });
     var bad = tm.violations.length + tm.check.violations.length;
-    out.appendChild(h('div', { class: 'tis-note ' + (bad ? 'err' : 'ok'), role: bad ? 'alert' : null, text: bad ? '✕ ' + bad + ' availability check(s) failed: ' + tm.violations.concat(tm.check.violations.map(function (v) { return v.id + ' ' + v.reason; })).slice(0, 5).join('; ')
-      : '✓ Independently re-checked: every bar used had closed by ' + utcShort(tm.asOfUtc) + ' UTC, ' + (tm.mode === 'strict' ? 'and every item had a known availability time at or before it' : 'and every item without a known availability time is listed as an assumption') + ' (' + tm.check.checked + ' evidence items checked).' }));
+    // No availability claim when nothing could be established: an empty result is not "verified".
+    out.appendChild(bad ? h('div', { class: 'tis-note err', role: 'alert', text: '✕ ' + bad + ' availability check(s) failed: ' + tm.violations.concat(tm.check.violations.map(function (v) { return v.id + ' ' + v.reason; })).slice(0, 5).join('; ') })
+      : !used || tm.check.status === 'no-evidence' ? h('div', { class: 'tis-note info', text: 'Nothing to verify at ' + utcShort(tm.asOfUtc) + ' UTC: no bar or event had an established availability time then, so no evidence is shown or claimed.' })
+      : h('div', { class: 'tis-note ok', text: '✓ Independently re-checked: every bar used had closed by ' + utcShort(tm.asOfUtc) + ' UTC, ' + (tm.mode === 'strict' ? 'and every item had a known availability time at or before it' : 'and every item without a known availability time is listed as an assumption') + ' (' + tm.check.checked + ' evidence items checked).' }));
     if (!used) out.appendChild(h('div', { class: 'tis-note warn', text: tm.mode === 'strict' ? 'No bar had a known availability time at this moment. Coinbase does not publish when a candle became available, so bars are only known from the time this app received them (' + (st.data.source.receivedAtUtc ? utcShort(st.data.source.receivedAtUtc) + ' UTC' : 'unknown') + '). Choose a later moment, or switch to Assumption mode to replay with bars treated as available at their close.' : 'No closed bars at this moment.' }));
     if (tm.mode === 'strict' && unknown) out.appendChild(h('div', { class: 'tis-note info', text: unknown + ' closed bar(s) with unknown availability at this moment were excluded (strict mode never substitutes the close time).' }));
     if (tm.mode === 'assumed') out.appendChild(h('div', { class: 'tis-note warn', text: 'Assumption mode: ' + assumed + ' bar(s) with unknown availability are treated as available at their close. This is an assumption, not evidence; it is recorded in the snapshot (' + tm.packet.provenance.assumptions.length + ' assumption(s)).' }));
@@ -1034,48 +1119,52 @@
         st.chart.setMarkers([{ openTimeUtc: bars[bars.length - 1].openTimeUtc, label: 'as-of', text: 'Time-machine moment ' + utcShort(tm.asOfUtc) + ' UTC' }]);
         st.tmChart = true; $('tis-tm-back').hidden = false; $('tis-canvas').focus(); announce('Chart shows bars known at ' + utcShort(tm.asOfUtc));
       } }),
-      h('button', { class: 'tis-btn pri', type: 'button', text: 'Save snapshot of this moment', disabled: bad || !used ? '' : null, onclick: function () { if (bad || !used) return; savePacket(tm.packet, true); } })]));
+      h('button', { class: 'tis-btn pri', type: 'button', text: 'Save snapshot of this moment', disabled: bad || !used ? '' : null, onclick: function () { if (bad || !used) return; savePacket(tm.packet, tm.closed, true); } })]));
   }
 
-  /* ---------- Risk extras: drawdown, correlation, concentration ---------- */
+  /* ---------- Risk extras: drawdown, volatility, correlation, exposure ---------- */
   function riskExtras(p) {
     if (!st.data) return;
-    var bars = B.closedAsOf(st.data.horizons[st.tf] || [], Date.now()), closes = bars.map(function (b) { return b.close; });
+    var cal = calendarOf(st.data.inst), bars = B.closedAsOf(st.data.horizons[st.tf] || [], Date.now(), { requireComplete: true }), closes = bars.map(function (b) { return b.close; });
     p.appendChild(h('div', { class: 'tis-lbl', text: 'Historical drawdown of ' + st.data.inst.id + ' (' + st.tf + ', closed bars)' }));
     if (closes.length > 2) {
-      var d = K.maxDrawdown(closes);
-      p.appendChild(kvBox([['Period', utcShort(bars[0].openTimeUtc) + ' → ' + utcShort(bars[bars.length - 1].closeTimeUtc) + ' UTC'], ['Max drawdown', (d.maxDrawdown * 100).toFixed(2) + '%'], ['Peak → trough', utcShort(bars[d.peakIndex].closeTimeUtc) + ' → ' + utcShort(bars[d.troughIndex].closeTimeUtc)], ['Longest time below a previous high', d.longestUnderwaterBars + ' bars'], ['Realized volatility (annualized, ' + { '30m': 17520, '1h': 8760, '4h': 2190, '1d': 365, '1w': 52 }[st.tf] + ' periods/yr)', (function () { var v = I.realizedVol(closes, Math.min(30, closes.length - 2), { '30m': 17520, '1h': 8760, '4h': 2190, '1d': 365, '1w': 52 }[st.tf]); var x = v[v.length - 1]; return x === null ? 'n/a' : (x * 100).toFixed(1) + '% (last ' + Math.min(30, closes.length - 2) + ' bars)'; })()]]));
+      var d = K.maxDrawdown(closes), ann = BT.annualization(st.tf, cal);
+      // Volatility from returns between ADJACENT calendar slots only: a return never spans a missing period.
+      var rets = B.contiguousReturns(bars, cal), win = rets.slice(-30), vol = null;
+      if (win.length >= 2) { var mean = win.reduce(function (s2, x) { return s2 + x.r; }, 0) / win.length; vol = Math.sqrt(win.reduce(function (s2, x) { return s2 + (x.r - mean) * (x.r - mean); }, 0) / (win.length - 1) * ann.periodsPerYear); }
+      p.appendChild(kvBox([['Period', utcShort(bars[0].openTimeUtc) + ' → ' + utcShort(bars[bars.length - 1].closeTimeUtc) + ' UTC'], ['Max drawdown', (d.maxDrawdown * 100).toFixed(2) + '%'], ['Peak → trough', utcShort(bars[d.peakIndex].closeTimeUtc) + ' → ' + utcShort(bars[d.troughIndex].closeTimeUtc)], ['Longest time below a previous high', d.longestUnderwaterBars + ' bars'],
+        ['Realized volatility (annualized)', vol === null ? 'n/a (needs 3 adjacent bars)' : (vol * 100).toFixed(1) + '% from the last ' + win.length + ' returns between adjacent bars' + (bars.length - 1 - rets.length ? '; ' + (bars.length - 1 - rets.length) + ' return(s) spanning missing bars excluded' : '')],
+        ['Annualization', ann.convention]]));
     }
     var corrBox = h('div'); p.appendChild(h('div', { class: 'tis-lbl', text: 'Correlation of daily log returns with other cached instruments' })); p.appendChild(corrBox);
-    var mine = st.data.horizons['1d'] ? B.closedAsOf(st.data.horizons['1d'], Date.now()) : [];
+    var mine = st.data.horizons['1d'] ? B.closedAsOf(st.data.horizons['1d'], Date.now(), { requireComplete: true }) : [];
     S.all('cache').then(function (rows) {
       var others = rows.filter(function (r) { return /\|1d\|/.test(r.key) && r.key.split('|')[1] !== st.data.inst.id && r.value && r.value.bars; });
       if (!mine.length || !others.length) { corrBox.appendChild(h('p', { class: 'tis-prov', text: 'Load at least two instruments with daily bars to compare.' })); return; }
-      var lr = function (b) { var m = {}; for (var i = 1; i < b.length; i++) m[b[i].openTimeUtc] = Math.log(b[i].close / b[i - 1].close); return m; };
-      var a = lr(mine);
-      corrBox.appendChild(table(['Instrument', 'Correlation r', 'Overlapping days'], others.map(function (o) {
-        var b = lr(B.closedAsOf(o.value.bars, Date.now())), keys = Object.keys(a).filter(function (k) { return k in b; }).sort();
-        var c = K.correlation(keys.map(function (k) { return a[k]; }), keys.map(function (k) { return b[k]; }));
-        return [o.key.split('|')[1], c.ok ? c.r.toFixed(2) : c.errors[0], String(c.n)];
-      }), [1, 2]));
-      corrBox.appendChild(h('p', { class: 'tis-prov', text: 'Pearson r on days present for both instruments; correlation is not stable over time and is not a hedge guarantee.' }));
+      corrBox.appendChild(table(['Instrument', 'Correlation r', 'Paired intervals', 'Intervals skipped (gap in either series)'], others.map(function (o) {
+        var al = K.alignedReturns(mine, B.closedAsOf(o.value.bars, Date.now()), cal), c = K.correlation(al.pairs.map(function (x) { return x.a; }), al.pairs.map(function (x) { return x.b; }));
+        return [o.key.split('|')[1], c.ok ? c.r.toFixed(2) : c.errors[0], String(al.pairs.length), String(al.skipped)];
+      }), [1, 2, 3]));
+      corrBox.appendChild(h('p', { class: 'tis-prov', text: 'Pearson r on returns over identical intervals (same start and end bar in both series, adjacent calendar slots); correlation is not stable over time and is not a hedge guarantee.' }));
     });
-    p.appendChild(h('div', { class: 'tis-lbl', text: 'Portfolio exposure of open journal positions (per currency, at cost)' }));
-    var L = J.ledger(st.journal.fills, { initialCash: st.journal.initialCash }), byC = {};
-    L.positions.forEach(function (x) { (byC[x.currency] = byC[x.currency] || []).push({ key: x.instrumentId, value: x.qty * x.avgPrice }); });
-    var cs = Object.keys(byC).sort();
+    p.appendChild(h('div', { class: 'tis-lbl', text: 'Portfolio exposure of open journal positions (per currency)' }));
+    var L = J.ledger(st.journal.fills, { initialCash: st.journal.initialCash });
+    var marks = {};
+    if (st.data) { var lc = (st.data.horizons[finestBase()] || []).filter(function (b) { return b.status === 'closed'; }).pop(); if (lc && instCurrency()) marks[st.data.inst.id] = { price: lc.close, asOfUtc: lc.closeTimeUtc, source: st.data.source.name, currency: instCurrency() }; }
+    var ex = K.exposure(L.positions, marks), cs = Object.keys(ex.byCurrency).sort();
     if (!cs.length) { p.appendChild(h('p', { class: 'tis-prov', text: 'No open positions in the journal.' })); return; }
     cs.forEach(function (c) {
-      var con = K.concentration(byC[c]), gross = byC[c].reduce(function (s, x) { return s + Math.abs(x.value); }, 0), net = byC[c].reduce(function (s, x) { return s + x.value; }, 0);
-      var cash = L.byCurrency[c] ? L.byCurrency[c].cash : null;
-      p.appendChild(h('div', { class: 'tis-prov', style: 'margin-top:6px', text: c + ': gross ' + fmt(gross, 2) + ', net ' + signedFmt(net) + (cash !== null ? ', cash ' + fmt(cash, 2) + ', gross ÷ (cash + net) ' + ((cash + net) > 0 ? (gross / (cash + net)).toFixed(2) + '×' : 'n/a') : ', set starting cash in the Journal for leverage') + (con.ok ? ', Herfindahl ' + con.herfindahl.toFixed(3) : '') }));
-      if (con.ok) p.appendChild(table(['Instrument', 'Value at cost (' + c + ')', 'Weight'], con.weights.map(function (w) { var x = byC[c].filter(function (y) { return y.key === w.key; })[0]; return [w.key, signedFmt(x.value), (w.weight * 100).toFixed(1) + '%']; }), [1, 2]));
+      var e = ex.byCurrency[c], cash = L.byCurrency[c] ? L.byCurrency[c].cash : null;
+      var con = K.concentration(L.positions.filter(function (x) { return x.currency === c; }).map(function (x) { return { key: x.instrumentId, value: x.qty * x.avgPrice }; }));
+      p.appendChild(table(['Currency ' + c, 'Gross', 'Net', 'Notes'], [['At acquisition cost', fmt(e.atCost.gross, 2), signedFmt(e.atCost.net), cash !== null ? 'gross ÷ (cash + net at cost) ' + ((cash + e.atCost.net) > 0 ? (e.atCost.gross / (cash + e.atCost.net)).toFixed(2) + '×' : 'n/a') : 'set starting cash in the Journal for leverage'],
+        ['At current market', e.atMarket.marks.length ? fmt(e.atMarket.gross, 2) : 'n/a', e.atMarket.marks.length ? signedFmt(e.atMarket.net) : 'n/a', (e.atMarket.marks.length ? 'marks: ' + e.atMarket.marks.map(function (m) { return m.instrumentId + ' ' + fmt(m.price) + ' (' + utcShort(m.asOfUtc) + ' UTC)'; }).join(', ') : '') + (e.atMarket.unmarked.length ? (e.atMarket.marks.length ? '; ' : '') + 'no current price for ' + e.atMarket.unmarked.join(', ') + ' (not included)' : '')]], [1, 2]));
+      if (con.ok) p.appendChild(h('p', { class: 'tis-prov', text: 'Weights at cost: ' + con.weights.map(function (w) { return w.key + ' ' + (w.weight * 100).toFixed(1) + '%'; }).join(', ') + ' · Herfindahl ' + con.herfindahl.toFixed(3) }));
     });
     var base = st.journal.base, rates = st.journal.fx || [];
     if (cs.length > 1) {
       var tot = 0, miss = [];
-      cs.forEach(function (c) { var g = byC[c].reduce(function (s, x) { return s + Math.abs(x.value); }, 0); if (c === base) tot += g; else { var r = rates.filter(function (x) { return x.from === c && x.to === base; })[0]; if (r) tot += g * r.value; else miss.push(c); } });
-      p.appendChild(h('div', { class: 'tis-note ' + (miss.length || !base ? 'warn' : 'info'), text: !base ? 'Positions are in several currencies; choose a base currency and enter sourced rates in the Journal to see a combined exposure.' : miss.length ? 'Combined exposure needs a ' + miss.join(', ') + ' to ' + base + ' rate (missing FX rate). Currencies are shown separately.' : 'Combined gross exposure ≈ ' + fmt(tot, 2) + ' ' + base + ' using the sourced rates saved in the Journal.' }));
+      cs.forEach(function (c) { var g = ex.byCurrency[c].atCost.gross; if (c === base) tot += g; else { var r = rates.filter(function (x) { return x.from === c && x.to === base && C.validateFxRate(x).ok; })[0]; if (r) tot += g * r.value; else miss.push(c); } });
+      p.appendChild(h('div', { class: 'tis-note ' + (miss.length || !base ? 'warn' : 'info'), text: !base ? 'Positions are in several currencies; choose a base currency and enter sourced rates in the Journal to see a combined exposure.' : miss.length ? 'Combined exposure needs a valid ' + miss.join(', ') + ' to ' + base + ' rate (missing FX rate). Currencies are shown separately.' : 'Combined gross exposure at cost ≈ ' + fmt(tot, 2) + ' ' + base + ' using user-declared rates saved in the Journal (not independently verified).' }));
     }
   }
 
@@ -1108,7 +1197,7 @@
       if (!plan.folds.length) { out.appendChild(h('div', { class: 'tis-note err', text: 'Not enough bars (' + bars.length + ') for one training + embargo + test window.' })); return; }
       var warm = BT.requiredWarmup(g.rules);
       out.appendChild(h('div', { class: 'tis-note', text: 'Running ' + plan.folds.length + ' fold(s), each evaluated separately…' }));
-      runJob('walkforward', { bars: bars, rules: g.rules, opts: Object.assign({ seed: 42 }, o) }, 60000, 'backtest').then(function (r) {
+      runJob('walkforward', { bars: bars, rules: g.rules, opts: Object.assign({ seed: 42, mode: $('b-mode').value, gapPolicy: $('b-gap').value, calendar: calendarOf(st.data.inst) }, o) }, 60000, 'backtest').then(function (r) {
         if (!out.isConnected || !st.data || st.data.inst !== g.inst) return;
         clear(out); r = r.result; if (!r.ok) { out.appendChild(h('div', { class: 'tis-note err', text: r.errors.join('; ') })); return; }
         var pc = function (x) { return x === null || x === undefined ? 'n/a' : (x >= 0 ? '+' : '') + x.toFixed(2) + '%'; };

@@ -4,17 +4,33 @@
  *  - Protective stops are checked intrabar from the fill bar on; a gap through the stop fills at the open (worse price).
  *  - Same-bar ambiguity (stop and exit both possible) resolves to the stop (conservative).
  *  - Fees and slippage are applied on every fill, adverse to the trader.
- *  - Rules use a restricted, whitelisted schema; no code is evaluated. Long-only in v1. */
+ *  - Rules use a restricted, whitelisted schema; no code is evaluated. Long-only in v1.
+ *  - Point in time (engine 1.2): a decision on bar i is made at its close and uses only data available then. 'strict' mode needs a
+ *    known availability time (stated, or observed by this application); 'assumed' mode assumes unknown availability at the bar
+ *    close and records every assumption. Revised candles are used only from the moment the revision was observed.
+ *  - Gaps: an entry signal whose next bar is missing is not filled across the gap (default); returns never span a gap.
+ *  - Strategy and benchmark pay the same terminal costs; every computation-affecting option is in the result hash. */
 (function (root, factory) {
   var isNode = typeof module === 'object' && module.exports;
   var I = isNode ? require('./indicators.js') : root.TIS.indicators;
   var C = isNode ? require('./contracts.js') : root.TIS.contracts;
-  var api = factory(I, C);
+  var B = isNode ? require('./bars.js') : root.TIS.bars;
+  var api = factory(I, C, B);
   if (isNode) module.exports = api; else { root.TIS = root.TIS || {}; root.TIS.backtest = api; }
-})(typeof self !== 'undefined' ? self : this, function (I, C) {
+})(typeof self !== 'undefined' ? self : this, function (I, C, B) {
   'use strict';
-  var ENGINE_VERSION = '1.1.0', RULE_SCHEMA = '1.0';
-  var LIMITS = { maxBps: 1000, minCapital: 1, maxCapital: 1e15, maxBars: 500000, maxFolds: 1000, maxWindow: 1e7 };
+  var ENGINE_VERSION = '1.2.0', RULE_SCHEMA = '1.0';
+  var LIMITS = { maxBps: 1000, minCapital: 1, maxCapital: 1e15, maxBars: 500000, maxFolds: 1000, maxWindow: 1e7, maxRevisionViews: 200 };
+  var MODES = ['strict', 'assumed'], GAP_POLICIES = ['skip-signal', 'next-available'], INDICATOR_GAP_POLICIES = ['flag', 'skip-decision'];
+  /* Annualization by exchange calendar: bars per year on that calendar.
+   * 24x7: 365 days; xnys: 252 sessions/year x bar slots per regular session (13 x 30m, 7 x 1h incl. the 15:30 half hour, 2 x 4h). */
+  var PER_SESSION = { '30m': 13, '1h': 7, '4h': 2, '1d': 1 };
+  function annualization(tf, calendarId) {
+    if (tf === '1w') return { periodsPerYear: 52, convention: '52 weeks/year' };
+    if ((calendarId || '24x7') === '24x7') { var p = Math.round(365 * 864e5 / C.TIMEFRAMES[tf]); return { periodsPerYear: p, convention: '24/7 market: 365 days/year = ' + p + ' ' + tf + ' bars/year' }; }
+    if (calendarId === 'xnys' && PER_SESSION[tf]) return { periodsPerYear: 252 * PER_SESSION[tf], convention: 'NYSE: 252 sessions/year x ' + PER_SESSION[tf] + ' ' + tf + ' bars/session = ' + (252 * PER_SESSION[tf]) + ' bars/year (early-close days not distinguished)' };
+    throw new Error('no annualization convention for ' + tf + ' on ' + calendarId);
+  }
   var OPS = ['crossesAbove', 'crossesBelow', '>', '<', '>=', '<='];
   var IND = ['ema', 'sma', 'rsi', 'adx', 'atr', 'macdHist', 'stochK', 'donchianUpperPrev', 'donchianLowerPrev'];
   var FIELDS = ['open', 'high', 'low', 'close'];
@@ -94,31 +110,82 @@
   // Deterministic PRNG for reproducible bootstrap.
   function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-  /* opts.tradeFromIndex : no signal before this bar (earlier bars are indicator warm-up only).
-   * opts.forceExitAtEnd : close any open position at the last bar's close (costs applied), so a window ends flat. */
+  /* opts.tradeFromIndex     : no signal before this bar (earlier bars are indicator warm-up only).
+   * opts.forceExitAtEnd      : close any open position at the last bar's close (costs applied), so a window ends flat. The benchmark
+   *                            pays the same exit slippage and fee; without it both are marked at the last close without exit costs.
+   * opts.mode                : 'strict' (default) | 'assumed' — availability at each decision time (see header).
+   * opts.gapPolicy           : 'skip-signal' (default; an entry is never filled across a missing bar) | 'next-available' (flagged).
+   * opts.indicatorGapPolicy  : 'flag' (default; decisions whose indicator look-back spans a gap are counted) | 'skip-decision'.
+   * opts.calendar            : trading calendar for contiguity and annualization (default: the bars' calendar, else 24x7).
+   * opts.periodsPerYear      : override of the calendar annualization. */
   function run(bars, rules, opts) {
     opts = opts || {};
     var v = validateRules(rules); if (!v.ok) return { ok: false, errors: v.errors };
     if (!Array.isArray(bars) || bars.length < 2) return { ok: false, errors: ['need at least 2 closed bars to replay a strategy'] };
     if (bars.length > LIMITS.maxBars) return { ok: false, errors: ['too many bars (' + bars.length + ' > ' + LIMITS.maxBars + ')'] };
+    var mode = opts.mode || 'strict', gapPolicy = opts.gapPolicy || 'skip-signal', igp = opts.indicatorGapPolicy || 'flag';
+    if (MODES.indexOf(mode) < 0) return { ok: false, errors: ['mode must be strict or assumed'] };
+    if (GAP_POLICIES.indexOf(gapPolicy) < 0) return { ok: false, errors: ['gapPolicy must be skip-signal or next-available'] };
+    if (INDICATOR_GAP_POLICIES.indexOf(igp) < 0) return { ok: false, errors: ['indicatorGapPolicy must be flag or skip-decision'] };
+    var barCal = bars[0].calendar || null, calendar = opts.calendar || barCal || '24x7';
+    if (barCal && opts.calendar && opts.calendar !== barCal) return { ok: false, errors: ['calendar ' + opts.calendar + ' differs from the bars\' calendar ' + barCal] };
+    if (!B.CALENDARS[calendar]) return { ok: false, errors: ['unknown calendar ' + calendar] };
     var tradeFrom = Number.isInteger(opts.tradeFromIndex) && opts.tradeFromIndex > 0 ? opts.tradeFromIndex : 0;
     if (tradeFrom >= bars.length - 1) return { ok: false, errors: ['trading window is empty after the warm-up'] };
     var provisional = bars.filter(function (b) { return b.status !== 'closed'; });
     if (provisional.length) return { ok: false, errors: ['backtests use closed bars only; ' + provisional.length + ' provisional bar(s) supplied'] };
-    var cols = I.columns(bars), cache = {}, n = bars.length, x = rules.execution;
-    var fee = x.feeBps / 1e4, slip = x.slippageBps / 1e4;
-    var stopAtr = rules.stop ? I.atr(cols.high, cols.low, cols.close, rules.stop.n) : null;
-    var cash = rules.initialCapital, qty = 0, stop = null, entryIx = -1, pending = null;
-    var fills = [], trades = [], equity = [], openTrade = null, ambiguous = 0;
+    var ppy = opts.periodsPerYear || null, annual = null;
+    if (!ppy) { try { annual = annualization(bars[0].timeframe, calendar); ppy = annual.periodsPerYear; } catch (e) { ppy = null; } }
+    var n = bars.length, x = rules.execution, fee = x.feeBps / 1e4, slip = x.slippageBps / 1e4;
 
-    function fill(i, side, rawPrice, reason, signalIx) {
+    /* --- Point-in-time data: availability per bar and the data vintages (views) a decision may see --- */
+    var closeMs = bars.map(function (b) { return Date.parse(b.closeTimeUtc); });
+    // Availability of each bar: a time stated by the source wins; otherwise when this application first observed it (an upper bound).
+    // 'assumed' mode: with no stated time, a bar not yet observed at its own close is assumed available at that close (recorded).
+    var assumedIx = [], avail = bars.map(function (b, i) {
+      var vs = b.versions && b.versions.length ? b.versions : null, first = b.firstObservedAtUtc || b.observedAtUtc || (vs && vs[0].firstObservedAtUtc) || null;
+      if (b.availableAtUtc != null) return Date.parse(b.availableAtUtc);
+      if (mode === 'assumed' && (first == null || Date.parse(first) > closeMs[i])) { assumedIx.push(i); return closeMs[i]; }
+      return first != null ? Date.parse(first) : Infinity;
+    });
+    var prefix = [], mx = -Infinity; avail.forEach(function (a) { mx = Math.max(mx, a); prefix.push(mx); });
+    var revTimes = [], dropped = [];
+    bars.forEach(function (b, i) {
+      (b.versions || []).slice(1).forEach(function (ver) { var t = Date.parse(ver.firstObservedAtUtc); if (isFinite(t) && revTimes.indexOf(t) < 0) revTimes.push(t); });
+      (b.droppedVersions || []).forEach(function (d) { dropped.push({ i: i, from: Date.parse(d.fromUtc), to: Date.parse(d.toUtc) }); });
+    });
+    revTimes.sort(function (a, b) { return a - b; });
+    if (revTimes.length + 1 > LIMITS.maxRevisionViews) return { ok: false, errors: ['too many revision times for a point-in-time replay (' + revTimes.length + ')'] };
+    function viewOf(t) { var k = 0; while (k < revTimes.length && revTimes[k] <= t) k++; return k; }
+    var viewCache = {};
+    function view(k) {
+      if (viewCache[k]) return viewCache[k];
+      var t = k === 0 ? -Infinity : revTimes[k - 1];
+      var vb = k === 0 && !revTimes.length ? bars : bars.map(function (b) {
+        if (!b.versions || b.versions.length < 2) return b;
+        var pick = b.versions[0]; b.versions.forEach(function (ver, j) { if (j && Date.parse(ver.firstObservedAtUtc) <= t) pick = ver; });
+        return Object.assign({}, b, { open: pick.open, high: pick.high, low: pick.low, close: pick.close, volume: pick.volume, versionId: pick.versionId });
+      });
+      var cols = I.columns(vb);
+      return (viewCache[k] = { bars: vb, cols: cols, cache: {}, stopAtr: rules.stop ? I.atr(cols.high, cols.low, cols.close, rules.stop.n) : null });
+    }
+    var barView = closeMs.map(viewOf);
+    function unknownVintage(i, t) { return dropped.some(function (d) { return d.i <= i && t >= d.from && t < d.to; }); }
+    // Contiguity: the bar after i is the next calendar slot.
+    var contiguous = bars.map(function (b, i) { return i === 0 ? true : B.isNextSlot(bars[i - 1], b, calendar); });
+    var warm = requiredWarmup(rules), lastGap = -1, gapBefore = contiguous.map(function (c, i) { if (!c) lastGap = i; return lastGap; });
+
+    var cash = rules.initialCapital, qty = 0, stop = null, pending = null;
+    var fills = [], trades = [], equity = [], openTrade = null, ambiguous = 0;
+    var stats0 = { evaluated: 0, skippedUnavailable: 0, gapSkipped: 0, fillsAfterGap: 0, gapLookback: 0, gapDecisionsSkipped: 0 }, rejected = [];
+    function fill(i, side, rawPrice, reason, signalIx, extra) {
       var price = side === 'buy' ? rawPrice * (1 + slip) : rawPrice * (1 - slip);
       var q = side === 'buy' ? Math.floor((cash * rules.sizing.pct / 100) / (price * (1 + fee)) * 1e8) / 1e8 : qty;
       if (q <= 0) return false;
       var notional = q * price, f = notional * fee;
       if (side === 'buy') { cash -= notional + f; qty = q; } else { cash += notional - f; qty = 0; }
-      var rec = { index: i, timeUtc: bars[i].openTimeUtc, side: side, rawPrice: rawPrice, price: price, qty: q, fee: f,
-        slippageCost: Math.abs(price - rawPrice) * q, reason: reason, signalBarCloseUtc: signalIx >= 0 ? bars[signalIx].closeTimeUtc : null };
+      var rec = Object.assign({ index: i, timeUtc: bars[i].openTimeUtc, side: side, rawPrice: rawPrice, price: price, qty: q, fee: f,
+        slippageCost: Math.abs(price - rawPrice) * q, reason: reason, signalBarCloseUtc: signalIx >= 0 ? bars[signalIx].closeTimeUtc : null, dataVersion: barView[i] }, extra || {});
       fills.push(rec);
       if (side === 'buy') openTrade = { entry: rec };
       else { trades.push({ entry: openTrade.entry, exit: rec, holdingBars: i - openTrade.entry.index,
@@ -128,15 +195,18 @@
     }
 
     for (var i = 0; i < n; i++) {
-      var b = bars[i];
-      // 1) Execute order decided on the previous closed bar at this bar's open.
+      var V = view(barView[i]), b = V.bars[i];
+      // 1) Execute the order decided on the previous closed bar at this bar's open (gap policy applies).
       if (pending) {
+        var acrossGap = !contiguous[i], extra = acrossGap ? { afterGap: true } : null;
         if (pending.side === 'buy' && qty === 0) {
-          if (fill(i, 'buy', b.open, pending.reason, pending.signalIx)) {
-            entryIx = i;
-            stop = rules.stop && ok(stopAtr[pending.signalIx]) ? fills[fills.length - 1].rawPrice - rules.stop.mult * stopAtr[pending.signalIx] : null;
+          if (acrossGap && gapPolicy === 'skip-signal') { stats0.gapSkipped++; }
+          else {
+            var sv = view(barView[pending.signalIx]), stopPx = rules.stop ? b.open - rules.stop.mult * sv.stopAtr[pending.signalIx] : null;
+            if (rules.stop && !(ok(stopPx) && stopPx > 0 && stopPx < b.open)) rejected.push({ index: i, signalIndex: pending.signalIx, stopPrice: stopPx, reason: 'calculated protective stop ' + (ok(stopPx) ? stopPx.toFixed(6) : 'n/a') + ' is not between 0 and the entry price ' + b.open });
+            else if (fill(i, 'buy', b.open, pending.reason, pending.signalIx, extra)) { stop = stopPx; if (acrossGap) stats0.fillsAfterGap++; }
           }
-        } else if (pending.side === 'sell' && qty > 0) fill(i, 'sell', b.open, pending.reason, pending.signalIx);
+        } else if (pending.side === 'sell' && qty > 0) { if (fill(i, 'sell', b.open, pending.reason, pending.signalIx, extra) && acrossGap) stats0.fillsAfterGap++; } // exits are never skipped
         pending = null;
       }
       // 2) Intrabar protective stop (conservative: checked before any close-based exit on the same bar).
@@ -146,39 +216,60 @@
         fill(i, 'sell', px, b.open <= stop ? 'stop (gap through, filled at open)' : 'stop', -1);
         stoppedThisBar = true; stop = null;
       }
-      // 3) Decide on this CLOSED bar; executes next bar.
+      // 3) Decide on this CLOSED bar, using only data available at its close; executes next bar.
       if (opts.forceExitAtEnd && i === n - 1 && qty > 0) { fill(i, 'sell', b.close, 'forced exit at the end of the window (close)', -1); stop = null; }
       if (i < n - 1 && i >= tradeFrom) {
-        if (qty === 0 && !stoppedThisBar) {
-          var all = rules.entry.all.map(function (c) { return condAt(c, cols, cache, i); });
-          var stopReady = !rules.stop || (ok(stopAtr[i]) && stopAtr[i] > 0); // never enter without the protective stop the rules require
-          if (stopReady && all.every(function (r) { return r === true; })) pending = { side: 'buy', reason: 'entry rules met', signalIx: i };
-        } else if (qty > 0 && rules.exit) {
-          var any = rules.exit.any.map(function (c) { return condAt(c, cols, cache, i); });
-          if (any.some(function (r) { return r === true; })) pending = { side: 'sell', reason: 'exit rule met', signalIx: i };
+        var known = prefix[i] <= closeMs[i] && !unknownVintage(i, closeMs[i]);
+        if (!known) stats0.skippedUnavailable++;
+        else {
+          stats0.evaluated++;
+          var gapInLookback = gapBefore[i] > 0 && gapBefore[i] > i - warm;
+          if (gapInLookback) stats0.gapLookback++;
+          if (gapInLookback && igp === 'skip-decision') stats0.gapDecisionsSkipped++;
+          else if (qty === 0 && !stoppedThisBar) {
+            var all = rules.entry.all.map(function (c) { return condAt(c, V.cols, V.cache, i); });
+            var stopReady = !rules.stop || (ok(V.stopAtr[i]) && V.stopAtr[i] > 0); // never enter without the protective stop the rules require
+            if (stopReady && all.every(function (r) { return r === true; })) pending = { side: 'buy', reason: 'entry rules met', signalIx: i };
+          } else if (qty > 0 && rules.exit) {
+            var any = rules.exit.any.map(function (c) { return condAt(c, V.cols, V.cache, i); });
+            if (any.some(function (r) { return r === true; })) pending = { side: 'sell', reason: 'exit rule met', signalIx: i };
+          }
         }
       } else if (stoppedThisBar && rules.exit) ambiguous++;
       equity.push(cash + qty * b.close);
     }
-    var last = bars[n - 1];
+    var lastV = view(barView[n - 1]).bars, last = lastV[n - 1];
     var openPosition = qty > 0 ? { qty: qty, markPrice: last.close, unrealized: qty * last.close - (openTrade.entry.price * openTrade.entry.qty + openTrade.entry.fee) } : null;
 
-    // Benchmark: buy at the first tradable bar's open, hold to the last close, same costs.
-    var bq = rules.initialCapital / (bars[tradeFrom].open * (1 + slip) * (1 + fee));
-    var bench = bars.map(function (bb, k) { return k < tradeFrom ? rules.initialCapital : bq * bb.close; });
+    // Benchmark: buy at the first tradable bar's open with the same slippage and fee; same terminal policy as the strategy.
+    var b0 = view(barView[tradeFrom]).bars[tradeFrom], bq = rules.initialCapital / (b0.open * (1 + slip) * (1 + fee));
+    var bench = bars.map(function (bb, k) { return k < tradeFrom ? rules.initialCapital : bq * view(barView[k]).bars[k].close; });
+    if (opts.forceExitAtEnd) bench[n - 1] = bq * last.close * (1 - slip) * (1 - fee);
 
-    var ppy = opts.periodsPerYear || null;
     var rets = trades.map(function (t) { return t.returnPct; });
     var stats = summarize(equity.slice(tradeFrom), rules.initialCapital, bench.slice(tradeFrom), trades, fills, ppy, opts.seed || 42, n - tradeFrom);
     // Reconciliation: cash flows from fills must reproduce final cash exactly.
     var recon = rules.initialCapital;
     fills.forEach(function (f) { recon += f.side === 'buy' ? -(f.price * f.qty + f.fee) : (f.price * f.qty - f.fee); });
     var reconciled = Math.abs(recon - cash) < 1e-6 * Math.max(1, rules.initialCapital);
+    // Every assumed availability, as consecutive runs of bars (complete, compact).
+    var runs = [];
+    assumedIx.forEach(function (k) { var r = runs[runs.length - 1]; if (r && r.last === k - 1) { r.last = k; r.toOpenUtc = bars[k].openTimeUtc; r.bars++; } else runs.push({ last: k, fromOpenUtc: bars[k].openTimeUtc, toOpenUtc: bars[k].openTimeUtc, bars: 1, assumption: 'available at bar close' }); });
+    runs.forEach(function (r) { delete r.last; });
+    var hashOpts = { mode: mode, gapPolicy: gapPolicy, indicatorGapPolicy: igp, calendar: calendar, tradeFromIndex: tradeFrom, forceExitAtEnd: !!opts.forceExitAtEnd, periodsPerYear: ppy, seed: opts.seed || 42 };
+    var versionsHash = C.sha256Hex(C.canonicalJson(bars.filter(function (q) { return q.versions || q.droppedVersions; }).map(function (q) { return [q.openTimeUtc, q.versions || null, q.droppedVersions || null]; })));
     return { ok: true, engineVersion: ENGINE_VERSION, rules: rules, fills: fills, trades: trades, openPosition: openPosition,
       equity: equity, benchmark: bench, stats: stats, reconciliation: { ok: reconciled, cashFromFills: recon, cash: cash },
+      availability: { mode: mode, decisionsEvaluated: stats0.evaluated, decisionsSkippedUnavailable: stats0.skippedUnavailable, assumedBars: assumedIx.length, assumptionRuns: runs,
+        revisionViews: revTimes.length + 1, unknownVintageIntervals: dropped.length },
+      gaps: { policy: gapPolicy, indicatorPolicy: igp, missingSlotsBetweenBars: contiguous.filter(function (c) { return !c; }).length, signalsSkippedForGap: stats0.gapSkipped, fillsAfterGap: stats0.fillsAfterGap,
+        decisionsWithGapInLookback: stats0.gapLookback, decisionsSkippedForGap: stats0.gapDecisionsSkipped },
+      rejectedEntries: rejected,
       assumptions: { fill: 'next bar open after a closed-bar signal', sameBar: 'stop first', gapThroughStop: 'filled at open',
-        feeBps: x.feeBps, slippageBps: x.slippageBps, side: 'long only', annualization: ppy ? ppy + ' periods/year' : 'not annualized' },
-      inputHash: C.sha256Hex(C.canonicalJson({ rules: rules, bars: bars.map(function (q) { return [q.openTimeUtc, q.open, q.high, q.low, q.close]; }) })),
+        feeBps: x.feeBps, slippageBps: x.slippageBps, side: 'long only', availability: mode === 'strict' ? 'strict: only data with a known availability time' : 'assumed: unknown availability treated as bar close (' + assumedIx.length + ' bars)',
+        terminal: opts.forceExitAtEnd ? 'forced exit at the last close with slippage and fee, for the strategy and the benchmark' : 'open positions of the strategy and the benchmark marked at the last close without exit costs',
+        annualization: ppy ? ppy + ' periods/year' + (annual ? ' (' + annual.convention + ')' : ' (given)') : 'not annualized' },
+      inputHash: C.sha256Hex(C.canonicalJson({ engine: ENGINE_VERSION, rules: rules, options: hashOpts, bars: C.datasetHash(bars), versions: versionsHash })),
       tradeReturns: rets, ambiguousBars: ambiguous, tradeFromIndex: tradeFrom, positionAtStart: 0, openPositionAtEnd: openPosition };
   }
 
@@ -250,23 +341,25 @@
     var frozen = JSON.parse(JSON.stringify(rules)), rulesHash = C.sha256Hex(C.canonicalJson(frozen));
     var folds = wf.folds.map(function (p, k) {
       if (C.sha256Hex(C.canonicalJson(rules)) !== rulesHash) throw new Error('rules changed during walk-forward');
-      var ins = run(bars.slice(p.train[0], p.train[1] + 1), frozen, { forceExitAtEnd: true, seed: o.seed || 42 });
+      var common = { seed: o.seed || 42, mode: o.mode, gapPolicy: o.gapPolicy, indicatorGapPolicy: o.indicatorGapPolicy, calendar: o.calendar, periodsPerYear: o.periodsPerYear };
+      var ins = run(bars.slice(p.train[0], p.train[1] + 1), frozen, Object.assign({ forceExitAtEnd: true }, common));
       var from = Math.max(0, p.test[0] - warm), tradeFrom = p.test[0] - from;
-      var oos = tradeFrom > 0 || from === p.test[0] ? run(bars.slice(from, p.test[1] + 1), frozen, { tradeFromIndex: tradeFrom, forceExitAtEnd: true, seed: o.seed || 42 }) : null;
+      var oos = tradeFrom > 0 || from === p.test[0] ? run(bars.slice(from, p.test[1] + 1), frozen, Object.assign({ tradeFromIndex: tradeFrom, forceExitAtEnd: true }, common)) : null;
       var warmShort = p.test[0] - from < warm;
       return { fold: k + 1, train: p.train, embargo: p.embargo, test: p.test, rulesHash: rulesHash, warmupBarsUsed: p.test[0] - from, warmupShort: warmShort,
         inSample: ins.ok ? { stats: ins.stats, trades: ins.trades.length } : { error: ins.errors.join('; ') },
-        outOfSample: oos && oos.ok ? { tradeFromIndex: oos.tradeFromIndex, positionAtStart: oos.positionAtStart, openPositionAtEnd: oos.openPositionAtEnd, fills: oos.fills.map(function (f) { return { index: f.index, side: f.side, price: f.price, timeUtc: f.timeUtc, reason: f.reason }; }), stats: oos.stats, reconciled: oos.reconciliation.ok }
+        outOfSample: oos && oos.ok ? { tradeFromIndex: oos.tradeFromIndex, positionAtStart: oos.positionAtStart, openPositionAtEnd: oos.openPositionAtEnd, fills: oos.fills.map(function (f) { return { index: f.index, side: f.side, price: f.price, timeUtc: f.timeUtc, reason: f.reason }; }), stats: oos.stats, reconciled: oos.reconciliation.ok, availability: oos.availability, gaps: oos.gaps, rejectedEntries: oos.rejectedEntries.length, inputHash: oos.inputHash }
           : { error: oos ? oos.errors.join('; ') : 'no out-of-sample window' } };
     });
     var good = folds.filter(function (f) { return f.outOfSample.stats; });
     var beat = good.filter(function (f) { return f.outOfSample.stats.netReturnPct > f.outOfSample.stats.benchmarkReturnPct; }).length;
-    return { ok: true, engineVersion: ENGINE_VERSION, rulesHash: rulesHash, warmupBars: warm, embargoBars: o.embargoBars, folds: folds,
+    return { ok: true, engineVersion: ENGINE_VERSION, rulesHash: rulesHash, warmupBars: warm, embargoBars: o.embargoBars, folds: folds, mode: o.mode || 'strict',
       summary: { folds: folds.length, evaluated: good.length, beatBenchmark: beat,
         meanOutOfSampleReturnPct: good.length ? good.reduce(function (s, f) { return s + f.outOfSample.stats.netReturnPct; }, 0) / good.length : null },
       policy: 'Parameters frozen before the run (not optimized). Warm-up bars feed indicators only. Embargo of ' + o.embargoBars + ' bars between training and test. Each fold starts flat and ends flat.' };
   }
 
-  return { ENGINE_VERSION: ENGINE_VERSION, RULE_SCHEMA: RULE_SCHEMA, LIMITS: LIMITS, INDICATOR_WHITELIST: IND, FIELDS: FIELDS, OPS: OPS, validateRules: validateRules, run: run,
+  return { ENGINE_VERSION: ENGINE_VERSION, RULE_SCHEMA: RULE_SCHEMA, LIMITS: LIMITS, MODES: MODES, GAP_POLICIES: GAP_POLICIES, INDICATOR_GAP_POLICIES: INDICATOR_GAP_POLICIES, annualization: annualization,
+    INDICATOR_WHITELIST: IND, FIELDS: FIELDS, OPS: OPS, validateRules: validateRules, run: run,
     walkForward: walkForward, requiredWarmup: requiredWarmup, runWalkForward: runWalkForward };
 });

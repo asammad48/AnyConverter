@@ -1,0 +1,53 @@
+work_package_item,requirement,defect_id,implementation,test,baseline_89bd9a35,after,status
+A1,Immutable firstObservedAtUtc and separate lastObservedAtUtc,QA2-01,"bars.makeBar; bars.mergeRefresh",test_qa2 QA2-01; e2e_qa2 QA2-01/02/04; live reload 897/897,FAIL,PASS,DONE
+A2,Preserve first observation on unchanged refresh,QA2-01,bars.mergeRefresh,test_qa2 QA2-01; live_coinbase_check reload,FAIL,PASS,DONE
+A3,Persistent candle version histories,QA2-02,"bars.mergeRefresh versions[]; app revisionsOf",test_qa2 QA2-02; e2e_qa2 QA2-01/02/04,FAIL,PASS,DONE
+A4,Resolve the candle vintage for any as-of time,QA2-03,bars.resolveAsOf,test_qa2 QA2-03; e2e_qa2 QA2-03,FAIL,PASS,DONE
+A5,Same resolver in time machine; indicators; backtest; walk-forward; autopsy; exports,QA2-03 QA2-07 QA2-07b,"closedAsOf->resolveAsOf; backtest per-decision vintages; aggregate versions; journal.autopsy; buildPacket",test_qa2 QA2-03 QA2-07 QA2-07b,FAIL,PASS,DONE
+A6,Persist revised histories across reloads,QA2-04,"app mergeWithHistory/persistSeries; store cache; export includeCache; restore validation",e2e_qa2 QA2-01/02/04,FAIL,PASS,DONE
+A7,Explicit retention and storage budgets,QA2-04,"S.LIMITS maxVersionsPerBar/maxCacheEntries/maxCacheBytes/maxCacheBars; pruneCache; droppedVersions",test_qa2 QA2-04,FAIL,PASS,DONE
+A8,No availability claim without established availability,QA2-05 A2-02,"verifyPacket no-evidence; TM banner; savePacket gate; as-of precision",test_qa2 QA2-05; e2e_qa2 QA2-05; e2e_trading_studio TM,FAIL,PASS,DONE
+B1,Separate strict and assumption backtests,QA2-06,backtest.run opts.mode; UI #b-mode,test_qa2 QA2-06; e2e_qa2 QA2-06,FAIL,PASS,DONE
+B2,Availability enforced at each decision,QA2-06,backtest.run prefix availability per decision,test_qa2 QA2-06 (50 evaluated / 49 skipped),FAIL,PASS,DONE
+B3,Record every availability assumption,QA2-06,availability.assumptionRuns / assumedBars; UI report,test_qa2 QA2-06; e2e_qa2 QA2-06,FAIL,PASS,DONE
+B4,Revised values never contaminate earlier decisions,QA2-07 QA2-07b,backtest data vintages; aggregate versions,test_qa2 QA2-07 QA2-07b,FAIL,PASS,DONE
+B5,Gap-aware execution and indicator policies,QA2-08,"gapPolicy; indicatorGapPolicy; UI #b-gap",test_qa2 QA2-08,FAIL,PASS,DONE
+B6,Reject invalid computed protective stops before entry,QA2-09,backtest.run rejectedEntries,test_qa2 QA2-09,FAIL (28 negative-stop entries),PASS,DONE
+B7,Identical terminal costs for strategy and benchmark,QA2-10,backtest.run benchmark terminal,test_qa2 QA2-10,FAIL,PASS,DONE
+B8,All computation options in result hash,QA2-11,backtest.run inputHash,test_qa2 QA2-11,FAIL,PASS,DONE
+B9,Exchange-calendar annualization,QA2-12,backtest.annualization; Risk volatility,test_qa2 QA2-12,FAIL,PASS,DONE
+B10,Preserve isolated walk-forward; frozen rules; bounded execution,regression,runWalkForward passes mode/gap/calendar,test_adversarial_phase01 D-07 D-08; e2e walk-forward,PASS,PASS,DONE
+C1,Validate exact constituent timestamps,QA2-13,bars.aggregate slot set,test_qa2 QA2-13,FAIL,PASS,DONE
+C2,Propagate incomplete status through every level,QA2-14,aggregate incompleteConstituents,test_qa2 QA2-14,FAIL,PASS,DONE
+C3,Duplicates never satisfy completeness,QA2-13,aggregate duplicateConstituents,test_qa2 QA2-13,FAIL,PASS,DONE
+C4,Reject weekend and after-hours regular-session bars,QA2-15,"xnys bucket/dayOpen; parseCsv",test_qa2 QA2-15,FAIL,PASS,DONE
+C5,Correct date-only equity CSV interpretation,QA2-16,parseCsv date-only session dates,test_qa2 QA2-16,FAIL,PASS,DONE
+C6,Verified NYSE holidays and early closes or refusal,QA2-17,"xnys holidays/early closes; verified 2016-2026; refusal outside",test_qa2 QA2-17 (252/250/251 trading days),FAIL,PASS,DONE (verified range 2016-2026 only)
+C7,Strict timestamp validation,QA2-18,"parseTimestamp; contracts.isIsoUtc",test_qa2 QA2-18,FAIL,PASS,DONE
+C8,Indicators and returns handle missing periods transparently,QA2-08 QA2-08b,"contiguousReturns; alignedReturns; indicator gap policy; Risk volatility",test_qa2 QA2-08 QA2-08b QA2-25,FAIL,PASS,DONE
+D1,Hash all relevant dataset fields,QA2-19,contracts.datasetHash,test_qa2 QA2-19,FAIL,PASS,DONE
+D2,Include observation/availability/version/completeness/currency/venue/calendar/adjustment/source/values,QA2-19,contracts.datasetHash,test_qa2 QA2-19,FAIL,PASS,DONE
+D3,Validate every assumed availability timestamp,QA2-20,contracts.verifyPacket,test_qa2 QA2-20,FAIL,PASS,DONE
+D4,Validate the full packet schema,QA2-20,contracts.validatePacketSchema,test_qa2 QA2-20,FAIL,PASS,DONE
+D5,Verify scores and references against inputs,QA2-20,contracts.verifyPacketInputs,test_qa2 QA2-20,FAIL,PASS,DONE
+D6,Prevent saving or exporting invalid packets,QA2-20 A2-02,"app savePacket gate; exportableSnapshot; store restore validation",e2e_qa2 QA2-20,FAIL,PASS,DONE
+D7,Explicit migration of legacy snapshots,QA2-21,"contracts.migrateSnapshot; Data tab migrate",test_qa2 QA2-21; e2e_qa2 QA2-21,FAIL,PASS,DONE
+D8,One authoritative evidence contract,QA2-21,"packet schema 1.2; EVIDENCE_CONTRACT_REPORT.md",test_qa2 QA2-20 QA2-21,FAIL,PASS,DONE
+E1,Trade-specific allocations for reversing fills,QA2-22,journal.ledger allocations,test_qa2 QA2-22,FAIL,PASS,DONE
+E2,Correct autopsy quantities and prices,QA2-22,journal.autopsy; Journal UI,test_qa2 QA2-22; e2e_qa2 QA2-22,FAIL,PASS,DONE
+E3,No unqualified paper fills on incomplete candles,QA2-23,journal.simulateOrder,test_qa2 QA2-23,FAIL,PASS,DONE
+E4,Consistent FX validation everywhere,QA2-24,"contracts.validateFxRate in journal/risk/UI",test_qa2 QA2-24; e2e_qa2 QA2-24,FAIL,PASS,DONE
+E5,User-declared vs verified rates,QA2-24,validateFxRate verification; consolidate counts; UI labels,test_qa2 QA2-24; e2e_qa2 QA2-24,FAIL,PASS,DONE (no automatic FX source: every rate is user-declared)
+E6,Acquisition-cost vs market exposure,QA2-24,risk.exposure; Risk tab rows,test_qa2 QA2-24; e2e_adversarial D-27,FAIL,PASS,DONE
+E7,Correlation intervals aligned at both ends,QA2-25,risk.alignedReturns,test_qa2 QA2-25,FAIL,PASS,DONE
+E8,Reconciliation coverage and unverified balances,QA2-25,journal.reconcile unverified/fullyVerified,test_qa2 QA2-25,FAIL,PASS,DONE
+F1,Why PR #24 is not mergeable,release,"445 conflicts, all in the shared.js cache-busting version line",git merge-tree,dirty,merges cleanly after local merge commit b5c78692,DONE (local; not pushed)
+F2,Reconcile with current main (no merge into main),release,merge origin/main into the feature branch,existing-tools-vs-main.log,n/a,no other conflicts,DONE (local; not pushed)
+F3,Existing tools unchanged,release,diff vs origin/main,existing-tools-vs-main.log,n/a,only version string and intended entries,DONE
+F4,Root causes of site-wide failures,release,investigation,run_all_tests-AFTER.log,4 failures,"5 failures, all pre-existing on main (4 missing inputs + 1 count on main)",DONE (not fixable here without recreating reference data)
+F5,Real Coinbase integration without mocks,release,live_coinbase_check.js,live-coinbase.log,n/a,23/23,DONE (Chromium)
+F6,History refresh persistence; revisions; restore; erase,release,live reload + simulated revision browser test,live-coinbase.log; e2e_qa2,n/a,PASS,DONE (live revision not observed during run)
+F7,Chromium and Firefox,release,suites,browsers-firefox-webkit-attempt.log,n/a,Chromium PASS; Firefox not installable,BLOCKED_ENVIRONMENT
+F8,WebKit; physical mobile; screen readers,release,none,browsers-firefox-webkit-attempt.log,n/a,n/a,NOT_TESTED
+F9,PR description reflects the latest implementation,release,PR body updated (pushed head + pending local corrections),PR #24,stale,updated,DONE
+F10,Automated vs manual accessibility,release,BROWSER_VERIFICATION.md,qa_trading_studio-AFTER.log,n/a,automated PASS; manual not done,DONE (manual acceptance outstanding)

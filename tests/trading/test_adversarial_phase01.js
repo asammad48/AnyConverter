@@ -78,9 +78,9 @@ function rules(extra) { return Object.assign({ schemaVersion: '1.0', side: 'long
   await t('D-05', 'evidence packet hash covers values, methodology, datasets and provenance', () => {
     ok(typeof C.buildEvidencePacket === 'function', 'C.buildEvidencePacket');
     const baseIn = () => ({ instrumentId: 'X', asOfUtc: '2026-01-05T12:00:00Z', mode: 'strict', horizons: ['1h'], evidence: [{ id: 'e1', type: 'indicator', sourceId: 's', availableAtUtc: '2026-01-05T11:00:00Z', observedAtUtc: '2026-01-05T12:00:00Z', value: { raw: 1 }, quality: 'ok', methodologyVersion: '1.0.0' }],
-      methodology: { formulaSet: '1.0.0', regime: '1.2.0', config: { a: 1 } }, datasets: [{ id: 'd1', sourceId: 's', instrumentId: 'X', timeframe: '1h', bars: 10, contentHash: 'aa' }], provenance: { provider: 'p', receivedAtUtc: '2026-01-05T11:59:00Z', assumptions: [] }, scores: { '1h': { score: 0.1 } }, conflicts: [], gaps: [] });
+      methodology: { formulaSet: '1.0.0', regime: '1.2.0', config: { a: 1 } }, datasets: [{ id: 'd1', sourceId: 's', instrumentId: 'X', timeframe: '1h', firstOpenUtc: '2026-01-05T01:00:00Z', lastCloseUtc: '2026-01-05T11:00:00Z', bars: 10, contentHash: 'a'.repeat(64) }], provenance: { provider: 'p', receivedAtUtc: '2026-01-05T11:59:00Z', assumptions: [] }, scores: { '1h': { regime: 'range', score: 0.1 } }, conflicts: [], gaps: [] }); // fixture made schema-1.2 valid (cycle 2); assertions unchanged
     const a = C.buildEvidencePacket(baseIn());
-    const mut = [x => { x.evidence[0].value.raw = 2; }, x => { x.methodology.config.a = 2; }, x => { x.datasets[0].contentHash = 'bb'; }, x => { x.provenance.provider = 'q'; }];
+    const mut = [x => { x.evidence[0].value.raw = 2; }, x => { x.methodology.config.a = 2; }, x => { x.datasets[0].contentHash = 'b'.repeat(64); }, x => { x.provenance.provider = 'q'; }];
     mut.forEach((m, i) => { const inp = baseIn(); m(inp); ok(C.buildEvidencePacket(inp).contentHash !== a.contentHash, 'mutation ' + i + ' must change the hash'); });
     eq(C.validateEvidencePacket(a).ok, true);
     const tampered = JSON.parse(JSON.stringify(a)); tampered.evidence[0].value.raw = 9; eq(C.validateEvidencePacket(tampered).ok, false);
