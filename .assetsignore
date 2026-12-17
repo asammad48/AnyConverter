@@ -40,7 +40,7 @@ tests/
 qa-evidence/
 docs/
 scripts/
-workers/
+/workers/
 packages/
 create_studio/
 Creative_studio_better_implementation/

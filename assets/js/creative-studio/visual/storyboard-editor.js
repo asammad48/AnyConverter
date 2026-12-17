@@ -1462,13 +1462,15 @@
         preview.height = Math.round(height*scale);
         const shot = candidate.shots[0];
         preview.setAttribute('aria-label',shot.payload.content.title);
-        const metrics = this.paintShotThumbnail(preview,candidate,shot,true);
-        const overflow = metrics?.warnings?.some(w => w.type === 'text');
-        if (overflow) {
-          description.textContent += ' · ' + this.t('Long copy wrapped/truncated on preview',
-            'Texto largo ajustado o recortado en la vista previa',
-            'Lang tekst ombrudt eller afkortet i forhåndsvisningen');
-        }
+        const plain = description.textContent;
+        // Called again once media has loaded, so it rebuilds the text instead of appending.
+        this.paintShotThumbnail(preview,candidate,shot,metrics=>{
+          description.textContent = metrics.some(item => item.active && item.truncated)
+            ? plain + ' · ' + this.t('Long copy wrapped/truncated on preview',
+              'Texto largo ajustado o recortado en la vista previa',
+              'Lang tekst ombrudt eller afkortet i forhåndsvisningen')
+            : plain;
+        });
       };
       const updateOptions = () => {
         const selected = templates.value;

@@ -494,6 +494,7 @@
 
   /* ===== SEARCH DATA ===== */
   var TOOLS = [
+    {n:'Creative Studio',         u:'/creative-studio/',             d:'Make explainer videos, shorts and animations from a topic', i:'/assets/img/icon-image.svg', c:'Media', k:'creative studio ai video maker generator explainer shorts reels tiktok youtube animation animated text to video storyboard voiceover mp4 estudio creativo crear videos animacion kreativt lav videoer animation forklaringsvideo'},
     // Developer Tools
     {n:'JSON Formatter',          u:'/json-formatter/',              d:'Format, validate and beautify JSON',                i:'/assets/img/icon-json.svg',              c:'Developer',    k:'pretty print validate parse indent'},
     {n:'JSON Compare',            u:'/json-compare/',                d:'Find real differences between two JSON files',      i:'/assets/img/icon-json.svg',              c:'Developer',    k:'json compare diff json diff two files array match key ignore order'},
@@ -734,6 +735,7 @@
       "/image-converter/": "Convertidor de Imágenes",
       "/image-compressor/": "Compresor de Imágenes",
       "/qr-code-generator/": "Generador de Código QR",
+      "/creative-studio/": "Estudio Creativo",
       "/barcode-generator/": "Generador de Códigos de Barras",
       "/timestamp-converter/": "Convertidor de Timestamp Unix",
       "/color-converter/": "Conversor de Colores",
@@ -864,6 +866,7 @@
       "/image-converter/": "Convierte imágenes entre PNG, JPG, WebP, BMP y más formatos online",
       "/image-compressor/": "Reduce el tamaño de archivos de imágenes PNG, JPG y WebP directamente en tu navegador",
       "/qr-code-generator/": "Genera códigos QR para URL, texto, WiFi, email y teléfono con vista previa en vivo",
+      "/creative-studio/": "Crea videos explicativos, shorts y animaciones a partir de un tema",
       "/barcode-generator/": "Genera códigos Code 128, EAN-13, UPC-A o Code 39 gratis",
       "/timestamp-converter/": "Convierte timestamps Unix a fechas y horas legibles, o convierte fechas de vuelta a tim…",
       "/color-converter/": "Convierte colores entre los formatos HEX, RGB, HSL, CMYK y HSB al instante",
@@ -996,6 +999,7 @@
       "/image-converter/": "Billedkonverter",
       "/image-compressor/": "Billedkomprimering",
       "/qr-code-generator/": "QR-kode Generator",
+      "/creative-studio/": "Kreativt Studie",
       "/barcode-generator/": "Stregkode Generator",
       "/timestamp-converter/": "Unix Timestamp Konverter",
       "/color-converter/": "Farvekonverter",
@@ -1126,6 +1130,7 @@
       "/image-converter/": "Konverter billeder mellem PNG, JPG, WebP, BMP og andre formater online",
       "/image-compressor/": "Reducer billedfilstørrelser direkte i din browser",
       "/qr-code-generator/": "Opret QR-koder øjeblikkeligt til enhver tekst, URL, e-mailadresse eller telefonnummer",
+      "/creative-studio/": "Lav forklaringsvideoer, shorts og animationer ud fra et emne",
       "/barcode-generator/": "Lav Code 128-, EAN-13-, UPC-A- eller Code 39-stregkoder gratis",
       "/timestamp-converter/": "Konvertér Unix-tidsstempler til læsbare datoer og tidspunkter, eller konvertér datoer t…",
       "/color-converter/": "Konverter farver mellem HEX, RGB, HSL, CMYK og HSB-formater øjeblikkeligt",
@@ -1225,7 +1230,7 @@
 
 
   var POPULAR = [
-    '/json-formatter/', '/pdf-merge/', '/image-compressor/',
+    '/creative-studio/', '/json-formatter/', '/pdf-merge/', '/image-compressor/',
     '/qr-code-generator/', '/word-counter/', '/password-generator/',
     '/currency-converter/', '/age-calculator/'
   ];
