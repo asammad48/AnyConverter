@@ -50,6 +50,17 @@
     .dash-main{flex:1;min-width:0;display:flex;flex-direction:column}
     .dash-hero{padding:56px 40px 44px;border-bottom:1px solid var(--color-border,#DDD8D0)}
     @media(max-width:1023px){.dash-hero{padding:32px 20px 28px}}
+    .cs-promo{display:flex;align-items:center;gap:18px;max-width:880px;margin-top:26px;padding:16px 20px;border-radius:16px;background:linear-gradient(115deg,#8E302C 0%,#B04A45 55%,#C9694F 100%);color:#fff;text-decoration:none;box-shadow:0 10px 26px rgba(142,48,44,.28);transition:transform .18s ease,box-shadow .18s ease}
+    .cs-promo:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(142,48,44,.36);color:#fff;text-decoration:none}
+    .cs-promo:focus-visible{outline:3px solid var(--color-text,#151515);outline-offset:3px}
+    .cs-promo-icon{flex:none;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center}
+    .cs-promo-body{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+    .cs-promo-badge{align-self:flex-start;padding:3px 10px;border-radius:999px;background:#fff;color:#8E302C;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
+    .cs-promo-title{font-size:19px;font-weight:700;line-height:1.25}
+    .cs-promo-text{font-size:14px;line-height:1.45;color:rgba(255,255,255,.92)}
+    .cs-promo-cta{flex:none;padding:10px 18px;border-radius:999px;background:#fff;color:#8E302C;font-size:14px;font-weight:700;white-space:nowrap}
+    @media(max-width:700px){.cs-promo{flex-wrap:wrap;gap:12px;padding:16px}.cs-promo-icon{display:none}.cs-promo-body{flex-basis:100%}}
+    @media(prefers-reduced-motion:reduce){.cs-promo{transition:none}.cs-promo:hover{transform:none}}
     @font-face{font-family:'Inter';font-display:swap}
   </style>
 
@@ -74,6 +85,15 @@
           <span class="dash-hero-pill" role="listitem">📱 Compatible con Móviles</span>
           <span class="dash-hero-pill" role="listitem">🛠 128 Herramientas</span>
         </div>
+        <a class="cs-promo" href="/es/creative-studio/">
+          <span class="cs-promo-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5z"/></svg></span>
+          <span class="cs-promo-body">
+            <span class="cs-promo-badge">🔥 Nuevo · El más solicitado</span>
+            <span class="cs-promo-title">Estudio Creativo: convierte cualquier tema en un video</span>
+            <span class="cs-promo-text">Videos explicativos y shorts con voz en off, con 60 plantillas listas para usar.</span>
+          </span>
+          <span class="cs-promo-cta">Pruébalo gratis →</span>
+        </a>
       </section>
 
       <!-- Recently Used (Hydrated via client-side ac:recents) -->
@@ -1118,7 +1138,7 @@
   <footer id="site-footer" class="site-footer"></footer>
 
   <script src="/assets/js/shared/analytics.js" defer></script>
-  <script src="/assets/js/shared.js?v=20261217ui" defer></script>
+  <script src="/assets/js/shared.js?v=20261217search" defer></script>
   <script src="/assets/js/shared/pwa.js" defer></script>
 </body>
 </html>

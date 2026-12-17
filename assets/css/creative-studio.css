@@ -940,20 +940,6 @@
   }
 }
 
-:root:not(.dark) .cs-shot-gallery {
-  --cs-surface: #f7faf9;
-  --cs-surface-card: #fff;
-  --cs-text: #18322b;
-  --cs-border-light: #728f84;
-  --cs-accent: #176447;
-  color-scheme: light;
-}
-:root:not(.dark) .cs-shot-gallery :is(input, select, button.cs-btn) {
-  background: var(--cs-surface-card);
-  color: var(--cs-text);
-  border-color: var(--cs-border-light);
-}
-
 .cs-storyboard-brief, .cs-storyboard-fields {
   display: grid;
   grid-template-columns: repeat(auto-fit,minmax(min(100%,13rem),1fr));
@@ -1470,4 +1456,123 @@ dialog.cs-shot-gallery, dialog[id^="cs-"] { margin: auto; }
     min-height: 44px;
   }
   .cs-shot-meta .cs-btn-icon { width: 44px; }
+}
+
+/* ===== Modals: the site theme (red accent, warm neutrals, light and dark) =====
+   Every studio dialog reads --cs-* colours, so they are pointed at the site tokens here. */
+dialog.cs-shot-gallery, dialog[id^="cs-"] {
+  --cs-bg: var(--color-surface);
+  --cs-bg-panel: var(--color-surface);
+  --cs-surface: var(--color-surface);
+  --cs-surface-card: var(--color-surface);
+  --cs-surface-hover: var(--color-primary-light);
+  --cs-border: var(--color-border);
+  --cs-border-light: var(--color-border);
+  --cs-primary: var(--color-primary);
+  --cs-primary-hover: var(--color-primary-hover);
+  --cs-accent: var(--color-primary);
+  --cs-text: var(--color-text);
+  --cs-text-main: var(--color-text);
+  --cs-text-muted: var(--color-text-2);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  accent-color: var(--color-primary);
+  scrollbar-color: var(--color-border) transparent;
+}
+dialog.cs-shot-gallery::backdrop, dialog[id^="cs-"]::backdrop { background: rgb(21 18 16 / 62%); }
+:is(dialog.cs-shot-gallery, dialog[id^="cs-"]) :is(input:not([type="range"], [type="checkbox"], [type="radio"], [type="color"], [type="file"]), select, textarea) {
+  box-sizing: border-box;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  font-size: 13px;
+  box-shadow: none;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+:is(dialog.cs-shot-gallery, dialog[id^="cs-"]) :is(input:not([type="range"], [type="checkbox"], [type="radio"], [type="color"], [type="file"]), select) {
+  min-height: 40px;
+  padding: 8px 12px;
+}
+:is(dialog.cs-shot-gallery, dialog[id^="cs-"]) textarea {
+  padding: 10px 12px;
+  font-family: inherit;
+  line-height: 1.5;
+}
+:is(dialog.cs-shot-gallery, dialog[id^="cs-"]) :is(input, textarea)::placeholder {
+  color: var(--color-text-3);
+}
+:is(dialog.cs-shot-gallery, dialog[id^="cs-"]) :is(input:not([type="range"], [type="checkbox"], [type="radio"], [type="color"], [type="file"]), select, textarea):hover:not(:disabled) {
+  border-color: var(--color-primary);
+}
+:is(dialog.cs-shot-gallery, dialog[id^="cs-"]) :is(input:not([type="range"], [type="checkbox"], [type="radio"], [type="color"], [type="file"]), select, textarea):focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-light);
+}
+:is(dialog.cs-shot-gallery, dialog[id^="cs-"]) :is(input[type="checkbox"], input[type="radio"]) {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primary);
+}
+:is(dialog.cs-shot-gallery, dialog[id^="cs-"]) input[type="range"] { accent-color: var(--color-primary); }
+:is(dialog.cs-shot-gallery, dialog[id^="cs-"]) .cs-gallery-field:has(> input:is([type="checkbox"], [type="radio"])) {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+}
+:is(dialog.cs-shot-gallery, dialog[id^="cs-"]) .cs-gallery-field:has(> input:is([type="checkbox"], [type="radio"]))[hidden] { display: none; }
+:is(dialog.cs-shot-gallery, dialog[id^="cs-"]) .cs-gallery-field > input:is([type="checkbox"], [type="radio"]) {
+  width: 18px;
+  flex: none;
+  margin: 0;
+}
+:is(dialog.cs-shot-gallery, dialog[id^="cs-"]) button:not(.cs-gallery-card) {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding-inline: 16px;
+  min-height: 36px;
+  transition: background .15s, border-color .15s, color .15s;
+}
+:is(dialog.cs-shot-gallery, dialog[id^="cs-"]) button:not(.cs-gallery-card):hover:not(:disabled) {
+  background: var(--color-primary-light);
+  border-color: var(--color-primary);
+}
+:is(dialog.cs-shot-gallery, dialog[id^="cs-"]) button.cs-btn-primary:not(.cs-gallery-card) {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #fff;
+}
+:is(dialog.cs-shot-gallery, dialog[id^="cs-"]) button.cs-btn-primary:not(.cs-gallery-card):hover:not(:disabled) {
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+}
+:is(dialog.cs-shot-gallery, dialog[id^="cs-"]) button:disabled { opacity: .45; cursor: default; }
+:is(dialog.cs-shot-gallery, dialog[id^="cs-"]) input[type="file"]::file-selector-button {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 7px 14px;
+  margin-inline-end: 10px;
+  font: inherit;
+  cursor: pointer;
+}
+:is(dialog.cs-shot-gallery, dialog[id^="cs-"]) summary { color: var(--color-primary); }
+:is(dialog.cs-shot-gallery, dialog[id^="cs-"]) fieldset { border-color: var(--color-border); }
+:is(dialog.cs-shot-gallery, dialog[id^="cs-"]) .cs-storyboard-shot { border-color: var(--color-border); }
+:is(dialog.cs-shot-gallery, dialog[id^="cs-"]) :is(button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+dialog.cs-shot-gallery .cs-gallery-card { background: var(--color-surface-2); border-color: var(--color-border); }
+dialog.cs-shot-gallery .cs-gallery-card:is(:hover, :focus-visible) { outline-color: var(--color-primary); }
+@media (pointer: coarse) {
+  :is(dialog.cs-shot-gallery, dialog[id^="cs-"]) button:not(.cs-gallery-card) { min-height: 44px; }
 }
