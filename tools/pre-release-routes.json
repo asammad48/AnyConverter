@@ -1,23 +1,4 @@
 {
   "_comment": "Routes built on a branch but not yet released. They must be noindex and absent from sitemap.xml; release checks skip their EN/ES/DA parity until they are released. Remove an entry at release (and add the page to sitemap, hreflang, hubs and counts).",
-  "routes": [
-    {
-      "route": "/trading-studio/",
-      "slug": "trading-studio",
-      "reason": "Trading Intelligence Studio Phase 01, awaiting owner and legal review",
-      "addedUtc": "2026-12-16"
-    },
-    {
-      "route": "/es/trading-studio/",
-      "slug": "trading-studio",
-      "reason": "Spanish page of the pre-release Trading Studio",
-      "addedUtc": "2026-12-17"
-    },
-    {
-      "route": "/da/trading-studio/",
-      "slug": "trading-studio",
-      "reason": "Danish page of the pre-release Trading Studio",
-      "addedUtc": "2026-12-17"
-    }
-  ]
+  "routes": []
 }

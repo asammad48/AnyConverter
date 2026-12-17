@@ -146,6 +146,7 @@
       <li class="nav-dropdown">
         <button class="nav-link nav-more" aria-expanded="false" aria-haspopup="true">Calculators ▾</button>
         <ul class="dropdown-menu dropdown-menu--wide" role="menu">
+          <li><a href="/trading-studio/" role="menuitem" style="font-weight: 600; color: var(--color-primary, #b5412b);">Trading Studio</a></li>
           <li><a href="/calculators/" role="menuitem">All Calculators</a></li>
           <li><a href="/age-calculator/" role="menuitem">Age Calculator</a></li>
           <li><a href="/bmi-calculator/" role="menuitem">BMI Calculator</a></li>
@@ -329,6 +330,7 @@
       <li><a href="/sleep-calculator/">Sleep Calculator</a></li>
       <li><a href="/blood-type-compatibility/">Blood Type Compatibility</a></li>
       <li style="padding:6px 0 2px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--color-text-3,#7C7169);pointer-events:none">Finance</li>
+      <li><a href="/trading-studio/">Trading Studio</a></li>
       <li><a href="/currency-converter/">Currency Converter</a></li>
       <li><a href="/compound-interest-calculator/">Compound Interest</a></li>
       <li><a href="/loan-calculator/">Loan Calculator</a></li>
@@ -1195,6 +1197,7 @@
   function getToolName(tool, lang) {
     if (!tool) return '';
     var l = lang || currentPageLang();
+    if (tool.loc && tool.loc[l] && tool.loc[l].n) return tool.loc[l].n;
     if (TOOL_I18N[l] && TOOL_I18N[l].names && TOOL_I18N[l].names[tool.u]) {
       return TOOL_I18N[l].names[tool.u];
     }
@@ -1204,6 +1207,7 @@
   function getToolDesc(tool, lang) {
     if (!tool) return '';
     var l = lang || currentPageLang();
+    if (tool.loc && tool.loc[l] && tool.loc[l].d) return tool.loc[l].d;
     if (TOOL_I18N[l] && TOOL_I18N[l].descs && TOOL_I18N[l].descs[tool.u]) {
       return TOOL_I18N[l].descs[tool.u];
     }
@@ -2643,6 +2647,16 @@
       'komprimer pdf': ['/pdf-compress/']
     };
 
+    // Studios are full workspaces, not counted among the catalog tools, but they are searchable.
+    var STUDIOS = [
+      {n:'Trading Intelligence Studio', u:'/trading-studio/', d:'Charts, indicators, risk maths and backtests for markets', i:'/assets/img/icon-trading.svg', c:'Finance',
+       k:'trading studio stock stocks crypto bitcoin ethereum btc eth chart candlestick candles rsi macd adx atr bollinger ema sma indicator indicators technical analysis backtest backtesting strategy risk position size journal market markets forex',
+       loc:{es:{n:'Estudio de Análisis de Trading', d:'Gráficos, indicadores, cálculo de riesgo y backtests para mercados', k:'trading bolsa acciones cripto velas indicadores analisis tecnico estrategia riesgo diario mercado'},
+            da:{n:'Tradinganalyse Studie', d:'Grafer, indikatorer, risikoberegning og backtests for markeder', k:'trading aktier krypto lysestager indikatorer teknisk analyse strategi risiko journal marked'}}}
+    ];
+    var SEARCHABLE = TOOLS.concat(STUDIOS);
+    ['trading', 'bitcoin', 'btc', 'crypto', 'stock chart', 'candlestick', 'rsi', 'macd', 'backtest', 'technical analysis', 'trading journal', 'bolsa', 'acciones', 'analisis tecnico', 'aktier', 'teknisk analyse'].forEach(function (k) { if (!SYNONYMS[k]) SYNONYMS[k] = ['/trading-studio/']; });
+
     function renderResults(q) {
       var ql = q.toLowerCase().trim();
       var seen = {};
@@ -2652,7 +2666,7 @@
       // Exact or prefix synonym match
       if (SYNONYMS[ql]) {
         SYNONYMS[ql].forEach(function(u) {
-          var tool = TOOLS.find(function(t) { return t.u === u; });
+          var tool = SEARCHABLE.find(function(t) { return t.u === u; });
           if (tool && !seen[tool.u]) {
             seen[tool.u] = true;
             synonymHits.push(tool);
@@ -2660,7 +2674,7 @@
         });
       }
 
-      var nameHits = TOOLS.filter(function(t) {
+      var nameHits = SEARCHABLE.filter(function(t) {
         if (seen[t.u]) return false;
         var localizedName = getToolName(t, lang);
         if (t.n.toLowerCase().indexOf(ql) !== -1 || localizedName.toLowerCase().indexOf(ql) !== -1) {
@@ -2670,9 +2684,10 @@
         return false;
       });
 
-      var otherHits = TOOLS.filter(function(t) {
+      var otherHits = SEARCHABLE.filter(function(t) {
         if (seen[t.u]) return false;
         var localizedDesc = getToolDesc(t, lang);
+        if (t.loc && t.loc[lang] && t.loc[lang].k && t.loc[lang].k.indexOf(ql) !== -1) { seen[t.u] = true; return true; }
         var localizedCat = getToolCategory(t.c, lang);
         var match = (t.d.toLowerCase().indexOf(ql) !== -1 ||
                      localizedDesc.toLowerCase().indexOf(ql) !== -1 ||

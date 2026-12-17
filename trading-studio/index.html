@@ -5,8 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Trading Intelligence Studio Online Free | AnyConverter</title>
   <meta name="description" content="Free trading research studio: candlestick charts, RSI, MACD, ADX, ATR and more across 1h to weekly, with source timestamps, risk maths and backtests.">
-  <!-- Phase 01 pre-release: kept out of search until owner and legal review approve public release (see docs/trading/phase-01/DECISIONS.md). Switch to "index, follow" at release. -->
-  <meta name="robots" content="noindex, nofollow">
+  <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://anyconverter.io/trading-studio/">
   <link rel="alternate" hreflang="en" href="https://anyconverter.io/trading-studio/">
   <link rel="alternate" hreflang="es" href="https://anyconverter.io/es/trading-studio/">
@@ -38,7 +37,7 @@
     @font-face{font-family:'Inter';font-display:swap}
   </style>
   <link rel="stylesheet" href="/assets/css/style.css?v=20261217ui">
-  <link rel="stylesheet" href="/assets/css/trading-studio.css?v=20261217p1">
+  <link rel="stylesheet" href="/assets/css/trading-studio.css?v=20261217qa">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://anyconverter.io/"},{"@type":"ListItem","position":2,"name":"Trading Intelligence Studio","item":"https://anyconverter.io/trading-studio/"}]}</script>
 </head>
 <body>
@@ -84,7 +83,7 @@
                 <div class="tis-skel" id="tis-skel" hidden></div>
                 <div id="tis-state"></div>
                 <figure id="tis-chart-wrap" class="tis-chart-wrap" hidden style="margin:0">
-                  <canvas id="tis-canvas" tabindex="0" role="img" aria-describedby="tis-chart-caption tis-readout"></canvas>
+                  <canvas id="tis-canvas" tabindex="0" role="img" aria-label="Price chart" aria-describedby="tis-chart-caption tis-readout"></canvas>
                   <div id="tis-readout" class="tis-readout" aria-live="polite"></div>
                   <div class="tis-legend"><span><b class="s1">━</b> EMA 9</span><span><b class="s2">╍</b> EMA 21</span><span id="tis-compare-legend"></span><span>Hollow body = up · solid = down · dashed = bar still forming · ←/→ to read bars, +/− to zoom</span></div>
                   <div class="tis-chart-tools">
@@ -189,7 +188,7 @@
   </main>
   <footer id="site-footer" class="site-footer"></footer>
   <script src="/assets/js/shared/analytics.js" defer></script>
-  <script src="/assets/js/shared.js?v=20261217ui" defer></script>
+  <script src="/assets/js/shared.js?v=20261217ts" defer></script>
   <script src="/assets/js/trading-intelligence/core/contracts.js?v=20261217p1" defer></script>
   <script src="/assets/js/trading-intelligence/core/bars.js?v=20261217p1" defer></script>
   <script src="/assets/js/trading-intelligence/core/indicators.js?v=20261217p1" defer></script>
@@ -202,6 +201,6 @@
   <script src="/assets/js/trading-intelligence/storage/store.js?v=20261217p1" defer></script>
   <script src="/assets/js/trading-intelligence/i18n/i18n.js?v=20261217p1" defer></script>
   <script src="/assets/js/trading-intelligence/ui/chart.js?v=20261217p1" defer></script>
-  <script src="/assets/js/trading-intelligence/ui/app.js?v=20261217p1" defer></script>
+  <script src="/assets/js/trading-intelligence/ui/app.js?v=20261217qa" defer></script>
 </body>
 </html>

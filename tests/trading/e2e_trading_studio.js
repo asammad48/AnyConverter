@@ -4,7 +4,8 @@
  * The Coinbase journey uses a MOCKED provider response (route interception); it proves the adapter path,
  * not live access. Live provider verification is a separate manual step (see docs). */
 'use strict';
-const path = require('path'), fs = require('fs');
+const path = require('path'), fs = require('fs'), os = require('os');
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'tis-e2e-'));
 const pw = require('playwright');
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:8765';
 const OUT = process.env.EVIDENCE_DIR || path.join(__dirname, '..', '..', 'docs', 'trading', 'phase-01', 'evidence');
@@ -108,8 +109,8 @@ function mockCandles(granularity, nowMs) {
   page.once('dialog', d => d.accept());
   await page.click('#tab-data'); await page.click('#tis-tabpanel button:has-text("Erase all local data")');
   await page.waitForFunction(() => /erased/.test(document.getElementById('tis-notice-area').textContent));
-  const tmp = path.join(OUT, '..', 'tmp-export.json'); fs.writeFileSync(tmp, JSON.stringify(exported));
-  await page.setInputFiles('#tis-import-json', tmp); fs.unlinkSync(tmp);
+  const tmp = path.join(TMP, 'export.json'); fs.writeFileSync(tmp, JSON.stringify(exported));
+  await page.setInputFiles('#tis-import-json', tmp);
   await page.waitForFunction(() => /Imported \d+ records/.test(document.getElementById('tis-notice-area').textContent));
   check('restore from export brings back the watchlist', /TESTCSV/.test(await page.textContent('#tis-watch-list')));
 
@@ -169,8 +170,8 @@ function mockCandles(granularity, nowMs) {
 
   // Negative: invalid CSV imports nothing
   await page.click('#tis-open-import');
-  const bad = path.join(OUT, '..', 'tmp-bad.csv'); fs.writeFileSync(bad, 'time,open,high,low,close\n2026-01-01T00:00:00Z,1,2,1,2\n13/14/2026,1,2,1,2\n');
-  await page.setInputFiles('#csv-file', bad); await page.click('#csv-form button[type=submit]'); fs.unlinkSync(bad);
+  const bad = path.join(TMP, 'bad.csv'); fs.writeFileSync(bad, 'time,open,high,low,close\n2026-01-01T00:00:00Z,1,2,1,2\n13/14/2026,1,2,1,2\n');
+  await page.setInputFiles('#csv-file', bad); await page.click('#csv-form button[type=submit]');
   await page.waitForSelector('#csv-errors .tis-note.err');
   check('invalid CSV imports nothing and names the row', /Nothing was imported.*row 3/.test(await page.textContent('#csv-errors')));
   await page.click('#csv-cancel');

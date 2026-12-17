@@ -110,10 +110,16 @@
   }
 
   function applyData(inst, base, source, gaps, fromCache, quality) {
+    var sameInstrument = st.data && st.data.inst === inst;
     var hz = deriveHorizons(base);
     st.data = { inst: inst, base: base, horizons: hz, source: source, gaps: gaps || [], fromCache: fromCache, quality: quality || {}, loadedAt: Date.now() };
-    setState('ready'); renderAll(); analyse();
+    setState('ready'); renderWatchlist(); renderQuote(); renderChart(); renderFreshness();
+    // A refresh of the same instrument must not rebuild tabs with forms or results the user is working in.
+    if (sameInstrument) refreshDisplayTab(); else renderTab();
+    analyse();
   }
+  // Tabs that only display computed data can be rebuilt on every update; Risk, Backtest, Journal and Events keep their state.
+  function refreshDisplayTab() { if (st.tab === 'matrix' || st.tab === 'data') renderTab(); }
 
   /* ---------- Analysis ---------- */
   function closedByHorizon() {
@@ -129,7 +135,7 @@
     runJob('analysis', { horizons: horizons }, 10000).then(function (r) {
       st.analysis = { horizons: r.result.horizons, closed: horizons, elapsedMs: r.elapsedMs, roundTripMs: performance.now() - t0, asOfUtc: new Date().toISOString() };
       $('tis-inspector-body').removeAttribute('aria-busy');
-      renderInspector(); renderTab();
+      renderInspector(); refreshDisplayTab();
     }).catch(function (e) { if (e.code === 'cancelled') return; setNotice('err', 'Analysis failed: ' + e.message + '. Charts stay usable.'); });
   }
 
@@ -142,7 +148,9 @@
     if (s === 'error' || s === 'empty') {
       var box = clear($('tis-state'));
       box.appendChild(h('div', { class: 'tis-empty', role: s === 'error' ? 'alert' : null }, [h('b', { text: s === 'error' ? 'No data loaded' : 'No instrument selected' }), h('p', { text: msg || '' }),
-        retry ? h('button', { class: 'tis-btn pri', type: 'button', onclick: retry, text: 'Retry' }) : null, ' ', h('button', { class: 'tis-btn', type: 'button', onclick: openImport, text: 'Import a CSV file' })]));
+        retry ? h('button', { class: 'tis-btn pri', type: 'button', onclick: retry, text: 'Retry' }) : null,
+        s === 'empty' ? h('div', { class: 'tis-quickpick', role: 'group', 'aria-label': 'Open an instrument' }, st.watchlist.filter(function (w) { return w.source === 'coinbase'; }).slice(0, 4).map(function (w) { return h('button', { class: 'tis-btn pri', type: 'button', onclick: function () { select(w); }, text: w.id }); })) : null,
+        ' ', h('button', { class: 'tis-btn', type: 'button', onclick: openImport, text: 'Import a CSV file' })]));
     }
   }
   function renderAll() { renderWatchlist(); renderQuote(); renderChart(); renderFreshness(); renderTab(); }
@@ -174,6 +182,7 @@
     st.tmChart = false; $('tis-tm-back').hidden = true;
     st.chart.setData(bars, overlays, d.gaps.filter(function (g) { return bars.some(function (b) { return b.openTimeUtc === g.beforeUtc; }); }));
     populateCompare(); refreshNotes();
+    $('tis-canvas').setAttribute('aria-label', 'Price chart of ' + d.inst.id + ', ' + st.tf + ' bars');
     $('tis-chart-caption').textContent = 'Candlestick chart of ' + d.inst.id + ', ' + st.tf + ' bars, ' + bars.length + ' bars, last ' + T.chart.utc(bars[bars.length - 1].openTimeUtc) + '. Use left and right arrow keys to read each bar.';
     var hz = $('tis-tf').querySelectorAll('button');
     hz.forEach(function (b) { var tf = b.getAttribute('data-tf'); b.setAttribute('aria-pressed', tf === st.tf ? 'true' : 'false'); b.disabled = !d.horizons[tf] || !d.horizons[tf].length; b.title = b.disabled ? tf + ' not available for this source' : (tf === '30m' ? 'Display only, not a decision horizon' : ''); });
@@ -614,7 +623,7 @@
     var wrap = h('div', null, [h('div', { class: 'tis-lbl', text: heading + ' (' + items.length + ')' })]);
     items.forEach(function (e) {
       var links = (e.sources || [{ sourceId: e.sourceId, sourceUrl: e.sourceUrl }]).map(function (s) {
-        return s.sourceUrl ? h('a', { href: s.sourceUrl, target: '_blank', rel: 'noopener noreferrer nofollow', style: 'color:var(--color-primary)', text: s.sourceId + ' ↗' }) : h('span', { text: s.sourceId });
+        return s.sourceUrl ? h('a', { href: s.sourceUrl, target: '_blank', rel: 'noopener noreferrer nofollow', style: 'color:var(--tis-accent-text)', text: s.sourceId + ' ↗' }) : h('span', { text: s.sourceId });
       });
       var meta = [e.kind, 'event ' + utcShort(e.eventTimeUtc), 'available ' + utcShort(e.availableAtUtc)];
       if (e.value !== null) meta.push('value ' + fmt(e.value, 2) + (e.unit ? ' ' + e.unit : '') + (e.vintage ? ' (' + e.vintage + ')' : ''));

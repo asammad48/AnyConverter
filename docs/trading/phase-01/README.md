@@ -1,7 +1,7 @@
 # Phase 01 — Trading Intelligence Studio (conventional platform)
 
-**Status:** implementation complete for everything that can be built and verified without outside parties · `AWAITING_OWNER_APPROVAL` for release · `BLOCKED_EXTERNAL` items listed below · not deployed.
-Pages `/trading-studio/`, `/es/trading-studio/`, `/da/trading-studio/` are `noindex`, outside the sitemap and navigation, and listed in `tools/pre-release-routes.json`.
+**Status:** implementation and QA complete for everything that can be verified here (see `QA_REPORT.md`) · `AWAITING_OWNER_APPROVAL` to merge · `BLOCKED_EXTERNAL` items listed below · not deployed.
+Pages `/trading-studio/`, `/es/trading-studio/`, `/da/trading-studio/` are indexable, in the sitemap, in site search, the header menu and the homepage Quick Access. **Merging to `main` publishes them.**
 **Branch:** `claude/modest-noether-7wm6pf` (from `main` @ `dd9558a6`).
 
 ## Work packages
@@ -25,7 +25,7 @@ Pages `/trading-studio/`, `/es/trading-studio/`, `/da/trading-studio/` are `noin
 2. **Second live asset class**: choose and license an equities/ETF data source (or approve shipping with crypto live + licensed CSV import).
 3. **Legal review**: market-data redistribution and financial-promotion rules for the target countries.
 4. **Browsers not available here**: Firefox, Safari, physical phones, a screen-reader pass.
-5. **Release decision**: remove the three routes from `tools/pre-release-routes.json`, switch robots to `index, follow`, add to sitemap, hubs and counts, deploy, verify the live SHA and rollback.
+5. **Release decision**: merge (Cloudflare Pages deploys `main`), then verify the live SHA, a live data load and the rollback path.
 
 ## How to run the checks
 ```bash
@@ -51,4 +51,7 @@ node tests/trading/e2e_trading_studio_locales.js
 ```
 ```bash
 node tests/trading/e2e_trading_studio_reliability.js
+```
+```bash
+AXE_PATH=/path/to/axe-core/axe.min.js node tests/trading/qa_trading_studio.js
 ```

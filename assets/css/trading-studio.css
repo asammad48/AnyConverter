@@ -104,3 +104,20 @@ table.tis-t .n { text-align: right; font-family: var(--tis-mono); font-variant-n
 .tis-cellbtn { border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; padding: 2px 4px; border-radius: 4px; text-decoration: underline dotted; min-height: 28px; }
 .tis-cellbtn:hover { background: var(--color-surface-2); }
 .tis-tabpanel label:has(> select), .tis-tabpanel label:has(> input:not([type="checkbox"])) { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--color-text-2); }
+/* QA fixes: WCAG AA contrast for accent text and primary buttons in dark mode, touch targets, small screens. */
+:root { --tis-accent-text: var(--color-primary); --tis-pri-bg: var(--color-primary); }
+@media (prefers-color-scheme: dark) { :root:not(.light) { --tis-accent-text: #E58A80; --tis-pri-bg: #A94640; } }
+.dark { --tis-accent-text: #E58A80; --tis-pri-bg: #A94640; }
+.tis-seg button[aria-pressed="true"], .tis-chip.imported, .tis-tabs button[aria-selected="true"] { color: var(--tis-accent-text); }
+.tis-tabs button[aria-selected="true"] { border-color: var(--tis-accent-text); }
+.tis-btn.pri { background: var(--tis-pri-bg); border-color: var(--tis-pri-bg); }
+#tis-app a, .tis-tabpanel a { color: var(--tis-accent-text); }
+#tm-slider { min-height: 32px; }
+@media (max-width: 820px) { .tis-tabs { flex-wrap: wrap; overflow-x: visible; } }
+@media (max-width: 480px) {
+  .tis-page { padding: 0 8px; }
+  .tis-grid { padding: 8px; gap: 8px; }
+  .tis-chart-wrap { padding: 4px 2px 0; }
+  .tis-toolbar { padding: 8px; }
+}
+.tis-quickpick { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 12px 0 8px; }

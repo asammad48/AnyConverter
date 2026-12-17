@@ -11,7 +11,7 @@ console.log('Running Sitewide Parity & Inventory Counts Regression Suite...\n');
 
 // 1. Unique Functional Tool Inventory Verification
 const excludedDirs = new Set(['.git', '.vs', 'node_modules', 'output', 'attached_assets', 'scratch', 'test-results', 'reports', 'assets', 'tools', 'tests', 'docs', 'es', 'da']);
-const knownNonTools = new Set(['about', 'blog', 'contact', 'cookies', 'faq', 'press', 'privacy', 'security', 'terms', 'calculators', 'developer-tools', 'pdf-tools', 'productivity-tools', 'numerology-astrology', 'fun-relationships', 'date-time', 'text-tools', 'browser-tools', 'creative-studio']);
+const knownNonTools = new Set(['about', 'blog', 'contact', 'cookies', 'faq', 'press', 'privacy', 'security', 'terms', 'calculators', 'developer-tools', 'pdf-tools', 'productivity-tools', 'numerology-astrology', 'fun-relationships', 'date-time', 'text-tools', 'browser-tools', 'creative-studio', 'trading-studio']);
 
 // Unreleased pages (noindex, not in sitemap) are listed in tools/pre-release-routes.json and are not counted until release.
 const preRelease = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'pre-release-routes.json'), 'utf8')).routes.map(r => r.slug));

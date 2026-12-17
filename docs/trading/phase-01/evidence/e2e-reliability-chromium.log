@@ -6,6 +6,6 @@
   ✓ javascript: links are refused at import
   ✓ unknown export schema fails safely
   ✓ provider requests carry no cookies, auth, referrer or keys — 5 requests
-  ✓ 10,000 bars: worker compute p95 ≤ 2,000 ms — compute p50 123 ms / p95 159 ms; import-to-evidence p50 674 ms / p95 746 ms; longest main-thread task while switching horizons 67 ms
-  ✓ switching horizons: no main-thread task > 200 ms — max 67 ms
+  ✓ 10,000 bars: worker compute p95 ≤ 2,000 ms — compute p50 72 ms / p95 75 ms; import-to-evidence p50 407 ms / p95 431 ms; longest main-thread task while switching horizons 0 ms
+  ✓ switching horizons: no main-thread task > 200 ms — max 0 ms
 10 passed, 0 failed
