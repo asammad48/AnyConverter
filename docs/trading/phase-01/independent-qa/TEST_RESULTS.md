@@ -34,6 +34,8 @@ Logs: `evidence/logs/adversarial-core-BEFORE.log`, `adversarial-core-AFTER.log`,
 | `qa_trading_studio.js` with axe-core (WCAG 2.2 AA) | 211 / 211, 0 not tested | `qa_trading_studio-AFTER.log` |
 | `visual_matrix_phase01.js` (new) | 126 / 126 | `visual_matrix-AFTER.log`, `evidence/visual/visual-matrix.csv` |
 | Site suite `node tests/run_all_tests.js` | 54 / 58, same as the baseline | `run_all_tests-AFTER.log` |
+| `live_coinbase_check.js` (live, no mocks) | 21 / 21 | `evidence/live/live-coinbase.log` |
+| `live_coinbase_history_budget.js` (live, Maximum preset) | 40/40 requests 200; 100 % coverage | `evidence/live/live-history-maximum.log` |
 | `html-validate` on the 3 Trading Studio pages | 30 `no-inline-style` findings, same as the baseline, none new | — |
 
 The four site-suite failures are present on the baseline and are outside Trading Studio:
@@ -65,9 +67,10 @@ From `e2e_trading_studio_reliability-AFTER.log` (5 runs, 10,000 × 1h bars, Chro
 
 | Measure | Result |
 |---|---|
-| Worker compute (standard indicator set) | p50 91 ms / p95 123 ms |
-| Import to evidence shown | p50 484 ms / p95 608 ms |
-| Longest main-thread task while switching horizons | 52 ms (budget 200 ms) |
+| Worker compute (standard indicator set) | p50 76 ms / p95 88 ms (earlier run this cycle: 91 / 123 ms) |
+| Import to evidence shown | p50 434 ms / p95 493 ms (earlier: 484 / 608 ms) |
+| Longest main-thread task while switching horizons | 0 ms (earlier: 52 ms; budget 200 ms) |
+| Live Coinbase, Maximum history (40 requests, 11,971 bars) | 3.8 s to usable workspace |
 
 Fallback without workers is bounded at 5,000 bars per horizon (analysis) and 20,000 bars (backtest).
 

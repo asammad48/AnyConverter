@@ -28,7 +28,7 @@ const num = s => Number(String(s).replace(/,/g, ''));
     console.log(log.join('\n')); process.exit(2);
   }
   const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
-  const b = await pw.chromium.launch(proxy ? { proxy: { server: proxy } } : {});
+  const b = await pw.chromium.launch(proxy ? { proxy: { server: proxy, bypass: 'localhost,127.0.0.1' } } : {});
   let fail = 0;
   for (const [product, page] of [['BTC-USD', '/trading-studio/'], ['ETH-USD', '/trading-studio/'], ['BTC-USD', '/es/trading-studio/']]) {
     const ctx = await b.newContext({ viewport: { width: 1440, height: 1000 } }), p = await ctx.newPage(), reqs = [], errors = [];
@@ -46,19 +46,21 @@ const num = s => Number(String(s).replace(/,/g, ''));
     ok(tag + ': freshness chip states what was measured (polled, candle age)', /Polled|consultado|hentet/i.test(chip) && !/≤1 min/.test(chip), chip) || fail++;
     ok(tag + ': every provider request succeeded', reqs.length > 0 && reqs.every(r => r.status === 200), JSON.stringify(reqs)) || fail++;
     ok(tag + ': no page errors', errors.length === 0, errors.join(' | ')) || fail++;
-    // Chart source parity: the last CLOSED 1h candle from the exchange vs the chart readout.
-    const candles = await (await fetch(API + '/products/' + product + '/candles?granularity=3600', { headers: { 'User-Agent': 'phase01-qa-check' } })).json();
-    const closed = candles.filter(c => (c[0] + 3600) * 1000 <= Date.now()).sort((a, b) => b[0] - a[0])[0];
-    await p.click('#tis-tf button[data-tf="1h"]'); await p.focus('#tis-canvas'); await p.keyboard.press('End');
-    let readout = await p.textContent('#tis-readout'), want = new Date(closed[0] * 1000).toISOString().slice(0, 16).replace('T', ' ');
-    for (let k = 0; k < 3 && readout.indexOf(want) < 0; k++) { await p.keyboard.press('ArrowLeft'); readout = await p.textContent('#tis-readout'); }
-    const m = readout.match(/O ([\d,.]+) H ([\d,.]+) L ([\d,.]+) C ([\d,.]+)/);
-    const same = m && readout.indexOf(want) >= 0 && [num(m[1]) - closed[3], num(m[2]) - closed[2], num(m[3]) - closed[1], num(m[4]) - closed[4]].every(d => Math.abs(d) <= 0.01);
-    ok(tag + ': chart readout of the last closed 1h candle (' + want + ' UTC) matches the exchange (O ' + closed[3] + ' H ' + closed[2] + ' L ' + closed[1] + ' C ' + closed[4] + ')', !!same, readout.trim().slice(0, 140)) || fail++;
+    // Chart source parity on both provider timeframes (4h and 1W are aggregated from these and covered by unit tests).
+    for (const [tf, g] of [['1h', 3600], ['1d', 86400]]) {
+      const candles = await (await fetch(API + '/products/' + product + '/candles?granularity=' + g, { headers: { 'User-Agent': 'phase01-qa-check' } })).json();
+      const closed = candles.filter(c => (c[0] + g) * 1000 <= Date.now()).sort((a, b) => b[0] - a[0])[0];
+      await p.click('#tis-tf button[data-tf="' + tf + '"]'); await p.focus('#tis-canvas'); await p.keyboard.press('End');
+      let readout = await p.textContent('#tis-readout'), want = new Date(closed[0] * 1000).toISOString().slice(0, 16).replace('T', ' ');
+      for (let k = 0; k < 3 && readout.indexOf(want) < 0; k++) { await p.keyboard.press('ArrowLeft'); readout = await p.textContent('#tis-readout'); }
+      const m = readout.match(/O ([\d,.]+) H ([\d,.]+) L ([\d,.]+) C ([\d,.]+)/);
+      const same = m && readout.indexOf(want) >= 0 && [num(m[1]) - closed[3], num(m[2]) - closed[2], num(m[3]) - closed[1], num(m[4]) - closed[4]].every(d => Math.abs(d) <= 0.01);
+      ok(tag + ': chart readout of the last closed ' + tf + ' candle (' + want + ' UTC) matches the exchange (O ' + closed[3] + ' H ' + closed[2] + ' L ' + closed[1] + ' C ' + closed[4] + ')', !!same, readout.trim().slice(0, 140)) || fail++;
+    }
     await p.click('#tab-data'); await p.waitForTimeout(300);
     const data = (await p.textContent('#tis-tabpanel')).replace(/\s+/g, ' ');
     const pick = re => (data.match(re) || [''])[0];
-    log.push('  ' + tag + ' load ' + loadMs + ' ms · ' + pick(/Requested → received[^A-Z]*/) + ' · ' + pick(/Measured round trip[^A-Z]*/) + ' · ' + pick(/History budget.{0,140}/));
+    log.push('  ' + tag + ' load ' + loadMs + ' ms · ' + pick(/Requested → received \(UTC\).{0,50}/) + ' · ' + pick(/Measured round trip[^A-Z]*/) + ' · ' + pick(/History budget.{0,140}/));
     ok(tag + ': Data tab states provider, measured round trip and history budget', /Coinbase/.test(data) && /round trip/i.test(data) && /budget|presupuesto/i.test(data)) || fail++;
     await p.screenshot({ path: path.join(OUT, 'live-' + product + (page.includes('/es/') ? '-es' : '') + '.png') });
     await ctx.close();

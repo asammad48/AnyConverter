@@ -129,6 +129,17 @@
   ];
   // Pieces of messages assembled at run time. Longest first.
   var FRAG = [
+    ['Last closed ', 'Última vela cerrada ', 'Seneste lukkede '],
+    [' candle (open → close)', ' (apertura → cierre)', ' lys (åbning → lukning)'],
+    [' (closed ', ' (cerrada hace ', ' (lukket for '],
+    ['last candle closed under 1 min ago', 'última vela cerrada hace menos de 1 min', 'sidste lys lukket for under 1 min. siden'],
+    ['◐ Polled · ', '◐ Consultado · ', '◐ Hentet · '],
+    ['last candle closed ', 'última vela cerrada hace ', 'sidste lys lukket for '],
+    [' · checked ', ' · comprobado hace ', ' · tjekket for '],
+    [' d ago', ' d', ' d. siden'],
+    ['○ Cached · saved ', '○ En caché · guardado hace ', '○ Cachelagret · gemt for '],
+    ['✕ Offline · showing earlier data · ', '✕ Sin conexión · datos anteriores · ', '✕ Offline · viser tidligere data · '],
+    ['no closed candle', 'ninguna vela cerrada', 'intet lukket lys'],
     ['New paper order · ', 'Nueva orden simulada · ', 'Ny papirordre · '],
     ['Starting cash ', 'Efectivo inicial ', 'Startkontanter '],
     ['Statement cash ', 'Efectivo del extracto ', 'Kontoudtogets kontanter '],

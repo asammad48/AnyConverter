@@ -1,0 +1,4 @@
+Run 2026-12-17T16:33:32Z (UTC), Chromium, live Coinbase, history preset Maximum
+load ms 3810 statuses {"200":40} errors 0
+History budgetMaximum (9,000 h, 3,000 d) · received 1h 8971, 1d 3000 bars · limit 9000 bars and 30 requests per timeframeBars at 1h8971Coverage of 1h bars100.00% (8971 of 8971 expected
+Coverage of 1h bars100.00% (8971 of 8971 expected slots)Missing-bar gaps0Closed

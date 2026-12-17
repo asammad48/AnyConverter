@@ -4,7 +4,7 @@ Audit baseline `00ce37e3` was rejected with corrections required. This folder ho
 
 **Final status: PHASE 01 — BLOCKED OR CORRECTIONS REQUIRED — NOT MERGED — NOT DEPLOYED.**
 
-All defects raised by the audit are corrected. Each correction is proven by a test that fails on the baseline and passes afterwards. Release gates stay open: the live provider is unverified, the second asset class is blocked externally, Firefox, Safari and screen readers are not tested, and nothing has been pushed, merged or deployed.
+All defects raised by the audit are corrected. Each correction is proven by a test that fails on the baseline and passes afterwards. Coinbase is verified live in Chromium (1h and 1d candles identical to the exchange). Release gates stay open: the second asset class is blocked externally, Firefox, Safari and screen readers are not tested, and nothing has been pushed, merged or deployed.
 
 ## Documents
 
@@ -17,7 +17,7 @@ All defects raised by the audit are corrected. Each correction is proven by a te
 | `FINANCIAL_INTEGRITY_REPORT.md` | Input bounds, walk-forward, currency ledgers, fills and paper orders |
 | `DATA_INTEGRITY_REPORT.md` | Availability modes, packet hash, calendars, refresh and revisions, restore and erase, macro data |
 | `VISUAL_QA_REPORT.md` | 126-combination matrix, screenshots, findings |
-| `LIVE_PROVIDER_VERIFICATION.md` | Live Coinbase check (blocked here), second asset class (BLOCKED_EXTERNAL) |
+| `LIVE_PROVIDER_VERIFICATION.md` | Live Coinbase check (21/21 PASS), live history budget, second asset class (BLOCKED_EXTERNAL) |
 | `SECURITY_AND_STORAGE_REPORT.md` | Stores, export and restore, erase, secrets, XSS, dependencies |
 | `TRACEABILITY_UPDATED.csv` | P1-01…P1-12 → implementation → test → defects → status |
 | `PRODUCTION_RELEASE_GATE.md` | Gate-by-gate status and the final decision |
@@ -29,7 +29,7 @@ All defects raised by the audit are corrected. Each correction is proven by a te
 | WP | Before this cycle | After |
 |---|---|---|
 | P1-01 baseline/route | DONE | DONE (no regressions: site suite 54/58, same as the baseline) |
-| P1-02 data/adapters | DONE in code, availability guessed | Corrected: D-01, D-03, D-17–D-19, D-22. Live provider unverified; equities BLOCKED_EXTERNAL |
+| P1-02 data/adapters | DONE in code, availability guessed | Corrected: D-01, D-03, D-17–D-19, D-22. Coinbase verified live; equities BLOCKED_EXTERNAL |
 | P1-03 charting | DONE | Corrected: D-20 contamination, D-24 history budgets |
 | P1-04 indicators | DONE | Added D-25 methodology/readiness |
 | P1-05 regime | DONE | Inputs limited to complete bars (D-03) |
@@ -39,7 +39,7 @@ All defects raised by the audit are corrected. Each correction is proven by a te
 | P1-09 journal | DONE, single currency | Corrected D-09 and D-10; autopsy modes (D-02) |
 | P1-10 jobs/cache | DONE | Corrected D-15, D-16, A-01 |
 | P1-11 evidence/time machine | DONE, not independently verified | Corrected D-01, D-02, D-04, D-05, D-11–D-14 |
-| P1-12 release | Awaiting approval | Not released: browsers NOT_TESTED, live unverified, not merged, not deployed |
+| P1-12 release | Awaiting approval | Not released: Firefox/Safari NOT_TESTED, not merged, not deployed |
 
 ## Change summary (`00ce37e3` → correction commit)
 

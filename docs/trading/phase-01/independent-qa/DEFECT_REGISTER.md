@@ -39,7 +39,7 @@ Severity scale: **P0** produces a wrong historical or financial answer that look
 | D-27 | P3 | Risk: FX conversion with provenance, multiplier, exposure per currency | FAIL (UI) | PASS | Risk tab converter and exposure section |
 | A-01 | P1 | In-memory storage fallback (no IndexedDB) returned wrapped objects | FAIL | PASS | Reliability journey 3 |
 
-Missing-functionality items that are not code defects are tracked in `PRODUCTION_RELEASE_GATE.md`: live Coinbase verification in a real browser (requires network approval in this environment), second asset class (**BLOCKED_EXTERNAL**), Firefox/Safari/devices/screen readers (**NOT_TESTED**).
+Missing-functionality items that are not code defects are tracked in `PRODUCTION_RELEASE_GATE.md`: live Coinbase verification in a real browser (now PASS 21/21 in Chromium, see `LIVE_PROVIDER_VERIFICATION.md`, which also lists two wording issues the live run found and fixed), second asset class (**BLOCKED_EXTERNAL**), Firefox/Safari/devices/screen readers (**NOT_TESTED**).
 
 ---
 
