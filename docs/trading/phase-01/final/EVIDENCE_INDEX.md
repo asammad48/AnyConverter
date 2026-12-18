@@ -144,6 +144,7 @@ All paths relative to `docs/trading/phase-01/final/`. Integrity: `SHA256SUMS`. C
 - `bias-and-layout/screenshots/da-mobile-btcusdt-4h.jpg`
 - `bias-and-layout/screenshots/da-mobile-data-binance-panel.jpg`
 - `bias-and-layout/screenshots/da-mobile-pair-search.jpg`
+- `bias-and-layout/screenshots/en-desktop-bias-card.png`
 - `bias-and-layout/screenshots/en-desktop-btcusdt-4h.jpg`
 - `bias-and-layout/screenshots/en-desktop-data-binance-panel.jpg`
 - `bias-and-layout/screenshots/en-desktop-pair-search.jpg`

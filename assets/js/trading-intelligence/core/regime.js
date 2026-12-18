@@ -123,11 +123,11 @@
    *     atrTrail  = highest close since the start - 2 x ATR (up) / lowest close + 2 x ATR (down).
    *   'nearest' is the first of these price would reach. No indicator can say WHEN a trend ends; this says WHAT would end it.
    * - history: lengths of completed EMA runs in the same data (median, 75th percentile): past behaviour, not a forecast. */
-  var OUTLOOK_VERSION = 'bias-1.1.0';
+  var OUTLOOK_VERSION = 'bias-1.2.0';
   function median(a) { var s = a.slice().sort(function (x, y) { return x - y; }), m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : null; }
   function pct(a, q) { var s = a.slice().sort(function (x, y) { return x - y; }); return s.length ? s[Math.min(s.length - 1, Math.ceil(q * s.length) - 1)] : null; }
   /* Indicator checklist for the last closed bar: each reading votes up (+1), down (-1), neutral (0) or is unavailable (null). */
-  function checks(c, i, at) {
+  function checks(c, i, at, extra) {
     var out = [], close = c.close[i];
     function add(id, name, value, vote, note) { out.push({ id: id, name: name, value: ok(value) ? r4(value) : null, vote: ok(value) ? vote : null, note: note || '' }); }
     var e9 = I.ema(c.close, 9), e21 = I.ema(c.close, 21), e50 = I.ema(c.close, 50), s200 = I.sma(c.close, 200);
@@ -142,12 +142,36 @@
     add('bb_pctb', 'Bollinger %B (20, 2)', pb, pb > 0.5 ? 1 : pb < 0.5 ? -1 : 0, pb > 1 ? 'above the upper band' : pb !== null && pb < 0 ? 'below the lower band' : '');
     var ob = I.obv(c.close, c.volume), d10 = i >= 10 && ok(ob[i]) && ok(ob[i - 10]) ? ob[i] - ob[i - 10] : null;
     add('obv', 'OBV 10-bar change', d10, d10 > 0 ? 1 : d10 < 0 ? -1 : 0, d10 === null ? 'volume unavailable' : '');
+    var su = I.supertrend(c.high, c.low, c.close, 10, 3);
+    add('supertrend', 'Supertrend (10, 3)', ok(su.line[i]) ? close - su.line[i] : null, su.dir[i] === 1 ? 1 : su.dir[i] === -1 ? -1 : 0);
+    if (extra && extra.vwapStart != null) { var av = I.anchoredVwap(c.high, c.low, c.close, c.volume, extra.vwapStart); add('anchored_vwap', 'Price vs anchored VWAP', ok(av) ? close - av : null, close > av ? 1 : close < av ? -1 : 0, ok(av) ? '' : 'volume unavailable'); }
     return out;
   }
-  function outlook(bars, config, regimeResult) {
+  /* Regular divergence on the last two CONFIRMED swing highs / lows (3 bars each side), the newer one within the last `lookback` bars:
+   * bearish = higher price high with a lower RSI (or MACD line) at that high; bullish = lower price low with a higher reading. */
+  function divergences(bars, c, i, lookback) {
+    var rs = I.rsi(c.close, 14), mc = I.macd(c.close, 12, 26, 9).macd, sw = I.swingLevels(c.high, c.low, 3).filter(function (l) { return l.confirmedAtIndex <= i; }), out = [];
+    [['resistance', 'bearish'], ['support', 'bullish']].forEach(function (t) {
+      var pts = sw.filter(function (l) { return l.type === t[0]; }); if (pts.length < 2) return;
+      var p1 = pts[pts.length - 2], p2 = pts[pts.length - 1]; if (i - p2.index > lookback) return;
+      var priceOk = t[1] === 'bearish' ? p2.price > p1.price : p2.price < p1.price; if (!priceOk) return;
+      [['RSI 14', rs], ['MACD', mc]].forEach(function (ind) {
+        var v1 = ind[1][p1.index], v2 = ind[1][p2.index]; if (!ok(v1) || !ok(v2)) return;
+        if (t[1] === 'bearish' ? v2 < v1 : v2 > v1) out.push({ type: t[1], indicator: ind[0], fromUtc: bars[p1.index].openTimeUtc, toUtc: bars[p2.index].openTimeUtc, price1: r4(p1.price), price2: r4(p2.price), value1: r4(v1), value2: r4(v2), confirmedAtUtc: bars[p2.confirmedAtIndex].closeTimeUtc });
+      });
+    });
+    return out;
+  }
+  /* Multi-timeframe agreement from regime results per horizon: direction = sign of the trend group (EMA spread in ATR units). */
+  function mtfAgreement(results, order) {
+    var rows = (order || Object.keys(results)).map(function (tf) { var r = results[tf], g = r && r.groups ? r.groups.trend : null; return { tf: tf, dir: ok(g) ? (g > 0.05 ? 1 : g < -0.05 ? -1 : 0) : null, regime: r ? r.regime : null }; });
+    var up = rows.filter(function (x) { return x.dir === 1; }).length, dn = rows.filter(function (x) { return x.dir === -1; }).length, known = rows.filter(function (x) { return x.dir !== null; }).length;
+    return { rows: rows, up: up, down: dn, flat: known - up - dn, unavailable: rows.length - known, agree: known > 0 && (up === known ? 'all-up' : dn === known ? 'all-down' : up > dn ? 'mostly-up' : dn > up ? 'mostly-down' : 'mixed') };
+  }
+  function outlook(bars, config, regimeResult, ctx) {
     var cfg = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
     if (config) Object.keys(config).forEach(function (k) { cfg[k] = config[k]; });
-    var out = { version: OUTLOOK_VERSION, bias: 'none', direction: null, trend: null, endsIf: [], nearest: null, support: null, resistance: null, room: null, checks: [], checkSummary: null, adx: null, history: null, notes: [] };
+    var out = { version: OUTLOOK_VERSION, bias: 'none', biasReason: null, direction: null, trend: null, endsIf: [], nearest: null, support: null, resistance: null, room: null, supertrend: null, divergences: [], vwap: null, profile: null, checks: [], checkSummary: null, adx: null, history: null, notes: [] };
     var n = bars.length, i = n - 1;
     if (n < cfg.emaSlow + 2) { out.notes.push('needs at least ' + (cfg.emaSlow + 2) + ' closed bars'); return out; }
     var r = regimeResult || evaluate(bars, cfg), c = I.columns(bars);
@@ -189,6 +213,14 @@
     var structural = dir > 0 ? out.support : out.resistance;
     if (structural) out.endsIf.push({ kind: 'swing', price: structural.price, atUtc: structural.atUtc, rule: 'close ' + (dir > 0 ? 'below the next confirmed support' : 'above the next confirmed resistance') });
     if (ok(at[i])) { var tr = dir > 0 ? maxC - 2 * at[i] : minC + 2 * at[i]; if (dir > 0 ? tr < c.close[i] : tr > c.close[i]) out.endsIf.push({ kind: 'atrTrail', price: r4(tr), rule: (dir > 0 ? 'highest close since start - 2 x ATR' : 'lowest close since start + 2 x ATR') + cfg.atr }); }
+    var su = I.supertrend(c.high, c.low, c.close, 10, 3);
+    if (ok(su.line[i])) { out.supertrend = { dir: su.dir[i] === 1 ? 'up' : 'down', line: r4(su.line[i]), distancePct: r4((su.line[i] - c.close[i]) / c.close[i] * 100) };
+      if (su.dir[i] === dir) out.endsIf.push({ kind: 'supertrend', price: r4(su.line[i]), rule: 'Supertrend (10, 3) line, moves with each bar' }); }
+    out.divergences = divergences(bars, c, i, 40);
+    var av = I.anchoredVwap(c.high, c.low, c.close, c.volume, start);
+    if (ok(av)) out.vwap = { anchorUtc: bars[start].openTimeUtc, value: r4(av), distancePct: r4((c.close[i] - av) / av * 100) };
+    var vp = I.volumeProfile(c.high, c.low, c.volume, 200, 24);
+    if (vp) out.profile = { poc: r4(vp.poc), val: r4(vp.val), vah: r4(vp.vah), bars: vp.bars, inValueArea: c.close[i] >= vp.val && c.close[i] <= vp.vah };
     var valid = out.endsIf.filter(function (e) { return dir > 0 ? e.price < c.close[i] : e.price > c.close[i]; });
     if (valid.length) out.nearest = Object.assign({}, valid.reduce(function (a2, b2) { return dir > 0 ? (b2.price > a2.price ? b2 : a2) : (b2.price < a2.price ? b2 : a2); }));
     if (out.nearest) out.nearest.distancePct = r4((out.nearest.price - c.close[i]) / c.close[i] * 100);
@@ -196,13 +228,20 @@
     var ahead = dir > 0 ? out.resistance : out.support;
     if (ahead && out.nearest && out.nearest.distancePct !== 0) out.room = { aheadPct: r4(Math.abs(ahead.distancePct)), againstPct: r4(Math.abs(out.nearest.distancePct)), ratio: r4(Math.abs(ahead.distancePct) / Math.abs(out.nearest.distancePct)) };
     if (ahead && ok(at[i]) && Math.abs(ahead.price - c.close[i]) <= 0.5 * at[i]) out.notes.push(dir > 0 ? 'price is within 0.5 ATR of the next resistance' : 'price is within 0.5 ATR of the next support');
-    out.checks = checks(c, i, at);
+    out.checks = checks(c, i, at, { vwapStart: start });
+    out.divergences.forEach(function (d) { d.againstTrend = (d.type === 'bearish' && dir > 0) || (d.type === 'bullish' && dir < 0); });
     var up = out.checks.filter(function (x) { return x.vote === 1; }).length, dn = out.checks.filter(function (x) { return x.vote === -1; }).length, ready = out.checks.filter(function (x) { return x.vote !== null; }).length;
     out.checkSummary = { up: up, down: dn, neutral: ready - up - dn, unavailable: out.checks.length - ready };
+    // Agreement can lift a transition to a leaning bias: every timeframe agrees with the EMA direction AND at least two thirds of the
+    // available indicator checks do. A range (ADX below the range threshold) is never lifted.
+    var agreeTf = ctx && ctx.mtf && (dir > 0 ? ctx.mtf.agree === 'all-up' : ctx.mtf.agree === 'all-down'), agreeCk = ready > 0 && (dir > 0 ? up : dn) >= 2 / 3 * ready;
+    if (out.bias === 'none' && r.regime === 'transition' && agreeTf && agreeCk) { out.bias = dir > 0 ? 'leaning-long' : 'leaning-short'; out.biasReason = 'transition; all timeframes and ' + (dir > 0 ? up : dn) + ' of ' + ready + ' indicator checks agree'; }
+    else if (!out.biasReason) out.biasReason = r.regime === 'trend-up' || r.regime === 'trend-down' ? 'trending regime (ADX ' + (out.adx !== null ? out.adx.toFixed(1) : 'n/a') + ' ≥ ' + cfg.adxTrend + ')'
+      : r.regime === 'range' ? 'ranging market (ADX below ' + cfg.adxRange + ')' : out.bias !== 'none' ? 'transition; composite score and EMA direction agree' : 'transition without enough agreement';
     if ((out.bias === 'long' || out.bias === 'leaning-long') && dn > up) out.notes.push('most indicator checks point down: the bias is not confirmed by them');
     if ((out.bias === 'short' || out.bias === 'leaning-short') && up > dn) out.notes.push('most indicator checks point up: the bias is not confirmed by them');
     return out;
   }
 
-  return { METHODOLOGY_VERSION: METHODOLOGY_VERSION, OUTLOOK_VERSION: OUTLOOK_VERSION, DEFAULT_CONFIG: DEFAULT_CONFIG, evaluate: evaluate, sensitivity: sensitivity, outlook: outlook };
+  return { METHODOLOGY_VERSION: METHODOLOGY_VERSION, OUTLOOK_VERSION: OUTLOOK_VERSION, DEFAULT_CONFIG: DEFAULT_CONFIG, evaluate: evaluate, sensitivity: sensitivity, outlook: outlook, mtfAgreement: mtfAgreement, divergences: divergences };
 });

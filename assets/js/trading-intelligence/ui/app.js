@@ -495,16 +495,24 @@
    * the closing prices that would end it, and how long past trends in the same data lasted. Explained, not advice or a forecast. */
   function srLevels() {
     var a = st.analysis, tf = decisionTf(st.tf); if (!a || !a.closed || !a.closed[tf] || !a.closed[tf].length || !a.horizons[tf] || !a.horizons[tf].regime) return null;
-    if (a.outlookTf !== tf || a.outlook === undefined) { try { a.outlook = T.regime.outlook(a.closed[tf], null, a.horizons[tf].regime); } catch (e) { a.outlook = null; } a.outlookTf = tf; }
+    if (a.outlookTf !== tf || a.outlook === undefined) { try { var res = {}; DECISION.forEach(function (h2) { res[h2] = a.horizons[h2] ? a.horizons[h2].regime : null; }); a.outlook = T.regime.outlook(a.closed[tf], null, a.horizons[tf].regime, { mtf: T.regime.mtfAgreement(res, DECISION) }); } catch (e) { a.outlook = null; } a.outlookTf = tf; }
     return a.outlook;
   }
   function biasCard(o, tf) {
     var box = h('div', { class: 'tis-bias', id: 'tis-bias' });
     box.appendChild(h('div', { class: 'tis-lbl', text: 'Position bias (indicators, not advice)' }));
-    var lab = { long: ['▲ Long bias', 'up'], 'leaning-long': ['△ Leaning long', 'up'], short: ['▼ Short bias', 'dn'], 'leaning-short': ['▽ Leaning short', 'dn'], none: ['■ No clear bias', ''] }[o.bias];
+    var lab = { long: ['▲ Long bias', 'bias-up'], 'leaning-long': ['△ Leaning long', 'bias-up'], short: ['▼ Short bias', 'bias-dn'], 'leaning-short': ['▽ Leaning short', 'bias-dn'], none: ['■ No clear bias', ''] }[o.bias];
     box.appendChild(h('div', { class: 'tis-bias-main ' + lab[1], text: lab[0] }));
+    if (o.biasReason) box.appendChild(h('div', { class: 'tis-prov', id: 'tis-bias-why', text: 'Why: ' + o.biasReason }));
     if (o.trend) box.appendChild(h('div', { class: 'tis-prov', text: (o.direction === 'up' ? 'Trend up since ' : 'Trend down since ') + T.chart.utc(o.trend.startUtc) + ' · ' + o.trend.bars + ' bars · range ' + fmt(o.trend.low) + ' – ' + fmt(o.trend.high) + ' · move ' + (o.trend.movePct >= 0 ? '+' : '') + o.trend.movePct.toFixed(2) + '%' }));
-    var kind = function (e) { return e.kind === 'emaFlip' ? 'EMA 9/21 cross' : e.kind === 'swing' ? (o.direction === 'up' ? 'next confirmed support' : 'next confirmed resistance') : '2×ATR trail'; };
+    var kind = function (e) { return e.kind === 'emaFlip' ? 'EMA 9/21 cross' : e.kind === 'swing' ? (o.direction === 'up' ? 'next confirmed support' : 'next confirmed resistance') : e.kind === 'supertrend' ? 'Supertrend line' : '2×ATR trail'; };
+    // Multi-timeframe agreement across the decision horizons (trend direction of each).
+    var res = {}; DECISION.forEach(function (h2) { res[h2] = st.analysis && st.analysis.horizons[h2] ? st.analysis.horizons[h2].regime : null; });
+    var mt = T.regime.mtfAgreement(res, DECISION), arrow = function (d) { return d === 1 ? '▲' : d === -1 ? '▼' : d === 0 ? '■' : '–'; };
+    box.appendChild(h('div', { class: 'tis-bias-end', id: 'tis-mtf' }, ['Timeframes: ' + mt.rows.map(function (r) { return r.tf + ' ' + arrow(r.dir); }).join(' · ') + ' — ' + mt.up + ' up · ' + mt.down + ' down' + (mt.agree === 'all-up' || mt.agree === 'all-down' ? ' (all agree)' : '')]));
+    (o.divergences || []).forEach(function (d) {
+      box.appendChild(h('div', { class: 'tis-note' + (d.againstTrend ? ' warn' : ''), text: (d.againstTrend ? '⚠ ' : '') + (d.type === 'bearish' ? 'Bearish ' : 'Bullish ') + d.indicator + ' divergence: ' + (d.type === 'bearish' ? 'higher high ' : 'lower low ') + fmt(d.price1) + ' → ' + fmt(d.price2) + ', ' + d.indicator + ' ' + fmt(d.value1, 2) + ' → ' + fmt(d.value2, 2) + ' (' + d.fromUtc.slice(0, 10) + ' → ' + d.toUtc.slice(0, 10) + ')' }));
+    });
     var lvl = function (name, l) { return h('div', { class: 'tis-bias-lvl' }, [h('span', { text: name }), h('b', { class: 'tis-m', text: fmt(l.price) }), h('span', { class: 'tis-prov', text: (l.distancePct >= 0 ? '+' : '') + l.distancePct.toFixed(2) + '% · touched ' + l.touches + '× · confirmed ' + T.chart.utc(l.confirmedAtUtc) })]); };
     if (o.resistance) box.appendChild(lvl('Next resistance', o.resistance));
     if (o.support) box.appendChild(lvl('Next support', o.support));
@@ -522,6 +530,9 @@
           h('td', { class: 'n ' + (x.vote === 1 ? 'up' : x.vote === -1 ? 'dn' : x.vote === 0 ? 'flat' : ''), }, x.vote === null ? [x.note || 'n/a'] : [x.vote === 1 ? 'up' : x.vote === -1 ? 'down' : 'neutral', x.note ? ' · ' + x.note : null])]);
       }))]));
     }
+    if (o.supertrend) box.appendChild(h('div', { class: 'tis-prov', text: 'Supertrend (10, 3): ' + (o.supertrend.dir === 'up' ? 'up' : 'down') + ' · line ' + fmt(o.supertrend.line) + ' (' + (o.supertrend.distancePct >= 0 ? '+' : '') + o.supertrend.distancePct.toFixed(2) + '%)' }));
+    if (o.vwap) box.appendChild(h('div', { class: 'tis-prov', text: 'Anchored VWAP since the trend start: ' + fmt(o.vwap.value) + ' (price ' + (o.vwap.distancePct >= 0 ? '+' : '') + o.vwap.distancePct.toFixed(2) + '% from it)' }));
+    if (o.profile) box.appendChild(h('div', { class: 'tis-prov', text: 'Volume profile (' + o.profile.bars + ' bars): POC ' + fmt(o.profile.poc) + ' · value area ' + fmt(o.profile.val) + ' – ' + fmt(o.profile.vah) + (o.profile.inValueArea ? ' · price inside' : ' · price outside') }));
     if (o.adx !== null) box.appendChild(h('div', { class: 'tis-prov', text: 'Trend strength: ADX ' + o.adx.toFixed(1) + (o.adx >= 25 ? ' (strong)' : o.adx >= 20 ? ' (moderate)' : ' (weak)') }));
     if (o.history) box.appendChild(h('div', { class: 'tis-prov', text: 'Past trends in this data: median ' + o.history.medianBars + ' bars; 75% ended within ' + o.history.p75Bars + ' bars. This one: ' + o.history.currentBars + ' bars. Past behaviour, not a forecast.' }));
     box.appendChild(h('div', { class: 'tis-prov', text: 'No indicator can tell when a trend will end; these are the closing prices that would end it.' }));

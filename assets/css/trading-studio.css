@@ -147,3 +147,4 @@ table.tis-t .n { text-align: right; font-family: var(--tis-mono); font-variant-n
 .tis-bias-lvl { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 13px; margin: 2px 0; }
 .tis-bias-lvl > span:first-child { min-width: 112px; color: var(--color-text-2); }
 .tis-checks td { padding: 3px 6px; font-size: 12px; }
+.bias-up { color: var(--tis-bull); } .bias-dn { color: var(--tis-bear); }

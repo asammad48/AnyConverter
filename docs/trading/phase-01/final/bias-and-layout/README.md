@@ -95,3 +95,46 @@ A Spanish/Danish translation fragment contained its own English source (`' neutr
 - **Layout:** the watchlist scrolls (560 px tall, 300 px on narrow screens).
 - **Visitors with a saved watchlist:** they keep their own list; the defaults only apply to new visitors or after "Erase all local data".
 - **Tests:** e2e_binance 16/16; all other trading suites pass; QA with axe 211/211; public axe 18/18; visual 126/126.
+
+## Update: divergence, multi-timeframe agreement, Supertrend, VWAP and volume profile (methodology bias-1.2.0)
+
+### Divergence (RSI 14 and MACD line)
+- **Method:** compares the last two confirmed swing highs or lows; the newer one must be within 40 bars.
+  - **Bearish:** higher high with a lower reading.
+  - **Bullish:** lower low with a higher reading.
+- **Display:** the exact prices, readings and dates. A divergence against the current trend is highlighted as a warning.
+
+### Multi-timeframe agreement
+- **Method:** the trend direction of 1h, 4h, 1d and 1w, taken from the sign of the regime's EMA-spread trend group.
+- **Display:** shown in the card, e.g. "1h ▼ · 4h ▼ · 1d ▼ · 1w ▼ (all agree)".
+- **Bias rule:**
+  - In a *transition*, the bias is lifted to "leaning long/short" only when **all** timeframes and at least **two thirds** of the indicator checks agree with the EMA direction.
+  - A *range* (ADX < 20) is never lifted.
+  - The reason is shown ("Why: …").
+
+### Supertrend (10, 3)
+- **Method:** Wilder ATR with ratcheting bands; it flips on a close through the active band.
+- **Where it appears:** as a check (11 checks in total), in the card (direction, line, distance), and as an extra end level when it agrees with the trend.
+
+### Anchored VWAP
+- **Method:** VWAP anchored at the start of the current trend.
+- **Where it appears:** as a check (price vs VWAP) and in the card.
+
+### Volume profile
+- **Method:** the last 200 bars in 24 bins, with volume spread by range overlap. It shows the POC (bin with most volume) and the 70 % value area.
+- **Where it appears:** in the card, with "price inside/outside".
+
+### Verification
+- **`test_outlook` (16/16):**
+  - Supertrend vs an independent step-by-step implementation;
+  - VWAP by direct sum;
+  - volume profile (POC, value-area share ≥ 70 %);
+  - synthetic bearish and bullish divergences;
+  - multi-timeframe labels;
+  - the agreement rule on real recorded BTCUSDT data (transition → leaning short only with full agreement; a range never lifted).
+- **`test_i18n_fragments`:** 1/1.
+- **`e2e_binance`:** 16/16.
+- **All other trading suites:** pass.
+- **QA with axe:** 211/211.
+- **Public axe:** 18/18.
+- **Visual matrix:** 126/126.
