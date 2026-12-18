@@ -195,6 +195,16 @@
       }
     }
   };
+  // Sessions exactly as a data provider returned them, for exchanges without a verified calendar here. No slot is expected, so gaps
+  // and coverage are NOT assessed (reported as such), consecutive bars are treated as adjacent, and nothing is aggregated.
+  CALENDARS.provider = {
+    id: 'provider', name: 'Exchange sessions as returned by the provider (calendar not verified)',
+    note: 'No verified exchange calendar: holidays, session hours and missing bars cannot be checked.',
+    slots: function () { return []; }, bucket: function (ms) { return ms; },
+    bucketEnd: function (start, tf) { return start + TF[tf]; },
+    dayOpen: function (y, m, d) { return { ms: Date.UTC(y, m - 1, d) }; },
+    verified: function () { return false; }, expected: function () { return null; }
+  };
   CALENDARS.session = CALENDARS.xnys; // legacy option name used by earlier imports
   function cal(id) { var c = CALENDARS[id || '24x7']; if (!c) throw new Error('unknown calendar ' + id); return c; }
   // Exact constituent slot opens of a higher-timeframe bucket [start, end) on a calendar.
@@ -225,7 +235,11 @@
     }
     return null;
   }
-  function isNextSlot(prev, next, calendarId) { return Date.parse(next.openTimeUtc) === nextSlotMs(Date.parse(prev.openTimeUtc), prev.timeframe, calendarId || prev.calendar); }
+  function isNextSlot(prev, next, calendarId) {
+    var cid = calendarId || prev.calendar;
+    if (cid === 'provider') return Date.parse(next.openTimeUtc) > Date.parse(prev.openTimeUtc); // gaps cannot be assessed without a calendar
+    return Date.parse(next.openTimeUtc) === nextSlotMs(Date.parse(prev.openTimeUtc), prev.timeframe, cid);
+  }
   // Log returns only between adjacent calendar slots: a return never spans a missing period.
   function contiguousReturns(bars, calendarId) {
     var out = [];
@@ -233,6 +247,7 @@
     return out;
   }
   function coverage(bars, tf, calendarId, fromMs, toMs) {
+    if (calendarId === 'provider') return { calendar: 'provider', expected: null, present: bars.length, coverage: null, missing: [], missingCount: null, assessed: false, note: CALENDARS.provider.note };
     var exp = expectedSlots(tf, calendarId, fromMs, toMs, 500000), have = {};
     bars.forEach(function (b) { have[Date.parse(b.openTimeUtc)] = true; });
     var missing = exp.filter(function (t) { return !have[t]; });

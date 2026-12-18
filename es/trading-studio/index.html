@@ -57,7 +57,8 @@
           <div class="tis-app" id="tis-app">
             <div class="tis-toolbar">
               <form id="tis-add" class="tis-toolbar" style="padding:0;border:0;background:none" role="search" aria-label="Añadir instrumento">
-                <label for="tis-symbol" class="tis-sr">Id de producto de Coinbase</label>
+                <label for="tis-source" class="tis-sr">Mercado</label><select id="tis-source" class="tis-select"><option value="coinbase">Cripto (Coinbase)</option><option value="twelvedata">Acciones (Twelve Data)</option></select>
+                <label for="tis-symbol" class="tis-sr">Símbolo</label>
                 <input type="text" id="tis-symbol" class="tis-input tis-m" placeholder="Add product, e.g. SOL-USD" autocomplete="off" spellcheck="false" maxlength="21" style="width:210px">
                 <button class="tis-btn" type="submit">Add</button>
               </form>

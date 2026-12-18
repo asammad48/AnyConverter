@@ -75,7 +75,7 @@
   ✓ [ads] 1440px: slot 2 (leaderboard) below the workspace, above how-to
   ✓ [ads] 1440px: slot 3 (rectangle) directly above FAQ
   ✓ [ads] 1440px: no ad inside the workspace or dialogs; every slot labelled
-  ✓ [ads] 1440px: layout shift during load (CLS) < 0.1 — 0.044
+  ✓ [ads] 1440px: layout shift during load (CLS) < 0.1 — 0.038
   ✓ [ads] 390px: slot 1 (300×600 sticky sidebar) hidden at this width — {"w":0,"vis":false}
   ✓ [ads] 390px: slot 2 (leaderboard) below the workspace, above how-to
   ✓ [ads] 390px: slot 3 (rectangle) directly above FAQ
@@ -183,7 +183,7 @@
   ✓ [responsive] dark 1920px: no page errors
   ✓ [functional] destructive "Erase journal" asks first and keeps data when cancelled
   ✓ [functional] refreshing data keeps what the user typed in the Risk form
-  ✓ [functional] every visible button clicked without page errors — 44 controls; 
+  ✓ [functional] every visible button clicked without page errors — 46 controls; 
   ✓ [a11y] keyboard reaches toolbar, timeframes, watchlist and chart in order — Add › tis-open-import › 30m › 1h › 4h › 1d › 1w › tis-history › tis-refresh › tis-snapshot › BTC-USDCoinbase ·  › ETH-USDCoinbase ·  › BTC-USD › ETH-USD › Import a CSV file › tab-matrix
   ✓ [a11y] tabs move with arrow keys
   ✓ [a11y] chart is focusable and readable by keyboard (live readout)

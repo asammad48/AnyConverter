@@ -16,6 +16,7 @@
    * maxCacheBytes     : total size of cached market data (JSON length); evicted oldest first until within budget */
   var LIMITS = { maxKey: 200, maxValueBytes: 25 * 1048576, maxWatchlist: 500, maxEvents: 100000, maxDatasetBars: 200000, maxFills: 50000, maxOrders: 5000,
     maxVersionsPerBar: 10, maxCacheEntries: 60, maxCacheBytes: 60 * 1048576, maxCacheBars: 20000 };
+  var SECRET_PREFIX = 'secret|'; // settings keys holding the visitor's own API keys: kept on this device, never exported or restored
   var memory = {}, dbp = null, generation = 0, usingMemory = false;
   STORES.forEach(function (s) { memory[s] = {}; });
   function open() {
@@ -89,6 +90,8 @@
     var stores = EXPORTABLE.filter(function (s) { return (s !== 'journal' || opts.includeJournal) && (s !== 'datasets' || opts.includeDatasets) && (s !== 'cache' || opts.includeCache); });
     return Promise.all(stores.map(all)).then(function (r) {
       var out = { schema: EXPORT_SCHEMA, exportedAtUtc: new Date().toISOString(), includesJournal: stores.indexOf('journal') >= 0, includesDatasets: stores.indexOf('datasets') >= 0, includesCache: stores.indexOf('cache') >= 0 };
+      // Secrets (the visitor's own provider API keys) never leave the device: they are not exported.
+      var gi = stores.indexOf('settings'); if (gi >= 0) r[gi] = r[gi].filter(function (row) { return String(row.key).indexOf(SECRET_PREFIX) !== 0; });
       var si = stores.indexOf('snapshots'), refused = [];
       if (si >= 0 && opts.validateSnapshot) r[si] = r[si].filter(function (row) { var v = opts.validateSnapshot(row.value); if (!v.ok) refused.push({ key: row.key, errors: v.errors }); return v.ok; });
       Object.defineProperty(out, 'refusedSnapshots', { value: refused, enumerable: false });
@@ -104,6 +107,7 @@
   var KINDS = ['economic', 'corporate', 'news', 'fundamental'];
   function validateRecord(store, row, e) {
     var where = store + '[' + (row && row.key) + ']';
+    if (row && typeof row.key === 'string' && row.key.indexOf(SECRET_PREFIX) === 0) { e.push(where + ': secrets are never restored from a file'); return; }
     if (!row || typeof row !== 'object' || typeof row.key !== 'string' || !row.key || row.key.length > LIMITS.maxKey) { e.push(store + ': record without a valid key'); return; }
     var v = row.value, size = 0;
     try { size = JSON.stringify(v).length; } catch (x) { e.push(where + ': value is not plain data'); return; }
@@ -111,7 +115,8 @@
     if (store === 'watchlists') {
       if (!Array.isArray(v) || v.length > LIMITS.maxWatchlist) { e.push(where + ': must be a list of instruments'); return; }
       v.forEach(function (w, i) {
-        if (!w || !plainText(w.id, 40) || !w.id || ['coinbase', 'csv'].indexOf(w.source) < 0 || (w.name != null && !plainText(w.name, 120))) e.push(where + '[' + i + ']: invalid instrument');
+        if (!w || !plainText(w.id, 40) || !w.id || ['coinbase', 'twelvedata', 'csv'].indexOf(w.source) < 0 || (w.name != null && !plainText(w.name, 120))) e.push(where + '[' + i + ']: invalid instrument');
+        if (w && w.source === 'twelvedata' && !/^[A-Z0-9][A-Z0-9.\-\/]{0,14}(:[A-Z0-9][A-Z0-9 _.\-]{1,19})?$/.test(w.id)) e.push(where + '[' + i + ']: invalid stock symbol');
         if (w && w.source === 'coinbase' && !/^[A-Z0-9]{2,10}-[A-Z0-9]{2,10}$/.test(w.id)) e.push(where + '[' + i + ']: invalid Coinbase product id');
       });
     } else if (store === 'snapshots') {
@@ -182,6 +187,6 @@
   root.TIS = root.TIS || {};
   root.TIS.store = { open: open, get: get, put: put, del: del, all: all, clearAll: clearAll, estimate: estimate, exportAll: exportAll, pruneCache: pruneCache,
     validateBackup: validateBackup, restoreAll: restoreAll, importAll: restoreAll, gen: function () { return generation; },
-    usingMemory: function () { return usingMemory; }, EXPORT_SCHEMA: EXPORT_SCHEMA, LIMITS: LIMITS };
+    usingMemory: function () { return usingMemory; }, EXPORT_SCHEMA: EXPORT_SCHEMA, LIMITS: LIMITS, SECRET_PREFIX: SECRET_PREFIX };
   if (typeof module === 'object' && module.exports && typeof self === 'undefined') module.exports = root.TIS.store;
 })(typeof self !== 'undefined' ? self : this);

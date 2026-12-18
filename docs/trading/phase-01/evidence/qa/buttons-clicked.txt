@@ -36,6 +36,8 @@ backtest:+ Add condition
 backtest:+ Add condition
 backtest:+ Add condition
 backtest:+ Add condition
+data:Save key
+data:Check key
 data:Export (JSON)
 tis-refresh
 tis-snapshot
