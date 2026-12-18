@@ -138,3 +138,30 @@ A Spanish/Danish translation fragment contained its own English source (`' neutr
 - **QA with axe:** 211/211.
 - **Public axe:** 18/18.
 - **Visual matrix:** 126/126.
+
+## Fix: stale cached scripts after a release, inspector follows the chart timeframe, layout (2026-12-18)
+
+### Problem reported by the owner
+Live screenshots showed the old price header, no bias card, a two-row toolbar and "1h closed bars" with 30m selected.
+
+### Root cause (verified on the live site)
+- `_headers` caches `/assets/*` for a year as immutable, and the Trading Studio pages still loaded `app.js?v=20261217qa` and `trading-studio.css?v=20261217qa`.
+- Cloudflare served the new files under those same URLs. A fresh browser therefore gets the new design, but any browser that had visited before keeps the old scripts next to the new HTML.
+- The compute worker loaded its engine files with no version at all.
+
+### Fix
+- **Content version:** every Trading Studio asset URL now carries a content version (SHA-256 of all `assets/js/trading-intelligence/**` files and `trading-studio.css`, 10 hex characters). It is written by `tests/trading/stamp_asset_version.js` and checked by `tests/trading/test_asset_versions.js`; the test fails if any page is stale.
+- **Worker:** it keeps the page's `?v=` and passes it on to its `importScripts`.
+
+### Inspector follows the chart timeframe
+- **Change:** every chart timeframe is now analysed (30m, 2h, 6h, 8h, 12h, 1M as well as 1h, 4h, 1d, 1w), so the inspector header, regime, bias card and support/resistance lines follow the selected timeframe. Timeframe agreement still uses 1h, 4h, 1d and 1w.
+- **Test:** `e2e_binance` adds a check (17/17).
+
+### Layout fixes found by inspecting the live site
+- **Checklist:** it overflowed the inspector. Columns are now fixed with a wrapping vote column, and large values are shortened (1.28M).
+- **Inspector height:** it scrolls inside the row on screens wider than 820 px instead of stretching the page and the watchlist.
+- **Accessibility:** it is keyboard-focusable and labelled (`tabindex="0" role="region"`). axe flagged the scrollable region; it now passes.
+
+### Screenshots
+- `screenshots/live-before-fix-1880.png`: the live site in a fresh browser, before this fix.
+- `screenshots/after-fix-1880-30m.png` and `screenshots/after-fix-390-30m.png`: the same layout with these fixes, using real Binance data with 30m selected.

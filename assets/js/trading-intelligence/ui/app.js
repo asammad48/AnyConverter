@@ -6,6 +6,8 @@
   // Chart timeframes that are not decision horizons show the evidence of the nearest decision horizon (stated on screen).
   var DECISION_FOR = { '30m': '1h', '2h': '4h', '6h': '4h', '8h': '4h', '12h': '1d', '1M': '1w' };
   function decisionTf(tf) { return DECISION.indexOf(tf) >= 0 ? tf : (DECISION_FOR[tf] || '4h'); }
+  // The timeframe the inspector shows: the chart's own when it has been analysed, otherwise the nearest decision horizon.
+  function inspectTf() { var a = st.analysis; return a && a.horizons && a.horizons[st.tf] && a.horizons[st.tf].regime ? st.tf : decisionTf(st.tf); }
   // Aggregation source rule: weeks and calendar months only from daily bars; other horizons from a finer base that divides them.
   function canDerive(fromTf, toTf) { if (C.TIMEFRAMES[fromTf] >= C.TIMEFRAMES[toTf]) return false; return toTf === '1w' || toTf === '1M' ? fromTf === '1d' : C.TIMEFRAMES[toTf] % C.TIMEFRAMES[fromTf] === 0; }
   var $ = function (id) { return document.getElementById(id); };
@@ -46,7 +48,8 @@
 
   /* ---------- Compute jobs: one worker per channel ('analysis', 'backtest'), each with its own timeout and cancellation.
    * Without Web Workers a bounded, cancellable fallback runs on the main thread. ---------- */
-  function workerUrl() { return document.querySelector('script[src*="trading-intelligence/ui/app.js"]').src.replace('ui/app.js', 'core/compute-worker.js').split('?')[0]; }
+  // The worker URL keeps the page's ?v= version stamp; the worker passes it on to its own importScripts (no stale cached copies).
+  function workerUrl() { return document.querySelector('script[src*="trading-intelligence/ui/app.js"]').src.replace('ui/app.js', 'core/compute-worker.js'); }
   function workerFor(channel) {
     if (st.noWorker || typeof Worker === 'undefined') { st.noWorker = true; return null; }
     if (st.workers[channel]) return st.workers[channel];
@@ -357,8 +360,10 @@
   /* ---------- Analysis (as of now: every bar used was received by this app or has a stated availability) ---------- */
   function closedByHorizon() {
     var out = {}, now = Date.now(), excluded = {};
-    DECISION.forEach(function (tf) {
-      var b = st.data.horizons[tf] || [], all = B.closedAsOf(b, now, { mode: 'strict' }), complete = all.filter(function (x) { return x.complete !== false; });
+    // Every chart timeframe is analysed (not only the decision horizons), so the inspector and the bias card follow the chart.
+    HORIZONS.forEach(function (tf) {
+      var b = st.data.horizons[tf]; if (!b || !b.length) { if (DECISION.indexOf(tf) < 0) return; b = []; }
+      var all = B.closedAsOf(b, now, { mode: 'strict' }), complete = all.filter(function (x) { return x.complete !== false; });
       out[tf] = complete; excluded[tf] = all.length - complete.length;
     });
     st.incompleteExcluded = excluded;
@@ -494,7 +499,7 @@
   /* Position bias card (regime.outlook, bias-1.0.0): long / short / no clear bias from the indicators, the current trend's range,
    * the closing prices that would end it, and how long past trends in the same data lasted. Explained, not advice or a forecast. */
   function srLevels() {
-    var a = st.analysis, tf = decisionTf(st.tf); if (!a || !a.closed || !a.closed[tf] || !a.closed[tf].length || !a.horizons[tf] || !a.horizons[tf].regime) return null;
+    var a = st.analysis, tf = inspectTf(); if (!a || !a.closed || !a.closed[tf] || !a.closed[tf].length || !a.horizons[tf] || !a.horizons[tf].regime) return null;
     if (a.outlookTf !== tf || a.outlook === undefined) { try { var res = {}; DECISION.forEach(function (h2) { res[h2] = a.horizons[h2] ? a.horizons[h2].regime : null; }); a.outlook = T.regime.outlook(a.closed[tf], null, a.horizons[tf].regime, { mtf: T.regime.mtfAgreement(res, DECISION) }); } catch (e) { a.outlook = null; } a.outlookTf = tf; }
     return a.outlook;
   }
@@ -526,7 +531,7 @@
       var cs = o.checkSummary;
       box.appendChild(h('div', { class: 'tis-lbl', text: 'Indicator checks: ' + cs.up + ' up · ' + cs.down + ' down · ' + cs.neutral + ' flat' + (cs.unavailable ? ' · ' + cs.unavailable + ' n/a' : '') }));
       box.appendChild(h('table', { class: 'tis-t tis-checks' }, [h('tbody', null, o.checks.map(function (x) {
-        return h('tr', null, [h('td', { text: x.name }), h('td', { class: 'n', text: x.value === null ? 'n/a' : fmt(x.value, Math.abs(x.value) >= 100 ? 2 : 3) }),
+        return h('tr', null, [h('td', { text: x.name }), h('td', { class: 'n', title: x.value === null ? null : String(x.value), text: x.value === null ? 'n/a' : Math.abs(x.value) >= 1e4 ? compactNum(x.value) : fmt(x.value, Math.abs(x.value) >= 100 ? 2 : 3) }),
           h('td', { class: 'n ' + (x.vote === 1 ? 'up' : x.vote === -1 ? 'dn' : x.vote === 0 ? 'flat' : ''), }, x.vote === null ? [x.note || 'n/a'] : [x.vote === 1 ? 'up' : x.vote === -1 ? 'down' : 'neutral', x.note ? ' · ' + x.note : null])]);
       }))]));
     }
@@ -540,7 +545,7 @@
   }
   function renderInspector() {
     var body = clear($('tis-inspector-body')), a = st.analysis;
-    var tf = decisionTf(st.tf);
+    var tf = inspectTf();
     $('tis-insp-tf').textContent = tf + ' · closed bars';
     if (tf !== st.tf) body.appendChild(h('div', { class: 'tis-note info', text: st.tf + ' is shown for context only. Evidence below is for the ' + tf + ' decision horizon.' }));
     var r = a && a.horizons[tf] && a.horizons[tf].regime;
