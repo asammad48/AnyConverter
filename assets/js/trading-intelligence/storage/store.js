@@ -115,7 +115,7 @@
     if (store === 'watchlists') {
       if (!Array.isArray(v) || v.length > LIMITS.maxWatchlist) { e.push(where + ': must be a list of instruments'); return; }
       v.forEach(function (w, i) {
-        if (!w || !plainText(w.id, 40) || !w.id || ['coinbase', 'twelvedata', 'csv'].indexOf(w.source) < 0 || (w.name != null && !plainText(w.name, 120))) e.push(where + '[' + i + ']: invalid instrument');
+        if (!w || !plainText(w.id, 40) || !w.id || ['binance', 'coinbase', 'twelvedata', 'csv'].indexOf(w.source) < 0 || (w.name != null && !plainText(w.name, 120)) || (w.base != null && !plainText(w.base, 20)) || (w.quote != null && !plainText(w.quote, 20))) e.push(where + '[' + i + ']: invalid instrument');
         if (w && w.source === 'twelvedata' && !/^[A-Z0-9][A-Z0-9.\-\/]{0,14}(:[A-Z0-9][A-Z0-9 _.\-]{1,19})?$/.test(w.id)) e.push(where + '[' + i + ']: invalid stock symbol');
         if (w && w.source === 'coinbase' && !/^[A-Z0-9]{2,10}-[A-Z0-9]{2,10}$/.test(w.id)) e.push(where + '[' + i + ']: invalid Coinbase product id');
       });

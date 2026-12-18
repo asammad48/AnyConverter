@@ -1,5 +1,22 @@
 # Binance market data integration (Phase 01)
 
+> **Update 2026-12-18:** Binance is switched **ON** for the public site by owner decision, before Binance's written reply (see `BINANCE_DATA_RIGHTS_REVIEW.md`).
+>
+> **Changes made with the switch:**
+> - The pair list now loads only when a visitor starts a pair search, not on every page view.
+> - The watchlist note and FAQ name Binance as a source.
+>
+> **Defect found and fixed:** restoring a backup rejected Binance watchlist entries (the backup validator in `storage/store.js` did not list the new source). It was found by the gold suite and fixed, and `e2e_binance.js` now restores a backup that really contains Binance pairs.
+>
+> **Re-verified on the final tree:**
+> - every suite passes;
+> - QA with axe 211/211; public axe 18/18; visual matrix 126/126;
+> - live Binance 10/10, live browser 5/5, live Coinbase and Twelve Data pass;
+> - site suite 53/58, identical to main.
+>
+> The status line below describes the state before this decision.
+
+
 **Status: IMPLEMENTED AND VERIFIED IN DEVELOPMENT. PUBLIC ACTIVATION BLOCKED** pending data rights and regional availability (`BINANCE_DATA_RIGHTS_REVIEW.md`).
 - The release switch `LIVE_DATA_ENABLED.binance` is `false`.
 - Visitors see no Binance option, and the homepage, search and marketing do not mention Binance.

@@ -1,5 +1,20 @@
 # Binance data rights review
 
+> **Owner decision, 2026-12-18:** "please on the binance please". Binance live data is now **ON** for public visitors (`LIVE_DATA_ENABLED.binance = true`). The owner is contacting Binance for permission, but the switch went on **before** Binance replied.
+>
+> This goes against the published Vision Dataset Terms below (non-commercial licence only; §3.4 commercial use requires a written licence). The decision and its risk are the owner's.
+>
+> **Mitigations kept:**
+> - only the market-data-only hosts are used;
+> - rate limits are honoured;
+> - regional blocks are never worked around;
+> - Binance is named as the source (attribution), but the homepage, search and marketing still do not use the Binance name (§8.3).
+>
+> If Binance objects or refuses, set `binance: false` in `providers.js` and deploy. Coinbase, Twelve Data and CSV are unaffected, and the off setting stays tested.
+>
+> The review below (written before the decision) is unchanged.
+
+
 **Result: production activation NOT authorised.** The Binance adapter is implemented and verified in development, but the public release switch stays **OFF** (`LIVE_DATA_ENABLED.binance = false`). The terms that could be read grant a **non-commercial** licence only, and AnyConverter is an ad-supported website. Nothing was purchased and no one at Binance was contacted.
 
 This is an engineering reading of the available texts, **not legal advice**.

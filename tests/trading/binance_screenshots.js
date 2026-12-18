@@ -31,7 +31,7 @@ const rows = (s, iv) => REC.klines[s] && REC.klines[s][iv] && REC.klines[s][iv].
       await p.routeWebSocket(/data-stream\.binance\.vision/, ws => { sock = ws; });
       const shot = async (n, el) => { const f = `${lang}-${size}-${n}.jpg`; await (el ? (await p.$(el)).screenshot({ path: path.join(OUT, f), type: 'jpeg', quality: 72 }) : p.screenshot({ path: path.join(OUT, f), type: 'jpeg', quality: 72 })); list.push(f); };
       await p.goto(BASE + '/' + pre + 'trading-studio/'); await p.waitForSelector('#tis-watch-list button');
-      await p.waitForFunction(() => document.querySelectorAll('#tis-symbols option').length > 5); await p.fill('#tis-symbol', 'SOL'); await p.waitForTimeout(200);
+      await p.focus('#tis-symbol'); await p.waitForFunction(() => document.querySelectorAll('#tis-symbols option').length > 5); await p.fill('#tis-symbol', 'SOL'); await p.waitForTimeout(200);
       await shot('pair-search', '.tis-app, #tis-app');
       await p.fill('#tis-symbol', '');
       await p.click('#tis-watch-list button:has-text("BTCUSDT")'); await p.waitForFunction(() => document.querySelector('#tis-inspector-body .tis-lbl'), null, { timeout: 30000 });

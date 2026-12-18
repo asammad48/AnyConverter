@@ -7,7 +7,7 @@
   ✓ HTTP 451 / 403: regional restriction reported, never retried or worked around
   ✓ network errors and 5xx: bounded retries (3 attempts) then a clear error; unknown symbol (-1121) = notfound without retry
   ✓ request weight near 80% of the 6,000/min limit: the adapter waits instead of sending
-  ✓ release switch: with the site default (Binance off) every Binance call refuses before any request
+  ✓ release switch: with Binance switched off (the rollback setting) every Binance call refuses before any request
   ✓ stream: right URL; duplicate and out-of-order events ignored; closed candle reported separately; other symbols ignored
   ✓ stream: reconnects with exponential backoff (1 s, 2 s, 4 s … capped 60 s) and falls back to REST polling after 8 failures
   ✓ stream: no message within the stale window → status stale and the socket is recycled

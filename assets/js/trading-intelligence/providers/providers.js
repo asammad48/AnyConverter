@@ -38,9 +38,9 @@
    * connection to the providers; enabling a source therefore also needs that policy changed. Automated browser tests serve a modified copy of this file inside their own test browser;
    * Node unit tests may opt in with the environment variable TIS_ENABLE_LIVE_FOR_TESTS=1 (Node only, never in a browser). */
   // Owner decision 2026-12-18: live data ON for the public site (data-rights confirmation still outstanding; see DATA_RIGHTS_AND_LICENSING.md).
-  // Binance (2026-12-18): adapter implemented and verified in development; OFF for the public site until usage rights and regional
-  // availability are confirmed (docs/trading/phase-01/final/binance/BINANCE_DATA_RIGHTS_REVIEW.md).
-  var LIVE_DATA_ENABLED = Object.freeze({ binance: false, coinbase: true, twelvedata: true });
+  // Binance: ON by owner decision (2026-12-18) before Binance's written reply; the published Vision Dataset Terms grant a
+  // non-commercial licence only (docs/trading/phase-01/final/binance/BINANCE_DATA_RIGHTS_REVIEW.md). Set to false to switch it off.
+  var LIVE_DATA_ENABLED = Object.freeze({ binance: true, coinbase: true, twelvedata: true });
   var NODE_TEST_OVERRIDE = !!(isNode && typeof process !== 'undefined' && process.env && process.env.TIS_ENABLE_LIVE_FOR_TESTS === '1');
   function liveEnabled(source) { return Object.prototype.hasOwnProperty.call(LIVE_DATA_ENABLED, source) && (LIVE_DATA_ENABLED[source] === true || NODE_TEST_OVERRIDE); }
   function liveOff(source) { return Promise.reject(Object.assign(new Error('live data from ' + source + ' is switched off on this site'), { code: 'disabled', final: true })); }

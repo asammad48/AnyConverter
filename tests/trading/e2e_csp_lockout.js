@@ -49,7 +49,7 @@ function candles(url) { // Coinbase shape: [time, low, high, open, close, volume
       await p.route(u => new URL(u).pathname === route, async r => { const res = await r.fetch(); r.fulfill({ response: res, headers: Object.assign({}, res.headers(), { 'content-security-policy': csp }) }); });
       await p.addInitScript(() => { window.__cspv = []; document.addEventListener('securitypolicyviolation', e => window.__cspv.push(e.violatedDirective + ' ' + e.blockedURI)); });
       await p.goto(BASE + route); await p.waitForSelector('#tis-watch-list button');
-      ok(await p.evaluate(() => window.TIS.providers.liveEnabled('coinbase') && window.TIS.providers.liveEnabled('twelvedata')), 'shipped switch is on');
+      ok(await p.evaluate(() => window.TIS.providers.liveEnabled('coinbase') && window.TIS.providers.liveEnabled('twelvedata') && window.TIS.providers.liveEnabled('binance')), 'shipped switch is on (Binance, Coinbase, Twelve Data)');
       await p.click('#tis-open-import'); await p.setInputFiles('#csv-file', path.join(__dirname, 'fixtures', 'synthetic_test_1h.csv'));
       await p.fill('#csv-symbol', 'TESTCSV'); await p.fill('#csv-ccy', 'USD'); await p.click('#csv-form button[type=submit]');
       await p.waitForFunction(() => document.querySelector('#tis-inspector-body .tis-lbl'), null, { timeout: 20000 });

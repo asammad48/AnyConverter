@@ -65,9 +65,11 @@ async function openPair(p, id) { await p.click('#tis-watch-list button:has-text(
   });
   await t('pair search: list from exchangeInfo (not hard-coded); asset names searchable; USDT, USDC, USD, EUR kept as different pairs; unknown pair refused', async () => {
     const { ctx, p, log } = await setup(b);
-    await p.goto(BASE + '/trading-studio/'); await p.waitForSelector('#tis-watch-list button');
+    await p.goto(BASE + '/trading-studio/'); await p.waitForSelector('#tis-watch-list button'); await p.waitForTimeout(500);
+    ok(!log.other.includes('/api/v3/exchangeInfo'), 'pair list must not be downloaded on page view');
+    await p.focus('#tis-symbol');
     await p.waitForFunction(() => document.querySelectorAll('#tis-symbols option').length > 10);
-    ok(log.other.includes('/api/v3/exchangeInfo'), 'exchangeInfo requested');
+    ok(log.other.includes('/api/v3/exchangeInfo'), 'exchangeInfo requested once searching starts');
     const labels = await p.$$eval('#tis-symbols option', o => o.map(x => x.value + '|' + x.label));
     ok(labels.some(x => x === 'SOLUSDT|Solana · SOL/USDT') && labels.some(x => /^DOGEUSDT\|Dogecoin/.test(x)) && labels.some(x => /^ADAUSDT\|Cardano/.test(x)), labels.slice(0, 6).join(' '));
     ok(labels.some(x => x === 'BTCUSDC|Bitcoin · BTC/USDC') && labels.some(x => x === 'BTCUSD|Bitcoin · BTC/USD') && labels.some(x => x === 'BTCEUR|Bitcoin · BTC/EUR'), 'quotes distinct');
@@ -156,15 +158,20 @@ async function openPair(p, id) { await p.click('#tis-watch-list button:has-text(
     const r = s.rows.filter(x => !x.missing)[0]; ok(r.quoteVolume > 0 && Number.isInteger(r.trades) && r.firstObservedAtUtc && r.sourceId, JSON.stringify(r));
     ok(s.rows.filter(x => x.status === 'provisional').length <= 1, 'at most the forming candle is provisional');
   });
-  await t('export, erase and restore: the Binance watchlist and cached candles come back', async () => {
+  await t('export, erase and restore: the Binance watchlist (including an added pair) and cached candles come back', async () => {
     const { p } = shared;
+    // Add a pair so the watchlist is saved with Binance entries (an untouched default list is not stored and would prove nothing).
+    await p.focus('#tis-symbol'); await p.waitForFunction(() => document.querySelectorAll('#tis-symbols option').length > 5);
+    await p.fill('#tis-symbol', 'SOLUSDT'); await p.click('#tis-add button[type=submit]');
+    await p.waitForFunction(() => document.querySelector('#tis-inspector-body .tis-lbl') && /SOL\/USDT/.test(document.getElementById('tis-quote').textContent), null, { timeout: 30000 }).catch(() => {});
+    await p.click('#tab-data'); await p.waitForTimeout(300);
     const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#tis-tabpanel button:has-text("Export (JSON)")')]);
     const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'tis-bn-')), 'e.json'); fs.copyFileSync(await dl.path(), tmp);
     p.once('dialog', d => d.accept()); await p.click('#tis-tabpanel button:has-text("Erase all local data")');
     await p.waitForFunction(() => /erased/.test(document.getElementById('tis-notice-area').textContent));
     await p.setInputFiles('#tis-import-json', tmp);
     await p.waitForFunction(() => /Restored \d+ records/.test(document.getElementById('tis-notice-area').textContent), null, { timeout: 15000 });
-    const wl = await p.textContent('#tis-watch-list'); ok(/BTCUSDT/.test(wl) && /ETHUSDT/.test(wl), 'watchlist restored: ' + wl);
+    const wl = await p.textContent('#tis-watch-list'); ok(/BTCUSDT/.test(wl) && /ETHUSDT/.test(wl) && /SOLUSDT/.test(wl), 'watchlist restored: ' + wl);
     await openPair(p, 'ETHUSDT'); ok(/ETH\/USDT/.test(await p.textContent('#tis-quote')), 'reopens after restore');
   });
   await t('no request left for any Binance host other than the mocked market-data endpoints; no page errors', async () => {

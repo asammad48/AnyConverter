@@ -1,5 +1,5 @@
 Chromium 158.0.8127.88, Intel(R) Xeon(R) Processor @ 2.30GHz, 4 vCPU, headless, 5 runs, 10,000 x 1h bars
-compute p50 85 ms / p95 93 ms; import-to-evidence p50 799 ms / p95 810 ms; longest main-thread task while switching horizons 57 ms
-raw compute ms: 82, 85, 78, 85, 93
-raw import-to-evidence ms: 735, 804, 799, 775, 810
-longest task per run ms: 0, 57, 0, 0, 0
+compute p50 91 ms / p95 97 ms; import-to-evidence p50 800 ms / p95 852 ms; longest main-thread task while switching horizons 0 ms
+raw compute ms: 97, 80, 72, 91, 92
+raw import-to-evidence ms: 852, 800, 736, 791, 824
+longest task per run ms: 0, 0, 0, 0, 0

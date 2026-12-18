@@ -81,8 +81,14 @@ const NOW = Date.UTC(2026, 11, 18, 13, 30);
     await P.binancePrice('BTCUSDT'); let e = null; try { await P.binancePrice('BTCUSDT'); } catch (x) { e = x; }
     ok(e && e.code === 'quota' && n === 1, 'n=' + n);
   });
-  await t('release switch: with the site default (Binance off) every Binance call refuses before any request', async () => {
-    delete process.env.TIS_ENABLE_LIVE_FOR_TESTS; const P = fresh(); let n = 0; global.fetch = () => { n++; return resp(200, []); };
+  await t('release switch: with Binance switched off (the rollback setting) every Binance call refuses before any request', async () => {
+    // The site ships Binance ON (owner decision 2026-12-18); the OFF setting is verified on a copy with only that constant changed.
+    delete process.env.TIS_ENABLE_LIVE_FOR_TESTS; let n = 0; global.fetch = () => { n++; return resp(200, []); };
+    const fs = require('fs'), file = path.join(base, 'providers', 'providers.js'), src = fs.readFileSync(file, 'utf8');
+    ok(/Object\.freeze\(\{ binance: true,/.test(src), 'shipped switch is ON');
+    const off = src.replace(/Object\.freeze\(\{ binance: true,/, 'Object.freeze({ binance: false,'), m = { exports: {} };
+    new Function('module', 'require', off)(m, (x) => require(x.startsWith('.') ? path.join(base, 'providers', x) : x));
+    const P = m.exports;
     const codes = []; for (const f of [() => P.binanceSymbols(), () => P.binanceCandles('BTCUSDT', '1h', {}), () => P.binanceDepth('BTCUSDT', 5)]) { try { await f(); codes.push('resolved'); } catch (x) { codes.push(x.code); } }
     eq(codes, ['disabled', 'disabled', 'disabled']); eq(n, 0); ok(!P.liveEnabled('binance') && P.MATRIX[0].status === 'disabled');
     const h = P.binanceStream('BTCUSDT', '1h', {}, { WebSocket: function () { throw new Error('must not connect'); } }); eq(h.state.status, 'unavailable');

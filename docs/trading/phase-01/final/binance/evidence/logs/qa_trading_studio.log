@@ -75,7 +75,7 @@
   ✓ [ads] 1440px: slot 2 (leaderboard) below the workspace, above how-to
   ✓ [ads] 1440px: slot 3 (rectangle) directly above FAQ
   ✓ [ads] 1440px: no ad inside the workspace or dialogs; every slot labelled
-  ✓ [ads] 1440px: layout shift during load (CLS) < 0.1 — 0.026
+  ✓ [ads] 1440px: layout shift during load (CLS) < 0.1 — 0.025
   ✓ [ads] 390px: slot 1 (300×600 sticky sidebar) hidden at this width — {"w":0,"vis":false}
   ✓ [ads] 390px: slot 2 (leaderboard) below the workspace, above how-to
   ✓ [ads] 390px: slot 3 (rectangle) directly above FAQ

@@ -7,7 +7,7 @@
   ✓ switching symbols: ETHUSDT replaces BTCUSDT everywhere (quote, stream subscription); no BTC values carried over
   ✓ Data tab: Binance panel (pairs, request weight, stream) and on-demand order book and recent trades
   ✓ snapshot of Binance evidence verifies; normalized series export carries quote volume, trade counts and provenance
-  ✓ export, erase and restore: the Binance watchlist and cached candles come back
+  ✓ export, erase and restore: the Binance watchlist (including an added pair) and cached candles come back
   ✓ no request left for any Binance host other than the mocked market-data endpoints; no page errors
   ✓ rate limit: HTTP 429 with Retry-After is reported, nothing is retried before the wait; cached candles stay usable
   ✓ regional block (HTTP 451) and network failure: clear message and an explicit, labelled Coinbase fallback (never silent)

@@ -1008,8 +1008,12 @@
     var s2 = $('tis-source'), i = $('tis-symbol'); if (!s2 || !i) return;
     i.placeholder = s2.value === 'twelvedata' ? 'Add stock, e.g. AAPL or VOD:LSE' : s2.value === 'binance' ? 'Search pair, e.g. BTCUSDT or Solana' : 'Add product, e.g. SOL-USD';
     // The Binance pair list is offered as suggestions only while Binance is the chosen source.
-    if (s2.value === 'binance') { i.setAttribute('list', 'tis-symbols'); loadBinanceSymbols().catch(function () { setNotice('warn', 'The Binance pair list could not be loaded; you can still type a pair such as BTCUSDT.'); }); }
-    else i.removeAttribute('list');
+    if (s2.value === 'binance') i.setAttribute('list', 'tis-symbols'); else i.removeAttribute('list');
+  }
+  // The pair list is downloaded only when a visitor starts searching (not on every page view), then kept for 24 h.
+  function pairSearchStarted() {
+    var s2 = $('tis-source'); if (!s2 || s2.value !== 'binance') return;
+    loadBinanceSymbols().catch(function () { setNotice('warn', 'The Binance pair list could not be loaded; you can still type a pair such as BTCUSDT.'); });
   }
   // Everything tied to the previously open instrument is dropped, so nothing carries over to the next one.
   function resetInstrumentState() {
@@ -1576,7 +1580,7 @@
       // Live sources that are switched off are not offered at all; with none left the add-instrument form is removed.
       Array.prototype.slice.call($('tis-source').options).forEach(function (o) { if (!P.liveEnabled(o.value)) o.parentNode.removeChild(o); });
       if (!$('tis-source').options.length && $('tis-add')) $('tis-add').parentNode.removeChild($('tis-add'));
-      else { $('tis-source').addEventListener('change', syncSymbolPlaceholder); syncSymbolPlaceholder(); }
+      else { $('tis-source').addEventListener('change', syncSymbolPlaceholder); syncSymbolPlaceholder(); $('tis-symbol').addEventListener('focus', pairSearchStarted); $('tis-symbol').addEventListener('input', pairSearchStarted); }
     }
     // Refresh and history depth only apply to live data: hidden while every live source is switched off.
     if (!anyLive()) ['tis-refresh', 'tis-history'].forEach(function (id) { if ($(id)) $(id).hidden = true; });
