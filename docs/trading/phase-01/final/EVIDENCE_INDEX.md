@@ -72,6 +72,7 @@ All paths relative to `docs/trading/phase-01/final/`. Integrity: `SHA256SUMS`. C
 - `bias-and-layout/evidence/logs/e2e_trading_studio_reliability.log`
 - `bias-and-layout/evidence/logs/e2e_twelvedata.log`
 - `bias-and-layout/evidence/logs/live_binance_browser_check.log`
+- `bias-and-layout/evidence/logs/live_binance_check.log`
 - `bias-and-layout/evidence/logs/qa_trading_studio.log`
 - `bias-and-layout/evidence/logs/run_all_tests-branch.log`
 - `bias-and-layout/evidence/logs/test_adversarial_phase01.log`

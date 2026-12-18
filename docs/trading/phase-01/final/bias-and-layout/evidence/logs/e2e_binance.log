@@ -1,4 +1,4 @@
-  ✓ source selector: Binance first (preferred crypto source); default watchlist BTCUSDT and ETHUSDT before Coinbase; 4h is the default timeframe
+  ✓ source selector: Binance first (preferred crypto source); default watchlist of 31 Binance USDT pairs before Coinbase; 4h is the default timeframe
   ✓ pair search: list from exchangeInfo (not hard-coded); asset names searchable; USDT, USDC, USD, EUR kept as different pairs; unknown pair refused
   ✓ BTCUSDT loads: quote shows BTC/USDT · Binance · USDT, 24h statistics, and the newest closed 4h bar equals the recorded Binance candle exactly
   ✓ position bias card: long/short/no-bias label, trend range, closing level that would end the trend, history marked as not a forecast

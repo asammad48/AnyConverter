@@ -94,6 +94,19 @@ const TFMS = { '30m': 18e5, '1h': 36e5, '2h': 72e5, '4h': 144e5, '6h': 216e5, '8
     ok(trades.length === 5 && trades.every(x => x.time > 0 && +x.price > 0), 'trades');
     return 'last ' + px.price + ' USDT; spread ' + (+depth.asks[0][0] - +depth.bids[0][0]).toFixed(2);
   });
+  await t('every default watchlist pair (read from ui/app.js) is TRADING on Binance and returns real 4h candles', async () => {
+    const src = require('fs').readFileSync(path.join(base, 'ui', 'app.js'), 'utf8'), m = /var DEFAULT_BINANCE = \[([^\]]+)\]/.exec(src);
+    ok(m, 'DEFAULT_BINANCE not found');
+    const pairs = m[1].match(/'([A-Z0-9]+)'/g).map(x => x.replace(/'/g, '') + 'USDT');
+    ok(pairs.length >= 30, 'only ' + pairs.length + ' default pairs');
+    const info = await raw('/api/v3/exchangeInfo?symbols=' + encodeURIComponent(JSON.stringify(pairs)) + '&showPermissionSets=false');
+    const trading = new Set(info.symbols.filter(x => x.status === 'TRADING' && x.quoteAsset === 'USDT').map(x => x.symbol));
+    const notTrading = pairs.filter(x => !trading.has(x)); ok(!notTrading.length, 'not trading: ' + notTrading.join(','));
+    const empty = [];
+    for (const sym of pairs) { const r = await P.binanceCandles(sym, '4h', { bars: 5, quoteAsset: 'USDT' }); if (!r.bars.length || r.bars[0].currency !== 'USDT') empty.push(sym); }
+    ok(!empty.length, 'no candles: ' + empty.join(','));
+    return pairs.length + ' pairs trading with candles (' + pairs.slice(0, 6).join(', ') + ', …)';
+  });
   await t('unknown symbol is reported as not found (no invented data)', async () => {
     let e = null; try { await P.binanceCandles('NOTAREALPAIRXYZ', '1h', { bars: 5 }); } catch (x) { e = x; }
     ok(e && e.code === 'notfound', 'code ' + (e && e.code));

@@ -86,3 +86,12 @@ A Spanish/Danish translation fragment contained its own English source (`' neutr
 | QA with axe | 211/211 |
 | Public axe | 18/18 |
 | Visual matrix | 126/126 |
+
+## Update: 31 default Binance pairs
+- **The pairs:** BTC, ETH, SOL, BNB, XRP, ADA, DOGE, TRX, LINK, AVAX, DOT, LTC, BCH, XLM, SHIB, SUI, POL, UNI, ATOM, ETC, NEAR, APT, ARB, OP, PEPE, FIL, ICP, HBAR, AAVE, INJ and RENDER, all quoted in USDT. Coinbase BTC-USD and ETH-USD follow.
+- **Checked live:** every pair was TRADING on Binance on 2026-12-18. TONUSDT was not, so it was left out.
+- **New live check:** `live_binance_check.js` reads the list from `ui/app.js` and confirms each pair is trading and returns real 4h candles (11/11).
+- **Loading:** only the pair a visitor opens is loaded.
+- **Layout:** the watchlist scrolls (560 px tall, 300 px on narrow screens).
+- **Visitors with a saved watchlist:** they keep their own list; the defaults only apply to new visitors or after "Erase all local data".
+- **Tests:** e2e_binance 16/16; all other trading suites pass; QA with axe 211/211; public axe 18/18; visual 126/126.

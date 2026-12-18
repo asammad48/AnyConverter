@@ -54,13 +54,14 @@ function klineEvent(sym, iv, openMs, close, E, closed) {
 async function openPair(p, id) { await p.click('#tis-watch-list button:has-text("' + id + '")'); await p.waitForFunction(() => document.querySelector('#tis-inspector-body .tis-lbl'), null, { timeout: 30000 }); }
 (async () => {
   const b = await pw.chromium.launch();
-  await t('source selector: Binance first (preferred crypto source); default watchlist BTCUSDT and ETHUSDT before Coinbase; 4h is the default timeframe', async () => {
+  await t('source selector: Binance first (preferred crypto source); default watchlist of 31 Binance USDT pairs before Coinbase; 4h is the default timeframe', async () => {
     const { ctx, p } = await setup(b);
     await p.goto(BASE + '/trading-studio/'); await p.waitForSelector('#tis-watch-list button');
     const opts = await p.$$eval('#tis-source option', o => o.map(x => x.value));
     ok(opts[0] === 'binance' && opts.includes('coinbase') && opts.includes('twelvedata'), opts.join(','));
     const wl = await p.$$eval('#tis-watch-list li button b', x => x.map(e => e.textContent));
-    ok(wl.slice(0, 4).join(',') === 'BTCUSDT,ETHUSDT,BTC-USD,ETH-USD', wl.join(','));
+    ok(wl[0] === 'BTCUSDT' && wl[1] === 'ETHUSDT' && wl.filter(x => /USDT$/.test(x)).length >= 30 && wl.includes('BTC-USD') && wl.includes('ETH-USD'), wl.length + ': ' + wl.join(','));
+    ok(['SOLUSDT', 'BNBUSDT', 'XRPUSDT', 'ADAUSDT', 'DOGEUSDT'].every(x => wl.includes(x)), 'popular pairs present');
     ok(await p.getAttribute('#tis-tf button[data-tf="4h"]', 'aria-pressed') === 'true', '4h default');
     ok((await p.$$('#tis-tf button')).length === 10, 'ten timeframe buttons');
     await ctx.close();

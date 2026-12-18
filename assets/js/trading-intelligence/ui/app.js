@@ -25,12 +25,17 @@
   function announce(msg) { $('tis-live').textContent = msg; }
 
   // Binance is the preferred crypto source when it is switched on; each venue and quote asset stays its own instrument.
-  var DEFAULT_WATCHLIST = [{ id: 'BTCUSDT', source: 'binance', name: 'BTC/USDT', base: 'BTC', quote: 'USDT' }, { id: 'ETHUSDT', source: 'binance', name: 'ETH/USDT', base: 'ETH', quote: 'USDT' },
-    { id: 'BTC-USD', source: 'coinbase', name: 'Bitcoin / US Dollar' }, { id: 'ETH-USD', source: 'coinbase', name: 'Ether / US Dollar' }];
+  // 31 widely traded Binance spot pairs quoted in USDT (each checked as TRADING on Binance on 2026-12-18; TONUSDT was not and is left
+  // out). Only the pair a visitor opens is loaded. Any other pair can be added from the live Binance pair list.
+  var DEFAULT_BINANCE = ['BTC', 'ETH', 'SOL', 'BNB', 'XRP', 'ADA', 'DOGE', 'TRX', 'LINK', 'AVAX', 'DOT', 'LTC', 'BCH', 'XLM', 'SHIB', 'SUI', 'POL', 'UNI',
+    'ATOM', 'ETC', 'NEAR', 'APT', 'ARB', 'OP', 'PEPE', 'FIL', 'ICP', 'HBAR', 'AAVE', 'INJ', 'RENDER'];
+  var DEFAULT_WATCHLIST = DEFAULT_BINANCE.map(function (b) { return { id: b + 'USDT', source: 'binance', name: b + '/USDT', base: b, quote: 'USDT' }; }).concat([
+    { id: 'BTC-USD', source: 'coinbase', name: 'Bitcoin / US Dollar' }, { id: 'ETH-USD', source: 'coinbase', name: 'Ether / US Dollar' }]);
   // Names for searching the Binance pair list by asset name (names only: the list of pairs itself always comes from Binance).
   var ASSET_NAMES = { BTC: 'Bitcoin', ETH: 'Ethereum', SOL: 'Solana', BNB: 'BNB', XRP: 'XRP', ADA: 'Cardano', DOGE: 'Dogecoin', TRX: 'TRON', DOT: 'Polkadot', LTC: 'Litecoin',
     LINK: 'Chainlink', AVAX: 'Avalanche', MATIC: 'Polygon', POL: 'Polygon', SHIB: 'Shiba Inu', BCH: 'Bitcoin Cash', XLM: 'Stellar', ATOM: 'Cosmos', UNI: 'Uniswap', ETC: 'Ethereum Classic',
-    NEAR: 'NEAR Protocol', APT: 'Aptos', ARB: 'Arbitrum', OP: 'Optimism', TON: 'Toncoin', SUI: 'Sui', PEPE: 'Pepe', FIL: 'Filecoin', ICP: 'Internet Computer', HBAR: 'Hedera' };
+    NEAR: 'NEAR Protocol', APT: 'Aptos', ARB: 'Arbitrum', OP: 'Optimism', TON: 'Toncoin', SUI: 'Sui', PEPE: 'Pepe', FIL: 'Filecoin', ICP: 'Internet Computer', HBAR: 'Hedera',
+    AAVE: 'Aave', INJ: 'Injective', RENDER: 'Render' };
   var QUOTE_ORDER = ['USDT', 'USDC', 'FDUSD', 'USD', 'EUR', 'BTC', 'ETH', 'BNB', 'TRY', 'BRL', 'JPY', 'GBP'];
   var st = { watchlist: [], current: null, tf: '4h', data: null, analysis: null, chart: null, pollTimer: null, loadCtl: null, workers: {}, jobs: {}, jobSeq: 0, tab: 'matrix',
     history: 'standard', tmMode: 'strict', loadSeq: 0 };
