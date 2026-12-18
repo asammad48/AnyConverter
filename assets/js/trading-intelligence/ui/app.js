@@ -304,6 +304,7 @@
   function renderAll() { renderWatchlist(); renderQuote(); renderChart(); renderFreshness(); renderTab(); }
   function renderWatchlist() {
     var ul = clear($('tis-watch-list'));
+    if (!st.watchlist.length) ul.appendChild(h('li', { class: 'tis-watch-empty', text: 'Nothing here yet. Import a CSV file to start.' }));
     st.watchlist.forEach(function (w) {
       ul.appendChild(h('li', null, [h('button', { type: 'button', 'aria-current': st.current && st.current.id === w.id && st.current.source === w.source ? 'true' : 'false', onclick: function () { select(w); } }, [
         h('span', null, [h('b', { class: 'tis-m', text: w.id }), h('small', { text: (w.source === 'csv' ? 'Imported file' : w.source === 'twelvedata' ? 'Twelve Data · stock' : 'Coinbase · crypto') })]),
@@ -846,7 +847,9 @@
   }
 
   /* ---------- Watchlist ---------- */
-  function loadWatchlist() { return S.get('watchlists', 'default').then(function (w) { st.watchlist = Array.isArray(w) && w.length ? w : DEFAULT_WATCHLIST.slice(); }).catch(function () { st.watchlist = DEFAULT_WATCHLIST.slice(); }); }
+  // Default entries are offered only for live sources that are switched on; with live data off the watchlist starts empty.
+  function defaultWatchlist() { return DEFAULT_WATCHLIST.filter(function (w) { return P.liveEnabled(w.source); }); }
+  function loadWatchlist() { return S.get('watchlists', 'default').then(function (w) { st.watchlist = Array.isArray(w) && w.length ? w : defaultWatchlist(); }).catch(function () { st.watchlist = defaultWatchlist(); }); }
   function saveWatchlist() { S.put('watchlists', 'default', st.watchlist, S.gen()).catch(storageWarn); }
   function addSymbol(ev) {
     ev.preventDefault();
@@ -1426,7 +1429,14 @@
     }
     $('tis-refresh').addEventListener('click', function () { if (isLive(st.current)) loadLive(st.current); });
     window.addEventListener('online', function () { renderFreshness(); if (isLive(st.current)) loadLive(st.current); });
-    if ($('tis-source')) { $('tis-source').addEventListener('change', syncSymbolPlaceholder); syncSymbolPlaceholder(); }
+    if ($('tis-source')) {
+      // Live sources that are switched off are not offered at all; with none left the add-instrument form is removed.
+      Array.prototype.slice.call($('tis-source').options).forEach(function (o) { if (!P.liveEnabled(o.value)) o.parentNode.removeChild(o); });
+      if (!$('tis-source').options.length && $('tis-add')) $('tis-add').parentNode.removeChild($('tis-add'));
+      else { $('tis-source').addEventListener('change', syncSymbolPlaceholder); syncSymbolPlaceholder(); }
+    }
+    // Refresh and history depth only apply to live data: hidden while every live source is switched off.
+    if (!P.liveEnabled('coinbase') && !P.liveEnabled('twelvedata')) ['tis-refresh', 'tis-history'].forEach(function (id) { if ($(id)) $(id).hidden = true; });
     window.addEventListener('offline', renderFreshness);
     setInterval(renderFreshness, 15000);
     renderTab();

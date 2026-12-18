@@ -15,10 +15,22 @@ All paths relative to `docs/trading/phase-01/final/`. Integrity: `SHA256SUMS`. C
 | Independent financial reference | `../../../../tests/trading/reference/independent_reference.py` and `../../../../tests/trading/fixtures/independent_reference.json` |
 | Phase 00 design export | `design-handoff/README.md`, `design-handoff/states/`, `design-tokens.json`, `states.json` |
 
+## Release preparation (limited CSV-based release)
+
+| Claim | Evidence |
+|---|---|
+| Report, restrictions, deferred obligations | `RELEASE_PREPARATION_REPORT.md`, `RELEASE_RESTRICTIONS.md`, `DEFERRED_OBLIGATIONS.md` |
+| All suites on the final tree | `release-prep/logs/*.log` |
+| Dashboard and search (13/13), live lockout (9/9), CSP lockout (4/4), public axe (18/18) | `release-prep/logs/e2e_dashboard_search.log`, `e2e_live_off_default.log`, `e2e_csp_lockout.log`, `a11y_public_release.log` |
+| Site suite 53/58 = main | `release-prep/logs/run_all_tests-branch.log` |
+| Screenshots EN/ES/DA desktop and mobile | `release-prep/screenshots/` (`index.json`) |
+| Visual matrix 126/126 | `release-prep/visual/`, `release-prep/logs/visual_matrix.log` |
+
 ## Files
 - `ACCESSIBILITY_VERIFICATION.md`
 - `CROSS_BROWSER_TEST_RESULTS.md`
 - `DATA_RIGHTS_AND_LICENSING.md`
+- `DEFERRED_OBLIGATIONS.md`
 - `EXCHANGE_CALENDAR_VERIFICATION.md`
 - `FEATURE_TRACEABILITY.csv`
 - `FINAL_DEFECT_REGISTER.md`
@@ -27,6 +39,8 @@ All paths relative to `docs/trading/phase-01/final/`. Integrity: `SHA256SUMS`. C
 - `PERFORMANCE_REPORT.md`
 - `PHASE_01_FINAL_HANDOFF.md`
 - `PRODUCTION_RELEASE_PLAN.md`
+- `RELEASE_PREPARATION_REPORT.md`
+- `RELEASE_RESTRICTIONS.md`
 - `ROLLBACK_PLAN.md`
 - `SITEWIDE_REGRESSION_REPORT.md`
 - `design-handoff/README.md`
@@ -165,3 +179,112 @@ All paths relative to `docs/trading/phase-01/final/`. Integrity: `SHA256SUMS`. C
 - `evidence/visual/es-light-mobile-time.jpg`
 - `evidence/visual/es-light-tablet-time.jpg`
 - `evidence/visual/visual-matrix.csv`
+- `release-prep/logs/a11y_public_release.log`
+- `release-prep/logs/e2e_adversarial_phase01.log`
+- `release-prep/logs/e2e_csp_lockout.log`
+- `release-prep/logs/e2e_dashboard_search.log`
+- `release-prep/logs/e2e_gold_xauusd.log`
+- `release-prep/logs/e2e_live_off_default.log`
+- `release-prep/logs/e2e_qa2_phase01.log`
+- `release-prep/logs/e2e_trading_studio.log`
+- `release-prep/logs/e2e_trading_studio_locales.log`
+- `release-prep/logs/e2e_trading_studio_reliability.log`
+- `release-prep/logs/e2e_twelvedata.log`
+- `release-prep/logs/qa_trading_studio.log`
+- `release-prep/logs/run_all_tests-branch.log`
+- `release-prep/logs/test_adversarial_phase01.log`
+- `release-prep/logs/test_calendar_verification.log`
+- `release-prep/logs/test_independent_reference.log`
+- `release-prep/logs/test_indicator_parity.log`
+- `release-prep/logs/test_qa2_phase01.log`
+- `release-prep/logs/test_trading_core.log`
+- `release-prep/logs/test_trading_events.log`
+- `release-prep/logs/test_trading_journal.log`
+- `release-prep/logs/test_trading_twelvedata.log`
+- `release-prep/logs/visual_matrix.log`
+- `release-prep/screenshots/da-desktop-dark-home-promos.jpg`
+- `release-prep/screenshots/da-desktop-light-home-promos.jpg`
+- `release-prep/screenshots/da-desktop-search-result.jpg`
+- `release-prep/screenshots/da-desktop-search-suggestions.jpg`
+- `release-prep/screenshots/da-desktop-studio-empty.jpg`
+- `release-prep/screenshots/da-desktop-studio-imported.jpg`
+- `release-prep/screenshots/da-mobile-dark-home-promos.jpg`
+- `release-prep/screenshots/da-mobile-light-home-promos.jpg`
+- `release-prep/screenshots/da-mobile-search-result.jpg`
+- `release-prep/screenshots/da-mobile-search-suggestions.jpg`
+- `release-prep/screenshots/da-mobile-studio-empty.jpg`
+- `release-prep/screenshots/da-mobile-studio-imported.jpg`
+- `release-prep/screenshots/en-desktop-dark-home-promos.jpg`
+- `release-prep/screenshots/en-desktop-light-home-promos.jpg`
+- `release-prep/screenshots/en-desktop-search-result.jpg`
+- `release-prep/screenshots/en-desktop-search-suggestions.jpg`
+- `release-prep/screenshots/en-desktop-studio-empty.jpg`
+- `release-prep/screenshots/en-desktop-studio-imported.jpg`
+- `release-prep/screenshots/en-mobile-dark-home-promos.jpg`
+- `release-prep/screenshots/en-mobile-light-home-promos.jpg`
+- `release-prep/screenshots/en-mobile-search-result.jpg`
+- `release-prep/screenshots/en-mobile-search-suggestions.jpg`
+- `release-prep/screenshots/en-mobile-studio-empty.jpg`
+- `release-prep/screenshots/en-mobile-studio-imported.jpg`
+- `release-prep/screenshots/es-desktop-dark-home-promos.jpg`
+- `release-prep/screenshots/es-desktop-light-home-promos.jpg`
+- `release-prep/screenshots/es-desktop-search-result.jpg`
+- `release-prep/screenshots/es-desktop-search-suggestions.jpg`
+- `release-prep/screenshots/es-desktop-studio-empty.jpg`
+- `release-prep/screenshots/es-desktop-studio-imported.jpg`
+- `release-prep/screenshots/es-mobile-dark-home-promos.jpg`
+- `release-prep/screenshots/es-mobile-light-home-promos.jpg`
+- `release-prep/screenshots/es-mobile-search-result.jpg`
+- `release-prep/screenshots/es-mobile-search-suggestions.jpg`
+- `release-prep/screenshots/es-mobile-studio-empty.jpg`
+- `release-prep/screenshots/es-mobile-studio-imported.jpg`
+- `release-prep/screenshots/index.json`
+- `release-prep/visual/da-dark-tablet-time.jpg`
+- `release-prep/visual/da-light-mobile-backtest.jpg`
+- `release-prep/visual/da-light-mobile-data.jpg`
+- `release-prep/visual/da-light-mobile-events.jpg`
+- `release-prep/visual/da-light-mobile-journal.jpg`
+- `release-prep/visual/da-light-mobile-matrix.jpg`
+- `release-prep/visual/da-light-mobile-risk.jpg`
+- `release-prep/visual/da-light-mobile-time.jpg`
+- `release-prep/visual/da-light-tablet-time.jpg`
+- `release-prep/visual/en-dark-desktop-backtest.jpg`
+- `release-prep/visual/en-dark-desktop-data.jpg`
+- `release-prep/visual/en-dark-desktop-events.jpg`
+- `release-prep/visual/en-dark-desktop-journal.jpg`
+- `release-prep/visual/en-dark-desktop-matrix.jpg`
+- `release-prep/visual/en-dark-desktop-risk.jpg`
+- `release-prep/visual/en-dark-desktop-time.jpg`
+- `release-prep/visual/en-dark-mobile-backtest.jpg`
+- `release-prep/visual/en-dark-mobile-data.jpg`
+- `release-prep/visual/en-dark-mobile-events.jpg`
+- `release-prep/visual/en-dark-mobile-journal.jpg`
+- `release-prep/visual/en-dark-mobile-matrix.jpg`
+- `release-prep/visual/en-dark-mobile-risk.jpg`
+- `release-prep/visual/en-dark-mobile-time.jpg`
+- `release-prep/visual/en-dark-tablet-time.jpg`
+- `release-prep/visual/en-light-desktop-backtest.jpg`
+- `release-prep/visual/en-light-desktop-data.jpg`
+- `release-prep/visual/en-light-desktop-events.jpg`
+- `release-prep/visual/en-light-desktop-journal.jpg`
+- `release-prep/visual/en-light-desktop-matrix.jpg`
+- `release-prep/visual/en-light-desktop-risk.jpg`
+- `release-prep/visual/en-light-desktop-time.jpg`
+- `release-prep/visual/en-light-mobile-backtest.jpg`
+- `release-prep/visual/en-light-mobile-data.jpg`
+- `release-prep/visual/en-light-mobile-events.jpg`
+- `release-prep/visual/en-light-mobile-journal.jpg`
+- `release-prep/visual/en-light-mobile-matrix.jpg`
+- `release-prep/visual/en-light-mobile-risk.jpg`
+- `release-prep/visual/en-light-mobile-time.jpg`
+- `release-prep/visual/en-light-tablet-time.jpg`
+- `release-prep/visual/es-dark-tablet-time.jpg`
+- `release-prep/visual/es-light-mobile-backtest.jpg`
+- `release-prep/visual/es-light-mobile-data.jpg`
+- `release-prep/visual/es-light-mobile-events.jpg`
+- `release-prep/visual/es-light-mobile-journal.jpg`
+- `release-prep/visual/es-light-mobile-matrix.jpg`
+- `release-prep/visual/es-light-mobile-risk.jpg`
+- `release-prep/visual/es-light-mobile-time.jpg`
+- `release-prep/visual/es-light-tablet-time.jpg`
+- `release-prep/visual/visual-matrix.csv`

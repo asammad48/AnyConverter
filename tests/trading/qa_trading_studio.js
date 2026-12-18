@@ -157,7 +157,8 @@ async function loadCsv(p) {
         const dl = p.waitForEvent('download', { timeout: 800 }).catch(() => null);
         await btns[i].click({ timeout: 3000 }).catch(e => errs.push('click ' + label + ': ' + e.message.split('\n')[0]));
         await dl; await p.waitForTimeout(250);
-        if (tab === 'time' && /Show this moment/.test(label)) await p.click('#tis-tm-back');
+        // Navigation only (not an assertion): the button is shown only when bars were known at that moment.
+        if (tab === 'time' && /Show this moment/.test(label) && await p.isVisible('#tis-tm-back')) await p.click('#tis-tm-back');
         clicked.push(tab + ':' + label.slice(0, 30));
         if (!(await p.$('#tab-' + tab + '[aria-selected="true"]'))) await p.click('#tab-' + tab);
       }

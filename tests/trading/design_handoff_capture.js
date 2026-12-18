@@ -34,7 +34,7 @@ function candles(g) { const end = Math.floor(Date.now() / 1000 / g) * g, rows = 
     await ctx.close();
   }
   // States that need a live source: simulated provider (labelled), in the test browser only.
-  const ctx = await b.newContext({ viewport: { width: 1440, height: 1000 } }); await ctx.addInitScript(() => { window.TIS_ENABLE_LIVE_FOR_TESTS = true; });
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 1000 } }); await require('./lib_enable_live.js').routeOn(ctx);
   const p = await ctx.newPage(); await p.route(/fonts\.|googletag|clarity|googlesyndication/, r => r.abort());
   let mode = 'ok';
   await p.route(/api\.exchange\.coinbase\.com/, r => mode === 'ok' ? r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(candles(+new URL(r.request().url()).searchParams.get('granularity'))) })

@@ -2575,6 +2575,10 @@
         renderList(favs, favTitle, null);
       } else {
         var pop = TOOLS.filter(function (t) { return POPULAR.indexOf(t.u) !== -1; });
+        // Trading Studio is a studio (not in TOOLS); it is suggested right after Creative Studio.
+        var ts = STUDIOS.filter(function (t) { return t.u === '/trading-studio/'; })[0], ci = -1;
+        pop.forEach(function (t, i) { if (t.u === '/creative-studio/') ci = i; });
+        if (ts) pop.splice(ci + 1, 0, ts);
         var quickTitle = lang === 'es' ? '⚡ Acceso Rápido' : (lang === 'da' ? '⚡ Hurtig Adgang' : '⚡ Quick Access');
         renderList(pop, quickTitle, null);
       }
@@ -2654,13 +2658,21 @@
 
     // Studios are full workspaces, not counted among the catalog tools, but they are searchable.
     var STUDIOS = [
-      {n:'Trading Intelligence Studio', u:'/trading-studio/', d:'Charts, indicators, risk maths and backtests for markets', i:'/assets/img/icon-trading.svg', c:'Finance',
-       k:'trading studio stock stocks crypto bitcoin ethereum btc eth chart candlestick candles rsi macd adx atr bollinger ema sma indicator indicators technical analysis backtest backtesting strategy risk position size journal market markets forex',
-       loc:{es:{n:'Estudio de Análisis de Trading', d:'Gráficos, indicadores, cálculo de riesgo y backtests para mercados', k:'trading bolsa acciones cripto velas indicadores analisis tecnico estrategia riesgo diario mercado'},
-            da:{n:'Tradinganalyse Studie', d:'Grafer, indikatorer, risikoberegning og backtests for markeder', k:'trading aktier krypto lysestager indikatorer teknisk analyse strategi risiko journal marked'}}}
+      {n:'Trading Intelligence Studio', u:'/trading-studio/', d:'Charts, indicators, backtests and risk maths on your historical CSV market data', i:'/assets/img/icon-trading.svg', c:'Finance',
+       k:'trading studio trading indicators technical analysis stock stocks stock charts crypto cryptocurrency cryptocurrency analysis bitcoin ethereum btc eth gold gold analysis xau xauusd xau/usd forex forex analysis fx chart charts candlestick candlestick charts candles rsi macd adx atr bollinger ema sma indicator indicators backtest backtesting strategy strategy testing risk risk analysis position size journal trading journal market markets market analysis csv',
+       loc:{es:{n:'Estudio de Análisis de Trading', d:'Gráficos, indicadores, backtests y cálculo de riesgo con tus datos históricos en CSV', k:'trading estudio de trading bolsa acciones graficos de acciones gráficos de acciones cripto criptomonedas analisis de criptomonedas análisis de criptomonedas oro analisis del oro análisis del oro xau forex analisis forex análisis forex velas velas japonesas indicadores indicadores de trading analisis tecnico análisis técnico estrategia prueba de estrategias backtesting riesgo analisis de riesgo análisis de riesgo diario diario de trading mercado analisis de mercado análisis de mercado rsi macd csv'},
+            da:{n:'Tradinganalyse Studie', d:'Grafer, indikatorer, backtests og risikoberegning på dine historiske CSV-markedsdata', k:'trading tradingstudie aktier aktiegrafer krypto kryptovaluta kryptoanalyse guld guldanalyse xau forex forexanalyse lysestager lysestagediagram indikatorer tradingindikatorer teknisk analyse strategi strategitest backtest backtesting risiko risikoanalyse journal tradingjournal handelsjournal marked markedsanalyse rsi macd csv'}}}
     ];
     var SEARCHABLE = TOOLS.concat(STUDIOS);
-    ['trading', 'bitcoin', 'btc', 'crypto', 'stock chart', 'candlestick', 'rsi', 'macd', 'backtest', 'technical analysis', 'trading journal', 'bolsa', 'acciones', 'analisis tecnico', 'aktier', 'teknisk analyse'].forEach(function (k) { if (!SYNONYMS[k]) SYNONYMS[k] = ['/trading-studio/']; });
+    // Exact search intents that open Trading Studio first (EN / ES / DA). Existing intents of other tools are never overridden.
+    ['trading', 'trading studio', 'trading intelligence studio', 'trading indicators', 'gold analysis', 'gold', 'xau', 'xauusd', 'xau/usd', 'technical analysis', 'stock chart', 'stock charts',
+     'forex analysis', 'forex', 'cryptocurrency analysis', 'crypto analysis', 'bitcoin', 'btc', 'crypto', 'backtest', 'backtesting', 'market analysis', 'trading journal', 'rsi', 'macd',
+     'candlestick', 'candlestick chart', 'candlestick charts', 'strategy testing', 'strategy tester', 'risk analysis',
+     'estudio de trading', 'bolsa', 'acciones', 'analisis tecnico', 'análisis técnico', 'indicadores de trading', 'analisis del oro', 'análisis del oro', 'oro', 'analisis forex', 'análisis forex',
+     'graficos de acciones', 'gráficos de acciones', 'criptomonedas', 'analisis de criptomonedas', 'análisis de criptomonedas', 'velas japonesas', 'prueba de estrategias', 'diario de trading',
+     'analisis de riesgo', 'análisis de riesgo', 'analisis de mercado', 'análisis de mercado',
+     'aktier', 'aktiegrafer', 'teknisk analyse', 'tradingindikatorer', 'guld', 'guldanalyse', 'forexanalyse', 'kryptovaluta', 'kryptoanalyse', 'lysestager', 'strategitest',
+     'tradingjournal', 'handelsjournal', 'risikoanalyse', 'markedsanalyse'].forEach(function (k) { if (!SYNONYMS[k]) SYNONYMS[k] = ['/trading-studio/']; });
 
     function renderResults(q) {
       var ql = q.toLowerCase().trim();

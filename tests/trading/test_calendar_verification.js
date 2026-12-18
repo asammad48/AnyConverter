@@ -9,6 +9,7 @@
 const path = require('path');
 const base = path.join(__dirname, '..', '..', 'assets', 'js', 'trading-intelligence');
 const B = require(path.join(base, 'core', 'bars.js'));
+process.env.TIS_ENABLE_LIVE_FOR_TESTS = '1'; // adapters are off on the site; Node-only opt-in for these simulated-fetch tests
 const P = require(path.join(base, 'providers', 'providers.js'));
 const REF = require(path.join(__dirname, 'fixtures', 'xnys_reference_2016_2028.json'));
 let pass = 0, fail = 0;

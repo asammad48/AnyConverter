@@ -33,8 +33,10 @@ function utcDaily(day) { const g = rows.filter(r => new Date(r.t).toISOString().
   const ctx = await b.newContext({ viewport: { width: 1440, height: 1000 }, acceptDownloads: true }), p = await ctx.newPage(), net = [], errs = [];
   p.on('pageerror', e => errs.push(e.message)); p.on('request', r => { if (!/localhost|127\.0\.0\.1/.test(r.url())) net.push(r.url()); });
   await p.route(/fonts\.|googletag|clarity|googlesyndication/, r => r.abort());
-  await p.goto(BASE + '/trading-studio/'); await p.waitForSelector('#tis-watch-list button');
+  await p.goto(BASE + '/trading-studio/'); await p.waitForSelector('#tis-watch-list li');
   const importAs = async (cal, keep) => {
+    // Clear the previous import's notice first, so the wait below cannot be satisfied by stale text.
+    await p.evaluate(() => { document.getElementById('tis-notice-area').textContent = ''; });
     await p.click('#tis-open-import'); await p.setInputFiles('#csv-file', file);
     await p.fill('#csv-symbol', 'XAU/USD'); await p.fill('#csv-venue', 'Synthetic OTC test data (not market data)'); await p.fill('#csv-ccy', 'USD');
     await p.selectOption('#csv-tf', '1h'); await p.selectOption('#csv-cal', cal); await p.selectOption('#csv-ac', 'metal-spot'); await p.selectOption('#csv-basis', 'mid');

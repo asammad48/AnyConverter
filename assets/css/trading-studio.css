@@ -26,6 +26,7 @@
 .tis-seg button[aria-pressed="true"] { background: var(--color-primary-light); color: var(--color-primary); }
 .tis-seg button:disabled { opacity: .45; cursor: not-allowed; text-decoration: line-through; }
 .tis-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font-weight: 600; font-size: 13px; cursor: pointer; }
+.tis-btn[hidden], .tis-select[hidden] { display: none; }
 .tis-btn:hover { background: var(--color-surface-2); }
 .tis-btn.pri { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
 .tis-btn:disabled { opacity: .5; cursor: not-allowed; }
@@ -49,6 +50,7 @@
 .tis-watch li button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 12px; border: 0; background: transparent; color: var(--color-text); text-align: left; cursor: pointer; min-height: 44px; font: inherit; }
 .tis-watch li button[aria-current="true"] { background: var(--color-primary-light); }
 .tis-watch small { display: block; color: var(--color-text-2); font-size: 11px; }
+.tis-watch li.tis-watch-empty { padding: 10px 12px; color: var(--color-text-2); font-size: 13px; }
 .tis-quote { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--tis-grid); }
 .tis-quote h2 { margin: 0; font-size: 18px; }
 .tis-prov { font: 12px var(--tis-mono); color: var(--color-text-2); }

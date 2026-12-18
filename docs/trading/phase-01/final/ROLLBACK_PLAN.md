@@ -21,3 +21,8 @@ All user data is in the visitor's browser (IndexedDB and localStorage), under Tr
 Other tools' pages carry a new `shared.js?v=20261217ts-search`.
 - Rolling back restores main's previous version string.
 - Browsers fetch the matching `shared.js`. No purge is needed; purging the Cloudflare cache is optional.
+
+## Release-preparation changes
+
+- **What the rollback also restores:** the homepage promo card (3 homepages), search entries (`assets/js/shared.js`) and the Trading Studio security-header blocks (`_headers`). A Cloudflare rollback or `git revert` restores all of them together.
+- **Header-only problem:** if only the Trading Studio header blocks cause trouble (for example ads failing on that page), remove the three `/trading-studio/*` blocks from `_headers` in a PR. The page then uses the site-wide policy. Live data stays unavailable through the in-page layers (`RELEASE_RESTRICTIONS.md`).

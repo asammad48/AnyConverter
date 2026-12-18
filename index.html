@@ -61,6 +61,12 @@
     .cs-promo-cta{flex:none;padding:10px 18px;border-radius:999px;background:#fff;color:#8E302C;font-size:14px;font-weight:700;white-space:nowrap}
     @media(max-width:700px){.cs-promo{flex-wrap:wrap;gap:12px;padding:16px}.cs-promo-icon{display:none}.cs-promo-body{flex-basis:100%}}
     @media(prefers-reduced-motion:reduce){.cs-promo{transition:none}.cs-promo:hover{transform:none}}
+    .dash-hero>.studio-promos{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:760px;margin-top:26px}
+    .studio-promos>.cs-promo{margin-top:0;max-width:none}
+    @media(min-width:1200px){.dash-hero>.studio-promos{grid-template-columns:repeat(2,minmax(0,1fr));max-width:1240px}}
+    .ts-promo{background:linear-gradient(115deg,#12302B 0%,#1C4A42 55%,#2B6657 100%);box-shadow:0 10px 26px rgba(18,48,43,.28)}
+    .ts-promo:hover{box-shadow:0 14px 32px rgba(18,48,43,.36)}
+    .ts-promo .cs-promo-badge,.ts-promo .cs-promo-cta{color:#12302B}
     @font-face{font-family:'Inter';font-display:swap}
   </style>
 
@@ -85,15 +91,26 @@
           <span class="dash-hero-pill" role="listitem">📱 Mobile Friendly</span>
           <span class="dash-hero-pill" role="listitem">🛠 128 Tools</span>
         </div>
-        <a class="cs-promo" href="/creative-studio/">
-          <span class="cs-promo-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5z"/></svg></span>
-          <span class="cs-promo-body">
-            <span class="cs-promo-badge">🔥 New · Most in demand</span>
-            <span class="cs-promo-title">Creative Studio: turn any topic into a video</span>
-            <span class="cs-promo-text">Explainer videos and shorts with voice-over, from 60 ready-made templates.</span>
-          </span>
-          <span class="cs-promo-cta">Try it free →</span>
-        </a>
+        <div class="studio-promos">
+          <a class="cs-promo" href="/creative-studio/">
+            <span class="cs-promo-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5z"/></svg></span>
+            <span class="cs-promo-body">
+              <span class="cs-promo-badge">🔥 New · Most in demand</span>
+              <span class="cs-promo-title">Creative Studio: turn any topic into a video</span>
+              <span class="cs-promo-text">Explainer videos and shorts with voice-over, from 60 ready-made templates.</span>
+            </span>
+            <span class="cs-promo-cta">Try it free →</span>
+          </a>
+          <a class="cs-promo ts-promo" href="/trading-studio/">
+            <span class="cs-promo-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v3M6 15v5M12 5v3M12 17v4M18 4v5M18 15v3"/><rect x="4" y="6" width="4" height="9" rx="1" fill="currentColor"/><rect x="10" y="8" width="4" height="9" rx="1"/><rect x="16" y="9" width="4" height="6" rx="1" fill="currentColor"/></svg></span>
+            <span class="cs-promo-body">
+              <span class="cs-promo-badge">New · Historical CSV research</span>
+              <span class="cs-promo-title">Trading Intelligence Studio</span>
+              <span class="cs-promo-text">Analyze markets, test trading strategies, explore technical indicators and understand trading risks.</span>
+            </span>
+            <span class="cs-promo-cta">Open Trading Studio →</span>
+          </a>
+        </div>
       </section>
 
       <!-- Recently Used (Hydrated via client-side ac:recents) -->

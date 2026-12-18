@@ -13,6 +13,7 @@ const R = require(path.join(base, 'core', 'regime.js'));
 const K = require(path.join(base, 'core', 'risk.js'));
 const T = require(path.join(base, 'core', 'backtest.js'));
 const J = require(path.join(base, 'core', 'journal.js'));
+process.env.TIS_ENABLE_LIVE_FOR_TESTS = '1'; // adapters are off on the site; Node-only opt-in for these simulated-fetch tests
 const P = require(path.join(base, 'providers', 'providers.js'));
 
 let pass = 0, fail = 0; const results = [];

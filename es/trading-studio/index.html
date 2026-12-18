@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Estudio de Análisis de Trading Online Gratis | AnyConverter</title>
-  <meta name="description" content="Estudio de análisis de trading gratis: velas, RSI, MACD, ADX, ATR y más de 1h a semanal, con hora de cada fuente, cálculo de riesgo y backtests.">
+  <meta name="description" content="Estudio de análisis de trading gratis: importa datos históricos en CSV para velas, RSI, MACD, ADX y ATR, backtests, cálculo de riesgo y diario de trading.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://anyconverter.io/es/trading-studio/">
   <link rel="alternate" hreflang="en" href="https://anyconverter.io/trading-studio/">
@@ -13,15 +13,15 @@
   <link rel="alternate" hreflang="x-default" href="https://anyconverter.io/trading-studio/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Estudio de Análisis de Trading Online Gratis | AnyConverter">
-  <meta property="og:description" content="Estudio de análisis de trading gratis: gráficos, indicadores técnicos de 1h a semanal, hora de cada fuente, cálculo de riesgo y backtests.">
+  <meta property="og:description" content="Análisis de trading gratis con tus datos históricos en CSV: gráficos, indicadores técnicos, cálculo de riesgo, backtests y diario de trading.">
   <meta property="og:url" content="https://anyconverter.io/es/trading-studio/">
   <meta property="og:site_name" content="AnyConverter">
   <meta property="og:image" content="https://anyconverter.io/assets/img/og-image.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Estudio de Análisis de Trading","url":"https://anyconverter.io/es/trading-studio/","description":"Espacio de análisis de trading en el navegador con velas, indicadores técnicos de horario a semanal, origen de los datos, cálculo de riesgo y backtests simulados. Solo investigación y formación.","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"AnyConverter","url":"https://anyconverter.io"}}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Esta herramienta da señales de compra o venta?","acceptedAnswer":{"@type":"Answer","text":"No. Muestra la evidencia de los indicadores, dónde coincide o se contradice y de qué datos procede. Nunca te dice que compres o vendas y no puede enviar órdenes."}},{"@type":"Question","name":"¿De dónde salen los datos de mercado?","acceptedAnswer":{"@type":"Answer","text":"Los precios de cripto vienen de la API pública de datos de mercado de Coinbase Exchange, consultada aproximadamente cada minuto, por lo que pueden ir hasta un minuto por detrás. También puedes importar tu propio CSV. Cada gráfico muestra la fuente, el mercado y la hora."}},{"@type":"Question","name":"¿Por qué algunos indicadores muestran n/a?","acceptedAnswer":{"@type":"Answer","text":"Un indicador necesita suficientes barras anteriores para ser válido (su calentamiento). Hasta entonces, o si falta un dato como el volumen, muestra n/a en lugar de un número inventado."}},{"@type":"Question","name":"¿Se suben mis datos a algún sitio?","acceptedAnswer":{"@type":"Answer","text":"No. Las listas, instantáneas y archivos importados se quedan en tu navegador. Las únicas peticiones de red son de datos públicos de mercado del proveedor que elijas."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Estudio de Análisis de Trading","url":"https://anyconverter.io/es/trading-studio/","description":"Espacio de análisis de trading en el navegador para datos históricos en CSV que importas tú: velas, indicadores técnicos de horario a semanal, origen de los datos, cálculo de riesgo y backtests simulados. Solo investigación y formación.","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"AnyConverter","url":"https://anyconverter.io"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Esta herramienta da señales de compra o venta?","acceptedAnswer":{"@type":"Answer","text":"No. Muestra la evidencia de los indicadores, dónde coincide o se contradice y de qué datos procede. Nunca te dice que compres o vendas y no puede enviar órdenes."}},{"@type":"Question","name":"¿De dónde salen los datos de mercado?","acceptedAnswer":{"@type":"Answer","text":"Esta versión trabaja con datos históricos que importas tú mismo en un archivo CSV (cualquier mercado, incluido el oro XAU/USD). El archivo se lee en tu dispositivo y nunca se sube. Las conexiones de datos de mercado en vivo aún no están disponibles. Cada gráfico muestra la fuente, la zona horaria y la hora de tus datos."}},{"@type":"Question","name":"¿Por qué algunos indicadores muestran n/a?","acceptedAnswer":{"@type":"Answer","text":"Un indicador necesita suficientes barras anteriores para ser válido (su calentamiento). Hasta entonces, o si falta un dato como el volumen, muestra n/a en lugar de un número inventado."}},{"@type":"Question","name":"¿Se suben mis datos a algún sitio?","acceptedAnswer":{"@type":"Answer","text":"No. Las listas, instantáneas y archivos importados se quedan en tu navegador. En esta versión el espacio de trabajo no hace peticiones de red de datos de mercado."}}]}</script>
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#B04A45">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -156,7 +156,7 @@
     <section class="how-to-use">
       <h2>Cómo usar el Estudio de Análisis de Trading</h2>
       <ol class="steps">
-        <li>Elige un par cripto de la lista (o añade un id de producto de Coinbase como SOL-USD), o importa tu propio CSV OHLCV.</li>
+        <li>Importa tu propio archivo CSV OHLCV histórico (cualquier mercado, por ejemplo una acción, un par cripto u oro XAU/USD).</li>
         <li>Elige un horizonte: 1h, 4h, diario o semanal. Pasa el cursor, toca o usa las flechas en el gráfico para leer los valores exactos de cada barra.</li>
         <li>Lee el inspector de evidencia: el régimen determinista, cómo coinciden o chocan tendencia, momento, estructura y volumen, y la barra de origen de cada número.</li>
         <li>Usa la pestaña Riesgo para calcular el tamaño de posición y Backtest para reproducir una regla sobre barras históricas cerradas con tus comisiones y deslizamiento.</li>
@@ -184,9 +184,9 @@
       <h2>Preguntas frecuentes</h2>
       <div class="faq-list">
         <details class="faq-item"><summary class="faq-question">¿Esta herramienta da señales de compra o venta? <span class="faq-icon">+</span></summary><div class="faq-answer">No. Muestra la evidencia de los indicadores, dónde coincide o se contradice y de qué datos procede. Nunca te dice que compres o vendas y no puede enviar órdenes.</div></details>
-        <details class="faq-item"><summary class="faq-question">¿De dónde salen los datos de mercado? <span class="faq-icon">+</span></summary><div class="faq-answer">Los precios de cripto vienen de la API pública de Coinbase Exchange, consultada aproximadamente cada minuto, por lo que pueden ir hasta un minuto por detrás. También puedes importar tu propio CSV. Cada gráfico muestra la fuente, el mercado y la hora.</div></details>
+        <details class="faq-item"><summary class="faq-question">¿De dónde salen los datos de mercado? <span class="faq-icon">+</span></summary><div class="faq-answer">Esta versión trabaja con datos históricos que importas tú mismo en un archivo CSV (cualquier mercado, incluido el oro XAU/USD). El archivo se lee en tu dispositivo y nunca se sube. Las conexiones de datos de mercado en vivo aún no están disponibles. Cada gráfico muestra la fuente, la zona horaria y la hora de tus datos.</div></details>
         <details class="faq-item"><summary class="faq-question">¿Por qué algunos indicadores muestran n/a? <span class="faq-icon">+</span></summary><div class="faq-answer">Un indicador necesita suficientes barras anteriores para ser válido (su calentamiento). Hasta entonces, o si falta un dato como el volumen, muestra n/a en lugar de un número inventado.</div></details>
-        <details class="faq-item"><summary class="faq-question">¿Se suben mis datos a algún sitio? <span class="faq-icon">+</span></summary><div class="faq-answer">No. Las listas, instantáneas y archivos importados se quedan en tu navegador. Las únicas peticiones de red son de datos públicos de mercado del proveedor que elijas.</div></details>
+        <details class="faq-item"><summary class="faq-question">¿Se suben mis datos a algún sitio? <span class="faq-icon">+</span></summary><div class="faq-answer">No. Las listas, instantáneas y archivos importados se quedan en tu navegador. En esta versión el espacio de trabajo no hace peticiones de red de datos de mercado.</div></details>
       </div>
     </section>
   </main>

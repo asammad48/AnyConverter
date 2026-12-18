@@ -1,0 +1,6 @@
+  ✓ _headers has a policy for all three routes; connect-src has no wildcard and no market-data provider
+  ✓ en: under the policy the workspace runs; page code cannot reach Coinbase or Twelve Data
+  ✓ es: under the policy the workspace runs; page code cannot reach Coinbase or Twelve Data
+  ✓ da: under the policy the workspace runs; page code cannot reach Coinbase or Twelve Data
+
+4 passed, 0 failed

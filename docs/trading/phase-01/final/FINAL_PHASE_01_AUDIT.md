@@ -57,3 +57,16 @@ No AI, model or Kaggle feature exists. Phases 09 and 10 cannot be traced (packag
 4. **Phase 00 design:** approve or request changes.
 5. **Master package:** supply it, so the G0–G7 definitions and Phases 09/10 can be checked.
 6. **Merge and deployment** of PR #24.
+
+## Update: release preparation (limited CSV-based release)
+
+See `RELEASE_PREPARATION_REPORT.md`, `RELEASE_RESTRICTIONS.md` and `DEFERRED_OBLIGATIONS.md`. Engineering status is now **READY FOR OWNER DEPLOYMENT APPROVAL — LIMITED CSV-BASED RELEASE**, conditional on the owner accepting the deferred obligations.
+
+| Gate | Change |
+|---|---|
+| G4 | Firefox, WebKit, devices and screen readers remain **not done**: deferred, pending owner acceptance (DO-1..4). Automated axe now also covers the public configuration: 18/18. |
+| G5 | Live data is **unavailable** to visitors (4 layers, tested); rights confirmation deferred (DO-5) and not needed for this release |
+| G6 | 53/58, the same as main; dashboard and search integration tested (13/13) |
+| G7 | Release and rollback plans updated; awaiting owner approval |
+
+Phase 01 is not DONE; Phase 00 not passed; Phase 02 not started.

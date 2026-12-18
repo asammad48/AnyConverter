@@ -1,0 +1,15 @@
+  ✓ en: promo cards: Creative Studio first and unchanged; Trading Studio beside it (wide) or below it (narrow)
+  ✓ en: Trading Studio card says historical CSV research, no live data or AI claims; one Quick Access entry
+  ✓ en: default search suggestions show Trading Studio right after Creative Studio
+  ✓ en: 16 search intents return Trading Studio first, localized route
+  ✓ es: promo cards: Creative Studio first and unchanged; Trading Studio beside it (wide) or below it (narrow)
+  ✓ es: Trading Studio card says historical CSV research, no live data or AI claims; one Quick Access entry
+  ✓ es: default search suggestions show Trading Studio right after Creative Studio
+  ✓ es: 16 search intents return Trading Studio first, localized route
+  ✓ da: promo cards: Creative Studio first and unchanged; Trading Studio beside it (wide) or below it (narrow)
+  ✓ da: Trading Studio card says historical CSV research, no live data or AI claims; one Quick Access entry
+  ✓ da: default search suggestions show Trading Studio right after Creative Studio
+  ✓ da: 15 search intents return Trading Studio first, localized route
+  ✓ no page errors
+
+13 passed, 0 failed

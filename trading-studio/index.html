@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Trading Intelligence Studio Online Free | AnyConverter</title>
-  <meta name="description" content="Free trading research studio: candlestick charts, RSI, MACD, ADX, ATR and more across 1h to weekly, with source timestamps, risk maths and backtests.">
+  <meta name="description" content="Free trading research studio: import historical CSV data for candlestick charts, RSI, MACD, ADX and ATR, backtests, risk maths and a trading journal.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://anyconverter.io/trading-studio/">
   <link rel="alternate" hreflang="en" href="https://anyconverter.io/trading-studio/">
@@ -13,15 +13,15 @@
   <link rel="alternate" hreflang="x-default" href="https://anyconverter.io/trading-studio/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Trading Intelligence Studio Online Free | AnyConverter">
-  <meta property="og:description" content="Free trading research studio: charts, technical indicators across 1h to weekly, source timestamps, risk maths and backtests.">
+  <meta property="og:description" content="Free trading research on your historical CSV data: charts, technical indicators, risk maths, backtests and a trading journal.">
   <meta property="og:url" content="https://anyconverter.io/trading-studio/">
   <meta property="og:site_name" content="AnyConverter">
   <meta property="og:image" content="https://anyconverter.io/assets/img/og-image.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Trading Intelligence Studio","url":"https://anyconverter.io/trading-studio/","description":"Browser-based trading research workspace with candlestick charts, technical indicators across hourly to weekly horizons, data provenance, risk arithmetic and paper backtests. Research and education only.","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"AnyConverter","url":"https://anyconverter.io"}}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does this tool give buy or sell signals?","acceptedAnswer":{"@type":"Answer","text":"No. It shows evidence from indicators, how that evidence agrees or conflicts, and what data it came from. It never tells you to buy or sell and cannot place orders."}},{"@type":"Question","name":"Where does the market data come from?","acceptedAnswer":{"@type":"Answer","text":"Crypto prices come from the Coinbase Exchange public market data API, polled about once a minute, so they can be up to about a minute behind. You can also import your own CSV file. Every chart shows the source, venue and timestamps."}},{"@type":"Question","name":"Why do some indicators show n/a?","acceptedAnswer":{"@type":"Answer","text":"An indicator needs enough past bars before it is valid (its warm-up). Until then, or when an input such as volume is not available, it shows n/a instead of a made-up number."}},{"@type":"Question","name":"Is my data uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Watchlists, snapshots and imported files stay in your browser. The only network requests are for public market data from the provider you choose."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Trading Intelligence Studio","url":"https://anyconverter.io/trading-studio/","description":"Browser-based trading research workspace for historical CSV data you import: candlestick charts, technical indicators across hourly to weekly horizons, data provenance, risk arithmetic and paper backtests. Research and education only.","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"AnyConverter","url":"https://anyconverter.io"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does this tool give buy or sell signals?","acceptedAnswer":{"@type":"Answer","text":"No. It shows evidence from indicators, how that evidence agrees or conflicts, and what data it came from. It never tells you to buy or sell and cannot place orders."}},{"@type":"Question","name":"Where does the market data come from?","acceptedAnswer":{"@type":"Answer","text":"This release works on historical data you import yourself as a CSV file (any market, including gold XAU/USD). The file is read on your device and never uploaded. Live market data connections are not available yet. Every chart shows the source, time zone and timestamps of your data."}},{"@type":"Question","name":"Why do some indicators show n/a?","acceptedAnswer":{"@type":"Answer","text":"An indicator needs enough past bars before it is valid (its warm-up). Until then, or when an input such as volume is not available, it shows n/a instead of a made-up number."}},{"@type":"Question","name":"Is my data uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Watchlists, snapshots and imported files stay in your browser. In this release the workspace makes no network requests for market data."}}]}</script>
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#B04A45">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -156,7 +156,7 @@
     <section class="how-to-use">
       <h2>How to use the Trading Intelligence Studio</h2>
       <ol class="steps">
-        <li>Pick a crypto pair from the watchlist (or add a Coinbase product id such as SOL-USD), or import your own OHLCV CSV file.</li>
+        <li>Import your own historical OHLCV CSV file (any market, for example a stock, a crypto pair or gold XAU/USD).</li>
         <li>Choose a horizon: 1h, 4h, daily or weekly. Hover, tap or use the arrow keys on the chart to read the exact values of each bar.</li>
         <li>Read the evidence inspector: the deterministic regime, how trend, momentum, structure and volume agree or conflict, and the source bar of every number.</li>
         <li>Use the Risk tab for position-size arithmetic and the Backtest tab to replay a rule on closed historical bars with your own fees and slippage.</li>
@@ -184,9 +184,9 @@
       <h2>Frequently Asked Questions</h2>
       <div class="faq-list">
         <details class="faq-item"><summary class="faq-question">Does this tool give buy or sell signals? <span class="faq-icon">+</span></summary><div class="faq-answer">No. It shows evidence from indicators, how that evidence agrees or conflicts, and what data it came from. It never tells you to buy or sell and cannot place orders.</div></details>
-        <details class="faq-item"><summary class="faq-question">Where does the market data come from? <span class="faq-icon">+</span></summary><div class="faq-answer">Crypto prices come from the Coinbase Exchange public market data API, polled about once a minute, so they can be up to about a minute behind. You can also import your own CSV file. Every chart shows the source, venue and timestamps.</div></details>
+        <details class="faq-item"><summary class="faq-question">Where does the market data come from? <span class="faq-icon">+</span></summary><div class="faq-answer">This release works on historical data you import yourself as a CSV file (any market, including gold XAU/USD). The file is read on your device and never uploaded. Live market data connections are not available yet. Every chart shows the source, time zone and timestamps of your data.</div></details>
         <details class="faq-item"><summary class="faq-question">Why do some indicators show n/a? <span class="faq-icon">+</span></summary><div class="faq-answer">An indicator needs enough past bars before it is valid (its warm-up). Until then, or when an input such as volume is not available, it shows n/a instead of a made-up number.</div></details>
-        <details class="faq-item"><summary class="faq-question">Is my data uploaded anywhere? <span class="faq-icon">+</span></summary><div class="faq-answer">No. Watchlists, snapshots and imported files stay in your browser. The only network requests are for public market data from the provider you choose.</div></details>
+        <details class="faq-item"><summary class="faq-question">Is my data uploaded anywhere? <span class="faq-icon">+</span></summary><div class="faq-answer">No. Watchlists, snapshots and imported files stay in your browser. In this release the workspace makes no network requests for market data.</div></details>
       </div>
     </section>
   </main>

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tradinganalyse Studie Online Gratis | AnyConverter</title>
-  <meta name="description" content="Gratis studie til tradinganalyse: lysestager, RSI, MACD, ADX, ATR m.m. fra 1t til ugentligt, med kildetidspunkter, risikoberegning og backtests.">
+  <meta name="description" content="Gratis studie til tradinganalyse: importér historiske CSV-data til lysestager, RSI, MACD, ADX og ATR, backtests, risikoberegning og en tradingjournal.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://anyconverter.io/da/trading-studio/">
   <link rel="alternate" hreflang="en" href="https://anyconverter.io/trading-studio/">
@@ -13,15 +13,15 @@
   <link rel="alternate" hreflang="x-default" href="https://anyconverter.io/trading-studio/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Tradinganalyse Studie Online Gratis | AnyConverter">
-  <meta property="og:description" content="Gratis studie til tradinganalyse: grafer, tekniske indikatorer fra 1t til ugentligt, kildetidspunkter, risikoberegning og backtests.">
+  <meta property="og:description" content="Gratis tradinganalyse på dine historiske CSV-data: grafer, tekniske indikatorer, risikoberegning, backtests og en tradingjournal.">
   <meta property="og:url" content="https://anyconverter.io/da/trading-studio/">
   <meta property="og:site_name" content="AnyConverter">
   <meta property="og:image" content="https://anyconverter.io/assets/img/og-image.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Tradinganalyse Studie","url":"https://anyconverter.io/da/trading-studio/","description":"Browserbaseret arbejdsområde til tradinganalyse med lysestager, tekniske indikatorer fra time til uge, datakilder, risikoberegning og papir-backtests. Kun til research og uddannelse.","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"AnyConverter","url":"https://anyconverter.io"}}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Giver værktøjet købs- eller salgssignaler?","acceptedAnswer":{"@type":"Answer","text":"Nej. Det viser evidens fra indikatorer, hvor den stemmer overens eller er i konflikt, og hvilke data den kommer fra. Det siger aldrig, at du skal købe eller sælge, og kan ikke sende ordrer."}},{"@type":"Question","name":"Hvor kommer markedsdataene fra?","acceptedAnswer":{"@type":"Answer","text":"Kryptokurser kommer fra Coinbase Exchanges offentlige markedsdata-API, hentet cirka hvert minut, så de kan være op til et minut bagud. Du kan også importere din egen CSV-fil. Hver graf viser kilde, markedsplads og tidspunkter."}},{"@type":"Question","name":"Hvorfor viser nogle indikatorer n/a?","acceptedAnswer":{"@type":"Answer","text":"En indikator skal bruge nok tidligere barer, før den er gyldig (dens opvarmning). Indtil da, eller når et input som volumen mangler, vises n/a i stedet for et opdigtet tal."}},{"@type":"Question","name":"Bliver mine data uploadet nogen steder?","acceptedAnswer":{"@type":"Answer","text":"Nej. Lister, øjebliksbilleder og importerede filer bliver i din browser. De eneste netværksforespørgsler er offentlige markedsdata fra den udbyder, du vælger."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Tradinganalyse Studie","url":"https://anyconverter.io/da/trading-studio/","description":"Browserbaseret arbejdsområde til tradinganalyse af historiske CSV-data, som du selv importerer: lysestager, tekniske indikatorer fra time til uge, datakilder, risikoberegning og papir-backtests. Kun til research og uddannelse.","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"AnyConverter","url":"https://anyconverter.io"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Giver værktøjet købs- eller salgssignaler?","acceptedAnswer":{"@type":"Answer","text":"Nej. Det viser evidens fra indikatorer, hvor den stemmer overens eller er i konflikt, og hvilke data den kommer fra. Det siger aldrig, at du skal købe eller sælge, og kan ikke sende ordrer."}},{"@type":"Question","name":"Hvor kommer markedsdataene fra?","acceptedAnswer":{"@type":"Answer","text":"Denne version arbejder med historiske data, som du selv importerer som en CSV-fil (ethvert marked, også guld XAU/USD). Filen læses på din enhed og uploades aldrig. Forbindelser til live-markedsdata er endnu ikke tilgængelige. Hver graf viser kilde, tidszone og tidspunkter for dine data."}},{"@type":"Question","name":"Hvorfor viser nogle indikatorer n/a?","acceptedAnswer":{"@type":"Answer","text":"En indikator skal bruge nok tidligere barer, før den er gyldig (dens opvarmning). Indtil da, eller når et input som volumen mangler, vises n/a i stedet for et opdigtet tal."}},{"@type":"Question","name":"Bliver mine data uploadet nogen steder?","acceptedAnswer":{"@type":"Answer","text":"Nej. Lister, øjebliksbilleder og importerede filer bliver i din browser. I denne version sender arbejdsområdet ingen netværksforespørgsler efter markedsdata."}}]}</script>
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#B04A45">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -156,7 +156,7 @@
     <section class="how-to-use">
       <h2>Sådan bruger du Tradinganalyse Studie</h2>
       <ol class="steps">
-        <li>Vælg et kryptopar på listen (eller tilføj et Coinbase-produkt-id som SOL-USD), eller importér din egen OHLCV-CSV-fil.</li>
+        <li>Importér din egen historiske OHLCV-CSV-fil (ethvert marked, fx en aktie, et kryptopar eller guld XAU/USD).</li>
         <li>Vælg en horisont: 1t, 4t, daglig eller ugentlig. Hold musen over, tryk eller brug piletasterne på grafen for at læse de præcise værdier for hver bar.</li>
         <li>Læs evidensinspektøren: det deterministiske regime, hvordan trend, momentum, struktur og volumen stemmer overens eller er i konflikt, og kildebaren for hvert tal.</li>
         <li>Brug fanen Risiko til positionsstørrelse og fanen Backtest til at genafspille en regel på lukkede historiske barer med dine egne gebyrer og slippage.</li>
@@ -184,9 +184,9 @@
       <h2>Ofte stillede spørgsmål</h2>
       <div class="faq-list">
         <details class="faq-item"><summary class="faq-question">Giver værktøjet købs- eller salgssignaler? <span class="faq-icon">+</span></summary><div class="faq-answer">Nej. Det viser evidens fra indikatorer, hvor den stemmer overens eller er i konflikt, og hvilke data den kommer fra. Det siger aldrig, at du skal købe eller sælge, og kan ikke sende ordrer.</div></details>
-        <details class="faq-item"><summary class="faq-question">Hvor kommer markedsdataene fra? <span class="faq-icon">+</span></summary><div class="faq-answer">Kryptokurser kommer fra Coinbase Exchanges offentlige markedsdata-API, hentet cirka hvert minut, så de kan være op til et minut bagud. Du kan også importere din egen CSV-fil. Hver graf viser kilde, markedsplads og tidspunkter.</div></details>
+        <details class="faq-item"><summary class="faq-question">Hvor kommer markedsdataene fra? <span class="faq-icon">+</span></summary><div class="faq-answer">Denne version arbejder med historiske data, som du selv importerer som en CSV-fil (ethvert marked, også guld XAU/USD). Filen læses på din enhed og uploades aldrig. Forbindelser til live-markedsdata er endnu ikke tilgængelige. Hver graf viser kilde, tidszone og tidspunkter for dine data.</div></details>
         <details class="faq-item"><summary class="faq-question">Hvorfor viser nogle indikatorer n/a? <span class="faq-icon">+</span></summary><div class="faq-answer">En indikator skal bruge nok tidligere barer, før den er gyldig (dens opvarmning). Indtil da, eller når et input som volumen mangler, vises n/a i stedet for et opdigtet tal.</div></details>
-        <details class="faq-item"><summary class="faq-question">Bliver mine data uploadet nogen steder? <span class="faq-icon">+</span></summary><div class="faq-answer">Nej. Lister, øjebliksbilleder og importerede filer bliver i din browser. De eneste netværksforespørgsler er offentlige markedsdata fra den udbyder, du vælger.</div></details>
+        <details class="faq-item"><summary class="faq-question">Bliver mine data uploadet nogen steder? <span class="faq-icon">+</span></summary><div class="faq-answer">Nej. Lister, øjebliksbilleder og importerede filer bliver i din browser. I denne version sender arbejdsområdet ingen netværksforespørgsler efter markedsdata.</div></details>
       </div>
     </section>
   </main>

@@ -3,10 +3,9 @@
 (function (root, factory) {
   var isNode = typeof module === 'object' && module.exports;
   var B = isNode ? require('../core/bars.js') : root.TIS.bars;
-  var api = factory(B, root);
+  var api = factory(B, root, isNode);
   if (isNode) module.exports = api; else { root.TIS = root.TIS || {}; root.TIS.providers = api; }
-})(typeof self !== 'undefined' ? self : this, function (B, root) {
-  root = root || {};
+})(typeof self !== 'undefined' ? self : this, function (B, root, isNode) {
   'use strict';
 
   /* Capability matrix. status: 'enabled' | 'disabled'. verification records what was actually proven, never assumed. */
@@ -29,10 +28,15 @@
 
   /* Public live-data switch (owner decision). Both live integrations are OFF by default until written confirmation of the data rights is
    * obtained (docs/trading/phase-01/final/DATA_RIGHTS_AND_LICENSING.md). Import-only research mode works regardless.
-   * To enable after the owner's approval, set the source to true here. Automated tests switch them on in their own browser only
-   * (window.TIS_ENABLE_LIVE_FOR_TESTS); that flag is never set by the site. */
-  var LIVE_DATA_ENABLED = { coinbase: false, twelvedata: false };
-  function liveEnabled(source) { return LIVE_DATA_ENABLED[source] === true || (root.TIS_ENABLE_LIVE_FOR_TESTS === true && source in LIVE_DATA_ENABLED); }
+   * To enable after the owner's approval, set the source to true here (a reviewed code change). There is no runtime switch in the
+   * browser: no setting, URL parameter, stored flag or global turns it on, the object is frozen, and the network adapters themselves
+   * refuse to run while a source is off. In addition, the page's Content-Security-Policy (_headers, /trading-studio/*) blocks every
+   * connection to the providers; enabling a source therefore also needs that policy changed. Automated browser tests serve a modified copy of this file inside their own test browser;
+   * Node unit tests may opt in with the environment variable TIS_ENABLE_LIVE_FOR_TESTS=1 (Node only, never in a browser). */
+  var LIVE_DATA_ENABLED = Object.freeze({ coinbase: false, twelvedata: false });
+  var NODE_TEST_OVERRIDE = !!(isNode && typeof process !== 'undefined' && process.env && process.env.TIS_ENABLE_LIVE_FOR_TESTS === '1');
+  function liveEnabled(source) { return Object.prototype.hasOwnProperty.call(LIVE_DATA_ENABLED, source) && (LIVE_DATA_ENABLED[source] === true || NODE_TEST_OVERRIDE); }
+  function liveOff(source) { return Promise.reject(Object.assign(new Error('live data from ' + source + ' is switched off on this site'), { code: 'disabled', final: true })); }
   var COINBASE_BASE = 'https://api.exchange.coinbase.com', TWELVE_BASE = 'https://api.twelvedata.com';
   var GRANULARITY = { '1h': 3600, '1d': 86400 };
 
@@ -83,6 +87,7 @@
    * Returned source metadata records what was actually measured (request and receive times, newest candle). */
   var HISTORY = { maxPages: 30, maxBars: 9000 };
   function coinbaseCandles(product, baseTf, pages, opts) {
+    if (!liveEnabled('coinbase')) return liveOff('coinbase');
     opts = opts || {};
     var g = GRANULARITY[baseTf]; if (!g) return Promise.reject(Object.assign(new Error('unsupported timeframe'), { code: 'unsupported' }));
     pages = Math.max(1, Math.min(HISTORY.maxPages, pages | 0));
@@ -149,6 +154,7 @@
     return e;
   }
   function tdGet(path, params, opts) {
+    if (!liveEnabled('twelvedata')) return liveOff('twelvedata');
     opts = opts || {};
     if (!opts.apiKey) return Promise.reject(Object.assign(new Error('a Twelve Data API key is needed'), { code: 'nokey' }));
     var q = Object.keys(params).filter(function (k) { return params[k] != null; }).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); }).join('&');

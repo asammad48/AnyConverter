@@ -4,6 +4,7 @@
 'use strict';
 const path = require('path');
 const base = path.join(__dirname, '..', '..', 'assets', 'js', 'trading-intelligence');
+process.env.TIS_ENABLE_LIVE_FOR_TESTS = '1'; // adapters are off on the site; Node-only opt-in for these simulated-fetch tests
 const P = require(path.join(base, 'providers', 'providers.js'));
 const S = require(path.join(base, 'storage', 'store.js'));
 let pass = 0, fail = 0;

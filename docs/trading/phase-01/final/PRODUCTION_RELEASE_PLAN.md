@@ -31,3 +31,20 @@
 ## Not part of this release
 
 Phase 02, Phase 03 and any AI features, and live gold data.
+
+## Update: limited CSV-based release (release preparation)
+
+**Status: READY FOR OWNER DEPLOYMENT APPROVAL — LIMITED CSV-BASED RELEASE** (`RELEASE_PREPARATION_REPORT.md`).
+
+**Preconditions now:**
+1. The owner accepts each item in `DEFERRED_OBLIGATIONS.md` (Firefox, WebKit, physical devices, screen readers, data rights, post-deploy header check).
+2. The owner approves the merge.
+3. The Cloudflare build is green for the merged commit.
+
+Live data needs no decision for this release: it is unavailable by design (`RELEASE_RESTRICTIONS.md`).
+
+**Extra smoke checks after deployment:**
+- `curl -sI https://anyconverter.io/trading-studio/ | grep -i content-security-policy`: the `connect-src` contains no `https:` wildcard and no provider host (repeat for `/es/` and `/da/`).
+- Homepage (EN/ES/DA):
+  - the Trading Studio card sits beside Creative Studio on desktop and below it on a phone;
+  - searching "Gold analysis" / "Análisis técnico" / "Teknisk analyse" opens the localized Trading Studio.
