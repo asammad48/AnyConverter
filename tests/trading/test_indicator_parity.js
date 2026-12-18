@@ -13,6 +13,13 @@ try { TI = require(process.env.TIS_REF_MODULE || 'technicalindicators'); } catch
 let s = 1; const r = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
 const N = 600, h = [], l = [], c = [], v = []; let p = 100;
 for (let i = 0; i < N; i++) { const op = p, cl = op * (1 + (r() - 0.5) * 0.04); c.push(cl); h.push(Math.max(op, cl) * (1 + r() * 0.01)); l.push(Math.min(op, cl) * (1 - r() * 0.01)); v.push(Math.round(1000 + r() * 5000)); p = cl; }
+// TIS_PARITY_DATA=binance: the same checks on RECORDED real Binance BTCUSDT 4h candles (tests/trading/fixtures/binance_recorded_20261218.json).
+if (process.env.TIS_PARITY_DATA === 'binance') {
+  const rec = require(path.join(__dirname, 'fixtures', 'binance_recorded_20261218.json')).klines.BTCUSDT['4h'];
+  h.length = l.length = c.length = v.length = 0;
+  rec.forEach(k => { h.push(+k[2]); l.push(+k[3]); c.push(+k[4]); v.push(+k[5]); });
+  console.log('Data: recorded Binance BTCUSDT 4h, ' + c.length + ' candles');
+}
 // Tolerances: 1e-9 for exact formulas. RSI 0.005 because the reference rounds RSI to 2 decimals.
 const cases = [];
 function cmp(name, ours, ref, tol) {

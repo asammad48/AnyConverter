@@ -20,7 +20,7 @@
 .tis-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
 .tis-toolbar label { font-size: 12px; font-weight: 600; color: var(--color-text-2); }
 .tis-input, .tis-select { min-height: 36px; padding: 6px 10px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface-2); color: var(--color-text); font-size: 14px; }
-.tis-seg { display: inline-flex; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; background: var(--color-surface); }
+.tis-seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; background: var(--color-surface); }
 .tis-seg button { min-height: 36px; min-width: 44px; padding: 4px 10px; border: 0; border-right: 1px solid var(--color-border); background: transparent; color: var(--color-text-2); font: 600 13px var(--tis-mono); cursor: pointer; }
 .tis-seg button:last-child { border-right: 0; }
 .tis-seg button[aria-pressed="true"] { background: var(--color-primary-light); color: var(--color-primary); }

@@ -1,0 +1,6 @@
+  ✓ _headers: policy for all three routes; connect-src has no wildcard and allows only the listed market-data APIs (Coinbase, Twelve Data, Binance market-data-only hosts)
+  ✓ en: shipped page has live data on; under the policy CSV and live Coinbase loads work; other hosts blocked
+  ✓ es: shipped page has live data on; under the policy CSV and live Coinbase loads work; other hosts blocked
+  ✓ da: shipped page has live data on; under the policy CSV and live Coinbase loads work; other hosts blocked
+
+4 passed, 0 failed

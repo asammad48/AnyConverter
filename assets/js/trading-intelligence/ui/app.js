@@ -2,7 +2,12 @@
 (function (root) {
   'use strict';
   var T = root.TIS, C = T.contracts, B = T.bars, I = T.indicators, P = T.providers, S = T.store, K = T.risk, BT = T.backtest;
-  var HORIZONS = ['30m', '1h', '4h', '1d', '1w'], DECISION = C.DECISION_HORIZONS;
+  var HORIZONS = ['30m', '1h', '2h', '4h', '6h', '8h', '12h', '1d', '1w', '1M'], DECISION = C.DECISION_HORIZONS;
+  // Chart timeframes that are not decision horizons show the evidence of the nearest decision horizon (stated on screen).
+  var DECISION_FOR = { '30m': '1h', '2h': '4h', '6h': '4h', '8h': '4h', '12h': '1d', '1M': '1w' };
+  function decisionTf(tf) { return DECISION.indexOf(tf) >= 0 ? tf : (DECISION_FOR[tf] || '4h'); }
+  // Aggregation source rule: weeks and calendar months only from daily bars; other horizons from a finer base that divides them.
+  function canDerive(fromTf, toTf) { if (C.TIMEFRAMES[fromTf] >= C.TIMEFRAMES[toTf]) return false; return toTf === '1w' || toTf === '1M' ? fromTf === '1d' : C.TIMEFRAMES[toTf] % C.TIMEFRAMES[fromTf] === 0; }
   var $ = function (id) { return document.getElementById(id); };
   function h(tag, attrs, kids) {
     var el = document.createElement(tag);
@@ -19,8 +24,15 @@
   function ago(ms) { var s = Math.round((Date.now() - ms) / 1000); return s < 60 ? s + ' s ago' : s < 3600 ? Math.round(s / 60) + ' min ago' : Math.round(s / 3600) + ' h ago'; }
   function announce(msg) { $('tis-live').textContent = msg; }
 
-  var DEFAULT_WATCHLIST = [{ id: 'BTC-USD', source: 'coinbase', name: 'Bitcoin / US Dollar' }, { id: 'ETH-USD', source: 'coinbase', name: 'Ether / US Dollar' }];
-  var st = { watchlist: [], current: null, tf: '1h', data: null, analysis: null, chart: null, pollTimer: null, loadCtl: null, workers: {}, jobs: {}, jobSeq: 0, tab: 'matrix',
+  // Binance is the preferred crypto source when it is switched on; each venue and quote asset stays its own instrument.
+  var DEFAULT_WATCHLIST = [{ id: 'BTCUSDT', source: 'binance', name: 'BTC/USDT', base: 'BTC', quote: 'USDT' }, { id: 'ETHUSDT', source: 'binance', name: 'ETH/USDT', base: 'ETH', quote: 'USDT' },
+    { id: 'BTC-USD', source: 'coinbase', name: 'Bitcoin / US Dollar' }, { id: 'ETH-USD', source: 'coinbase', name: 'Ether / US Dollar' }];
+  // Names for searching the Binance pair list by asset name (names only: the list of pairs itself always comes from Binance).
+  var ASSET_NAMES = { BTC: 'Bitcoin', ETH: 'Ethereum', SOL: 'Solana', BNB: 'BNB', XRP: 'XRP', ADA: 'Cardano', DOGE: 'Dogecoin', TRX: 'TRON', DOT: 'Polkadot', LTC: 'Litecoin',
+    LINK: 'Chainlink', AVAX: 'Avalanche', MATIC: 'Polygon', POL: 'Polygon', SHIB: 'Shiba Inu', BCH: 'Bitcoin Cash', XLM: 'Stellar', ATOM: 'Cosmos', UNI: 'Uniswap', ETC: 'Ethereum Classic',
+    NEAR: 'NEAR Protocol', APT: 'Aptos', ARB: 'Arbitrum', OP: 'Optimism', TON: 'Toncoin', SUI: 'Sui', PEPE: 'Pepe', FIL: 'Filecoin', ICP: 'Internet Computer', HBAR: 'Hedera' };
+  var QUOTE_ORDER = ['USDT', 'USDC', 'FDUSD', 'USD', 'EUR', 'BTC', 'ETH', 'BNB', 'TRY', 'BRL', 'JPY', 'GBP'];
+  var st = { watchlist: [], current: null, tf: '4h', data: null, analysis: null, chart: null, pollTimer: null, loadCtl: null, workers: {}, jobs: {}, jobSeq: 0, tab: 'matrix',
     history: 'standard', tmMode: 'strict', loadSeq: 0 };
   // History depth presets: pages of 300 candles per base timeframe, within the provider adapter's bar budget.
   var HISTORY_PRESETS = { standard: { label: 'Standard (900 h, 600 d)', h1: 3, d1: 2 }, extended: { label: 'Extended (3,000 h, 1,200 d)', h1: 10, d1: 4 }, maximum: { label: 'Maximum (9,000 h, 3,000 d)', h1: 30, d1: 10 } };
@@ -95,10 +107,7 @@
       // Without a verified session calendar there are no slots to aggregate into: other horizons are unavailable, never guessed
       // (for example, a UTC-midnight "day" is not the trading day of an OTC metal or a non-US exchange).
       if (calendar === 'provider') { out[tf] = null; return; }
-      var src = Object.keys(base).filter(function (b) {
-        if (C.TIMEFRAMES[b] >= C.TIMEFRAMES[tf]) return false;
-        return tf === '1w' ? b === '1d' : C.TIMEFRAMES[tf] % C.TIMEFRAMES[b] === 0;
-      }).sort(function (a, b) { return C.TIMEFRAMES[b] - C.TIMEFRAMES[a]; })[0];
+      var src = Object.keys(base).filter(function (b) { return canDerive(b, tf); }).sort(function (a, b) { return C.TIMEFRAMES[b] - C.TIMEFRAMES[a]; })[0];
       out[tf] = src ? B.aggregate(base[src], tf, now, { calendar: calendar }) : null;
     });
     return out;
@@ -107,16 +116,27 @@
    * fetchSeries returns {tf: providerResult} for one instrument. Coinbase: 1h and 1d (4h and 1w are aggregated on the 24/7 calendar).
    * Twelve Data: 1h and 1d; for exchanges without a verified calendar here, 4h and 1w are fetched too (no aggregation without slots).
    * A poll asks for a few recent bars only. */
-  var LIVE = { coinbase: true, twelvedata: true };
-  function emptyMessage() { return P.liveEnabled('coinbase') || P.liveEnabled('twelvedata') ? 'Choose an instrument from the watchlist, add a Coinbase product id, or import a CSV file. Nothing loads until you choose.' : 'Live market data is switched off until the data rights are confirmed. Import a CSV file of data you have the rights to use to research it here.'; }
+  var LIVE = { binance: true, coinbase: true, twelvedata: true };
+  function emptyMessage() { return anyLive() ? 'Choose an instrument from the watchlist, add a Coinbase product id, or import a CSV file. Nothing loads until you choose.' : 'Live market data is switched off until the data rights are confirmed. Import a CSV file of data you have the rights to use to research it here.'; }
   function isLive(inst) { return !!(inst && LIVE[inst.source] && P.liveEnabled(inst.source)); }
-  function liveOffMessage(inst) { return 'Live ' + (inst.source === 'twelvedata' ? 'stock data (Twelve Data)' : 'crypto data (Coinbase)') + ' is switched off until the data rights are confirmed. Research works on your own data: use Import CSV.'; }
+  function anyLive() { return P.liveEnabled('binance') || P.liveEnabled('coinbase') || P.liveEnabled('twelvedata'); }
+  function liveOffMessage(inst) { return 'Live ' + (inst.source === 'twelvedata' ? 'stock data (Twelve Data)' : inst.source === 'binance' ? 'crypto data (Binance)' : 'crypto data (Coinbase)') + ' is switched off until the data rights are confirmed. Research works on your own data: use Import CSV.'; }
   function pollMs(inst) { return inst.source === 'twelvedata' ? P.TWELVE.pollMs : 60000; }
   function fetchSeries(inst, poll, signal, prog) {
     var preset = HISTORY_PRESETS[st.history] || HISTORY_PRESETS.standard;
     if (inst.source === 'coinbase') {
       return Promise.all([P.coinbaseCandles(inst.id, '1h', poll ? 1 : preset.h1, { signal: signal, onProgress: prog }), P.coinbaseCandles(inst.id, '1d', poll ? 1 : preset.d1, { signal: signal })])
         .then(function (r) { return { '1h': r[0], '1d': r[1] }; });
+    }
+    if (inst.source === 'binance') {
+      // Native Binance candles for 30m, 1h, 4h and 1d (1,000 per request, paged); 2h, 6h, 8h, 12h, 1w and 1M are aggregated on the
+      // 24/7 calendar (verified equal to Binance's own 2h..1M candles, tests/trading/live_binance_check.js). A poll asks for 3 bars each.
+      var hb = poll ? 3 : preset.h1 * 300, db = poll ? 3 : preset.d1 * 300, bo = { signal: signal, quoteAsset: inst.quote || null }, res = {}, done = 0;
+      var tfs = [['30m', hb], ['1h', hb], ['4h', hb], ['1d', db]];
+      // The four series are independent: requested in parallel (each one pages sequentially); about 8 of 6,000 weight per minute.
+      return Promise.all(tfs.map(function (x) {
+        return P.binanceCandles(inst.id, x[0], Object.assign({ bars: x[1] }, bo)).then(function (r) { res[x[0]] = r; done++; if (prog) prog(done / tfs.length); if (!inst.quote && r.bars[0]) inst.quote = r.bars[0].currency; });
+      })).then(function () { return res; });
     }
     if (inst.source === 'twelvedata') {
       if (!st.tdKey) return Promise.reject(Object.assign(new Error('no key'), { code: 'nokey' }));
@@ -145,7 +165,7 @@
     var mine = function () { return st.loadSeq === seq && st.current === inst && !ctl.signal.aborted; }; // ignore late answers for anything else
     setState('loading');
     var prog = function (p) { if (mine()) $('tis-progress').style.width = Math.round(p * 100) + '%'; };
-    var TFS = ['1h', '1d', '4h', '1w'];
+    var TFS = ['1h', '1d', '4h', '1w', '30m'];
     // Show cached bars first (labelled as cached), then refresh. The refresh is MERGED into the cached history, so first observation
     // times and revision versions survive reloads (they are the evidence for point-in-time replay).
     var usable = function (x) { return x && Array.isArray(x.bars) && x.bars.length; };
@@ -169,11 +189,11 @@
           base[tf] = m.bars; revs += m.revisions.length; gaps = gaps.concat(m.gaps); invalid += series[tf].invalid.length + m.invalid.length; conflicts += series[tf].conflicts.length; received[tf] = series[tf].bars.length;
         });
         var src = Object.assign({}, series['1h'].source, { history: { preset: st.history, label: preset.label, barsReceived: received, barsKept: Object.keys(base).reduce(function (o, tf) { o[tf] = base[tf].length; return o; }, {}),
-          budget: inst.source === 'twelvedata' ? { maxBars: P.TWELVE.maxOutput, maxPages: 1, perMinute: st.tdPerMinute || P.TWELVE.perMinute, perDay: P.TWELVE.perDay } : P.HISTORY } });
+          budget: inst.source === 'twelvedata' ? { maxBars: P.TWELVE.maxOutput, maxPages: 1, perMinute: st.tdPerMinute || P.TWELVE.perMinute, perDay: P.TWELVE.perDay } : inst.source === 'binance' ? { maxBars: preset.h1 * 300, perRequest: P.BINANCE.maxLimit, weightLimitPerMinute: P.BINANCE.weightLimit } : P.HISTORY } });
         if (inst.source === 'twelvedata') { st.tdUsedToday = (st.tdUsedToday || 0) + Object.keys(series).length; saveTdUsage(); }
         applyData(inst, base, src, gaps, false, { invalid: invalid, conflicts: conflicts, coverage: merged['1h'].coverage });
         if (revs) setNotice('warn', 'Since the last visit the provider revised ' + revs + ' closed candle(s). Each version is kept; replays use the version known at the time.');
-        schedulePoll(inst);
+        schedulePoll(inst); afterLiveLoad(inst);
       })
       .catch(function (e) { if (e.code === 'cancelled' || !mine()) return; showLoadError(e, inst); });
   }
@@ -199,7 +219,7 @@
     return out.sort(function (a, b) { return a.detectedAtUtc < b.detectedAtUtc ? -1 : 1; });
   }
   function storageWarn() { setNotice('warn', 'Could not save to local storage (it may be full). Export your data and clear the cache in the Data tab.'); }
-  function schedulePoll(inst) {
+  function schedulePoll(inst, delayMs) {
     clearTimeout(st.pollTimer);
     st.pollTimer = setTimeout(function () {
       if (st.current !== inst) return; // another instrument is open: this poll ends
@@ -219,9 +239,66 @@
         var src = Object.assign({}, series['1h'].source, { history: st.data.source.history });
         applyData(inst, base, src, gaps, false, { invalid: invalid, conflicts: conflicts, coverage: cov });
         if (revs) setNotice('warn', 'The provider revised ' + revs + ' closed candle(s). Each version is kept; replays use the version known at the time (Data & sources).');
-        st.retry = 0; schedulePoll(inst);
-      }).catch(function () { st.retry = (st.retry || 0) + 1; renderFreshness(); clearTimeout(st.pollTimer); st.pollTimer = setTimeout(function () { schedulePoll(inst); }, Math.min(300000, 15000 * Math.pow(2, st.retry))); });
-    }, pollMs(inst));
+        st.retry = 0; schedulePoll(inst); if (inst.source === 'binance') loadBinance24h(inst);
+      }).catch(function (e) { if (e && e.retryAfterMs) { renderFreshness(); clearTimeout(st.pollTimer); st.pollTimer = setTimeout(function () { schedulePoll(inst); }, Math.min(3 * 864e5, e.retryAfterMs + 1000)); return; } st.retry = (st.retry || 0) + 1; renderFreshness(); clearTimeout(st.pollTimer); st.pollTimer = setTimeout(function () { schedulePoll(inst); }, Math.min(300000, 15000 * Math.pow(2, st.retry))); });
+    }, delayMs != null ? delayMs : pollMs(inst));
+  }
+  /* ---------- Binance extras: 24h statistics, live stream for the forming candle, pair list ---------- */
+  function afterLiveLoad(inst) { if (inst.source !== 'binance' || st.current !== inst) return; loadBinance24h(inst); startStream(inst); }
+  function loadBinance24h(inst) {
+    P.binanceTicker24h(inst.id).then(function (t) {
+      if (st.current !== inst) return;
+      st.bn24 = { changePct: +t.priceChangePercent, high: +t.highPrice, low: +t.lowPrice, quoteVolume: +t.quoteVolume, trades: t.count, closeTimeUtc: new Date(t.closeTime).toISOString() };
+      renderQuote();
+    }).catch(function () {});
+  }
+  function bnStreamTf() { return ['30m', '1h', '4h', '1d'].indexOf(st.tf) >= 0 ? st.tf : '1h'; }
+  function stopStream() { if (st.streamH) { st.streamH.stop(); st.streamH = null; } st.stream = null; }
+  function startStream(inst) {
+    stopStream();
+    if (inst.source !== 'binance' || !P.liveEnabled('binance') || st.current !== inst) return;
+    var tf = bnStreamTf(), mine = { tf: tf, status: 'connecting', info: {}, updates: 0, lastAt: null };
+    st.stream = mine;
+    st.streamH = P.binanceStream(inst.id, tf, {
+      onStatus: function (s, info) { if (st.stream !== mine) return; mine.status = s; mine.info = info || {}; renderFreshness(); },
+      onCandle: function (k) { if (st.stream !== mine || st.current !== inst || !st.data || st.data.inst !== inst) return; applyStreamCandle(inst, tf, k, mine); },
+      // A streamed candle has closed: confirmed history comes from REST, so refresh over REST shortly (never from the stream).
+      onClosed: function () { if (st.stream === mine && st.current === inst) schedulePoll(inst, 1500); }
+    });
+  }
+  // The forming candle only: replaces the provisional newest bar (same open) or appends the next slot. Closed candles, gaps and
+  // anything older are ignored here and left to the REST refresh. Analysis and running backtests are not touched.
+  function applyStreamCandle(inst, tf, k, mine) {
+    var arr = st.data.base[tf]; if (!arr || !arr.length || k.closed) return;
+    var last = arr[arr.length - 1], lastOpen = Date.parse(last.openTimeUtc);
+    var nextOpen = B.nextSlotMs(lastOpen, tf, '24x7');
+    if (!(k.openMs === lastOpen && last.status === 'provisional') && !(k.openMs === nextOpen && last.status === 'closed')) return;
+    var bar = B.makeBar({ instrumentId: inst.id, venue: 'Binance', timeframe: tf, currency: last.currency, adjustment: 'not-applicable', sourceId: 'binance-spot-stream', observedAtUtc: k.eventTimeUtc },
+      k.openMs, k.open, k.high, k.low, k.close, k.volume, Date.now());
+    if (bar.status !== 'provisional') return;
+    bar.ext = k.ext;
+    if (k.openMs === lastOpen) arr[arr.length - 1] = bar; else arr.push(bar);
+    mine.updates++; mine.lastAt = Date.now();
+    if (!st.streamRenderAt || Date.now() - st.streamRenderAt > 1000) { st.streamRenderAt = Date.now(); renderQuote(); if (!st.tmChart && st.tf === tf) renderChart(); renderFreshness(); }
+  }
+  function bnSearchLabel(x) { return (ASSET_NAMES[x.base] ? ASSET_NAMES[x.base] + ' · ' : '') + x.base + '/' + x.quote; }
+  // Binance spot pairs from /api/v3/exchangeInfo, kept on this device for 24 h (symbol, base and quote only).
+  function loadBinanceSymbols(force) {
+    if (!P.liveEnabled('binance')) return Promise.resolve(null);
+    if (st.bnSymbols && !force) return Promise.resolve(st.bnSymbols);
+    if (st.bnSymbolsLoading) return st.bnSymbolsLoading;
+    st.bnSymbolsLoading = S.get('settings', 'binance-symbols').catch(function () { return null; }).then(function (c) {
+      if (!force && c && Array.isArray(c.symbols) && c.symbols.length && Date.now() - Date.parse(c.fetchedAtUtc) < P.BINANCE.symbolsTtlMs) return c;
+      return P.binanceSymbols().then(function (r) { S.put('settings', 'binance-symbols', r, S.gen()).catch(function () {}); return r; });
+    }).then(function (r) {
+      st.bnSymbolsLoading = null;
+      var rank = function (q) { var i = QUOTE_ORDER.indexOf(q); return i < 0 ? 99 : i; };
+      r.symbols.sort(function (a, b) { return (ASSET_NAMES[a.base] ? 0 : 1) - (ASSET_NAMES[b.base] ? 0 : 1) || rank(a.quote) - rank(b.quote) || (a.base < b.base ? -1 : a.base > b.base ? 1 : 0); });
+      st.bnSymbols = r; st.bnBySymbol = {}; r.symbols.forEach(function (x) { st.bnBySymbol[x.symbol] = x; });
+      var dl = $('tis-symbols'); if (dl) { clear(dl); r.symbols.forEach(function (x) { dl.appendChild(h('option', { value: x.symbol, label: bnSearchLabel(x) })); }); }
+      return r;
+    }, function (e) { st.bnSymbolsLoading = null; throw e; });
+    return st.bnSymbolsLoading;
   }
   /* Twelve Data key and usage (the key is the visitor's own; it never leaves this device except to api.twelvedata.com). */
   var TD_KEY = 'secret|twelvedata-api-key';
@@ -240,12 +317,23 @@
       : e.code === 'empty' ? 'The provider returned no data for ' + inst.id + '. Check the id; the provider may not list it' + (inst.source === 'twelvedata' ? ' on your plan.' : '.')
       : e.code === 'nokey' ? 'Stocks need your own Twelve Data API key (free sign-up at twelvedata.com). Add it in Data & sources; it is stored only on this device.'
       : e.code === 'auth' ? 'Twelve Data refused the API key: ' + e.message + ' Check the key in Data & sources.'
+      : e.code === 'region' ? 'Binance market data is not available from your location (' + e.message + '). It is not worked around: choose another source.'
+      : e.code === 'banned' ? 'Binance has temporarily blocked requests from this network after too many requests; nothing is sent until the wait ends (' + Math.ceil((e.retryAfterMs || 0) / 60000) + ' min).'
+      : e.code === 'notfound' && inst.source === 'binance' ? inst.id + ' is not a Binance spot pair. Search the pair list (for example BTCUSDT, ETHUSDC).'
       : e.code === 'notfound' ? 'Twelve Data could not find ' + inst.id + ' (' + e.message + '). Use the form SYMBOL or SYMBOL:EXCHANGE, for example VOD:LSE; some exchanges need a paid plan.'
       : e.code === 'network' ? (navigator.onLine ? 'The data provider could not be reached from this browser (network, CORS or an ad/privacy blocker).' : 'You are offline.')
       : e.code === 'http' ? 'The provider refused the request (' + e.message + '). The symbol may not exist on this venue.'
       : 'Data could not be loaded: ' + e.message;
     if (st.data && st.data.inst === inst) { setNotice('err', msg + ' Showing earlier data, marked as cached.'); st.data.source.dataStatus = 'cached'; renderFreshness(); return; }
     setState('error', msg, function () { loadCoinbase(inst); });
+    // Explicit fallback (never silent): offer the Coinbase USD pair of the same base asset, clearly labelled as a different instrument.
+    if (inst.source === 'binance' && inst.base && P.liveEnabled('coinbase') && ['network', 'region', 'banned', 'quota', 'timeout', 'server'].indexOf(e.code) >= 0) {
+      var alt = { id: inst.base + '-USD', source: 'coinbase', name: inst.base + ' / US Dollar' };
+      $('tis-state').querySelector('.tis-empty').appendChild(h('button', { class: 'tis-btn', type: 'button', id: 'tis-fallback', onclick: function () {
+        if (!st.watchlist.some(function (w) { return w.id === alt.id && w.source === 'coinbase'; })) { st.watchlist.push(alt); saveWatchlist(); }
+        select(st.watchlist.filter(function (w) { return w.id === alt.id && w.source === 'coinbase'; })[0]);
+      }, text: 'Open ' + alt.id + ' on Coinbase instead (different exchange, quoted in USD not ' + (inst.quote || 'the Binance quote asset') + ')' }));
+    }
   }
 
   function applyData(inst, base, source, gaps, fromCache, quality, revisions) {
@@ -297,7 +385,7 @@
       var box = clear($('tis-state'));
       box.appendChild(h('div', { class: 'tis-empty', role: s === 'error' ? 'alert' : null }, [h('b', { text: s === 'error' ? 'No data loaded' : 'No instrument selected' }), h('p', { text: msg || '' }),
         retry ? h('button', { class: 'tis-btn pri', type: 'button', onclick: retry, text: 'Retry' }) : null,
-        s === 'empty' ? h('div', { class: 'tis-quickpick', role: 'group', 'aria-label': 'Open an instrument' }, st.watchlist.filter(function (w) { return w.source === 'coinbase' && P.liveEnabled('coinbase'); }).slice(0, 4).map(function (w) { return h('button', { class: 'tis-btn pri', type: 'button', onclick: function () { select(w); }, text: w.id }); })) : null,
+        s === 'empty' ? h('div', { class: 'tis-quickpick', role: 'group', 'aria-label': 'Open an instrument' }, st.watchlist.filter(function (w) { return (w.source === 'coinbase' || w.source === 'binance') && P.liveEnabled(w.source); }).slice(0, 4).map(function (w) { return h('button', { class: 'tis-btn pri', type: 'button', onclick: function () { select(w); }, text: w.id }); })) : null,
         ' ', h('button', { class: 'tis-btn', type: 'button', onclick: openImport, text: 'Import a CSV file' })]));
     }
   }
@@ -307,7 +395,7 @@
     if (!st.watchlist.length) ul.appendChild(h('li', { class: 'tis-watch-empty', text: 'Nothing here yet. Import a CSV file to start.' }));
     st.watchlist.forEach(function (w) {
       ul.appendChild(h('li', null, [h('button', { type: 'button', 'aria-current': st.current && st.current.id === w.id && st.current.source === w.source ? 'true' : 'false', onclick: function () { select(w); } }, [
-        h('span', null, [h('b', { class: 'tis-m', text: w.id }), h('small', { text: (w.source === 'csv' ? 'Imported file' : w.source === 'twelvedata' ? 'Twelve Data · stock' : 'Coinbase · crypto') })]),
+        h('span', null, [h('b', { class: 'tis-m', text: w.id }), h('small', { text: (w.source === 'csv' ? 'Imported file' : w.source === 'twelvedata' ? 'Twelve Data · stock' : w.source === 'binance' ? 'Binance · crypto · ' + (w.quote || '') : 'Coinbase · crypto') })]),
         w.source === 'csv' ? h('span', { class: 'tis-chip imported', text: '▣ file' }) : P.liveEnabled(w.source) ? h('span', { class: 'tis-chip delayed', text: '◐ polled' }) : h('span', { class: 'tis-chip na', text: '⊘ off' })])]));
     });
   }
@@ -317,6 +405,7 @@
     var bars = d.horizons[st.tf] || [], last = bars[bars.length - 1], prev = bars[bars.length - 2];
     var ch = last && prev ? last.close - prev.close : null;
     q.appendChild(h('div', { class: 'tis-sp' }, [h('h2', { text: d.inst.name || d.inst.id }), h('div', { class: 'tis-prov', text: [d.source.venue, last ? last.currency : '', d.source.adjustment || '', d.source.session || '', d.source.priceBasis || ''].filter(Boolean).join(' · ') })]));
+    if (d.inst.source === 'binance' && st.bn24) q.appendChild(h('div', { class: 'tis-prov', id: 'tis-bn24', text: '24h (Binance, rolling): ' + (st.bn24.changePct >= 0 ? '+' : '') + st.bn24.changePct.toFixed(2) + '% · high ' + fmt(st.bn24.high) + ' · low ' + fmt(st.bn24.low) + ' · volume ' + fmt(st.bn24.quoteVolume, 0) + ' ' + (last ? last.currency : '') + ' · ' + st.bn24.trades + ' trades' }));
     if (last) q.appendChild(h('div', { style: 'text-align:right' }, [h('div', { class: 'tis-price', text: fmt(last.close) }),
       h('div', { class: 'tis-m ' + dirClass(ch), text: ch === null ? '' : (ch >= 0 ? '+' : '') + fmt(ch, Math.abs(last.close) >= 1000 ? 2 : Math.abs(last.close) >= 1 ? 4 : 6) + ' (' + (ch / prev.close * 100).toFixed(2) + '%) vs previous ' + st.tf + ' bar' })]));
   }
@@ -370,6 +459,12 @@
       : s === 'cached' ? h('span', { class: 'tis-chip', text: '○ Cached · saved ' + (d.source.cachedAtUtc ? ago(Date.parse(d.source.cachedAtUtc)) : 'earlier') + ' · ' + candle })
       : h('span', { class: 'tis-chip delayed', title: d.source.delayNote || '', text: '◐ Polled · ' + candle + (f.recv ? ' · checked ' + ago(f.recv) : '') + (f.marketClosed ? ' · market closed' : '') + (f.calendarUnverified ? ' · market hours not verified' : '') });
     el.appendChild(chip);
+    if (st.stream && d.inst.source === 'binance') {
+      var ss = st.stream, txt = ss.status === 'open' ? '● Live stream · forming ' + ss.tf + ' candle' + (ss.lastAt ? ' · updated ' + ago(ss.lastAt) : '')
+        : ss.status === 'connecting' ? '◌ Live stream connecting' : ss.status === 'reconnecting' ? '◌ Live stream reconnecting' + (ss.info.attempt ? ' (attempt ' + ss.info.attempt + ')' : '')
+        : ss.status === 'stale' ? '⚠ Live stream stale · reconnecting' : ss.status === 'closed' ? null : '○ Live stream unavailable · polling every 60 s';
+      if (txt) el.appendChild(h('span', { class: 'tis-chip ' + (ss.status === 'open' ? 'delayed' : ss.status === 'stale' ? 'stale' : ''), id: 'tis-stream', text: txt }));
+    }
   }
   function groupRow(name, v) {
     var w = v === null ? 0 : Math.abs(v) * 50, left = v === null ? 50 : v >= 0 ? 50 : 50 - w;
@@ -378,9 +473,9 @@
   }
   function renderInspector() {
     var body = clear($('tis-inspector-body')), a = st.analysis;
-    var tf = DECISION.indexOf(st.tf) >= 0 ? st.tf : '1h';
+    var tf = decisionTf(st.tf);
     $('tis-insp-tf').textContent = tf + ' · closed bars';
-    if (st.tf === '30m') body.appendChild(h('div', { class: 'tis-note info', text: '30m is shown for context only. Evidence below is for the 1h decision horizon.' }));
+    if (tf !== st.tf) body.appendChild(h('div', { class: 'tis-note info', text: st.tf + ' is shown for context only. Evidence below is for the ' + tf + ' decision horizon.' }));
     var r = a && a.horizons[tf] && a.horizons[tf].regime;
     if (!r) { body.appendChild(h('div', { class: 'tis-note', text: 'No closed ' + tf + ' bars yet.' })); return; }
     var label = { 'trend-up': 'Trend · up', 'trend-down': 'Trend · down', range: 'Range', transition: 'Transition', 'insufficient-data': 'Insufficient data' }[r.regime];
@@ -651,6 +746,7 @@
         return [m.id + (m.correlatedGroup ? ' (correlated)' : ''), m.version, m.formula, m.units, JSON.stringify(m.params).replace(/[{}"]/g, '').replace(/,/g, ', '), String(m.warmupBars), m.firstReadyUtc ? utcShort(m.firstReadyUtc) : 'not yet (needs more bars)', m.readyNow ? 'yes' : 'n/a'];
       }), [5]));
     }
+    binancePanel(p);
     tdKeyPanel(p);
     p.appendChild(h('div', { class: 'tis-lbl', text: 'Market capability matrix (verified only)' }));
     var tbl = h('table', { class: 'tis-t' }, [h('thead', null, [h('tr', null, ['Market', 'Provider', 'Status', 'Delay', 'Volume', 'Timeframes', 'Rights / verification'].map(function (x) { return h('th', { text: x }); }))])]), tb = h('tbody');
@@ -676,12 +772,36 @@
     var incJ = h('input', { type: 'checkbox', id: 'tis-export-journal' }), incD = h('input', { type: 'checkbox', id: 'tis-export-datasets' }), incC = h('input', { type: 'checkbox', id: 'tis-export-cache' });
     p.appendChild(h('div', { style: 'display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:6px;font-size:13px' }, [h('label', { for: 'tis-export-journal', style: 'display:flex;gap:4px;align-items:center' }, [incJ, 'Include my journal (private)']), h('label', { for: 'tis-export-datasets', style: 'display:flex;gap:4px;align-items:center' }, [incD, 'Include imported price files']),
       h('label', { for: 'tis-export-cache', style: 'display:flex;gap:4px;align-items:center' }, [incC, 'Include market-data history (candle observation times and versions)'])]));
-    p.appendChild(h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:center' }, [h('button', { class: 'tis-btn', type: 'button', onclick: exportData, text: 'Export (JSON)' }), h('label', { class: 'tis-btn', for: 'tis-import-json' }, ['Import (JSON)']), h('input', { id: 'tis-import-json', type: 'file', accept: 'application/json,.json', class: 'tis-sr', onchange: importData }), h('button', { class: 'tis-btn', type: 'button', onclick: clearData, text: 'Erase all local data' }), est]));
+    p.appendChild(h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:center' }, [h('button', { class: 'tis-btn', type: 'button', onclick: exportData, text: 'Export (JSON)' }), h('button', { class: 'tis-btn', type: 'button', id: 'tis-export-series', onclick: exportSeries, text: 'Export normalized series (JSON)' }), h('label', { class: 'tis-btn', for: 'tis-import-json' }, ['Import (JSON)']), h('input', { id: 'tis-import-json', type: 'file', accept: 'application/json,.json', class: 'tis-sr', onchange: importData }), h('button', { class: 'tis-btn', type: 'button', onclick: clearData, text: 'Erase all local data' }), est]));
     p.appendChild(h('p', { class: 'tis-prov', text: 'Restoring a backup checks every record first and then replaces the stored data in one step: if anything is invalid, nothing changes.' }));
   }
 
   /* Stocks: the visitor's own Twelve Data API key. Stored only on this device (never exported or restored), sent only to
    * api.twelvedata.com in a header. "Check key" calls the usage endpoint, which does not spend a market-data credit. */
+  // Binance: status of the public market-data connection, pair list, request weight, and an on-demand order book / trades view.
+  function binancePanel(p) {
+    p.appendChild(h('div', { class: 'tis-lbl', text: 'Crypto data: Binance spot (public market data, no key)' }));
+    if (!P.liveEnabled('binance')) { p.appendChild(h('p', { class: 'tis-prov', id: 'bn-off', text: 'Binance live data is switched off on this site until the usage rights and regional availability are confirmed.' })); return; }
+    var s = P.binanceStatus(), list = st.bnSymbols;
+    p.appendChild(kvBox([['Pairs available', list ? list.symbols.length + ' (list from ' + utcShort(list.fetchedAtUtc) + ' UTC)' : 'not loaded yet'],
+      ['Request weight used this minute', s.usedWeight1m + ' of ' + s.weightLimit + (s.blockedUntilUtc ? ' · waiting until ' + utcShort(s.blockedUntilUtc) + ' UTC (' + s.blockedCode + ')' : '')],
+      ['Live stream', st.stream ? st.stream.status + ' · ' + st.stream.tf + ' · ' + st.stream.updates + ' update(s)' : 'not connected']]));
+    var out = h('div', { id: 'bn-book' });
+    p.appendChild(h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin:6px 0' }, [h('button', { class: 'tis-btn', type: 'button', id: 'bn-load-book', text: 'Load order book and recent trades', onclick: function () {
+      var inst = st.data && st.data.inst; if (!inst || inst.source !== 'binance') { out.textContent = 'Open a Binance pair first.'; return; }
+      out.textContent = 'Loading…';
+      Promise.all([P.binanceDepth(inst.id, 10), P.binanceTrades(inst.id, 10)]).then(function (r) {
+        clear(out);
+        var book = r[0], trades = r[1], rows = [];
+        for (var k = 0; k < Math.min(10, book.bids.length, book.asks.length); k++) rows.push([fmt(+book.bids[k][1], 5), fmt(+book.bids[k][0]), fmt(+book.asks[k][0]), fmt(+book.asks[k][1], 5)]);
+        out.appendChild(h('div', { class: 'tis-lbl', text: 'Order book (top 10) · ' + inst.id + ' · loaded ' + utcShort(new Date().toISOString()) + ' UTC' }));
+        out.appendChild(table(['Bid size', 'Bid', 'Ask', 'Ask size'], rows, [0, 1, 2, 3]));
+        out.appendChild(h('div', { class: 'tis-lbl', text: 'Recent trades · ' + inst.id }));
+        out.appendChild(table(['Time (UTC)', 'Price', 'Size', 'Aggressor'], trades.slice().reverse().map(function (t) { return [utcShort(new Date(t.time).toISOString()), fmt(+t.price), fmt(+t.qty, 5), t.isBuyerMaker ? 'sell' : 'buy']; }), [1, 2]));
+      }, function (e) { out.textContent = 'Could not load: ' + e.message; });
+    } })]));
+    p.appendChild(out);
+  }
   function tdKeyPanel(p) {
     p.appendChild(h('div', { class: 'tis-lbl', text: 'Stock data: your Twelve Data API key' }));
     if (!P.liveEnabled('twelvedata')) { p.appendChild(h('p', { class: 'tis-prov', id: 'td-off', text: 'Live stock data is switched off until the data rights are confirmed. Import a CSV file of data you have the rights to use.' })); return; }
@@ -764,6 +884,17 @@
     if (!s) return { ok: false, errors: ['no snapshot'] };
     if (s.kind !== 'evidence-packet' || s.schemaVersion !== C.PACKET_SCHEMA) return { ok: false, errors: ['legacy snapshot (schema ' + s.schemaVersion + '): migrate it first'] };
     return C.validateEvidencePacket(s);
+  }
+  // Normalized series of the open instrument at the chart timeframe (tis-market-series-1.0): OHLCV, quote volume, trades, observation
+  // and availability times, explicit missing rows, provisional flags. For later research engines; nothing is filled in.
+  function exportSeries() {
+    if (!st.data) { setNotice('warn', 'Open an instrument first.'); return; }
+    var bars = st.data.horizons[st.tf] || [];
+    if (!bars.length) { setNotice('warn', st.tf + ' is not available for this source.'); return; }
+    var out = B.normalizedSeries(bars, { calendar: calendarOf(st.data.inst) });
+    out.source = { id: st.data.source.id || st.data.inst.source, name: st.data.source.name || null, venue: st.data.source.venue || null, priceBasis: st.data.source.priceBasis || null, receivedAtUtc: st.data.source.receivedAtUtc || null };
+    download('trading-studio-series-' + st.data.inst.id.replace(/[^A-Za-z0-9_-]/g, '_') + '-' + st.tf + '.json', out);
+    setNotice('ok', 'Exported ' + out.counts.bars + ' ' + st.tf + ' bars with ' + out.counts.missing + ' missing slot(s) marked and ' + out.counts.provisional + ' forming bar(s) flagged.');
   }
   function exportData() {
     var j = $('tis-export-journal'), d = $('tis-export-datasets'), c = $('tis-export-cache');
@@ -855,7 +986,13 @@
     ev.preventDefault();
     var src = $('tis-source') ? $('tis-source').value : 'coinbase', v = $('tis-symbol').value.trim().toUpperCase(), inst;
     if (!P.liveEnabled(src)) { setNotice('warn', liveOffMessage({ source: src })); return; }
-    if (src === 'twelvedata') {
+    if (src === 'binance') {
+      var bs = P.parseBinanceSymbol(v);
+      if (!bs) { setNotice('err', 'Use a Binance spot pair like BTCUSDT or ETHUSDC (choose from the list as you type).'); return; }
+      var known = st.bnBySymbol && st.bnBySymbol[bs];
+      if (st.bnBySymbol && !known) { setNotice('err', bs + ' is not a trading Binance spot pair. Choose a pair from the list; the quote asset (USDT, USDC, EUR, ...) is part of the pair.'); return; }
+      inst = known ? { id: bs, source: 'binance', name: known.base + '/' + known.quote, base: known.base, quote: known.quote } : { id: bs, source: 'binance', name: bs };
+    } else if (src === 'twelvedata') {
       var sym = P.parseTwelveSymbol(v);
       if (!sym) { setNotice('err', 'Use a stock symbol like AAPL, or SYMBOL:EXCHANGE for other exchanges, for example VOD:LSE or SAP:XETR.'); return; }
       inst = { id: sym.id, source: 'twelvedata', name: sym.id, assetClass: 'equity' };
@@ -867,10 +1004,16 @@
     if (existing) inst = existing; else { st.watchlist.push(inst); saveWatchlist(); }
     $('tis-symbol').value = ''; select(inst);
   }
-  function syncSymbolPlaceholder() { var s2 = $('tis-source'), i = $('tis-symbol'); if (s2 && i) i.placeholder = s2.value === 'twelvedata' ? 'Add stock, e.g. AAPL or VOD:LSE' : 'Add product, e.g. SOL-USD'; }
+  function syncSymbolPlaceholder() {
+    var s2 = $('tis-source'), i = $('tis-symbol'); if (!s2 || !i) return;
+    i.placeholder = s2.value === 'twelvedata' ? 'Add stock, e.g. AAPL or VOD:LSE' : s2.value === 'binance' ? 'Search pair, e.g. BTCUSDT or Solana' : 'Add product, e.g. SOL-USD';
+    // The Binance pair list is offered as suggestions only while Binance is the chosen source.
+    if (s2.value === 'binance') { i.setAttribute('list', 'tis-symbols'); loadBinanceSymbols().catch(function () { setNotice('warn', 'The Binance pair list could not be loaded; you can still type a pair such as BTCUSDT.'); }); }
+    else i.removeAttribute('list');
+  }
   // Everything tied to the previously open instrument is dropped, so nothing carries over to the next one.
   function resetInstrumentState() {
-    cancelJobs(); if (st.loadCtl) st.loadCtl.abort(); st.loadSeq++; clearTimeout(st.pollTimer);
+    cancelJobs(); if (st.loadCtl) st.loadCtl.abort(); st.loadSeq++; clearTimeout(st.pollTimer); stopStream(); st.bn24 = null;
     st.data = null; st.analysis = null; st.tm = null; st.compare = null; st.notes = []; st.rules = null; st.onRulesChanged = null;
     if ($('tis-compare')) $('tis-compare').value = '';
     if ($('tis-compare-legend')) $('tis-compare-legend').textContent = '';
@@ -1193,7 +1336,7 @@
         everClosed = st.data.base[tf].filter(function (b) { return b.status === 'closed' && Date.parse(b.closeTimeUtc) <= asOfMs; });
         bars = base[tf];
       } else {
-        var src = Object.keys(base).filter(function (b) { return C.TIMEFRAMES[b] < C.TIMEFRAMES[tf] && (tf === '1w' ? b === '1d' : C.TIMEFRAMES[tf] % C.TIMEFRAMES[b] === 0); }).sort(function (a, b) { return C.TIMEFRAMES[b] - C.TIMEFRAMES[a]; })[0];
+        var src = Object.keys(base).filter(function (b) { return canDerive(b, tf); }).sort(function (a, b) { return C.TIMEFRAMES[b] - C.TIMEFRAMES[a]; })[0];
         var agg = src ? B.aggregate(base[src], tf, asOfMs, { calendar: cal }) : [];
         everClosed = src ? B.aggregate(st.data.base[src].filter(function (b) { return b.status === 'closed' && Date.parse(b.closeTimeUtc) <= asOfMs; }), tf, asOfMs, { calendar: cal }).filter(function (b) { return b.status === 'closed'; }) : [];
         bars = B.closedAsOf(agg, asOfMs, { mode: mode, requireComplete: true });
@@ -1404,7 +1547,7 @@
   /* ---------- Init ---------- */
   function init() {
     st.chart = T.chart.create($('tis-canvas'), $('tis-readout'));
-    $('tis-tf').querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { st.tf = b.getAttribute('data-tf'); renderQuote(); renderChart(); renderFreshness(); renderInspector(); }); });
+    $('tis-tf').querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { st.tf = b.getAttribute('data-tf'); renderQuote(); renderChart(); renderFreshness(); renderInspector(); if (st.data && st.data.inst.source === 'binance' && st.stream && st.stream.tf !== bnStreamTf()) startStream(st.data.inst); }); });
     var tabs = $('tis-tabs').querySelectorAll('button');
     tabs.forEach(function (b, i) {
       b.addEventListener('click', function () { st.tab = b.getAttribute('data-tab'); renderTab(); });
@@ -1436,7 +1579,7 @@
       else { $('tis-source').addEventListener('change', syncSymbolPlaceholder); syncSymbolPlaceholder(); }
     }
     // Refresh and history depth only apply to live data: hidden while every live source is switched off.
-    if (!P.liveEnabled('coinbase') && !P.liveEnabled('twelvedata')) ['tis-refresh', 'tis-history'].forEach(function (id) { if ($(id)) $(id).hidden = true; });
+    if (!anyLive()) ['tis-refresh', 'tis-history'].forEach(function (id) { if ($(id)) $(id).hidden = true; });
     window.addEventListener('offline', renderFreshness);
     setInterval(renderFreshness, 15000);
     renderTab();

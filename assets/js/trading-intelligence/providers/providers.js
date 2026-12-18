@@ -10,6 +10,10 @@
 
   /* Capability matrix. status: 'enabled' | 'disabled'. verification records what was actually proven, never assumed. */
   var MATRIX = [
+    { market: 'Crypto spot (all Binance spot pairs; quote asset is part of the instrument)', provider: 'Binance spot public market data', id: 'binance', status: 'enabled',
+      access: 'Browser fetch, no key (data-api.binance.vision REST; data-stream.binance.vision live stream for the forming candle)', delay: 'Polled about every 60 s; the forming candle updates from the live stream when it is connected',
+      volume: 'Base and quote volume, trade count and taker-buy volume (Binance only)', timeframes: { '30m': true, '1h': true, '2h': true, '4h': true, '6h': true, '8h': true, '12h': true, '1d': true, '1w': true, '1M': true },
+      history: '1,000 candles per request, paged', rights: 'Binance market-data and Vision dataset terms: non-commercial licence; commercial use needs a written licence from Binance', verification: 'See docs/trading/phase-01/final/binance/BINANCE_TEST_RESULTS.md' },
     { market: 'Crypto spot', provider: 'Coinbase Exchange public market data', id: 'coinbase', status: 'enabled',
       access: 'Browser fetch, no key (public REST)', delay: 'Polled about every 60 s; not streaming; measured age shown in the app', volume: 'Venue-reported (Coinbase only)',
       timeframes: { '30m': false, '1h': true, '4h': true, '1d': true, '1w': true }, history: '300 candles per request',
@@ -34,7 +38,9 @@
    * connection to the providers; enabling a source therefore also needs that policy changed. Automated browser tests serve a modified copy of this file inside their own test browser;
    * Node unit tests may opt in with the environment variable TIS_ENABLE_LIVE_FOR_TESTS=1 (Node only, never in a browser). */
   // Owner decision 2026-12-18: live data ON for the public site (data-rights confirmation still outstanding; see DATA_RIGHTS_AND_LICENSING.md).
-  var LIVE_DATA_ENABLED = Object.freeze({ coinbase: true, twelvedata: true });
+  // Binance (2026-12-18): adapter implemented and verified in development; OFF for the public site until usage rights and regional
+  // availability are confirmed (docs/trading/phase-01/final/binance/BINANCE_DATA_RIGHTS_REVIEW.md).
+  var LIVE_DATA_ENABLED = Object.freeze({ binance: false, coinbase: true, twelvedata: true });
   var NODE_TEST_OVERRIDE = !!(isNode && typeof process !== 'undefined' && process.env && process.env.TIS_ENABLE_LIVE_FOR_TESTS === '1');
   function liveEnabled(source) { return Object.prototype.hasOwnProperty.call(LIVE_DATA_ENABLED, source) && (LIVE_DATA_ENABLED[source] === true || NODE_TEST_OVERRIDE); }
   function liveOff(source) { return Promise.reject(Object.assign(new Error('live data from ' + source + ' is switched off on this site'), { code: 'disabled', final: true })); }
@@ -209,7 +215,176 @@
   // Key check without spending a market-data credit: plan usage for the current minute.
   function twelveDataUsage(opts) { return tdGet('/api_usage', {}, Object.assign({ retries: 0 }, opts)); }
 
+  /* ---------- Binance spot market data (public, no key) ----------
+   * Official market-data-only hosts: REST https://data-api.binance.vision, streams wss://data-stream.binance.vision.
+   * No account, API key or secret is ever used or requested. Instruments are Binance spot SYMBOLS (BTCUSDT): the quote asset
+   * (USDT, USDC, FDUSD, EUR, BTC, ...) is part of the instrument, so BTC/USDT is never treated as BTC/USD or merged with any
+   * other venue. Candles: [openTime, open, high, low, close, volume, closeTime, quoteVolume, trades, takerBuyBase, takerBuyQuote, -].
+   * Rate limits (REQUEST_WEIGHT 6000/min per IP): the used weight from X-MBX-USED-WEIGHT-1M is tracked; on HTTP 429 or 418 nothing
+   * is retried until Retry-After has passed (418 = IP ban: no request at all until it ends). HTTP 451/403 = not available from the
+   * visitor's region: reported as such, never worked around. */
+  var BINANCE_BASE = 'https://data-api.binance.vision', BINANCE_WS = 'wss://data-stream.binance.vision';
+  var BINANCE = { intervals: { '30m': '30m', '1h': '1h', '2h': '2h', '4h': '4h', '6h': '6h', '8h': '8h', '12h': '12h', '1d': '1d', '1w': '1w', '1M': '1M' },
+    maxLimit: 1000, maxBars: 20000, weightLimit: 6000, weightReserve: 0.8, pollMs: 60000, symbolsTtlMs: 24 * 3600 * 1000 };
+  var bnState = { usedWeight1m: 0, weightAtMs: 0, blockedUntil: 0, blockedCode: null, log: [] };
+  function bnErr(code, msg, extra) { return Object.assign(new Error(msg), { code: code }, extra || {}); }
+  function retryAfterMs(res) { var s = parseInt(res.headers.get('Retry-After'), 10); return isFinite(s) && s > 0 ? s * 1000 : 60000; }
+  // One Binance GET: per-attempt timeout, caller cancellation, retries only for network errors and 5xx (bounded backoff).
+  function binanceGet(path, params, opts) {
+    if (!liveEnabled('binance')) return liveOff('binance');
+    opts = opts || {};
+    var now = Date.now();
+    if (bnState.blockedUntil > now) return Promise.reject(bnErr(bnState.blockedCode === 'banned' ? 'banned' : 'quota', 'Binance asked us to wait ' + Math.ceil((bnState.blockedUntil - now) / 1000) + ' s (rate limit)', { retryAfterMs: bnState.blockedUntil - now, final: true }));
+    if (bnState.usedWeight1m >= BINANCE.weightLimit * BINANCE.weightReserve && now - bnState.weightAtMs < 60000) return Promise.reject(bnErr('quota', 'Binance request weight for this minute is nearly used up; waiting', { retryAfterMs: 60000 - (now - bnState.weightAtMs), final: true }));
+    var q = Object.keys(params || {}).filter(function (k) { return params[k] != null; }).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); }).join('&');
+    var url = BINANCE_BASE + path + (q ? '?' + q : ''), attempts = opts.retries == null ? 2 : Math.max(0, Math.min(4, opts.retries | 0)), timeoutMs = opts.timeoutMs || 15000, outer = opts.signal;
+    if (outer && outer.aborted) return Promise.reject(bnErr('cancelled', 'cancelled'));
+    function attempt(n) {
+      var ctl = new AbortController(), timedOut = false, timer = setTimeout(function () { timedOut = true; ctl.abort(); }, timeoutMs);
+      var onAbort = function () { ctl.abort(); }; if (outer) outer.addEventListener('abort', onAbort, { once: true });
+      function done() { clearTimeout(timer); if (outer) outer.removeEventListener('abort', onAbort); }
+      var t0 = Date.now();
+      return fetch(url, { signal: ctl.signal, headers: { Accept: 'application/json' }, credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function (res) {
+        var w = parseInt(res.headers.get('X-MBX-USED-WEIGHT-1M'), 10);
+        if (isFinite(w)) { bnState.usedWeight1m = w; bnState.weightAtMs = Date.now(); }
+        bnState.log.push({ path: path, status: res.status, weight: isFinite(w) ? w : null, ms: Date.now() - t0, atUtc: new Date().toISOString() }); if (bnState.log.length > 50) bnState.log.shift();
+        if (res.status === 429 || res.status === 418) {
+          var wait = retryAfterMs(res); bnState.blockedUntil = Date.now() + wait; bnState.blockedCode = res.status === 418 ? 'banned' : 'quota';
+          throw bnErr(res.status === 418 ? 'banned' : 'quota', res.status === 418 ? 'Binance has temporarily blocked requests from this network (HTTP 418)' : 'Binance rate limit reached (HTTP 429)', { retryAfterMs: wait, final: true });
+        }
+        if (res.status === 451 || res.status === 403) throw bnErr('region', 'Binance market data is not available from your location (HTTP ' + res.status + ')', { final: true });
+        if (res.status >= 500) throw bnErr('server', 'HTTP_' + res.status);
+        if (!res.ok) return res.json().catch(function () { return {}; }).then(function (j) { throw bnErr(j && j.code === -1121 ? 'notfound' : 'http', (j && j.msg) || 'HTTP_' + res.status, { final: true }); });
+        return res.json().catch(function () { throw bnErr('invalid', 'response was not JSON', { final: true }); });
+      }).then(function (json) { done(); return json; }, function (e) {
+        done();
+        if (outer && outer.aborted) throw bnErr('cancelled', 'cancelled');
+        if (timedOut) e = bnErr('timeout', 'timeout after ' + timeoutMs + ' ms');
+        else if (!e.code) e = bnErr('network', e.message || 'network error');
+        if (e.final || n >= attempts) throw e;
+        return sleep(500 * Math.pow(2, n), outer).then(function () { return attempt(n + 1); }, function () { throw bnErr('cancelled', 'cancelled'); });
+      });
+    }
+    return attempt(0);
+  }
+  var BN_SYMBOL = /^[A-Z0-9]{2,20}$/;
+  function parseBinanceSymbol(raw) { var s = String(raw || '').trim().toUpperCase().replace(/[\s\/\-_]/g, ''); return BN_SYMBOL.test(s) ? s : null; }
+  /* Trading spot pairs, fetched from /api/v3/exchangeInfo (never a hard-coded list). Only symbol, base and quote are kept. */
+  function binanceSymbols(opts) {
+    return binanceGet('/api/v3/exchangeInfo', { permissions: 'SPOT', symbolStatus: 'TRADING', showPermissionSets: 'false' }, Object.assign({ timeoutMs: 30000 }, opts)).then(function (j) {
+      if (!j || !Array.isArray(j.symbols)) throw bnErr('invalid', 'unexpected exchangeInfo response');
+      var list = j.symbols.filter(function (x) { return x && x.status === 'TRADING' && x.isSpotTradingAllowed !== false && BN_SYMBOL.test(x.symbol); })
+        .map(function (x) { return { symbol: x.symbol, base: x.baseAsset, quote: x.quoteAsset }; });
+      return { symbols: list, fetchedAtUtc: new Date().toISOString(), serverTimeUtc: j.serverTime ? new Date(j.serverTime).toISOString() : null };
+    });
+  }
+  /* Candles for one interval, paged backwards from now with endTime (1,000 per request), up to opts.bars (budget-capped).
+   * Each candle keeps Binance's own close time check, quote-asset volume, trade count and taker-buy volumes (bar.ext). */
+  function binanceCandles(symbol, tf, opts) {
+    if (!liveEnabled('binance')) return liveOff('binance');
+    opts = opts || {};
+    var sym = parseBinanceSymbol(symbol), interval = BINANCE.intervals[tf];
+    if (!sym) return Promise.reject(bnErr('http', 'use a Binance spot symbol such as BTCUSDT'));
+    if (!interval) return Promise.reject(bnErr('unsupported', 'unsupported timeframe'));
+    var want = Math.max(1, Math.min(BINANCE.maxBars, opts.bars || 1000)), now = opts.nowMs || Date.now(), all = [], seen = {}, dup = 0, closeMismatch = 0;
+    var meta = { instrumentId: sym, venue: 'Binance', timeframe: tf, currency: opts.quoteAsset || null, adjustment: 'not-applicable', sourceId: 'binance-spot-rest' };
+    var requestedAt = Date.now(), receivedAt = null, pages = 0, endTime = null, maxPages = Math.ceil(want / BINANCE.maxLimit);
+    // The quote asset is part of the instrument: taken from the symbol list, or looked up for this one symbol when not given.
+    var quote = opts.quoteAsset ? Promise.resolve(opts.quoteAsset) : binanceGet('/api/v3/exchangeInfo', { symbol: sym }, opts).then(function (j) {
+      var x = j && Array.isArray(j.symbols) && j.symbols[0]; if (!x || x.symbol !== sym) throw bnErr('notfound', sym + ' is not a Binance spot symbol', { final: true });
+      return x.quoteAsset;
+    });
+    function page() {
+      if (pages >= maxPages || all.length >= want) return Promise.resolve();
+      var limit = Math.min(BINANCE.maxLimit, want - all.length);
+      return binanceGet('/api/v3/klines', { symbol: sym, interval: interval, limit: limit, endTime: endTime }, opts).then(function (rows) {
+        if (!Array.isArray(rows)) throw bnErr('invalid', 'unexpected response');
+        pages++; receivedAt = Date.now(); meta.observedAtUtc = new Date(receivedAt).toISOString();
+        if (pages === 1 && !rows.length) throw bnErr('empty', 'Binance returned no candles for ' + sym);
+        var batch = [];
+        rows.forEach(function (r) {
+          if (!Array.isArray(r) || r.length < 11) return;
+          var openMs = +r[0]; if (seen[openMs]) { dup++; return; } seen[openMs] = true;
+          var bar = B.makeBar(meta, openMs, +r[1], +r[2], +r[3], +r[4], +r[5], now);
+          // Binance closeTime is the last millisecond of the candle: it must equal our calendar close - 1 ms.
+          if (+r[6] !== Date.parse(bar.closeTimeUtc) - 1) { closeMismatch++; return; }
+          bar.ext = { quoteVolume: +r[7], trades: +r[8], takerBuyBaseVolume: +r[9], takerBuyQuoteVolume: +r[10] };
+          batch.push(bar);
+        });
+        all = batch.concat(all);
+        if (opts.onProgress) opts.onProgress(Math.min(1, all.length / want));
+        if (rows.length < limit || !rows.length) return null;
+        endTime = +rows[0][0] - 1;
+        return page();
+      });
+    }
+    return quote.then(function (qa) { meta.currency = qa; return page(); }).then(function () {
+      var norm = B.normalize(all, { calendar: '24x7' });
+      if (!norm.bars.length) throw bnErr('empty', 'Binance returned no valid candles for ' + sym);
+      var newest = norm.bars[norm.bars.length - 1];
+      return { bars: norm.bars, gaps: norm.gaps, invalid: norm.invalid.concat(closeMismatch ? [{ index: -1, errors: [closeMismatch + ' candle(s) with an unexpected close time were rejected'] }] : []), conflicts: norm.conflicts, coverage: norm.coverage,
+        duplicatesDropped: dup, calendar: '24x7',
+        source: { id: 'binance', name: 'Binance spot (public market data)', venue: 'Binance', instrument: sym, quoteAsset: meta.currency, priceBasis: 'Trade candles (OHLC of executed spot trades)',
+          session: '24/7 UTC', adjustment: 'not applicable (crypto)', dataStatus: 'polled', delayNote: 'Polled about every 60 s; a live stream updates the forming candle when available',
+          requestedAtUtc: new Date(requestedAt).toISOString(), receivedAtUtc: receivedAt ? new Date(receivedAt).toISOString() : null, roundTripMs: receivedAt ? receivedAt - requestedAt : null,
+          newestCandleOpenUtc: newest.openTimeUtc, newestCandleStatus: newest.status, pagesFetched: pages, barsReceived: all.length, budget: { maxBars: want, maxPages: maxPages, perRequest: BINANCE.maxLimit },
+          usedWeight1m: bnState.usedWeight1m, providerTimestampNote: 'Candle open and close times from Binance (UTC ms); no per-candle publication time is given' } };
+    });
+  }
+  function binanceTicker24h(symbol, opts) { var s = parseBinanceSymbol(symbol); return s ? binanceGet('/api/v3/ticker/24hr', { symbol: s }, opts) : Promise.reject(bnErr('http', 'bad symbol')); }
+  function binancePrice(symbol, opts) { var s = parseBinanceSymbol(symbol); return s ? binanceGet('/api/v3/ticker/price', { symbol: s }, opts) : Promise.reject(bnErr('http', 'bad symbol')); }
+  function binanceDepth(symbol, limit, opts) { var s = parseBinanceSymbol(symbol); return s ? binanceGet('/api/v3/depth', { symbol: s, limit: [5, 10, 20, 50, 100].indexOf(limit) >= 0 ? limit : 10 }, opts) : Promise.reject(bnErr('http', 'bad symbol')); }
+  function binanceTrades(symbol, limit, opts) { var s = parseBinanceSymbol(symbol); return s ? binanceGet('/api/v3/trades', { symbol: s, limit: Math.max(1, Math.min(100, limit || 20)) }, opts) : Promise.reject(bnErr('http', 'bad symbol')); }
+  function binanceStatus() { return { usedWeight1m: bnState.usedWeight1m, weightLimit: BINANCE.weightLimit, blockedUntilUtc: bnState.blockedUntil > Date.now() ? new Date(bnState.blockedUntil).toISOString() : null, blockedCode: bnState.blockedUntil > Date.now() ? bnState.blockedCode : null, recent: bnState.log.slice(-10) }; }
+
+  /* Live kline stream for the forming candle (wss://data-stream.binance.vision/ws/<symbol>@kline_<interval>).
+   * Closed candles are never taken from the stream: when a streamed candle closes, onClosed() asks the app to refresh over REST,
+   * so confirmed history always comes from the same REST source. Reconnects with bounded exponential backoff (1 s to 60 s, at most
+   * 8 attempts in a row, then 'fallback' = REST polling only); events older than the newest one seen are ignored (no duplicates);
+   * no message for staleMs marks the stream stale and reconnects. */
+  function binanceStream(symbol, tf, handlers, opts) {
+    opts = opts || {}; handlers = handlers || {};
+    var sym = parseBinanceSymbol(symbol), interval = BINANCE.intervals[tf], WS = opts.WebSocket || root.WebSocket || (typeof WebSocket === 'function' ? WebSocket : null);
+    var s = { status: 'idle', attempts: 0, lastEventMs: 0, lastMsgAt: 0, closed: false, ws: null, timer: null, staleTimer: null, received: 0, ignored: 0 };
+    function set(st2, info) { s.status = st2; if (handlers.onStatus) handlers.onStatus(st2, info || {}); }
+    if (!liveEnabled('binance') || !sym || !interval || typeof WS !== 'function') { set('unavailable', { reason: !liveEnabled('binance') ? 'disabled' : 'no-websocket' }); return { stop: function () {}, state: s }; }
+    var staleMs = opts.staleMs || 30000, maxAttempts = opts.maxAttempts || 8;
+    function armStale() { clearTimeout(s.staleTimer); s.staleTimer = setTimeout(function () { if (s.closed) return; set('stale', { lastMessageAtUtc: s.lastMsgAt ? new Date(s.lastMsgAt).toISOString() : null }); try { s.ws.close(); } catch (e) { /* closed */ } }, staleMs); }
+    function connect() {
+      if (s.closed) return;
+      set(s.attempts ? 'reconnecting' : 'connecting', { attempt: s.attempts });
+      var ws; try { ws = new WS(BINANCE_WS + '/ws/' + sym.toLowerCase() + '@kline_' + interval); } catch (e) { return retry(); }
+      s.ws = ws;
+      ws.onopen = function () { s.attempts = 0; set('open'); armStale(); };
+      ws.onmessage = function (ev) {
+        s.lastMsgAt = Date.now(); armStale();
+        var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+        var k = m && m.k; if (!k || m.e !== 'kline' || String(m.s).toUpperCase() !== sym || k.i !== interval) return;
+        if (+m.E <= s.lastEventMs) { s.ignored++; return; } // duplicate or out-of-order event
+        s.lastEventMs = +m.E; s.received++;
+        var bar = { openMs: +k.t, closeMs: +k.T + 1, open: +k.o, high: +k.h, low: +k.l, close: +k.c, volume: +k.v, closed: !!k.x, eventTimeUtc: new Date(+m.E).toISOString(),
+          ext: { quoteVolume: +k.q, trades: +k.n, takerBuyBaseVolume: +k.V, takerBuyQuoteVolume: +k.Q } };
+        if (handlers.onCandle) handlers.onCandle(bar);
+        if (bar.closed && handlers.onClosed) handlers.onClosed(bar);
+      };
+      ws.onerror = function () { /* onclose follows */ };
+      ws.onclose = function () { clearTimeout(s.staleTimer); if (!s.closed) retry(); };
+    }
+    function retry() {
+      if (s.closed) return;
+      s.attempts++;
+      if (s.attempts > maxAttempts) { set('fallback', { reason: 'too many reconnection attempts; REST polling continues' }); return; }
+      var delay = Math.min(60000, 1000 * Math.pow(2, s.attempts - 1));
+      set('reconnecting', { attempt: s.attempts, inMs: delay });
+      s.timer = setTimeout(connect, delay);
+    }
+    connect();
+    return { state: s, stop: function () { s.closed = true; clearTimeout(s.timer); clearTimeout(s.staleTimer); if (s.ws) { try { s.ws.close(); } catch (e) { /* closed */ } } set('closed'); } };
+  }
+
   MATRIX.forEach(function (m) { if (m.id in LIVE_DATA_ENABLED && !liveEnabled(m.id)) { m.status = 'disabled'; m.rights = 'Switched off pending data-rights confirmation (owner decision). ' + m.rights; } });
   return { MATRIX: MATRIX, HISTORY: HISTORY, TWELVE: TWELVE, LIVE_DATA_ENABLED: LIVE_DATA_ENABLED, liveEnabled: liveEnabled, fetchJson: fetchJson, coinbaseCandles: coinbaseCandles,
-    twelveDataCandles: twelveDataCandles, twelveDataUsage: twelveDataUsage, parseTwelveSymbol: parseTwelveSymbol };
+    twelveDataCandles: twelveDataCandles, twelveDataUsage: twelveDataUsage, parseTwelveSymbol: parseTwelveSymbol,
+    BINANCE: BINANCE, binanceSymbols: binanceSymbols, binanceCandles: binanceCandles, binanceTicker24h: binanceTicker24h, binancePrice: binancePrice,
+    binanceDepth: binanceDepth, binanceTrades: binanceTrades, binanceStream: binanceStream, binanceStatus: binanceStatus, parseBinanceSymbol: parseBinanceSymbol };
 });

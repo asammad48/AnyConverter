@@ -1,0 +1,8 @@
+  ✓ import as XAU/USD spot with unverified sessions: every row kept, identity, quote currency, basis and calendar stated
+  ✓ first and last bar, and a known bar, equal the file exactly (UTC)
+  ✓ without a verified calendar, 4h, 1d and 1w are not derived (no UTC-midnight "trading day" is invented)
+  ✓ explicit 24/7 UTC convention: daily bars equal an independent UTC-day aggregation, and the weekend shows as missing hours
+  ✓ export with the imported file, erase, restore: XAU/USD reopens with identical bars
+  ✓ no live gold data and no substitution: no external request, id stays XAU/USD, type stays metal spot
+
+6 passed, 0 failed

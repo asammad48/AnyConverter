@@ -57,14 +57,14 @@
           <div class="tis-app" id="tis-app">
             <div class="tis-toolbar">
               <form id="tis-add" class="tis-toolbar" style="padding:0;border:0;background:none" role="search" aria-label="Añadir instrumento">
-                <label for="tis-source" class="tis-sr">Mercado</label><select id="tis-source" class="tis-select"><option value="coinbase">Cripto (Coinbase)</option><option value="twelvedata">Acciones (Twelve Data)</option></select>
+                <label for="tis-source" class="tis-sr">Mercado</label><select id="tis-source" class="tis-select"><option value="binance">Cripto (Binance)</option><option value="coinbase">Cripto (Coinbase)</option><option value="twelvedata">Acciones (Twelve Data)</option></select>
                 <label for="tis-symbol" class="tis-sr">Símbolo</label>
-                <input type="text" id="tis-symbol" class="tis-input tis-m" placeholder="Add product, e.g. SOL-USD" autocomplete="off" spellcheck="false" maxlength="21" style="width:210px">
+                <input type="text" id="tis-symbol" class="tis-input tis-m" placeholder="Add product, e.g. SOL-USD" autocomplete="off" spellcheck="false" maxlength="21" style="width:210px"><datalist id="tis-symbols"></datalist>
                 <button class="tis-btn" type="submit">Add</button>
               </form>
               <button class="tis-btn" type="button" id="tis-open-import">Import CSV</button>
               <div class="tis-seg" id="tis-tf" role="group" aria-label="Marco temporal">
-                <button type="button" data-tf="30m" aria-pressed="false">30m</button><button type="button" data-tf="1h" aria-pressed="true">1h</button><button type="button" data-tf="4h" aria-pressed="false">4h</button><button type="button" data-tf="1d" aria-pressed="false">1D</button><button type="button" data-tf="1w" aria-pressed="false">1W</button>
+                <button type="button" data-tf="30m" aria-pressed="false">30m</button><button type="button" data-tf="1h" aria-pressed="false">1h</button><button type="button" data-tf="2h" aria-pressed="false">2h</button><button type="button" data-tf="4h" aria-pressed="true">4h</button><button type="button" data-tf="6h" aria-pressed="false">6h</button><button type="button" data-tf="8h" aria-pressed="false">8h</button><button type="button" data-tf="12h" aria-pressed="false">12h</button><button type="button" data-tf="1d" aria-pressed="false">1D</button><button type="button" data-tf="1w" aria-pressed="false">1W</button><button type="button" data-tf="1M" aria-pressed="false">1M</button>
               </div>
               <span id="tis-fresh" aria-live="polite"></span>
               <span class="tis-sp"></span>

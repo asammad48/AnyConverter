@@ -24,9 +24,11 @@
   var MODES = ['strict', 'assumed'], GAP_POLICIES = ['skip-signal', 'next-available'], INDICATOR_GAP_POLICIES = ['flag', 'skip-decision'];
   /* Annualization by exchange calendar: bars per year on that calendar.
    * 24x7: 365 days; xnys: 252 sessions/year x bar slots per regular session (13 x 30m, 7 x 1h incl. the 15:30 half hour, 2 x 4h). */
-  var PER_SESSION = { '30m': 13, '1h': 7, '4h': 2, '1d': 1 };
+  // Slots per 6.5 h NYSE session, counted from the 09:30 open: 2h = 09:30, 11:30, 13:30, 15:30; 6h = 09:30, 15:30; 8h and 12h = one bar.
+  var PER_SESSION = { '30m': 13, '1h': 7, '2h': 4, '4h': 2, '6h': 2, '8h': 1, '12h': 1, '1d': 1 };
   function annualization(tf, calendarId) {
     if (tf === '1w') return { periodsPerYear: 52, convention: '52 weeks/year' };
+    if (tf === '1M') return { periodsPerYear: 12, convention: '12 calendar months/year' };
     if ((calendarId || '24x7') === '24x7') { var p = Math.round(365 * 864e5 / C.TIMEFRAMES[tf]); return { periodsPerYear: p, convention: '24/7 market: 365 days/year = ' + p + ' ' + tf + ' bars/year' }; }
     if (calendarId === 'xnys' && PER_SESSION[tf]) return { periodsPerYear: 252 * PER_SESSION[tf], convention: 'NYSE: 252 sessions/year x ' + PER_SESSION[tf] + ' ' + tf + ' bars/session = ' + (252 * PER_SESSION[tf]) + ' bars/year (early-close days not distinguished)' };
     throw new Error('no annualization convention for ' + tf + ' on ' + calendarId);

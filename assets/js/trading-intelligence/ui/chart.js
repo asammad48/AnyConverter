@@ -78,7 +78,16 @@
       var last = bars[bars.length - 1], ly = Y(last.close);
       ctx.fillStyle = col.info; ctx.fillRect(w - L.padR + 2, ly - 9, L.padR - 4, 18); ctx.fillStyle = '#fff'; ctx.fillText(fmt(last.close), w - L.padR + 6, ly);
       ctx.fillStyle = col.text; ctx.textBaseline = 'alphabetic';
-      for (var t = 0; t < 5; t++) { var ti = Math.floor((bars.length - 1) * t / 4); var s = bars[ti].openTimeUtc; ctx.fillText(s.slice(5, 10) + (bars[0].timeframe === '1d' || bars[0].timeframe === '1w' ? '' : ' ' + s.slice(11, 16)), Math.max(L.padL, Math.min(X(ti) - 18, w - L.padR - 80)), h - 6); }
+      // Time-axis labels: as many as fit the plot width (2 to 5), never overlapping; daily and longer bars show dates only.
+      var tfx = bars[0].timeframe, dateOnly = tfx === '1d' || tfx === '1w' || tfx === '1M';
+      var lab = function (s) { return tfx === '1M' ? s.slice(0, 7) : s.slice(5, 10) + (dateOnly ? '' : ' ' + s.slice(11, 16)); };
+      var nLab = Math.max(2, Math.min(5, Math.floor((w - L.padL - L.padR) / (dateOnly ? 70 : 100)) + 1)), lastRight = -Infinity;
+      for (var t = 0; t < nLab; t++) {
+        var ti = Math.floor((bars.length - 1) * t / (nLab - 1)), txt = lab(bars[ti].openTimeUtc), tw = ctx.measureText(txt).width;
+        var lx = Math.max(L.padL, Math.min(X(ti) - tw / 2, w - L.padR - tw));
+        if (lx < lastRight + 8) continue;
+        ctx.fillText(txt, lx, h - 6); lastRight = lx + tw;
+      }
       if (state.cursor >= v.from && state.cursor < v.to) {
         var cx = X(state.cursor - v.from); ctx.strokeStyle = col.cursor; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(cx, L.padT); ctx.lineTo(cx, h - L.padB); ctx.stroke(); ctx.setLineDash([]);
       }

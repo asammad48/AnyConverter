@@ -1,0 +1,77 @@
+Contracts
+  ✓ valid MarketBar passes
+  ✓ zero volume is valid, null volume means unavailable
+  ✓ OHLC invariant violation rejected
+  ✓ negative / NaN price rejected
+  ✓ non-UTC timestamp rejected
+  ✓ closed bar cannot be available before close
+  ✓ availableAt <= asOf predicate; unknown never knowable
+  ✓ EvidenceItem validation
+  ✓ snapshot hash is stable, excludes post-as-of evidence and detects tampering
+  ✓ ComputeJob accepts deterministic kinds only
+Bars, time zones and CSV
+  ✓ DST spring-forward gap time is rejected (America/New_York 2026-03-08 02:30)
+  ✓ DST fall-back ambiguous time resolves to the earlier instant and is flagged
+  ✓ summer and winter offsets (Europe/Copenhagen)
+  ✓ naive timestamp without timezone is refused, not guessed
+  ✓ epoch seconds and ms, ISO with offset
+  ✓ CSV import: exact duplicate skipped, gap detected, zero vs missing volume kept distinct
+  ✓ CSV import: conflicting duplicate rejects the file
+  ✓ CSV import: one bad row imports nothing (all-or-nothing)
+  ✓ CSV import: missing columns and unaligned timestamps reported
+  ✓ CSV with quoted cells, BOM and semicolons
+  ✓ normalize flags invalid bars and sorts
+  ✓ aggregate 1h→4h: bucket still forming at asOf is provisional
+  ✓ aggregate excludes input bars not yet closed at asOf
+  ✓ weekly buckets start Monday 00:00 UTC
+  ✓ closedAsOf drops provisional and future bars
+Indicators: golden vectors
+  ✓ SMA(3) of 1..5
+  ✓ EMA(3) of 1..5 (SMA seed)
+  ✓ EMA(3) hand vector 2,4,6,8,10,7
+  ✓ RSI(2) hand vector
+  ✓ RSI: constant series = 50 by rule; strictly rising = 100; strictly falling = 0
+  ✓ ATR(2) hand vector (TR from bar 1)
+  ✓ Bollinger(3,2) uses population stdev
+  ✓ Stochastic flat range = 50 by rule
+  ✓ Donchian includes current bar
+  ✓ OBV hand vector, becomes unavailable after missing volume
+  ✓ VWAP resets per session and refuses missing volume
+  ✓ Classic pivots
+  ✓ log returns and realized vol
+  ✓ null input breaks the window instead of being treated as 0
+  ✓ swing levels confirmed only k bars later
+  ✓ warm-up: every standard indicator reports first ready index and nothing before it
+No lookahead (prefix stability)
+  ✓ every indicator value at i is identical when computed on bars[0..i] only
+  ✓ regime evaluation at bar i ignores later bars
+Regime and confluence
+  ✓ correlated oscillators form one momentum vote
+  ✓ provisional bars are refused
+  ✓ short history reports gaps instead of scores
+  ✓ steady uptrend → trend-up with positive score
+  ✓ conflict is reported when groups disagree
+  ✓ reproducible: same input, same output
+  ✓ sensitivity returns one result per period
+Risk laboratory (hand-calculated)
+  ✓ position size with costs
+  ✓ short side detected, lot step rounding
+  ✓ zero stop distance and negative inputs are refused
+  ✓ risk/reward and wrong-side target
+  ✓ max drawdown
+  ✓ correlation: perfect, constant refused, too short refused
+  ✓ currency conversion requires provenance
+  ✓ cost grid
+Backtest integrity
+  ✓ rule schema rejects non-whitelisted indicators and code
+  ✓ signal on closed bar i fills at open of bar i+1
+  ✓ provisional bars are rejected
+  ✓ gap through stop fills at the open (worse than stop)
+  ✓ same bar: stop wins over a close-based exit (conservative)
+  ✓ ledger reconciles to raw fills; fees and slippage are adverse
+  ✓ adverse execution test: more slippage never improves net return
+  ✓ leakage test: changing bars after k does not change any fill before k
+  ✓ independent reproduction: identical inputs give identical hash and results
+  ✓ walk-forward partitions keep an embargo between train and test
+
+68 passed, 0 failed

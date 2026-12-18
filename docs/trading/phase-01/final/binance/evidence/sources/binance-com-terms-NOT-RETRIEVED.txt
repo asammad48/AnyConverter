@@ -1,0 +1,8 @@
+Fetched 2026-12-18 with curl (no browser):
+https://www.binance.com/en/terms -> HTTP 202, empty body (bot challenge)
+Fetched 2026-12-18 with curl (no browser):
+https://www.binance.com/en/about-legal/terms-api -> HTTP 202, empty body
+Fetched 2026-12-18 with curl (no browser):
+https://developers.binance.com/en/docs/introduction -> HTTP 202, empty body
+Fetched 2026-12-18 with curl (no browser):
+Not retrieved. Bypassing the challenge with a disguised browser was refused and not attempted.

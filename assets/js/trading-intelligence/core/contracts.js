@@ -13,10 +13,18 @@
   var TIMEFRAMES = {
     '30m': 30 * 60 * 1000,
     '1h': 60 * 60 * 1000,
+    '2h': 2 * 60 * 60 * 1000,
     '4h': 4 * 60 * 60 * 1000,
+    '6h': 6 * 60 * 60 * 1000,
+    '8h': 8 * 60 * 60 * 1000,
+    '12h': 12 * 60 * 60 * 1000,
     '1d': 24 * 60 * 60 * 1000,
-    '1w': 7 * 24 * 60 * 60 * 1000
+    '1w': 7 * 24 * 60 * 60 * 1000,
+    // Calendar month (UTC, 1st 00:00 to 1st 00:00). Its length varies (28-31 days): this value is the NOMINAL mean month, used only
+    // for ordering, staleness and annualisation (12 per year). Bucket boundaries always use real calendar months (bars.js).
+    '1M': 30.4375 * 24 * 60 * 60 * 1000
   };
+  var CALENDAR_TIMEFRAMES = { '1M': true }; // variable-length buckets
   // Decision horizons. 30m is display/context only, never a decision horizon.
   var DECISION_HORIZONS = ['1h', '4h', '1d', '1w'];
 
@@ -58,7 +66,8 @@
       if (bar.low > Math.min(bar.open, bar.close, bar.high)) e.push('OHLC invariant: low above open/close/high');
       var o = Date.parse(bar.openTimeUtc), c = Date.parse(bar.closeTimeUtc);
       // Exchange sessions can shorten the last bar of a session (e.g. 15:30-16:00 New York), never lengthen it.
-      if (bar.timeframe !== '1d' && bar.timeframe !== '1w' && c - o > TIMEFRAMES[bar.timeframe]) e.push('closeTime - openTime must not exceed the timeframe');
+      if (bar.timeframe !== '1d' && bar.timeframe !== '1w' && !CALENDAR_TIMEFRAMES[bar.timeframe] && c - o > TIMEFRAMES[bar.timeframe]) e.push('closeTime - openTime must not exceed the timeframe');
+      if (CALENDAR_TIMEFRAMES[bar.timeframe] && c - o > 31 * 864e5) e.push('closeTime - openTime must not exceed one calendar month');
       if (c <= o) e.push('closeTime must be after openTime');
       if (bar.status === 'closed' && bar.availableAtUtc && Date.parse(bar.availableAtUtc) < c) e.push('closed bar available before it closed');
     }

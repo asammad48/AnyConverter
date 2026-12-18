@@ -39,6 +39,7 @@ backtest:+ Add condition
 data:Save key
 data:Check key
 data:Export (JSON)
+data:Export normalized series (JSON
 tis-refresh
 tis-snapshot
 tf:1h

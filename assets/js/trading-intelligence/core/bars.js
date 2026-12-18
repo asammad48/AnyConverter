@@ -75,7 +75,14 @@
   }
 
   // UTC bucket start for a timeframe on a 24/7 calendar. Weeks start Monday 00:00 UTC; days 00:00 UTC.
+  function monthStart(ms) { var d = new Date(ms); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1); }
+  function nextMonth(ms) { var d = new Date(ms); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1); }
+  // End of a 24/7 bucket that opens at `start` (calendar months vary in length; every other timeframe is fixed).
+  function addTf(start, tf) { return tf === '1M' ? nextMonth(start) : start + TF[tf]; }
+  // Whole calendar months between two month starts.
+  function monthsBetween(a, b) { var x = new Date(a), y = new Date(b); return (y.getUTCFullYear() - x.getUTCFullYear()) * 12 + (y.getUTCMonth() - x.getUTCMonth()); }
   function bucketStart(ms, tf) {
+    if (tf === '1M') return monthStart(ms);
     if (tf === '1w') {
       var d = new Date(ms), day = (d.getUTCDay() + 6) % 7;
       return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - day);
@@ -152,6 +159,12 @@
     for (var k = 0; k < 7; k++) { var t = new Date(Date.UTC(y, m - 1, d - back + k)), s = nySession(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()); if (s) out.push(s); }
     return out;
   }
+  // Trading sessions of a New York calendar month (first session opens the monthly bar, last session closes it).
+  function monthSessions(y, m) {
+    var out = [];
+    for (var d = 1; d <= daysInMonth(y, m); d++) { var s = nySession(y, m, d); if (s) out.push(s); }
+    return out;
+  }
   var CALENDARS = {
     '24x7': {
       id: '24x7', name: '24/7 (UTC days)', note: 'Continuous market; every slot is expected.',
@@ -160,10 +173,11 @@
         var d0 = Date.UTC(new Date(dayMs).getUTCFullYear(), new Date(dayMs).getUTCMonth(), new Date(dayMs).getUTCDate());
         if (tf === '1d') return [d0];
         if (tf === '1w') return new Date(d0).getUTCDay() === 1 ? [d0] : [];
+        if (tf === '1M') return new Date(d0).getUTCDate() === 1 ? [d0] : [];
         var out = []; for (var t = d0; t < d0 + 864e5; t += TF[tf]) out.push(t); return out;
       },
       bucket: function (ms, tf) { return bucketStart(ms, tf); },
-      bucketEnd: function (start, tf) { return start + TF[tf]; },
+      bucketEnd: function (start, tf) { return addTf(start, tf); },
       dayOpen: function (y, m, d) { return { ms: Date.UTC(y, m - 1, d) }; },
       verified: function () { return true; }
     },
@@ -178,12 +192,14 @@
         var s = nySession(nd.y, nd.m, nd.d); if (!s) return [];
         if (tf === '1d') return [s.open];
         if (tf === '1w') { var w = weekSessions(nd.y, nd.m, nd.d); return w.length && w[0].date === s.date ? [s.open] : []; }
+        if (tf === '1M') { var mo = monthSessions(nd.y, nd.m); return mo.length && mo[0].date === s.date ? [s.open] : []; }
         var out = []; for (var t = s.open; t < s.close; t += TF[tf]) out.push(t); return out;
       },
       // Bucket open for a timestamp, or null when the exchange is closed at that moment (weekend, holiday, outside the session).
       bucket: function (ms, tf) {
         var nd = nyDate(ms);
         if (tf === '1w') { var w = weekSessions(nd.y, nd.m, nd.d); return w.length ? w[0].open : null; }
+        if (tf === '1M') { var mo = monthSessions(nd.y, nd.m); return mo.length ? mo[0].open : null; }
         var s = nySession(nd.y, nd.m, nd.d); if (!s) return null;
         if (tf === '1d') return ms >= s.open && ms < s.close ? s.open : null;
         if (ms < s.open || ms >= s.close) return null;
@@ -192,6 +208,7 @@
       bucketEnd: function (start, tf) {
         var nd = nyDate(start);
         if (tf === '1w') { var w = weekSessions(nd.y, nd.m, nd.d); return w[w.length - 1].close; }
+        if (tf === '1M') { var mo = monthSessions(nd.y, nd.m); return mo[mo.length - 1].close; }
         var s = nySession(nd.y, nd.m, nd.d);
         if (tf === '1d') return s.close;
         return Math.min(start + TF[tf], s.close);
@@ -210,7 +227,7 @@
     id: 'provider', name: 'Exchange sessions as returned by the provider (calendar not verified)',
     note: 'No verified exchange calendar: holidays, session hours and missing bars cannot be checked.',
     slots: function () { return []; }, bucket: function (ms) { return ms; },
-    bucketEnd: function (start, tf) { return start + TF[tf]; },
+    bucketEnd: function (start, tf) { return addTf(start, tf); },
     dayOpen: function (y, m, d) { return { ms: Date.UTC(y, m - 1, d) }; },
     verified: function () { return false; }, expected: function () { return null; }
   };
@@ -236,7 +253,7 @@
   }
   // The next calendar slot open after a bar's open (for contiguity checks), or null if none within 14 days.
   function nextSlotMs(openMs, tf, calendarId) {
-    if ((calendarId || '24x7') === '24x7') return tf === '1w' ? openMs + TF['1w'] : openMs + TF[tf];
+    if ((calendarId || '24x7') === '24x7') return addTf(openMs, tf);
     var c = cal(calendarId);
     for (var day = openMs; day < openMs + 15 * 864e5; day += 864e5) {
       var nx = c.slots(day, tf).filter(function (t) { return t > openMs; });
@@ -268,7 +285,7 @@
   var LIMITS = { maxVersionsPerBar: 10 };
   function makeBar(meta, openMs, o, h, l, c, v, nowMs) {
     var calendar = meta.calendar && CALENDARS[meta.calendar] ? (meta.calendar === 'session' ? 'xnys' : meta.calendar) : '24x7';
-    var closeMs = calendar === '24x7' ? openMs + TF[meta.timeframe] : cal(calendar).bucketEnd(openMs, meta.timeframe);
+    var closeMs = calendar === '24x7' ? addTf(openMs, meta.timeframe) : cal(calendar).bucketEnd(openMs, meta.timeframe);
     var closed = nowMs == null ? true : closeMs <= nowMs;
     var bar = {
       schemaVersion: C.SCHEMA_VERSION, instrumentId: meta.instrumentId, venue: meta.venue, timeframe: meta.timeframe,
@@ -309,7 +326,7 @@
     var gaps = [], missingTotal = 0;
     for (var i = 1; i < bars.length; i++) {
       var tf = bars[i].timeframe, prevOpen = Date.parse(bars[i - 1].openTimeUtc), cur = Date.parse(bars[i].openTimeUtc);
-      var missing = calendarId === '24x7' ? (tf === '1w' ? Math.round((cur - prevOpen) / TF['1w']) - 1 : Math.round((cur - prevOpen) / TF[tf]) - 1) : expectedSlots(tf, calendarId, prevOpen + 1, cur, 100000).length;
+      var missing = calendarId === '24x7' ? (tf === '1M' ? monthsBetween(prevOpen, cur) - 1 : Math.round((cur - prevOpen) / TF[tf]) - 1) : expectedSlots(tf, calendarId, prevOpen + 1, cur, 100000).length;
       if (missing > 0) {
         missingTotal += missing;
         var verified = calendarId === '24x7' || (cal(calendarId).verified(prevOpen) && cal(calendarId).verified(cur));
@@ -448,6 +465,9 @@
       if (unexpected) bar.unexpectedConstituents = unexpected;
       if (incomplete) bar.incompleteConstituents = incomplete;
       bar.quality = bar.complete ? 'ok' : 'partial';
+      // Provider extras (quote-asset volume, trade counts, taker-buy volumes) are sums, so they aggregate exactly when every
+      // constituent has them; otherwise they are left out rather than understated.
+      if (g.every(function (b) { return b.ext; })) bar.ext = ['quoteVolume', 'trades', 'takerBuyBaseVolume', 'takerBuyQuoteVolume'].reduce(function (o, k) { o[k] = g.every(function (b) { return isFinite(b.ext[k]); }) ? g.reduce(function (s, b) { return s + b.ext[k]; }, 0) : null; return o; }, {});
       var ids = g.map(function (b) { return b.versionId || 'v1'; });
       bar.versionId = ids.every(function (x) { return x === 'v1'; }) ? 'v1' : 'agg-' + C.sha256Hex(ids.join(',')).slice(0, 12);
       if (g.some(function (b) { return b.availabilityAssumed; })) { bar.availabilityAssumed = true; bar.assumedAvailableAtUtc = bar.closeTimeUtc; }
@@ -560,7 +580,40 @@
     return { bars: n.bars, gaps: n.gaps, coverage: n.coverage, invalid: n.invalid, conflicts: n.conflicts, revisions: revisions };
   }
 
-  return { LIMITS: LIMITS, zonedWallTimeToUtc: zonedWallTimeToUtc, parseTimestamp: parseTimestamp, parseDateOnly: parseDateOnly, bucketStart: bucketStart, makeBar: makeBar,
+  /* Normalized market series for later research engines (deep learning, generative explanation). One row per expected slot:
+   * real bars carry OHLCV, provider extras (quote-asset volume, trade count, taker-buy volumes) and their observation and availability
+   * times; slots the calendar expects but the source did not deliver are explicit rows with missing = true and null values (never
+   * filled, interpolated or invented). Forming candles are flagged provisional. Spot only: futures and derivatives are never mixed in. */
+  var SERIES_SCHEMA = 'tis-market-series-1.0';
+  function normalizedSeries(bars, opts) {
+    opts = opts || {};
+    var list = (bars || []).slice().sort(function (a, b) { return Date.parse(a.openTimeUtc) - Date.parse(b.openTimeUtc); });
+    if (!list.length) return { schema: SERIES_SCHEMA, instrument: null, rows: [], counts: { bars: 0, missing: 0, provisional: 0 } };
+    var f = list[0], tf = f.timeframe, calendarId = opts.calendar || f.calendar || '24x7', rows = [], missing = 0, provisional = 0;
+    var expected = calendarId === 'provider' ? null : expectedSlots(tf, calendarId, Date.parse(f.openTimeUtc), Date.parse(list[list.length - 1].openTimeUtc) + 1, 500000);
+    var byOpen = {}; list.forEach(function (b) { byOpen[Date.parse(b.openTimeUtc)] = b; });
+    function row(b) {
+      var x = b.ext || {};
+      if (b.status !== 'closed') provisional++;
+      return { openTimeUtc: b.openTimeUtc, closeTimeUtc: b.closeTimeUtc, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume,
+        quoteVolume: x.quoteVolume != null ? x.quoteVolume : null, trades: x.trades != null ? x.trades : null, takerBuyBaseVolume: x.takerBuyBaseVolume != null ? x.takerBuyBaseVolume : null,
+        takerBuyQuoteVolume: x.takerBuyQuoteVolume != null ? x.takerBuyQuoteVolume : null, status: b.status, complete: b.complete !== false, missing: false,
+        availableAtUtc: b.availableAtUtc || null, firstObservedAtUtc: b.firstObservedAtUtc || b.observedAtUtc || null, lastObservedAtUtc: b.lastObservedAtUtc || null,
+        versionId: b.versionId || 'v1', sourceId: b.sourceId };
+    }
+    if (expected) {
+      var seen = {};
+      expected.forEach(function (t) { seen[t] = true; if (byOpen[t]) rows.push(row(byOpen[t])); else { missing++; rows.push({ openTimeUtc: C.toIso(t), closeTimeUtc: C.toIso(cal(calendarId).bucketEnd(t, tf)), open: null, high: null, low: null, close: null, volume: null,
+        quoteVolume: null, trades: null, takerBuyBaseVolume: null, takerBuyQuoteVolume: null, status: 'missing', complete: false, missing: true, availableAtUtc: null, firstObservedAtUtc: null, lastObservedAtUtc: null, versionId: null, sourceId: null }); } });
+      list.forEach(function (b) { if (!seen[Date.parse(b.openTimeUtc)]) rows.push(row(b)); }); // off-slot bars are kept, never dropped silently
+      rows.sort(function (a, b) { return Date.parse(a.openTimeUtc) - Date.parse(b.openTimeUtc); });
+    } else rows = list.map(row);
+    return { schema: SERIES_SCHEMA, market: 'spot',
+      instrument: { instrumentId: f.instrumentId, venue: f.venue, quoteAsset: f.currency, timeframe: tf, calendar: calendarId, adjustment: f.adjustment, sourceIds: list.map(function (b) { return b.sourceId; }).filter(function (v, i, a) { return a.indexOf(v) === i; }) },
+      gapsAssessed: !!expected, rows: rows, counts: { bars: list.length, missing: missing, provisional: provisional }, generatedAtUtc: new Date().toISOString() };
+  }
+
+  return { SERIES_SCHEMA: SERIES_SCHEMA, normalizedSeries: normalizedSeries, LIMITS: LIMITS, zonedWallTimeToUtc: zonedWallTimeToUtc, parseTimestamp: parseTimestamp, parseDateOnly: parseDateOnly, bucketStart: bucketStart, makeBar: makeBar,
     CALENDARS: CALENDARS, expectedSlots: expectedSlots, coverage: coverage, nextSlotMs: nextSlotMs, isNextSlot: isNextSlot, contiguousReturns: contiguousReturns,
     resolveAsOf: resolveAsOf, versionOf: versionOf,
     normalize: normalize, parseCsv: parseCsv, aggregate: aggregate, closedAsOf: closedAsOf, mergeRefresh: mergeRefresh, splitCsvLine: splitCsvLine };

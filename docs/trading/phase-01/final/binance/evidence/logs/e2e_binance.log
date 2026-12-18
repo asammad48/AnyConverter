@@ -1,0 +1,17 @@
+  ✓ source selector: Binance first (preferred crypto source); default watchlist BTCUSDT and ETHUSDT before Coinbase; 4h is the default timeframe
+  ✓ pair search: list from exchangeInfo (not hard-coded); asset names searchable; USDT, USDC, USD, EUR kept as different pairs; unknown pair refused
+  ✓ BTCUSDT loads: quote shows BTC/USDT · Binance · USDT, 24h statistics, and the newest closed 4h bar equals the recorded Binance candle exactly
+  ✓ all ten timeframes available for Binance (2h, 6h, 8h, 12h, 1w, 1M aggregated; 30m, 1h, 4h, 1d native); 1M chart opens on the 1st
+  ✓ live stream: status shown; forming candle updates the price; duplicate/out-of-order events ignored; closed candle triggers a REST refresh
+  ✓ stream reconnects with backoff after the server closes it; a running backtest is not interrupted by stream updates
+  ✓ switching symbols: ETHUSDT replaces BTCUSDT everywhere (quote, stream subscription); no BTC values carried over
+  ✓ Data tab: Binance panel (pairs, request weight, stream) and on-demand order book and recent trades
+  ✓ snapshot of Binance evidence verifies; normalized series export carries quote volume, trade counts and provenance
+  ✓ export, erase and restore: the Binance watchlist and cached candles come back
+  ✓ no request left for any Binance host other than the mocked market-data endpoints; no page errors
+  ✓ rate limit: HTTP 429 with Retry-After is reported, nothing is retried before the wait; cached candles stay usable
+  ✓ regional block (HTTP 451) and network failure: clear message and an explicit, labelled Coinbase fallback (never silent)
+  ✓ history depth: Extended asks for 3,000 hourly bars as 3 paged requests (limit 1,000, endTime moving back)
+  ✓ Spanish and Danish: Binance option, pair placeholder and Binance panel are translated
+
+15 passed, 0 failed

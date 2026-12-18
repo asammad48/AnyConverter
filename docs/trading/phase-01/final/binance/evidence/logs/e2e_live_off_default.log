@@ -1,0 +1,11 @@
+  ✓ en/: no live source offered (picker, add form, default watchlist, quick-picks)
+  ✓ es/: no live source offered (picker, add form, default watchlist, quick-picks)
+  ✓ da/: no live source offered (picker, add form, default watchlist, quick-picks)
+  ✓ empty state and Data tab explain that live data is off; no key entry
+  ✓ console tampering cannot switch live data on (old flag, mutating the switch, calling adapters)
+  ✓ URL parameters and stored settings cannot switch live data on
+  ✓ import-only research mode works (CSV import, analysis, backtest)
+  ✓ restoring a backup that contains live watchlist entries does not reactivate them
+  ✓ no request ever reached Coinbase or Twelve Data; no page errors
+
+9 passed, 0 failed

@@ -174,6 +174,8 @@ let browser;
     await fresh.ctx.close();
     const { ctx, p } = await setup({}, { staleHours: 5 });
     await p.click('#tis-watch-list button:has-text("BTC-USD")'); await p.waitForFunction(() => document.querySelector('#tis-inspector-body .tis-lbl'));
+    // The scenario is 5-hour-old HOURLY data: judged on the 1h chart (the default chart timeframe is now 4h, where 5 h is not stale).
+    await p.click('#tis-tf button[data-tf="1h"]');
     const chip = await p.textContent('#tis-fresh');
     ok(!/≤1 min/.test(chip), 'misleading chip: ' + chip);
     ok(/Stale|behind/i.test(chip), 'states the data is stale or how far behind: ' + chip);

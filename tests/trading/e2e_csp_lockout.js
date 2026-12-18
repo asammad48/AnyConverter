@@ -28,13 +28,15 @@ function candles(url) { // Coinbase shape: [time, low, high, open, close, volume
 }
 (async () => {
   const routes = { en: '/trading-studio/', es: '/es/trading-studio/', da: '/da/trading-studio/' };
-  await t('_headers: policy for all three routes; connect-src has no wildcard and allows only the two market-data APIs', async () => {
+  await t('_headers: policy for all three routes; connect-src has no wildcard and allows only the listed market-data APIs (Coinbase, Twelve Data, Binance market-data-only hosts)', async () => {
     for (const r of Object.values(routes)) {
       const csp = policyFor(r); ok(csp, 'no policy for ' + r);
       const connect = (/connect-src ([^;]+);/.exec(csp) || [])[1] || '';
       ok(connect && !/(^|\s)https:(\s|$)|(^|\s)\*(\s|$)/.test(connect), r + ' connect-src has a wildcard: ' + connect);
       ok(/(^|\s)https:\/\/api\.exchange\.coinbase\.com(\s|$)/.test(connect) && /(^|\s)https:\/\/api\.twelvedata\.com(\s|$)/.test(connect), r + ' provider APIs missing: ' + connect);
-      ok(!/stlouisfed|binance|kraken|polygon|alphavantage|finnhub/i.test(connect), r + ' unexpected provider: ' + connect);
+      ok(/(^|\s)https:\/\/data-api\.binance\.vision(\s|$)/.test(connect) && /(^|\s)wss:\/\/data-stream\.binance\.vision(\s|$)/.test(connect), r + ' Binance market-data-only hosts missing: ' + connect);
+      ok(!/(^|\s)(https|wss):\/\/(\*\.)?binance\.(com|us)\b|api\.binance\.com|stream\.binance\.com/.test(connect), r + ' only the market-data-only Binance hosts are allowed: ' + connect);
+      ok(!/stlouisfed|kraken|polygon|alphavantage|finnhub/i.test(connect), r + ' unexpected provider: ' + connect);
     }
   });
   const b = await pw[process.env.BROWSER || 'chromium'].launch();

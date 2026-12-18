@@ -26,6 +26,17 @@ All paths relative to `docs/trading/phase-01/final/`. Integrity: `SHA256SUMS`. C
 | Screenshots EN/ES/DA desktop and mobile | `release-prep/screenshots/` (`index.json`) |
 | Visual matrix 126/126 | `release-prep/visual/`, `release-prep/logs/visual_matrix.log` |
 
+## Binance integration
+
+| Claim | Evidence |
+|---|---|
+| Integration, capability matrix, data rights, test results, performance | `binance/BINANCE_INTEGRATION_REPORT.md`, `binance/BINANCE_API_CAPABILITY_MATRIX.md`, `binance/BINANCE_DATA_RIGHTS_REVIEW.md`, `binance/BINANCE_TEST_RESULTS.md`, `binance/PERFORMANCE_REPORT.md` |
+| LIVE Binance verification (10/10; browser 5/5) | `binance/evidence/logs/live_binance_check.log`, `live_binance_browser_check.log`, `binance/evidence/live-binance-browser.png` |
+| All suites on the final tree | `binance/evidence/logs/*.log` |
+| Licensing primary texts | `binance/evidence/sources/` (binance.com terms: NOT retrieved, bot challenge) |
+| Screenshots EN/ES/DA, desktop and mobile | `binance/screenshots/` (`index.json`) |
+| Visual matrix 126/126 | `binance/evidence/visual/` |
+
 ## Files
 - `ACCESSIBILITY_VERIFICATION.md`
 - `CROSS_BROWSER_TEST_RESULTS.md`
@@ -43,6 +54,120 @@ All paths relative to `docs/trading/phase-01/final/`. Integrity: `SHA256SUMS`. C
 - `RELEASE_RESTRICTIONS.md`
 - `ROLLBACK_PLAN.md`
 - `SITEWIDE_REGRESSION_REPORT.md`
+- `binance/BINANCE_API_CAPABILITY_MATRIX.md`
+- `binance/BINANCE_DATA_RIGHTS_REVIEW.md`
+- `binance/BINANCE_INTEGRATION_REPORT.md`
+- `binance/BINANCE_TEST_RESULTS.md`
+- `binance/PERFORMANCE_REPORT.md`
+- `binance/evidence/live-binance-browser.png`
+- `binance/evidence/logs/a11y_public_release.log`
+- `binance/evidence/logs/e2e_adversarial_phase01.log`
+- `binance/evidence/logs/e2e_binance.log`
+- `binance/evidence/logs/e2e_csp_lockout.log`
+- `binance/evidence/logs/e2e_dashboard_search.log`
+- `binance/evidence/logs/e2e_gold_xauusd.log`
+- `binance/evidence/logs/e2e_live_off_default.log`
+- `binance/evidence/logs/e2e_qa2_phase01.log`
+- `binance/evidence/logs/e2e_trading_studio.log`
+- `binance/evidence/logs/e2e_trading_studio_locales.log`
+- `binance/evidence/logs/e2e_trading_studio_reliability.log`
+- `binance/evidence/logs/e2e_twelvedata.log`
+- `binance/evidence/logs/live_binance_browser_check.log`
+- `binance/evidence/logs/live_binance_check.log`
+- `binance/evidence/logs/live_coinbase_check.log`
+- `binance/evidence/logs/live_twelvedata_check.log`
+- `binance/evidence/logs/perf_binance.log`
+- `binance/evidence/logs/qa_trading_studio.log`
+- `binance/evidence/logs/run_all_tests-branch.log`
+- `binance/evidence/logs/test_adversarial_phase01.log`
+- `binance/evidence/logs/test_binance.log`
+- `binance/evidence/logs/test_calendar_verification.log`
+- `binance/evidence/logs/test_independent_reference.log`
+- `binance/evidence/logs/test_indicator_parity-binance.log`
+- `binance/evidence/logs/test_indicator_parity.log`
+- `binance/evidence/logs/test_qa2_phase01.log`
+- `binance/evidence/logs/test_timeframes.log`
+- `binance/evidence/logs/test_trading_core.log`
+- `binance/evidence/logs/test_trading_events.log`
+- `binance/evidence/logs/test_trading_journal.log`
+- `binance/evidence/logs/test_trading_twelvedata.log`
+- `binance/evidence/logs/visual_matrix.log`
+- `binance/evidence/sources/Binance_Vision-Terms_of_Use.pdf`
+- `binance/evidence/sources/binance-com-terms-NOT-RETRIEVED.txt`
+- `binance/evidence/sources/binance-public-data-README.md.txt`
+- `binance/evidence/sources/binance-spot-api-docs-klines.md.txt`
+- `binance/evidence/sources/binance-spot-api-docs-limits.md.txt`
+- `binance/evidence/sources/binance-spot-api-docs-market_data_only.md.txt`
+- `binance/evidence/sources/binance-vision-dataset-terms.github.md.txt`
+- `binance/evidence/sources/binance-vision-dataset-terms.pdf.extracted.txt`
+- `binance/evidence/visual/da-dark-tablet-time.jpg`
+- `binance/evidence/visual/da-light-mobile-backtest.jpg`
+- `binance/evidence/visual/da-light-mobile-data.jpg`
+- `binance/evidence/visual/da-light-mobile-events.jpg`
+- `binance/evidence/visual/da-light-mobile-journal.jpg`
+- `binance/evidence/visual/da-light-mobile-matrix.jpg`
+- `binance/evidence/visual/da-light-mobile-risk.jpg`
+- `binance/evidence/visual/da-light-mobile-time.jpg`
+- `binance/evidence/visual/da-light-tablet-time.jpg`
+- `binance/evidence/visual/en-dark-desktop-backtest.jpg`
+- `binance/evidence/visual/en-dark-desktop-data.jpg`
+- `binance/evidence/visual/en-dark-desktop-events.jpg`
+- `binance/evidence/visual/en-dark-desktop-journal.jpg`
+- `binance/evidence/visual/en-dark-desktop-matrix.jpg`
+- `binance/evidence/visual/en-dark-desktop-risk.jpg`
+- `binance/evidence/visual/en-dark-desktop-time.jpg`
+- `binance/evidence/visual/en-dark-mobile-backtest.jpg`
+- `binance/evidence/visual/en-dark-mobile-data.jpg`
+- `binance/evidence/visual/en-dark-mobile-events.jpg`
+- `binance/evidence/visual/en-dark-mobile-journal.jpg`
+- `binance/evidence/visual/en-dark-mobile-matrix.jpg`
+- `binance/evidence/visual/en-dark-mobile-risk.jpg`
+- `binance/evidence/visual/en-dark-mobile-time.jpg`
+- `binance/evidence/visual/en-dark-tablet-time.jpg`
+- `binance/evidence/visual/en-light-desktop-backtest.jpg`
+- `binance/evidence/visual/en-light-desktop-data.jpg`
+- `binance/evidence/visual/en-light-desktop-events.jpg`
+- `binance/evidence/visual/en-light-desktop-journal.jpg`
+- `binance/evidence/visual/en-light-desktop-matrix.jpg`
+- `binance/evidence/visual/en-light-desktop-risk.jpg`
+- `binance/evidence/visual/en-light-desktop-time.jpg`
+- `binance/evidence/visual/en-light-mobile-backtest.jpg`
+- `binance/evidence/visual/en-light-mobile-data.jpg`
+- `binance/evidence/visual/en-light-mobile-events.jpg`
+- `binance/evidence/visual/en-light-mobile-journal.jpg`
+- `binance/evidence/visual/en-light-mobile-matrix.jpg`
+- `binance/evidence/visual/en-light-mobile-risk.jpg`
+- `binance/evidence/visual/en-light-mobile-time.jpg`
+- `binance/evidence/visual/en-light-tablet-time.jpg`
+- `binance/evidence/visual/es-dark-tablet-time.jpg`
+- `binance/evidence/visual/es-light-mobile-backtest.jpg`
+- `binance/evidence/visual/es-light-mobile-data.jpg`
+- `binance/evidence/visual/es-light-mobile-events.jpg`
+- `binance/evidence/visual/es-light-mobile-journal.jpg`
+- `binance/evidence/visual/es-light-mobile-matrix.jpg`
+- `binance/evidence/visual/es-light-mobile-risk.jpg`
+- `binance/evidence/visual/es-light-mobile-time.jpg`
+- `binance/evidence/visual/es-light-tablet-time.jpg`
+- `binance/evidence/visual/visual-matrix.csv`
+- `binance/screenshots/da-desktop-btcusdt-4h.jpg`
+- `binance/screenshots/da-desktop-data-binance-panel.jpg`
+- `binance/screenshots/da-desktop-pair-search.jpg`
+- `binance/screenshots/da-mobile-btcusdt-4h.jpg`
+- `binance/screenshots/da-mobile-data-binance-panel.jpg`
+- `binance/screenshots/da-mobile-pair-search.jpg`
+- `binance/screenshots/en-desktop-btcusdt-4h.jpg`
+- `binance/screenshots/en-desktop-data-binance-panel.jpg`
+- `binance/screenshots/en-desktop-pair-search.jpg`
+- `binance/screenshots/en-mobile-btcusdt-4h.jpg`
+- `binance/screenshots/en-mobile-data-binance-panel.jpg`
+- `binance/screenshots/en-mobile-pair-search.jpg`
+- `binance/screenshots/es-desktop-btcusdt-4h.jpg`
+- `binance/screenshots/es-desktop-data-binance-panel.jpg`
+- `binance/screenshots/es-desktop-pair-search.jpg`
+- `binance/screenshots/es-mobile-btcusdt-4h.jpg`
+- `binance/screenshots/es-mobile-data-binance-panel.jpg`
+- `binance/screenshots/es-mobile-pair-search.jpg`
+- `binance/screenshots/index.json`
 - `design-handoff/README.md`
 - `design-handoff/design-tokens.json`
 - `design-handoff/states.json`

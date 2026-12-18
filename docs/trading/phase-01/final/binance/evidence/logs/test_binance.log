@@ -1,0 +1,16 @@
+  ✓ pagination: 2,500 bars = 3 requests of limit 1000/1000/500, endTime = oldest open − 1 ms, merged ascending with no duplicates
+  ✓ overlapping pages: duplicate candles are dropped once and counted; the forming candle is provisional
+  ✓ a candle whose Binance close time does not match the calendar is rejected (never stored)
+  ✓ quote asset comes from Binance exchangeInfo for that symbol (BTCUSD → USD, BTCUSD1 → USD1): never guessed from the name
+  ✓ HTTP 429: no retry; Retry-After respected; further calls refused locally until the wait ends (no request sent)
+  ✓ HTTP 418 (IP ban): reported as banned, nothing sent until it ends
+  ✓ HTTP 451 / 403: regional restriction reported, never retried or worked around
+  ✓ network errors and 5xx: bounded retries (3 attempts) then a clear error; unknown symbol (-1121) = notfound without retry
+  ✓ request weight near 80% of the 6,000/min limit: the adapter waits instead of sending
+  ✓ release switch: with the site default (Binance off) every Binance call refuses before any request
+  ✓ stream: right URL; duplicate and out-of-order events ignored; closed candle reported separately; other symbols ignored
+  ✓ stream: reconnects with exponential backoff (1 s, 2 s, 4 s … capped 60 s) and falls back to REST polling after 8 failures
+  ✓ stream: no message within the stale window → status stale and the socket is recycled
+  ✓ normalized series for research engines keeps quote volume, trades, provenance; missing slots are explicit null rows
+
+14 passed, 0 failed
