@@ -1,0 +1,15 @@
+Existing AnyConverter tools vs origin/main (57adc50e), working tree of the corrected branch, 2026-12-17T17:26:33Z
+Files outside Trading Studio that differ from main, with the number of changed lines other than the shared.js cache-busting version:
+total files: 454
+  2  .ai-memory/DECISIONS.md
+  2  .ai-memory/HANDOFF.md
+  1  assets/img/icon-trading.svg
+  20  assets/js/shared.js
+  4  da/index.html
+  4  es/index.html
+  4  index.html
+  30  sitemap.xml
+  6  tests/test_sitewide_parity_and_counts.js
+  15  tools/phase05-international-seo-audit.js
+  4  tools/pre-release-routes.json
+All other files differ only in the shared.js?v= cache-busting version (20261217ts-search).

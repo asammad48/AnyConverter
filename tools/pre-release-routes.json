@@ -1,0 +1,4 @@
+{
+  "_comment": "Routes built on a branch but not yet released. They must be noindex and absent from sitemap.xml; release checks skip their EN/ES/DA parity until they are released. Remove an entry at release (and add the page to sitemap, hreflang, hubs and counts).",
+  "routes": []
+}

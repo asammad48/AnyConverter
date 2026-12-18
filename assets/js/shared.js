@@ -146,6 +146,7 @@
       <li class="nav-dropdown">
         <button class="nav-link nav-more" aria-expanded="false" aria-haspopup="true">Calculators ▾</button>
         <ul class="dropdown-menu dropdown-menu--wide" role="menu">
+          <li><a href="/trading-studio/" role="menuitem" style="font-weight: 600; color: var(--color-primary, #b5412b);">Trading Studio</a></li>
           <li><a href="/calculators/" role="menuitem">All Calculators</a></li>
           <li><a href="/age-calculator/" role="menuitem">Age Calculator</a></li>
           <li><a href="/bmi-calculator/" role="menuitem">BMI Calculator</a></li>
@@ -329,6 +330,7 @@
       <li><a href="/sleep-calculator/">Sleep Calculator</a></li>
       <li><a href="/blood-type-compatibility/">Blood Type Compatibility</a></li>
       <li style="padding:6px 0 2px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--color-text-3,#7C7169);pointer-events:none">Finance</li>
+      <li><a href="/trading-studio/">Trading Studio</a></li>
       <li><a href="/currency-converter/">Currency Converter</a></li>
       <li><a href="/compound-interest-calculator/">Compound Interest</a></li>
       <li><a href="/loan-calculator/">Loan Calculator</a></li>
@@ -1200,6 +1202,7 @@
   function getToolName(tool, lang) {
     if (!tool) return '';
     var l = lang || currentPageLang();
+    if (tool.loc && tool.loc[l] && tool.loc[l].n) return tool.loc[l].n;
     if (TOOL_I18N[l] && TOOL_I18N[l].names && TOOL_I18N[l].names[tool.u]) {
       return TOOL_I18N[l].names[tool.u];
     }
@@ -1209,6 +1212,7 @@
   function getToolDesc(tool, lang) {
     if (!tool) return '';
     var l = lang || currentPageLang();
+    if (tool.loc && tool.loc[l] && tool.loc[l].d) return tool.loc[l].d;
     if (TOOL_I18N[l] && TOOL_I18N[l].descs && TOOL_I18N[l].descs[tool.u]) {
       return TOOL_I18N[l].descs[tool.u];
     }
@@ -2571,6 +2575,10 @@
         renderList(favs, favTitle, null);
       } else {
         var pop = TOOLS.filter(function (t) { return POPULAR.indexOf(t.u) !== -1; });
+        // Trading Studio is a studio (not in TOOLS); it is suggested right after Creative Studio.
+        var ts = STUDIOS.filter(function (t) { return t.u === '/trading-studio/'; })[0], ci = -1;
+        pop.forEach(function (t, i) { if (t.u === '/creative-studio/') ci = i; });
+        if (ts) pop.splice(ci + 1, 0, ts);
         var quickTitle = lang === 'es' ? '⚡ Acceso Rápido' : (lang === 'da' ? '⚡ Hurtig Adgang' : '⚡ Quick Access');
         renderList(pop, quickTitle, null);
       }
@@ -2648,6 +2656,24 @@
       'komprimer pdf': ['/pdf-compress/']
     };
 
+    // Studios are full workspaces, not counted among the catalog tools, but they are searchable.
+    var STUDIOS = [
+      {n:'Trading Intelligence Studio', u:'/trading-studio/', d:'Live crypto and stock charts or your own CSV data: indicators, backtests and risk maths', i:'/assets/img/icon-trading.svg', c:'Finance',
+       k:'trading studio trading indicators technical analysis stock stocks stock charts crypto cryptocurrency cryptocurrency analysis bitcoin ethereum btc eth gold gold analysis xau xauusd xau/usd forex forex analysis fx chart charts candlestick candlestick charts candles rsi macd adx atr bollinger ema sma indicator indicators backtest backtesting strategy strategy testing risk risk analysis position size journal trading journal market markets market analysis csv',
+       loc:{es:{n:'Estudio de Análisis de Trading', d:'Cripto y acciones en vivo o tus datos CSV: indicadores, backtests y cálculo de riesgo', k:'trading estudio de trading bolsa acciones graficos de acciones gráficos de acciones cripto criptomonedas analisis de criptomonedas análisis de criptomonedas oro analisis del oro análisis del oro xau forex analisis forex análisis forex velas velas japonesas indicadores indicadores de trading analisis tecnico análisis técnico estrategia prueba de estrategias backtesting riesgo analisis de riesgo análisis de riesgo diario diario de trading mercado analisis de mercado análisis de mercado rsi macd csv'},
+            da:{n:'Tradinganalyse Studie', d:'Live krypto og aktier eller dine egne CSV-data: indikatorer, backtests og risikoberegning', k:'trading tradingstudie aktier aktiegrafer krypto kryptovaluta kryptoanalyse guld guldanalyse xau forex forexanalyse lysestager lysestagediagram indikatorer tradingindikatorer teknisk analyse strategi strategitest backtest backtesting risiko risikoanalyse journal tradingjournal handelsjournal marked markedsanalyse rsi macd csv'}}}
+    ];
+    var SEARCHABLE = TOOLS.concat(STUDIOS);
+    // Exact search intents that open Trading Studio first (EN / ES / DA). Existing intents of other tools are never overridden.
+    ['trading', 'trading studio', 'trading intelligence studio', 'trading indicators', 'gold analysis', 'gold', 'xau', 'xauusd', 'xau/usd', 'technical analysis', 'stock chart', 'stock charts',
+     'forex analysis', 'forex', 'cryptocurrency analysis', 'crypto analysis', 'bitcoin', 'btc', 'crypto', 'backtest', 'backtesting', 'market analysis', 'trading journal', 'rsi', 'macd',
+     'candlestick', 'candlestick chart', 'candlestick charts', 'strategy testing', 'strategy tester', 'risk analysis',
+     'estudio de trading', 'bolsa', 'acciones', 'analisis tecnico', 'análisis técnico', 'indicadores de trading', 'analisis del oro', 'análisis del oro', 'oro', 'analisis forex', 'análisis forex',
+     'graficos de acciones', 'gráficos de acciones', 'criptomonedas', 'analisis de criptomonedas', 'análisis de criptomonedas', 'velas japonesas', 'prueba de estrategias', 'diario de trading',
+     'analisis de riesgo', 'análisis de riesgo', 'analisis de mercado', 'análisis de mercado',
+     'aktier', 'aktiegrafer', 'teknisk analyse', 'tradingindikatorer', 'guld', 'guldanalyse', 'forexanalyse', 'kryptovaluta', 'kryptoanalyse', 'lysestager', 'strategitest',
+     'tradingjournal', 'handelsjournal', 'risikoanalyse', 'markedsanalyse'].forEach(function (k) { if (!SYNONYMS[k]) SYNONYMS[k] = ['/trading-studio/']; });
+
     function renderResults(q) {
       var ql = q.toLowerCase().trim();
       var seen = {};
@@ -2657,7 +2683,7 @@
       // Exact or prefix synonym match
       if (SYNONYMS[ql]) {
         SYNONYMS[ql].forEach(function(u) {
-          var tool = TOOLS.find(function(t) { return t.u === u; });
+          var tool = SEARCHABLE.find(function(t) { return t.u === u; });
           if (tool && !seen[tool.u]) {
             seen[tool.u] = true;
             synonymHits.push(tool);
@@ -2665,7 +2691,7 @@
         });
       }
 
-      var nameHits = TOOLS.filter(function(t) {
+      var nameHits = SEARCHABLE.filter(function(t) {
         if (seen[t.u]) return false;
         var localizedName = getToolName(t, lang);
         if (t.n.toLowerCase().indexOf(ql) !== -1 || localizedName.toLowerCase().indexOf(ql) !== -1) {
@@ -2675,9 +2701,10 @@
         return false;
       });
 
-      var otherHits = TOOLS.filter(function(t) {
+      var otherHits = SEARCHABLE.filter(function(t) {
         if (seen[t.u]) return false;
         var localizedDesc = getToolDesc(t, lang);
+        if (t.loc && t.loc[lang] && t.loc[lang].k && t.loc[lang].k.indexOf(ql) !== -1) { seen[t.u] = true; return true; }
         var localizedCat = getToolCategory(t.c, lang);
         var match = (t.d.toLowerCase().indexOf(ql) !== -1 ||
                      localizedDesc.toLowerCase().indexOf(ql) !== -1 ||

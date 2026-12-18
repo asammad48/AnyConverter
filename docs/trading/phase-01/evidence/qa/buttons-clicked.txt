@@ -1,0 +1,47 @@
+matrix:2.29
+matrix:5.41
+matrix:20.13
+matrix:39.47
+matrix:67.32
+matrix:64.51
+matrix:70.24
+matrix:81.72
+matrix:95.59
+matrix:91.26
+matrix:94.81
+matrix:97.92
+matrix:0.43
+matrix:0.51
+matrix:3.76
+matrix:192.85
+matrix:192.85
+matrix:192.85
+matrix:200,538.00
+matrix:456,404.00
+matrix:954,957.00
+matrix:25.74
+matrix:39.60
+matrix:8.57
+time:Show this moment on the chart
+journal:Place paper order
+journal:Check working orders against c
+journal:Reconcile with statement cash
+journal:Autopsy
+risk:Calculate
+risk:Convert
+backtest:✕
+backtest:+ Add condition
+backtest:+ Add condition
+backtest:+ Add condition
+backtest:+ Add condition
+backtest:+ Add condition
+backtest:+ Add condition
+data:Save key
+data:Check key
+data:Export (JSON)
+data:Export normalized series (JSON
+tis-refresh
+tis-snapshot
+tf:1h
+tf:4h
+tf:1d

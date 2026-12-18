@@ -1,0 +1,13 @@
+Binance live check started 2026-12-18T15:40:46.828Z (UTC)
+  ✓ exchangeInfo: trading spot pairs retrieved dynamically; Bitcoin, Ethereum, Solana, BNB, XRP, Cardano, Dogecoin present; quote assets kept distinct — 1387 pairs; BTC quoted in 15 assets (USDT, USDC, TRY, EUR, BRL, ARS, FDUSD, JPY)
+  ✓ 4h OHLCV, quote volume and trade count equal the official raw /api/v3/klines response exactly (last 500 bars) — 499 bars identical; newest 2026-12-18T12:00:00.000Z (provisional)
+  ✓ pagination: 2,500 hourly bars = 3 requests of <= 1,000, strictly ascending, no duplicates, equal to independent startTime pages — 2500 bars 2026-09-05T12:00:00.000Z → 2026-12-18T15:00:00.000Z
+  ✓ timeframe alignment: 30m..12h opens are UTC multiples, 1d at 00:00, 1w on Monday 00:00, 1M on the 1st; Binance close = our close − 1 ms — 30m:60 1h:60 2h:60 4h:60 6h:60 8h:60 12h:60 1d:60 1w:60 1M:60
+  ✓ forming candle is provisional and never enters confirmed history (closedAsOf excludes it) — forming 2026-12-18T15:00:00.000Z
+  ✓ aggregates from native 1h equal Binance native 2h, 4h, 6h, 8h, 12h; from native 1d equal native 1w and 1M (closed buckets) — compared 2h 499, 4h 249, 6h 166, 8h 124, 12h 83, 1w 142, 1M 32 (OHLC and trade counts exact; volumes within float tolerance)
+  ✓ 24h statistics, latest price, order book and recent trades respond with the documented shapes — last 44831.65000000 USDT; spread 0.01
+  ✓ unknown symbol is reported as not found (no invented data) — Invalid symbol.
+  ✓ request weight is read from Binance headers and stays far below the limit — used weight this minute: 139 / 6000
+  ✓ live kline stream (wss://data-stream.binance.vision): opens, delivers events for the right symbol and interval, stops cleanly — 4 events in 9 s; states connecting → open → closed
+
+Run finished 2026-12-18T15:41:03.861Z (UTC): 10 passed, 0 failed

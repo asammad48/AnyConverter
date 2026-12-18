@@ -1,0 +1,252 @@
+[
+ {
+  "file": "states/en-light-01-empty-live-off.jpg",
+  "state": "en-light-01-empty-live-off",
+  "note": "Empty workspace; live data switched off by default"
+ },
+ {
+  "file": "states/en-light-02-live-off-unavailable.jpg",
+  "state": "en-light-02-live-off-unavailable",
+  "note": "Unavailable: live source switched off"
+ },
+ {
+  "file": "states/en-light-03-import-dialog.jpg",
+  "state": "en-light-03-import-dialog",
+  "note": "CSV import dialog"
+ },
+ {
+  "file": "states/en-light-04-ready-imported.jpg",
+  "state": "en-light-04-ready-imported",
+  "note": "Ready: imported data, partial (one gap kept as missing)"
+ },
+ {
+  "file": "states/en-light-tab-matrix.jpg",
+  "state": "en-light-tab-matrix",
+  "note": "Tab: matrix"
+ },
+ {
+  "file": "states/en-light-tab-time.jpg",
+  "state": "en-light-tab-time",
+  "note": "Tab: time"
+ },
+ {
+  "file": "states/en-light-tab-events.jpg",
+  "state": "en-light-tab-events",
+  "note": "Tab: events"
+ },
+ {
+  "file": "states/en-light-tab-journal.jpg",
+  "state": "en-light-tab-journal",
+  "note": "Tab: journal"
+ },
+ {
+  "file": "states/en-light-tab-risk.jpg",
+  "state": "en-light-tab-risk",
+  "note": "Tab: risk"
+ },
+ {
+  "file": "states/en-light-tab-backtest.jpg",
+  "state": "en-light-tab-backtest",
+  "note": "Tab: backtest"
+ },
+ {
+  "file": "states/en-light-tab-data.jpg",
+  "state": "en-light-tab-data",
+  "note": "Tab: data"
+ },
+ {
+  "file": "states/en-light-05-backtest-strict-no-decision.jpg",
+  "state": "en-light-05-backtest-strict-no-decision",
+  "note": "Partial: strict replay has nothing it could have known"
+ },
+ {
+  "file": "states/en-light-06-restore-failed.jpg",
+  "state": "en-light-06-restore-failed",
+  "note": "Failed: restore rejected, nothing changed"
+ },
+ {
+  "file": "states/en-dark-01-empty-live-off.jpg",
+  "state": "en-dark-01-empty-live-off",
+  "note": "Empty workspace; live data switched off by default"
+ },
+ {
+  "file": "states/en-dark-02-live-off-unavailable.jpg",
+  "state": "en-dark-02-live-off-unavailable",
+  "note": "Unavailable: live source switched off"
+ },
+ {
+  "file": "states/en-dark-03-import-dialog.jpg",
+  "state": "en-dark-03-import-dialog",
+  "note": "CSV import dialog"
+ },
+ {
+  "file": "states/en-dark-04-ready-imported.jpg",
+  "state": "en-dark-04-ready-imported",
+  "note": "Ready: imported data, partial (one gap kept as missing)"
+ },
+ {
+  "file": "states/en-dark-tab-matrix.jpg",
+  "state": "en-dark-tab-matrix",
+  "note": "Tab: matrix"
+ },
+ {
+  "file": "states/en-dark-tab-time.jpg",
+  "state": "en-dark-tab-time",
+  "note": "Tab: time"
+ },
+ {
+  "file": "states/en-dark-tab-events.jpg",
+  "state": "en-dark-tab-events",
+  "note": "Tab: events"
+ },
+ {
+  "file": "states/en-dark-tab-journal.jpg",
+  "state": "en-dark-tab-journal",
+  "note": "Tab: journal"
+ },
+ {
+  "file": "states/en-dark-tab-risk.jpg",
+  "state": "en-dark-tab-risk",
+  "note": "Tab: risk"
+ },
+ {
+  "file": "states/en-dark-tab-backtest.jpg",
+  "state": "en-dark-tab-backtest",
+  "note": "Tab: backtest"
+ },
+ {
+  "file": "states/en-dark-tab-data.jpg",
+  "state": "en-dark-tab-data",
+  "note": "Tab: data"
+ },
+ {
+  "file": "states/es-light-01-empty-live-off.jpg",
+  "state": "es-light-01-empty-live-off",
+  "note": "Empty workspace; live data switched off by default"
+ },
+ {
+  "file": "states/es-light-02-live-off-unavailable.jpg",
+  "state": "es-light-02-live-off-unavailable",
+  "note": "Unavailable: live source switched off"
+ },
+ {
+  "file": "states/es-light-03-import-dialog.jpg",
+  "state": "es-light-03-import-dialog",
+  "note": "CSV import dialog"
+ },
+ {
+  "file": "states/es-light-04-ready-imported.jpg",
+  "state": "es-light-04-ready-imported",
+  "note": "Ready: imported data, partial (one gap kept as missing)"
+ },
+ {
+  "file": "states/es-light-tab-matrix.jpg",
+  "state": "es-light-tab-matrix",
+  "note": "Tab: matrix"
+ },
+ {
+  "file": "states/es-light-tab-time.jpg",
+  "state": "es-light-tab-time",
+  "note": "Tab: time"
+ },
+ {
+  "file": "states/es-light-tab-events.jpg",
+  "state": "es-light-tab-events",
+  "note": "Tab: events"
+ },
+ {
+  "file": "states/es-light-tab-journal.jpg",
+  "state": "es-light-tab-journal",
+  "note": "Tab: journal"
+ },
+ {
+  "file": "states/es-light-tab-risk.jpg",
+  "state": "es-light-tab-risk",
+  "note": "Tab: risk"
+ },
+ {
+  "file": "states/es-light-tab-backtest.jpg",
+  "state": "es-light-tab-backtest",
+  "note": "Tab: backtest"
+ },
+ {
+  "file": "states/es-light-tab-data.jpg",
+  "state": "es-light-tab-data",
+  "note": "Tab: data"
+ },
+ {
+  "file": "states/da-light-01-empty-live-off.jpg",
+  "state": "da-light-01-empty-live-off",
+  "note": "Empty workspace; live data switched off by default"
+ },
+ {
+  "file": "states/da-light-02-live-off-unavailable.jpg",
+  "state": "da-light-02-live-off-unavailable",
+  "note": "Unavailable: live source switched off"
+ },
+ {
+  "file": "states/da-light-03-import-dialog.jpg",
+  "state": "da-light-03-import-dialog",
+  "note": "CSV import dialog"
+ },
+ {
+  "file": "states/da-light-04-ready-imported.jpg",
+  "state": "da-light-04-ready-imported",
+  "note": "Ready: imported data, partial (one gap kept as missing)"
+ },
+ {
+  "file": "states/da-light-tab-matrix.jpg",
+  "state": "da-light-tab-matrix",
+  "note": "Tab: matrix"
+ },
+ {
+  "file": "states/da-light-tab-time.jpg",
+  "state": "da-light-tab-time",
+  "note": "Tab: time"
+ },
+ {
+  "file": "states/da-light-tab-events.jpg",
+  "state": "da-light-tab-events",
+  "note": "Tab: events"
+ },
+ {
+  "file": "states/da-light-tab-journal.jpg",
+  "state": "da-light-tab-journal",
+  "note": "Tab: journal"
+ },
+ {
+  "file": "states/da-light-tab-risk.jpg",
+  "state": "da-light-tab-risk",
+  "note": "Tab: risk"
+ },
+ {
+  "file": "states/da-light-tab-backtest.jpg",
+  "state": "da-light-tab-backtest",
+  "note": "Tab: backtest"
+ },
+ {
+  "file": "states/da-light-tab-data.jpg",
+  "state": "da-light-tab-data",
+  "note": "Tab: data"
+ },
+ {
+  "file": "states/sim-07-loading.jpg",
+  "state": "sim-07-loading",
+  "note": "Loading (simulated provider)"
+ },
+ {
+  "file": "states/sim-08-ready-live.jpg",
+  "state": "sim-08-ready-live",
+  "note": "Ready: live polled data (simulated provider)"
+ },
+ {
+  "file": "states/sim-09-offline-stale.jpg",
+  "state": "sim-09-offline-stale",
+  "note": "Offline: earlier data shown, marked"
+ },
+ {
+  "file": "states/sim-10-failed-quota-cached.jpg",
+  "state": "sim-10-failed-quota-cached",
+  "note": "Failed refresh: rate limit, cached data kept"
+ }
+]

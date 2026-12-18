@@ -1,0 +1,128 @@
+/* Trading Intelligence Studio (Phase 01). Loaded only on /trading-studio/. Uses site tokens from style.css. */
+:root {
+  --tis-bull: #0F766E; --tis-bull-bg: #E6F4F2; --tis-bear: #C2410C; --tis-bear-bg: #FBEBE2;
+  --tis-info: #2563EB; --tis-info-bg: #EFF4FF; --tis-s1: #2563EB; --tis-s2: #A86A12; --tis-s4: #6f665f;
+  --tis-grid: #ECE7DF; --tis-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) { --tis-bull: #2DD4BF; --tis-bull-bg: #0B2B28; --tis-bear: #FB923C; --tis-bear-bg: #3A1D0E; --tis-info: #60A5FA; --tis-info-bg: #172554; --tis-s1: #60A5FA; --tis-s2: #D29A4C; --tis-s4: #A89D92; --tis-grid: #302B26; }
+}
+.dark { --tis-bull: #2DD4BF; --tis-bull-bg: #0B2B28; --tis-bear: #FB923C; --tis-bear-bg: #3A1D0E; --tis-info: #60A5FA; --tis-info-bg: #172554; --tis-s1: #60A5FA; --tis-s2: #D29A4C; --tis-s4: #A89D92; --tis-grid: #302B26; }
+
+.tis-page { max-width: 1920px; margin: 0 auto; padding: 0 16px; }
+.tis-layout { display: flex; gap: 16px; align-items: flex-start; }
+.tis-main { flex: 1; min-width: 0; }
+.tis-rail { display: none; width: 300px; flex-shrink: 0; position: sticky; top: 72px; }
+@media (min-width: 1600px) { .tis-rail { display: block; } }
+.tis-notice { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.5; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface-2); color: var(--color-text-2); margin: 0 0 12px; }
+.tis-app { background: var(--color-bg); border: 1px solid var(--color-border); border-radius: 16px; overflow: hidden; }
+.tis-m { font-family: var(--tis-mono); font-variant-numeric: tabular-nums; }
+.tis-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
+.tis-toolbar label { font-size: 12px; font-weight: 600; color: var(--color-text-2); }
+.tis-input, .tis-select { min-height: 36px; padding: 6px 10px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface-2); color: var(--color-text); font-size: 14px; }
+.tis-seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; background: var(--color-surface); }
+.tis-seg button { min-height: 36px; min-width: 44px; padding: 4px 10px; border: 0; border-right: 1px solid var(--color-border); background: transparent; color: var(--color-text-2); font: 600 13px var(--tis-mono); cursor: pointer; }
+.tis-seg button:last-child { border-right: 0; }
+.tis-seg button[aria-pressed="true"] { background: var(--color-primary-light); color: var(--color-primary); }
+.tis-seg button:disabled { opacity: .45; cursor: not-allowed; text-decoration: line-through; }
+.tis-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font-weight: 600; font-size: 13px; cursor: pointer; }
+.tis-btn[hidden], .tis-select[hidden] { display: none; }
+.tis-btn:hover { background: var(--color-surface-2); }
+.tis-btn.pri { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+.tis-btn:disabled { opacity: .5; cursor: not-allowed; }
+.tis-sp { flex: 1; }
+.tis-chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid var(--color-border); background: var(--color-surface-2); color: var(--color-text-2); white-space: nowrap; line-height: 1.6; }
+.tis-chip.live { background: var(--color-success-bg); color: var(--color-success); border-color: var(--color-success); }
+.tis-chip.delayed { background: var(--tis-info-bg); color: var(--tis-info); border-color: var(--tis-info); }
+.tis-chip.imported { background: var(--color-primary-light); color: var(--color-primary); border-color: var(--color-primary); }
+.tis-chip.stale { background: var(--color-warning-bg); color: var(--color-warning); border-color: var(--color-warning); }
+.tis-chip.err { background: var(--color-error-bg); color: var(--color-error); border-color: var(--color-error); }
+.tis-chip.na { background: transparent; border-style: dashed; }
+.tis-chip.bull { background: var(--tis-bull-bg); color: var(--tis-bull); border-color: var(--tis-bull); }
+.tis-chip.bear { background: var(--tis-bear-bg); color: var(--tis-bear); border-color: var(--tis-bear); }
+.tis-grid { display: grid; grid-template-columns: 230px minmax(0, 1fr) 340px; gap: 12px; padding: 12px; }
+@media (max-width: 1180px) { .tis-grid { grid-template-columns: minmax(0, 1fr) 300px; } .tis-watch { grid-column: 1 / -1; order: 3; } }
+@media (max-width: 820px) { .tis-grid { grid-template-columns: minmax(0, 1fr); } }
+.tis-panel { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 12px; min-width: 0; }
+.tis-ph { margin: 0; padding: 10px 12px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--color-text-2); border-bottom: 1px solid var(--tis-grid); display: flex; align-items: center; gap: 8px; }
+.tis-pb { padding: 12px; }
+.tis-watch ul { list-style: none; margin: 0; padding: 4px 0; }
+.tis-watch li button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 12px; border: 0; background: transparent; color: var(--color-text); text-align: left; cursor: pointer; min-height: 44px; font: inherit; }
+.tis-watch li button[aria-current="true"] { background: var(--color-primary-light); }
+.tis-watch small { display: block; color: var(--color-text-2); font-size: 11px; }
+.tis-watch li.tis-watch-empty { padding: 10px 12px; color: var(--color-text-2); font-size: 13px; }
+.tis-quote { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--tis-grid); }
+.tis-quote h2 { margin: 0; font-size: 18px; }
+.tis-prov { font: 12px var(--tis-mono); color: var(--color-text-2); }
+.tis-price { font: 700 22px var(--tis-mono); }
+.tis-chart-wrap { position: relative; padding: 6px 8px 0; }
+.tis-chart-wrap canvas { display: block; width: 100%; height: 420px; touch-action: none; }
+.tis-chart-wrap:focus-visible { outline: 3px solid color-mix(in srgb, var(--color-primary) 45%, transparent); outline-offset: -3px; }
+.tis-readout { min-height: 22px; padding: 4px 14px 8px; font: 12px var(--tis-mono); color: var(--color-text-2); }
+.tis-legend { display: flex; flex-wrap: wrap; gap: 14px; padding: 0 14px 10px; font-size: 12px; color: var(--color-text-2); }
+.tis-legend b.s1 { color: var(--tis-s1); } .tis-legend b.s2 { color: var(--tis-s2); }
+.tis-kv { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px dashed var(--tis-grid); font-size: 13px; }
+.tis-kv:last-child { border-bottom: 0; }
+.tis-kv span:first-child { color: var(--color-text-2); }
+.tis-lbl { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--color-text-2); margin: 10px 0 4px; }
+.tis-bar { flex: 1; height: 8px; border-radius: 9px; background: var(--tis-grid); position: relative; overflow: hidden; }
+.tis-bar i { position: absolute; top: 0; bottom: 0; border-radius: 9px; }
+.tis-grp { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 13px; }
+.tis-grp > span:first-child { width: 78px; color: var(--color-text-2); }
+.tis-grp b { width: 60px; text-align: right; font-family: var(--tis-mono); }
+.up { color: var(--tis-bull); } .dn { color: var(--tis-bear); }
+.up::before { content: "▲ "; } .dn::before { content: "▼ "; } .flat::before { content: "■ "; }
+.tis-note { display: flex; gap: 8px; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--color-border); background: var(--color-surface-2); font-size: 12.5px; color: var(--color-text-2); margin: 8px 0; }
+.tis-note.warn { background: var(--color-warning-bg); border-color: var(--color-warning); color: var(--color-text); }
+.tis-note.err { background: var(--color-error-bg); border-color: var(--color-error); color: var(--color-text); }
+.tis-note.info { background: var(--tis-info-bg); border-color: var(--tis-info); color: var(--color-text); }
+.tis-note.ok { background: var(--color-success-bg); border-color: var(--color-success); color: var(--color-text); }
+.tis-tabs { display: flex; gap: 2px; padding: 0 12px; background: var(--color-surface); border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); overflow-x: auto; }
+.tis-tabs button { min-height: 44px; padding: 0 12px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--color-text-2); font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.tis-tabs button[aria-selected="true"] { color: var(--color-primary); border-color: var(--color-primary); font-weight: 600; }
+.tis-tabpanel { padding: 12px; background: var(--color-surface); overflow-x: auto; }
+table.tis-t { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.tis-t th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--color-text-2); padding: 7px 10px; background: var(--color-surface-2); border-bottom: 1px solid var(--color-border); white-space: nowrap; }
+table.tis-t td { padding: 7px 10px; border-bottom: 1px solid var(--tis-grid); vertical-align: middle; }
+table.tis-t .n { text-align: right; font-family: var(--tis-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tis-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.tis-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--color-text-2); }
+.tis-empty { padding: 40px 16px; text-align: center; color: var(--color-text-2); }
+.tis-empty b { display: block; color: var(--color-text); font-size: 16px; margin-bottom: 4px; }
+.tis-skel { height: 420px; margin: 8px; border-radius: 8px; background: linear-gradient(90deg, var(--color-surface-2), var(--tis-grid), var(--color-surface-2)); background-size: 200% 100%; animation: tis-sk 1.4s linear infinite; }
+@keyframes tis-sk { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .tis-skel { animation: none; } }
+.tis-progress { height: 4px; background: var(--tis-grid); } .tis-progress i { display: block; height: 100%; background: var(--color-primary); width: 0; }
+.tis-dialog { border: 1px solid var(--color-border); border-radius: 12px; padding: 0; max-width: 560px; width: calc(100% - 32px); background: var(--color-surface); color: var(--color-text); }
+.tis-dialog::backdrop { background: rgba(0, 0, 0, .4); }
+.tis-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tis-ad-cap { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--color-text-2); text-align: center; margin: 0 0 4px; }
+.tis-rail .ad-slot { min-height: 600px; width: 300px; }
+.tis-chart-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 0 14px 8px; }
+.tis-noteform { display: flex; gap: 6px; flex: 1; min-width: 240px; }
+.tis-noteform .tis-input { flex: 1; min-width: 0; }
+.tis-notes { margin: 0 14px 10px 32px; font-size: 12.5px; color: var(--color-text-2); }
+.tis-notes li { margin: 2px 0; }
+.tis-cellbtn { border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; padding: 2px 4px; border-radius: 4px; text-decoration: underline dotted; min-height: 28px; }
+.tis-cellbtn:hover { background: var(--color-surface-2); }
+.tis-tabpanel label:has(> select), .tis-tabpanel label:has(> input:not([type="checkbox"])) { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--color-text-2); }
+/* QA fixes: WCAG AA contrast for accent text and primary buttons in dark mode, touch targets, small screens. */
+:root { --tis-accent-text: var(--color-primary); --tis-pri-bg: var(--color-primary); }
+@media (prefers-color-scheme: dark) { :root:not(.light) { --tis-accent-text: #E58A80; --tis-pri-bg: #A94640; } }
+.dark { --tis-accent-text: #E58A80; --tis-pri-bg: #A94640; }
+.tis-seg button[aria-pressed="true"], .tis-chip.imported, .tis-tabs button[aria-selected="true"] { color: var(--tis-accent-text); }
+.tis-tabs button[aria-selected="true"] { border-color: var(--tis-accent-text); }
+.tis-btn.pri { background: var(--tis-pri-bg); border-color: var(--tis-pri-bg); }
+#tis-app a, .tis-tabpanel a { color: var(--tis-accent-text); }
+#tm-slider { min-height: 32px; }
+@media (max-width: 820px) { .tis-tabs { flex-wrap: wrap; overflow-x: visible; } }
+@media (max-width: 480px) {
+  .tis-page { padding: 0 8px; }
+  .tis-grid { padding: 8px; gap: 8px; }
+  .tis-chart-wrap { padding: 4px 2px 0; }
+  .tis-toolbar { padding: 8px; }
+}
+.tis-quickpick { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 12px 0 8px; }
+/* Checkboxes meet the 24 x 24 px minimum target size (WCAG 2.2 2.5.8). */
+#tis-app input[type="checkbox"], #tis-import input[type="checkbox"] { width: 24px; height: 24px; margin: 0 6px 0 0; vertical-align: middle; accent-color: var(--tis-pri-bg); }
+.tis-check { display: flex; align-items: center; gap: 4px; margin-top: 10px; min-height: 24px; }

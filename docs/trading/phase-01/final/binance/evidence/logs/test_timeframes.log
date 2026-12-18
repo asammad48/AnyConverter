@@ -1,0 +1,11 @@
+  ✓ all ten timeframes are known; 1M is a calendar month; 2h..12h divide a UTC day
+  ✓ 2h, 4h, 6h, 8h and 12h aggregates equal an independent epoch-aligned grouping of hourly bars (Jan 2026, 744 h)
+  ✓ a missing hour makes exactly the containing 2h/6h/8h/12h bars partial, never silently complete
+  ✓ 1M from daily bars: real calendar months (Jan 31, Feb 28, Mar 31 days), UTC 1st 00:00 boundaries, values from independent grouping
+  ✓ 1M provider bars: close is the next month start; leap February 2028 has 29 days; a 32-day bar is rejected
+  ✓ gap detection counts whole calendar months (Jan then Apr = 2 missing) and weeks
+  ✓ NYSE month: February 2026 opens on the first session (Feb 2, 09:30 New York) and closes after the last (Feb 27, 16:00); Presidents Day excluded
+  ✓ NYSE 2h/6h/8h/12h slots start at the 09:30 open and stop at the close (half-day sessions shortened)
+  ✓ annualisation: 24/7 2h = 4380, 6h = 1460, 8h = 1095, 12h = 730, 1M = 12; NYSE 2h = 1008, 6h = 504, 1M = 12
+
+9 passed, 0 failed

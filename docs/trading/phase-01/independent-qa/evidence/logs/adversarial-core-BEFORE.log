@@ -1,0 +1,21 @@
+FAIL D-01 strict replay never treats unknown availability as known at candle close :: strict expected 0 got 2
+FAIL D-02 separate strict and assumption-based replay modes; assumptions are recorded ::  expected true got undefined
+FAIL D-03a aggregation distinguishes a closed bucket from a complete bucket (daily from 23 of 24 hours) ::  expected false got undefined
+FAIL D-03b exchange-session-aware calendar: NYSE regular session slots and weekend closure :: xnys calendar
+FAIL D-03c CSV import accepts session-aligned equity bars (09:30 New York) instead of rejecting them :: row 2: timestamp not aligned to 1h bar open,row 3: timestamp not aligned to 1h bar open
+FAIL D-04 aggregated bars inherit unknown availability and the packet verifier flags every predicate ::  expected 0 got 1
+FAIL D-05 evidence packet hash covers values, methodology, datasets and provenance :: C.buildEvidencePacket
+FAIL D-06 every financial input is validated (multiplier, lot, fees, slippage, capital, quantity, prices) :: multiplier 0 expected false got true
+FAIL D-07 walk-forward runs isolated folds with warm-up, embargo and frozen parameters :: T.runWalkForward
+FAIL D-08 zero, negative, non-finite or excessive walk-forward parameters are refused quickly (no hang) :: child did not finish within 4 s (hang) or crashed: ETIMEDOUT
+FAIL D-09 currency-specific ledgers; base-currency consolidation only with sourced FX rates :: byCurrency
+FAIL D-10a duplicate-fill detection compares the whole fill (currency, order, fee) :: currency differs expected false got true
+FAIL D-10b reversal fill fees are allocated pro rata between the closing and the new trade :: closing trade gets 1/3 expected ≈1 got 3
+FAIL D-10c paper-order settlement is atomic and does not mutate state on failure :: J.settleOrders
+FAIL D-11 backup restore validates everything and is all-or-nothing :: S.validateBackup
+FAIL D-17 provider: empty responses, cancellation without retries, timeouts reported correctly :: empty response must be an error with code "empty", got null
+FAIL D-18 gaps and coverage are recalculated after a refresh merge :: B.mergeRefresh
+FAIL D-19 provider revisions of closed candles are detected and recorded, not silently overwritten :: B.mergeRefresh is not a function
+FAIL D-22 empty, single-bar and provisional-only datasets do not crash any engine :: one bar: refused with a message, not a crash expected false got true
+FAIL D-25 indicator methodology registry: warm-up, units, formula and readiness for every indicator :: I.methodology
+0 passed, 20 failed

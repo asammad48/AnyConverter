@@ -1,0 +1,16 @@
+Data: recorded Binance BTCUSDT 4h, 1000 candles
+  ✓ SMA(20)          n=981 max|diff|=7.28e-11 tol=1e-9
+  ✓ EMA(21)          n=980 max|diff|=7.28e-11 tol=1e-9
+  ✓ RSI(14)          n=986 max|diff|=5.00e-3 tol=0.005
+  ✓ MACD line        n=975 max|diff|=7.28e-11 tol=1e-9
+  ✓ MACD signal      n=967 max|diff|=5.71e-11 tol=1e-9
+  ✓ ATR(14)          n=986 max|diff|=1.36e-12 tol=1e-9
+  ✓ Bollinger upper  n=981 max|diff|=7.28e-11 tol=1e-9
+  ✓ Bollinger lower  n=981 max|diff|=7.28e-11 tol=1e-9
+  ✓ Stoch %K(14,1)   n=987 max|diff|=0.00e+0 tol=1e-9
+  ✓ ADX(14)          n=973 max|diff|=3.55e-14 tol=1e-9
+  ✓ +DI(14)          n=973 max|diff|=0.00e+0 tol=1e-9
+  ✓ -DI(14)          n=973 max|diff|=0.00e+0 tol=1e-9
+  ✓ OBV              n=999 max|diff|=0.00e+0 tol=1e-9
+
+13/13 parity checks passed

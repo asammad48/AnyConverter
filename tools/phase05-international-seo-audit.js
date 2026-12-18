@@ -194,7 +194,17 @@ function scanContent(page) {
 
 function main() {
   const files = walk(root).sort();
-  const pages = files.map(parsePage);
+  const allPages = files.map(parsePage);
+  // Pre-release routes (tools/pre-release-routes.json) are skipped by the locale/sitemap checks below,
+  // but must themselves be noindex and absent from sitemap.xml so nothing unreleased can leak into search.
+  const preReleaseRoutes = new Set(JSON.parse(fs.readFileSync(path.join(root, 'tools', 'pre-release-routes.json'), 'utf8')).routes.map((r) => r.route));
+  const preReleaseIssues = [];
+  const sitemapText = fs.existsSync(path.join(root, 'sitemap.xml')) ? read('sitemap.xml') : '';
+  for (const page of allPages.filter((p) => preReleaseRoutes.has(p.route))) {
+    if (!/<meta[^>]+name=["']robots["'][^>]+noindex/i.test(read(page.file))) issue(preReleaseIssues, 'pre-release-page-indexable', { route: page.route, file: page.file });
+    if (sitemapText.includes(`${origin}${page.route}`)) issue(preReleaseIssues, 'pre-release-page-in-sitemap', { route: page.route, file: page.file });
+  }
+  const pages = allPages.filter((p) => !preReleaseRoutes.has(p.route));
   const byRoute = new Map(pages.map((page) => [page.route, page]));
   const clusters = new Map();
   const technicalIssues = [];
@@ -381,7 +391,8 @@ function main() {
     sitemapIssueCounts: countByType(sitemapIssues),
     contentFindings,
     contentFindingCounts: countByType(contentFindings),
-    status: technicalIssues.length || sitemapIssues.length ? 'fail' : 'pass',
+    preReleaseIssues,
+    status: technicalIssues.length || sitemapIssues.length || preReleaseIssues.length ? 'fail' : 'pass',
   };
 
   const outputFlagIndex = process.argv.indexOf('--json');

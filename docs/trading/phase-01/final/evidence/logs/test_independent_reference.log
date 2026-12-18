@@ -1,0 +1,12 @@
+  ✓ FIFO ledger: cash, realized, fees per currency; open positions; per-trade allocations (reversal included)
+  ✓ FX: consolidation to USD and risk conversion with a sourced rate
+  ✓ exposure: acquisition cost and market value are separate
+  ✓ 24/7 aggregation: daily OHLCV, constituent count and completeness
+  ✓ NYSE aggregation on a normal day and an early-close day (zoneinfo reference)
+  ✓ historical availability and revisions: the closes known at each as-of time (strict and assumed)
+  ✓ walk-forward partitions
+  ✓ paper orders: market, limit and stop fills, prices, bars and fees
+  ✓ correlation: identical intervals only, Pearson r
+  ✓ backtest arithmetic: next-open entry, forced exit with costs, benchmark with identical costs
+
+10 passed, 0 failed

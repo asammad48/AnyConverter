@@ -1,0 +1,12 @@
+  ✓ import parses, keeps unknown availability as null, merges cross-feed duplicates
+  ✓ before the release: CPI unknown; after: initial value only; after revision: revised value
+  ✓ unknown availability is listed separately, never as known
+  ✓ scheduled events known in advance are visible before they happen
+  ✓ filters: instrument tags, kind, text, date range; untagged macro applies to all
+  ✓ fundamentals are not applied across asset classes
+  ✓ evidence items validate against the contract
+  ✓ rejects non-https links, unknown kinds, revisions before release and bad numbers (nothing imported)
+  ✓ feed text with HTML is kept as plain text (rendered with textContent)
+  ✓ FRED/ALFRED vintages: value known only from its vintage date (end of day New York); plain FRED has unknown availability
+
+10 passed, 0 failed

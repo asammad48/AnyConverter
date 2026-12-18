@@ -1,0 +1,7 @@
+  ✓ en/: no live quick-picks; live watchlist entries marked off
+  ✓ es/: no live quick-picks; live watchlist entries marked off
+  ✓ da/: no live quick-picks; live watchlist entries marked off
+  ✓ opening a live instrument explains why and sends no provider request
+  ✓ import-only research mode works (CSV import, analysis, backtest)
+
+5 passed, 0 failed

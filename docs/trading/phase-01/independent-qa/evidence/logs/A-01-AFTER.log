@@ -1,0 +1,1 @@
+PASS A-01 memory fallback get returns the stored value :: got [{"id":"BTC-USD"}]

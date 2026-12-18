@@ -1,0 +1,13 @@
+requirement,implementation,verification,status
+P1-01 baseline + flags + route,"trading-studio EN/ES/DA; tools/pre-release-routes.json; CLAUDE.md exception","site suite 54/58 unchanged; SEO audit fails if a pre-release page is indexable or in sitemap; locale journeys",DONE (release switch AWAITING_OWNER_APPROVAL)
+P1-02 registry/adapters/OHLCV/UTC,"core/contracts.js; core/bars.js; providers/providers.js","unit: OHLC, duplicates, conflicts, gaps, zero vs missing volume, DST gap/ambiguity, epoch, all-or-nothing CSV, aggregation; browser: mocked provider, 429, offline, cache fallback",DONE in code; live provider NOT_TESTED; equities source BLOCKED_EXTERNAL
+P1-03 charting/watchlist/MTF/compare/annotations,"ui/chart.js; ui/app.js","browser: exact readout, keyboard, provisional label, horizons, compare overlay, notes, mobile",DONE
+P1-04 indicator engine/registry,core/indicators.js,"golden vectors; warm-up; prefix no-lookahead; parity 13/13; 10k bars p95 159 ms in browser",DONE (breadth needs a source)
+P1-05 regime/confluence,core/regime.js,"unit: one momentum vote, provisional refused, conflicts, reproducible, sensitivity; browser drill-down",DONE
+P1-06 fundamentals/news/events,"core/events.js; Events tab","unit: availability vs event time, vintages, unknown availability, dedupe, asset-class rules, https links; browser: import and display",DONE for licensed imports; live feed BLOCKED_EXTERNAL
+P1-07 risk lab,"core/risk.js; Risk tab","hand-calculated tests; browser: sizing, refusal of empty inputs, drawdown, concentration",DONE
+P1-08 strategy lab,"core/backtest.js; Backtest tab","unit: next-open, gap-through, stop-first, reconciliation, adverse execution, leakage, reproduction, walk-forward; browser: walk-forward + trial log",DONE
+P1-09 journal/paper/autopsy,"core/journal.js; Journal tab","unit: FIFO, partials, shorts, reversal, reconciliation, DST import, duplicates, paper fills, autopsy hindsight; browser: import, reconcile, re-import, autopsy",DONE
+P1-10 jobs/cache/offline/failures,"compute-worker.js; job manager; storage/store.js","browser: offline/reconnect, cached fallback, no IndexedDB, 429, timeouts in code",DONE; low-memory device NOT_TESTED
+P1-11 evidence packet/time machine,"buildAnalysisSnapshot; Time machine tab","unit: hash stability, post-as-of exclusion, tamper detection; browser: as-of replay, lookahead audit, chart rewind, snapshot export",DONE
+P1-12 public release,"ES/DA pages; site search, menu, homepage, sitemap; indexable; a11y fixes","qa_trading_studio.js 211/211 (SEO, ads, responsive, buttons, axe WCAG 2.2 AA, keyboard, ethics); locale and reliability journeys; html-validate",AWAITING_OWNER_APPROVAL to merge (Firefox/Safari/screen reader NOT_TESTED; not deployed)
