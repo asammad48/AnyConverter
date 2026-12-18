@@ -89,7 +89,16 @@
    *          computed from the exchange's published rules and special closures. Verified against the published NYSE calendars for
    *          VERIFIED_FROM..VERIFIED_TO; dates outside that range are refused for import and labelled unverified elsewhere. */
   var NY = 'America/New_York';
-  var XNYS_VERIFIED = { from: '2016-01-01', to: '2026-12-31' };
+  /* Verified range: 2026-2028 against the official NYSE holiday page (nyse.com/markets/hours-calendars, fetched 2026-12-18) and
+   * 2016-2028 against the independent exchange_calendars XNYS calendar (tests/trading/fixtures/xnys_reference_2016_2028.json).
+   * Maintenance: when NYSE publishes 2029, re-verify and extend `to`. Within EXPIRY_WARN_DAYS of `to` the app warns; after it, dates are
+   * refused for import and US listings fall back to the unverified provider calendar. */
+  var XNYS_VERIFIED = { from: '2016-01-01', to: '2028-12-31', verifiedOn: '2026-12-18', sources: ['https://www.nyse.com/markets/hours-calendars', 'exchange_calendars XNYS'] };
+  var EXPIRY_WARN_DAYS = 180;
+  function xnysCalendarStatus(nowMs) {
+    var to = Date.parse(XNYS_VERIFIED.to + 'T23:59:59Z'), days = Math.floor((to - nowMs) / 864e5);
+    return { verifiedTo: XNYS_VERIFIED.to, daysLeft: days, expired: days < 0, expiringSoon: days >= 0 && days <= EXPIRY_WARN_DAYS };
+  }
   var XNYS_SPECIAL = { '2018-12-05': 'National Day of Mourning (President George H. W. Bush)', '2025-01-09': 'National Day of Mourning (President Jimmy Carter)' };
   var nyFmt = typeof Intl !== 'undefined' ? new Intl.DateTimeFormat('en-US', { timeZone: NY, year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' }) : null;
   function nyDate(ms) { var p = {}; nyFmt.formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = x.value; }); return { y: +p.year, m: +p.month, d: +p.day, wd: p.weekday }; }
@@ -160,8 +169,8 @@
     },
     xnys: {
       id: 'xnys', name: 'NYSE regular session (New York time)',
-      note: 'Mon-Fri 09:30-16:00 New York with NYSE holidays and 13:00 early closes (verified ' + XNYS_VERIFIED.from.slice(0, 4) + '-' + XNYS_VERIFIED.to.slice(0, 4) + ').',
-      verifiedRange: XNYS_VERIFIED, holiday: xnysHoliday, earlyClose: xnysEarlyClose,
+      note: 'Mon-Fri 09:30-16:00 New York with NYSE holidays and 13:00 early closes (verified ' + XNYS_VERIFIED.from.slice(0, 4) + '-' + XNYS_VERIFIED.to.slice(0, 4) + ' against the official NYSE calendar and an independent calendar library).',
+      verifiedRange: XNYS_VERIFIED, holiday: xnysHoliday, earlyClose: xnysEarlyClose, status: xnysCalendarStatus,
       verified: function (ms) { var nd = nyDate(ms); return xnysVerified(ymd(nd.y, nd.m, nd.d)); },
       session: function (ms) { var nd = nyDate(ms); return nySession(nd.y, nd.m, nd.d); },
       slots: function (dayMs, tf) {

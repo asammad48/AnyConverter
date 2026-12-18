@@ -1,0 +1,34 @@
+Work package A — historical data integrity
+  ✓ QA2-01 first observation is immutable; last observation is tracked separately on refresh
+  ✓ QA2-02 revised candles keep a version history (values and observation times per version)
+  ✓ QA2-03 the as-of resolver returns the vintage known at each moment, and every engine uses it
+  ✓ QA2-04 version histories are bounded by an explicit retention budget and persist through storage
+  ✓ QA2-05 no availability claim when availability cannot be established
+Work package B — backtesting integrity
+  ✓ QA2-06 strict and assumption backtests enforce availability at each decision time and record assumptions
+  ✓ QA2-07 revised values never reach decisions made before the revision was observed
+  ✓ QA2-07b aggregated horizons (4h, 1d, 1w) carry point-in-time versions built from their constituents
+  ✓ QA2-08 gap-aware execution: a signal whose next bar is missing is not filled across the gap; gaps are reported
+  ✓ QA2-09 entries whose calculated protective stop is invalid (≤ 0) are rejected before execution
+  ✓ QA2-10 strategy and benchmark pay identical terminal execution costs
+  ✓ QA2-11 the result hash covers every computation-affecting option and input field
+  ✓ QA2-12 annualization follows the exchange calendar
+Work package C — candle aggregation and exchange calendars
+  ✓ QA2-13 aggregation checks the exact constituent timestamps; duplicates and off-slot bars never complete a bucket
+  ✓ QA2-14 incomplete status propagates through every aggregation level
+  ✓ QA2-15 weekend and after-hours bars are rejected on the NYSE regular-session calendar
+  ✓ QA2-16 date-only daily rows are exchange session dates (no timezone shift, no timezone required)
+  ✓ QA2-17 verified NYSE holidays and early closes; dates outside the verified range are refused
+  ✓ QA2-18 timestamps are validated field by field (date, hour, minute, second, offset)
+  ✓ QA2-08b realized volatility and indicator returns skip missing periods
+Work package D — evidence contracts
+  ✓ QA2-19 dataset hashes cover every financially and historically relevant field
+  ✓ QA2-20 packets: assumed times, full schema, scores and evidence references are verified against the inputs
+  ✓ QA2-21 legacy snapshots are migrated explicitly, never silently trusted
+Work package E — journal and risk
+  ✓ QA2-22 reversing fills are allocated per trade; autopsy uses the allocated quantities and prices
+  ✓ QA2-23 paper orders never fill on incomplete candles; fills state the bar they used
+  ✓ QA2-24 FX rates are validated identically everywhere and labelled user-declared vs verified
+  ✓ QA2-25 correlation pairs identical return intervals; reconciliation reports what it could not verify
+
+27 passed, 0 failed

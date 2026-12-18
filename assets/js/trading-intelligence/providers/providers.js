@@ -3,9 +3,10 @@
 (function (root, factory) {
   var isNode = typeof module === 'object' && module.exports;
   var B = isNode ? require('../core/bars.js') : root.TIS.bars;
-  var api = factory(B);
+  var api = factory(B, root);
   if (isNode) module.exports = api; else { root.TIS = root.TIS || {}; root.TIS.providers = api; }
-})(typeof self !== 'undefined' ? self : this, function (B) {
+})(typeof self !== 'undefined' ? self : this, function (B, root) {
+  root = root || {};
   'use strict';
 
   /* Capability matrix. status: 'enabled' | 'disabled'. verification records what was actually proven, never assumed. */
@@ -26,6 +27,12 @@
     { market: 'Indices', provider: 'None', id: 'indices', status: 'disabled', access: '-', delay: '-', volume: '-', timeframes: {}, history: '-', rights: 'BLOCKED_EXTERNAL', verification: '-' }
   ];
 
+  /* Public live-data switch (owner decision). Both live integrations are OFF by default until written confirmation of the data rights is
+   * obtained (docs/trading/phase-01/final/DATA_RIGHTS_AND_LICENSING.md). Import-only research mode works regardless.
+   * To enable after the owner's approval, set the source to true here. Automated tests switch them on in their own browser only
+   * (window.TIS_ENABLE_LIVE_FOR_TESTS); that flag is never set by the site. */
+  var LIVE_DATA_ENABLED = { coinbase: false, twelvedata: false };
+  function liveEnabled(source) { return LIVE_DATA_ENABLED[source] === true || (root.TIS_ENABLE_LIVE_FOR_TESTS === true && source in LIVE_DATA_ENABLED); }
   var COINBASE_BASE = 'https://api.exchange.coinbase.com', TWELVE_BASE = 'https://api.twelvedata.com';
   var GRANULARITY = { '1h': 3600, '1d': 86400 };
 
@@ -161,7 +168,8 @@
       var receivedAt = Date.now(), meta = json.meta || {}, rows = Array.isArray(json.values) ? json.values : null;
       if (!rows) throw Object.assign(new Error('unexpected response'), { code: 'invalid' });
       if (!rows.length) throw Object.assign(new Error('the provider returned no candles for ' + sym.id), { code: 'empty' });
-      var calendar = isUsListing(meta) ? 'xnys' : 'provider', c = B.CALENDARS[calendar];
+      // US listings use the verified NYSE calendar only while it is in date; after its verified range they fall back to 'provider'.
+      var calendar = isUsListing(meta) && !B.CALENDARS.xnys.status(now).expired ? 'xnys' : 'provider', c = B.CALENDARS[calendar];
       var bmeta = { instrumentId: sym.id, venue: (meta.exchange || sym.exchange || 'unknown') + (meta.mic_code ? ' (' + meta.mic_code + ')' : ''), timeframe: tf, currency: meta.currency || 'n/a',
         adjustment: 'split-adjusted', sourceId: 'twelvedata-rest', calendar: calendar, observedAtUtc: new Date(receivedAt).toISOString() };
       var bars = [], bad = [];
@@ -194,6 +202,7 @@
   // Key check without spending a market-data credit: plan usage for the current minute.
   function twelveDataUsage(opts) { return tdGet('/api_usage', {}, Object.assign({ retries: 0 }, opts)); }
 
-  return { MATRIX: MATRIX, HISTORY: HISTORY, TWELVE: TWELVE, fetchJson: fetchJson, coinbaseCandles: coinbaseCandles,
+  MATRIX.forEach(function (m) { if (m.id in LIVE_DATA_ENABLED && !liveEnabled(m.id)) { m.status = 'disabled'; m.rights = 'Switched off pending data-rights confirmation (owner decision). ' + m.rights; } });
+  return { MATRIX: MATRIX, HISTORY: HISTORY, TWELVE: TWELVE, LIVE_DATA_ENABLED: LIVE_DATA_ENABLED, liveEnabled: liveEnabled, fetchJson: fetchJson, coinbaseCandles: coinbaseCandles,
     twelveDataCandles: twelveDataCandles, twelveDataUsage: twelveDataUsage, parseTwelveSymbol: parseTwelveSymbol };
 });

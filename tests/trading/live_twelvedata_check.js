@@ -13,6 +13,7 @@ const num = s => Number(String(s).replace(/,/g, ''));
   let fail = 0;
   const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
   const b = await pw.chromium.launch(proxy ? { proxy: { server: proxy, bypass: 'localhost,127.0.0.1' } } : {});
+  require('./lib_enable_live.js')(b); // the public site keeps live data off; tests switch it on in their own browser
   for (const sym of SYMS) {
     const direct = await (await fetch('https://api.twelvedata.com/time_series?symbol=' + encodeURIComponent(sym.split(':')[0]) + (sym.includes(':') ? '&exchange=' + encodeURIComponent(sym.split(':')[1]) : '') + '&interval=1day&outputsize=5&timezone=UTC&order=asc', { headers: { Authorization: 'apikey ' + KEY } })).json();
     if (direct.status !== 'ok') { log.push('BLOCKED_EXTERNAL ' + sym + ': ' + JSON.stringify(direct).slice(0, 200)); fail++; continue; }

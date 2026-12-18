@@ -1,0 +1,8 @@
+  ✓ every XNYS session 2016-2028 equals the independent exchange_calendars reference (dates, opens, closes incl. early closes)
+  ✓ official NYSE 2026-2028 holidays and early closes (nyse.com)
+  ✓ daylight-saving transitions: session opens move between 14:30 and 13:30 UTC on the right days
+  ✓ early-close and DST-day aggregation: complete when every slot is present, incomplete otherwise
+  ✓ expiry: warning inside 180 days, refusal and provider fallback after the verified range
+  ✓ international instruments are never placed on the NYSE calendar
+
+6 passed, 0 failed

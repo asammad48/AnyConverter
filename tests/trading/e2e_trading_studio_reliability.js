@@ -21,6 +21,7 @@ function bigCsv(n) {
 
 (async () => {
   const b = await pw.chromium.launch();
+  require('./lib_enable_live.js')(b); // the public site keeps live data off; tests switch it on in their own browser
 
   // 1. Offline and reconnect
   {

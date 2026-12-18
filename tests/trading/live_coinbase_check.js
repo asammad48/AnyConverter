@@ -29,6 +29,7 @@ const num = s => Number(String(s).replace(/,/g, ''));
   }
   const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
   const b = await pw.chromium.launch(proxy ? { proxy: { server: proxy, bypass: 'localhost,127.0.0.1' } } : {});
+  require('./lib_enable_live.js')(b); // the public site keeps live data off; tests switch it on in their own browser
   let fail = 0;
   for (const [product, page] of [['BTC-USD', '/trading-studio/'], ['ETH-USD', '/trading-studio/'], ['BTC-USD', '/es/trading-studio/']]) {
     const ctx = await b.newContext({ viewport: { width: 1440, height: 1000 } }), p = await ctx.newPage(), reqs = [], errors = [];

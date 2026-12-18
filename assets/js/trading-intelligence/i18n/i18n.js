@@ -142,6 +142,7 @@
     ['paste your key', 'pega tu clave', 'indsæt din nøgle'],
     ['Stocks need your own Twelve Data API key (free sign-up at twelvedata.com). Add it in Data & sources; it is stored only on this device.', 'Las acciones necesitan tu propia clave API de Twelve Data (registro gratuito en twelvedata.com). Añádela en Datos y fuentes; solo se guarda en este dispositivo.', 'Aktier kræver din egen Twelve Data API-nøgle (gratis tilmelding på twelvedata.com). Tilføj den under Data og kilder; den gemmes kun på denne enhed.'],
     ['Realized volatility (per bar, not annualized)', 'Volatilidad realizada (por barra, sin anualizar)', 'Realiseret volatilitet (pr. bar, ikke annualiseret)'],
+    ['Live data (Coinbase crypto, Twelve Data stocks) is switched off until the data rights are confirmed. Any market: import a CSV file you have the rights to use.', 'Los datos en vivo (cripto de Coinbase, acciones de Twelve Data) están desactivados hasta confirmar los derechos de datos. Cualquier mercado: importa un CSV que tengas derecho a usar.', 'Live-data (krypto fra Coinbase, aktier fra Twelve Data) er slået fra, indtil datarettighederne er bekræftet. Ethvert marked: importér en CSV-fil, du har ret til at bruge.'],
     ['Data availability', 'Disponibilidad de datos', 'Datatilgængelighed'],
     ['Gap policy', 'Política de huecos', 'Hulpolitik'],
     ['Skip an entry across a missing bar', 'Omitir una entrada tras una barra ausente', 'Spring en indgang over en manglende bar over'],

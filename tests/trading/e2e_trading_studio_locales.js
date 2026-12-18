@@ -16,6 +16,7 @@ const ENGLISH = ['Evidence trace', 'Open positions', 'Closed trades', 'Rule chec
 
 (async () => {
   const b = await pw.chromium.launch();
+  require('./lib_enable_live.js')(b); // the public site keeps live data off; tests switch it on in their own browser
   for (const lang of Object.keys(CASES)) {
     const c = CASES[lang], errors = [];
     const p = await b.newPage({ viewport: { width: 1440, height: 1000 } });

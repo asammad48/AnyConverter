@@ -54,6 +54,7 @@ async function dataTab(p) { await p.click('#tab-data'); await p.waitForTimeout(4
 
 (async () => {
   browser = await pw[process.env.BROWSER || 'chromium'].launch();
+  require('./lib_enable_live.js')(browser); // the public site keeps live data off; tests switch it on in their own browser
   const H = 3600, nowH = Math.floor(Date.now() / 1000 / H) * H, target = nowH - 5 * H; // a closed 1h candle five hours ago
   const targetIso = new Date(target * 1000).toISOString().slice(0, 16).replace('T', ' ');
 

@@ -28,6 +28,7 @@ function rows(sym, interval) {
 }
 (async () => {
   const browser = await pw[process.env.BROWSER || 'chromium'].launch();
+  require('./lib_enable_live.js')(browser); // the public site keeps live data off; tests switch it on in their own browser
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 } }), p = await ctx.newPage(), errs = [], seen = [];
   p.on('pageerror', e => errs.push(e.message));
   await p.route(/fonts\.|googletag|clarity|googlesyndication|coinbase/, r => r.abort());

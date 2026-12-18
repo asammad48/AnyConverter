@@ -1,0 +1,470 @@
+{
+ "--color-primary": {
+  "value": "#B04A45",
+  "file": "assets/css/style.css"
+ },
+ "--color-primary-hover": {
+  "value": "#963B37",
+  "file": "assets/css/style.css"
+ },
+ "--color-primary-light": {
+  "value": "#F3E7E4",
+  "file": "assets/css/style.css"
+ },
+ "--color-primary-alt": {
+  "value": "#C28A3D",
+  "file": "assets/css/style.css"
+ },
+ "--color-bg": {
+  "value": "#F7F6F3",
+  "file": "assets/css/style.css"
+ },
+ "--color-surface": {
+  "value": "#FFFFFF",
+  "file": "assets/css/style.css"
+ },
+ "--color-surface-2": {
+  "value": "#F5F1EE",
+  "file": "assets/css/style.css"
+ },
+ "--color-border": {
+  "value": "#DDD8D0",
+  "file": "assets/css/style.css"
+ },
+ "--color-border-focus": {
+  "value": "#B04A45",
+  "file": "assets/css/style.css"
+ },
+ "--color-border-light": {
+  "value": "#ECE7DF",
+  "file": "assets/css/style.css"
+ },
+ "--color-text": {
+  "value": "#151515",
+  "file": "assets/css/style.css"
+ },
+ "--color-text-2": {
+  "value": "#3F3A36",
+  "file": "assets/css/style.css"
+ },
+ "--color-text-3": {
+  "value": "#7C7169",
+  "file": "assets/css/style.css"
+ },
+ "--color-text-body": {
+  "value": "#6F625A",
+  "file": "assets/css/style.css"
+ },
+ "--color-success": {
+  "value": "#059669",
+  "file": "assets/css/style.css"
+ },
+ "--color-success-bg": {
+  "value": "#ECFDF5",
+  "file": "assets/css/style.css"
+ },
+ "--color-error": {
+  "value": "#DC2626",
+  "file": "assets/css/style.css"
+ },
+ "--color-error-bg": {
+  "value": "#FEF2F2",
+  "file": "assets/css/style.css"
+ },
+ "--color-warning": {
+  "value": "#D97706",
+  "file": "assets/css/style.css"
+ },
+ "--color-warning-bg": {
+  "value": "#FFFBEB",
+  "file": "assets/css/style.css"
+ },
+ "--color-json": {
+  "value": "#F59E0B",
+  "file": "assets/css/style.css"
+ },
+ "--color-pdf": {
+  "value": "#EF4444",
+  "file": "assets/css/style.css"
+ },
+ "--color-image": {
+  "value": "#8B5CF6",
+  "file": "assets/css/style.css"
+ },
+ "--color-convert": {
+  "value": "#06B6D4",
+  "file": "assets/css/style.css"
+ },
+ "--color-text-tool": {
+  "value": "#10B981",
+  "file": "assets/css/style.css"
+ },
+ "--color-code": {
+  "value": "#3B82F6",
+  "file": "assets/css/style.css"
+ },
+ "--color-error-hover": {
+  "value": "#B91C1C",
+  "file": "assets/css/style.css"
+ },
+ "--color-code-bg": {
+  "value": "#0F0F1A",
+  "file": "assets/css/style.css"
+ },
+ "--color-code-text": {
+  "value": "#E2E8F0",
+  "file": "assets/css/style.css"
+ },
+ "--color-success-text": {
+  "value": "#166534",
+  "file": "assets/css/style.css"
+ },
+ "--color-warning-text": {
+  "value": "#92400E",
+  "file": "assets/css/style.css"
+ },
+ "--font-sans": {
+  "value": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+  "file": "assets/css/style.css"
+ },
+ "--font-mono": {
+  "value": "'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Consolas', 'Courier New', monospace",
+  "file": "assets/css/style.css"
+ },
+ "--text-xs": {
+  "value": "0.75rem",
+  "file": "assets/css/style.css"
+ },
+ "--text-sm": {
+  "value": "0.875rem",
+  "file": "assets/css/style.css"
+ },
+ "--text-base": {
+  "value": "1rem",
+  "file": "assets/css/style.css"
+ },
+ "--text-lg": {
+  "value": "1.125rem",
+  "file": "assets/css/style.css"
+ },
+ "--text-xl": {
+  "value": "1.25rem",
+  "file": "assets/css/style.css"
+ },
+ "--text-2xl": {
+  "value": "1.5rem",
+  "file": "assets/css/style.css"
+ },
+ "--text-3xl": {
+  "value": "1.875rem",
+  "file": "assets/css/style.css"
+ },
+ "--text-4xl": {
+  "value": "2.25rem",
+  "file": "assets/css/style.css"
+ },
+ "--text-5xl": {
+  "value": "3rem",
+  "file": "assets/css/style.css"
+ },
+ "--weight-normal": {
+  "value": "400",
+  "file": "assets/css/style.css"
+ },
+ "--weight-medium": {
+  "value": "500",
+  "file": "assets/css/style.css"
+ },
+ "--weight-semibold": {
+  "value": "600",
+  "file": "assets/css/style.css"
+ },
+ "--weight-bold": {
+  "value": "700",
+  "file": "assets/css/style.css"
+ },
+ "--leading-tight": {
+  "value": "1.25",
+  "file": "assets/css/style.css"
+ },
+ "--leading-snug": {
+  "value": "1.375",
+  "file": "assets/css/style.css"
+ },
+ "--leading-normal": {
+  "value": "1.5",
+  "file": "assets/css/style.css"
+ },
+ "--leading-relaxed": {
+  "value": "1.625",
+  "file": "assets/css/style.css"
+ },
+ "--space-1": {
+  "value": "0.25rem",
+  "file": "assets/css/style.css"
+ },
+ "--space-2": {
+  "value": "0.5rem",
+  "file": "assets/css/style.css"
+ },
+ "--space-3": {
+  "value": "0.75rem",
+  "file": "assets/css/style.css"
+ },
+ "--space-4": {
+  "value": "1rem",
+  "file": "assets/css/style.css"
+ },
+ "--space-5": {
+  "value": "1.25rem",
+  "file": "assets/css/style.css"
+ },
+ "--space-6": {
+  "value": "1.5rem",
+  "file": "assets/css/style.css"
+ },
+ "--space-8": {
+  "value": "2rem",
+  "file": "assets/css/style.css"
+ },
+ "--space-10": {
+  "value": "2.5rem",
+  "file": "assets/css/style.css"
+ },
+ "--space-12": {
+  "value": "3rem",
+  "file": "assets/css/style.css"
+ },
+ "--space-16": {
+  "value": "4rem",
+  "file": "assets/css/style.css"
+ },
+ "--space-20": {
+  "value": "5rem",
+  "file": "assets/css/style.css"
+ },
+ "--radius-sm": {
+  "value": "4px",
+  "file": "assets/css/style.css"
+ },
+ "--radius-md": {
+  "value": "8px",
+  "file": "assets/css/style.css"
+ },
+ "--radius-lg": {
+  "value": "12px",
+  "file": "assets/css/style.css"
+ },
+ "--radius-xl": {
+  "value": "16px",
+  "file": "assets/css/style.css"
+ },
+ "--radius-2xl": {
+  "value": "24px",
+  "file": "assets/css/style.css"
+ },
+ "--radius-full": {
+  "value": "9999px",
+  "file": "assets/css/style.css"
+ },
+ "--shadow-sm": {
+  "value": "0 1px 3px rgba(21,21,21,0.06)",
+  "file": "assets/css/style.css"
+ },
+ "--shadow-md": {
+  "value": "0 4px 12px rgba(21,21,21,0.08), 0 2px 4px rgba(21,21,21,0.04)",
+  "file": "assets/css/style.css"
+ },
+ "--shadow-lg": {
+  "value": "0 10px 24px rgba(21,21,21,0.10), 0 4px 8px rgba(21,21,21,0.05)",
+  "file": "assets/css/style.css"
+ },
+ "--shadow-focus": {
+  "value": "0 0 0 3px rgba(176,74,69,0.2)",
+  "file": "assets/css/style.css"
+ },
+ "--dot-color": {
+  "value": "rgba(176, 74, 69, 0.07)",
+  "file": "assets/css/style.css"
+ },
+ "--cat-zone": {
+  "value": "#F3E7E4",
+  "file": "assets/css/style.css"
+ },
+ "--cat-accent": {
+  "value": "#B04A45",
+  "file": "assets/css/style.css"
+ },
+ "--cat-border": {
+  "value": "#D4A09D",
+  "file": "assets/css/style.css"
+ },
+ "--cat-title": {
+  "value": "#B04A45",
+  "file": "assets/css/style.css"
+ },
+ "--cat-title-bg": {
+  "value": "#F3E7E4",
+  "file": "assets/css/style.css"
+ },
+ "--cat-glow": {
+  "value": "rgba(176,74,69,0.18)",
+  "file": "assets/css/style.css"
+ },
+ "--ac-bg": {
+  "value": "#f7f4ef",
+  "file": "assets/css/style.css"
+ },
+ "--ac-surface": {
+  "value": "#ffffff",
+  "file": "assets/css/style.css"
+ },
+ "--ac-line": {
+  "value": "#e6ded4",
+  "file": "assets/css/style.css"
+ },
+ "--ac-line-strong": {
+  "value": "#d9cfc3",
+  "file": "assets/css/style.css"
+ },
+ "--ac-ink": {
+  "value": "#1f1a17",
+  "file": "assets/css/style.css"
+ },
+ "--ac-muted": {
+  "value": "#5f564f",
+  "file": "assets/css/style.css"
+ },
+ "--ac-soft": {
+  "value": "#fbf9f6",
+  "file": "assets/css/style.css"
+ },
+ "--ac-accent": {
+  "value": "#b5412b",
+  "file": "assets/css/style.css"
+ },
+ "--ac-accent-ink": {
+  "value": "#8f2f1d",
+  "file": "assets/css/style.css"
+ },
+ "--ac-accent-soft": {
+  "value": "#f6e6e0",
+  "file": "assets/css/style.css"
+ },
+ "--ac-ok": {
+  "value": "#2f7a4b",
+  "file": "assets/css/style.css"
+ },
+ "--ac-ok-soft": {
+  "value": "#eaf3ed",
+  "file": "assets/css/style.css"
+ },
+ "--ac-warn": {
+  "value": "#a86a12",
+  "file": "assets/css/style.css"
+ },
+ "--ac-warn-soft": {
+  "value": "#f8efe0",
+  "file": "assets/css/style.css"
+ },
+ "--ac-radius": {
+  "value": "12px",
+  "file": "assets/css/style.css"
+ },
+ "--ac-control-radius": {
+  "value": "8px",
+  "file": "assets/css/style.css"
+ },
+ "--ac-hit": {
+  "value": "44px",
+  "file": "assets/css/style.css"
+ },
+ "--ac-max": {
+  "value": "1440px",
+  "file": "assets/css/style.css"
+ },
+ "--ac-tool-max": {
+  "value": "1800px",
+  "file": "assets/css/style.css"
+ },
+ "--ac-content-max": {
+  "value": "860px",
+  "file": "assets/css/style.css"
+ },
+ "--ac-ok-ink": {
+  "value": "#9fe0b8",
+  "file": "assets/css/style.css"
+ },
+ "--color-error-text": {
+  "value": "#fca5a5",
+  "file": "assets/css/style.css"
+ },
+ "--ac-warn-ink": {
+  "value": "#f0c985",
+  "file": "assets/css/style.css"
+ },
+ "--ac-ink-2": {
+  "value": "#ded5ca",
+  "file": "assets/css/style.css"
+ },
+ "--ac-hero": {
+  "value": "#1f1b17",
+  "file": "assets/css/style.css"
+ },
+ "--ring-progress": {
+  "value": "100%",
+  "file": "assets/css/style.css"
+ },
+ "--tis-bull": {
+  "value": "#0F766E",
+  "file": "assets/css/trading-studio.css"
+ },
+ "--tis-bull-bg": {
+  "value": "#E6F4F2",
+  "file": "assets/css/trading-studio.css"
+ },
+ "--tis-bear": {
+  "value": "#C2410C",
+  "file": "assets/css/trading-studio.css"
+ },
+ "--tis-bear-bg": {
+  "value": "#FBEBE2",
+  "file": "assets/css/trading-studio.css"
+ },
+ "--tis-info": {
+  "value": "#2563EB",
+  "file": "assets/css/trading-studio.css"
+ },
+ "--tis-info-bg": {
+  "value": "#EFF4FF",
+  "file": "assets/css/trading-studio.css"
+ },
+ "--tis-s1": {
+  "value": "#2563EB",
+  "file": "assets/css/trading-studio.css"
+ },
+ "--tis-s2": {
+  "value": "#A86A12",
+  "file": "assets/css/trading-studio.css"
+ },
+ "--tis-s4": {
+  "value": "#6f665f",
+  "file": "assets/css/trading-studio.css"
+ },
+ "--tis-grid": {
+  "value": "#ECE7DF",
+  "file": "assets/css/trading-studio.css"
+ },
+ "--tis-mono": {
+  "value": "'JetBrains Mono', 'Fira Code', Consolas, monospace",
+  "file": "assets/css/trading-studio.css"
+ },
+ "--tis-accent-text": {
+  "value": "var(--color-primary)",
+  "file": "assets/css/trading-studio.css"
+ },
+ "--tis-pri-bg": {
+  "value": "var(--color-primary)",
+  "file": "assets/css/trading-studio.css"
+ }
+}

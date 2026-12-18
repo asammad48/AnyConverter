@@ -78,7 +78,7 @@
               <section class="tis-panel tis-watch" aria-labelledby="tis-watch-h">
                 <h2 class="tis-ph" id="tis-watch-h">Watchlist</h2>
                 <ul id="tis-watch-list"></ul>
-                <p style="padding:8px 12px;font-size:12px;color:var(--color-text-2);line-height:1.5">Live: crypto via Coinbase. Other markets: import a licensed CSV. Equities, FX and futures feeds stay off until verified.</p>
+                <p style="padding:8px 12px;font-size:12px;color:var(--color-text-2);line-height:1.5">Live data (Coinbase crypto, Twelve Data stocks) is switched off until the data rights are confirmed. Any market: import a CSV file you have the rights to use.</p>
               </section>
               <section class="tis-panel" aria-label="Chart">
                 <div class="tis-quote" id="tis-quote"></div>
@@ -143,8 +143,9 @@
           <label>Bar timeframe<select id="csv-tf" class="tis-select"><option value="30m">30m</option><option value="1h" selected>1h</option><option value="4h">4h</option><option value="1d">1D</option><option value="1w">1W</option></select></label>
           <label>Time zone of times without offset<select id="csv-tz" class="tis-select"><option value="">Times include Z / offset</option><option value="UTC">UTC</option><option value="America/New_York">America/New_York</option><option value="Europe/London">Europe/London</option><option value="Europe/Copenhagen">Europe/Copenhagen</option><option value="Europe/Madrid">Europe/Madrid</option><option value="Asia/Karachi">Asia/Karachi</option><option value="Asia/Tokyo">Asia/Tokyo</option></select></label>
           <label>Price adjustment<select id="csv-adj" class="tis-select"><option value="unadjusted">Unadjusted</option><option value="split-adjusted">Split-adjusted</option><option value="split-dividend-adjusted">Split and dividend adjusted</option><option value="not-applicable">Not applicable</option></select></label>
-          <label>Asset class<select id="csv-ac" class="tis-select"><option value="equity">Equity / ETF</option><option value="crypto">Crypto</option><option value="fx">FX</option><option value="commodity">Commodity / future</option><option value="index">Index</option><option value="any" selected>Other</option></select></label>
-          <label>Market hours<select id="csv-cal" class="tis-select"><option value="24x7">24/7 (gaps are missing data)</option><option value="xnys">NYSE sessions (09:30–16:00 New York, gaps may be holidays)</option></select></label>
+          <label>Asset class<select id="csv-ac" class="tis-select"><option value="equity">Equity / ETF</option><option value="crypto">Crypto</option><option value="fx">FX</option><option value="commodity">Commodity / future</option><option value="index">Index</option><option value="metal-spot">Precious metal spot (e.g. XAU/USD)</option><option value="any" selected>Other</option></select></label>
+          <label>Price basis<select id="csv-basis" class="tis-select"><option value="last">Last trade</option><option value="bid">Bid</option><option value="ask">Ask</option><option value="mid">Mid (bid/ask average)</option><option value="unknown" selected>Not stated</option></select></label>
+          <label>Market hours<select id="csv-cal" class="tis-select"><option value="24x7">24/7 (gaps are missing data)</option><option value="xnys">NYSE sessions (09:30–16:00 New York, gaps may be holidays)</option><option value="provider">Sessions as in the file (calendar not verified; e.g. XAU/USD, non-US exchanges)</option></select></label>
         </div>
         <label class="tis-check"><input type="checkbox" id="csv-keep"> Keep this file on this device so it reopens after a reload</label>
         <div id="csv-errors" aria-live="assertive"></div>

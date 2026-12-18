@@ -43,6 +43,7 @@ async function importCsv(p, file, symbol, keep) {
 let browser;
 (async () => {
   browser = await pw[process.env.BROWSER || 'chromium'].launch();
+  require('./lib_enable_live.js')(browser); // the public site keeps live data off; tests switch it on in their own browser
 
   await t('D-01/D-02', 'Time machine defaults to strict mode and excludes imported bars with unknown availability; assumed mode is explicit', async () => {
     const { ctx, p } = await setup();

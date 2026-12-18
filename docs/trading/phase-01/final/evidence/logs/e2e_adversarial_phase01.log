@@ -1,0 +1,17 @@
+  ✓ D-01/D-02 Time machine defaults to strict mode and excludes imported bars with unknown availability; assumed mode is explicit
+  ✓ D-09 Journal consolidates currencies only with a sourced FX rate
+  ✓ D-12 Restoring a backup reloads journal and events without a page reload
+  ✓ D-12b Restoring a backup into an empty page loads the journal and events into the open page (isolated from D-13)
+  ✓ D-13 Erased data does not reappear from memory, pending saves or after reload
+  ✓ D-14 Imported datasets are kept on the device (with the user's consent) and reopen after reload
+  ✓ D-15 A routine market refresh does not cancel an active backtest
+  ✓ D-16 Without a Web Worker, computation is bounded: oversized jobs are refused with an explanation, not run on the main thread
+  ✓ D-20 A slow response for a previous instrument never replaces the instrument the user selected afterwards
+  ✓ D-21 Freshness states the measured age of the data instead of a fixed "≤1 min" claim
+  ✓ D-22 Empty provider responses and a one-bar file are handled without errors on every tab
+  ✓ D-23 Visual rule builder: add, change and remove entry/exit conditions from the whitelisted indicators
+  ✓ D-26 Macro data: an ALFRED vintage download imports with release-day availability; a plain FRED file stays availability-unknown
+  ✓ D-27 Risk: FX conversion needs a sourced rate; contract multiplier validated; exposure shown per currency
+  ✓ D-24 Configurable history depth with a stated resource budget
+
+15 passed, 0 failed

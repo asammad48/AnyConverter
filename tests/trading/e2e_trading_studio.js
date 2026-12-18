@@ -24,6 +24,7 @@ function mockCandles(granularity, nowMs) {
 (async () => {
   const browserType = pw[process.env.BROWSER || 'chromium'];
   const browser = await browserType.launch();
+  require('./lib_enable_live.js')(browser); // the public site keeps live data off; tests switch it on in their own browser
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   const errors = [];

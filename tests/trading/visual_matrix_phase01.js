@@ -8,6 +8,7 @@ const LANGS = { en: '/trading-studio/', es: '/es/trading-studio/', da: '/da/trad
 const SIZES = { desktop: { width: 1440, height: 1000 }, tablet: { width: 820, height: 1180 }, mobile: { width: 390, height: 844 } };
 (async () => {
   const b = await pw.chromium.launch(), rows = [];
+  require('./lib_enable_live.js')(b); // the public site keeps live data off; tests switch it on in their own browser
   for (const [lang, url] of Object.entries(LANGS)) for (const theme of ['light', 'dark']) for (const [size, vp] of Object.entries(SIZES)) {
     const ctx = await b.newContext({ viewport: vp, colorScheme: theme, deviceScaleFactor: 1 });
     const p = await ctx.newPage(), errs = [];
