@@ -42,3 +42,47 @@ Deterministic, from closed bars of the decision horizon. Shown at the top of the
 ## Test fixes (behaviour unchanged)
 - `e2e_trading_studio` checks the forming-bar label on the native 1h chart: in the first hour of each 4-hour slot there is no forming aggregated 4h bar.
 - The Binance mocks shift recorded candles in whole 4-hour slots, so the newest one is always the forming candle.
+
+## Update: support/resistance, indicator checklist, notice strip (methodology bias-1.1.0)
+
+### Next confirmed resistance and support
+- **Definition:** the nearest swing high above / swing low below the last close. "Confirmed" means 3 lower highs / higher lows on each side, so the level was knowable at that bar.
+- **Shown with each level:** distance %, the times it was touched (swing points within 0.5 × ATR) and the confirmation time.
+- **Chart:** dashed red (resistance) and green (support) lines.
+
+### Used in the long/short reading
+- **Structural end level:** the next confirmed support for an up-trend, or resistance for a down-trend, replaces "last swing low/high".
+- **Room:** room in the trend's direction (to the next level) vs room to the trend end, given as a ratio.
+- **Warnings:**
+  - price within 0.5 ATR of the next level;
+  - most indicator checks disagree with the bias.
+
+### Indicator checklist (nine readings)
+Each reading votes up, down or flat, or is n/a, with a summary:
+- EMA 9 vs EMA 21;
+- price vs EMA 50;
+- price vs SMA 200 (needs 200 bars);
+- MACD vs signal;
+- RSI 14 (> 55 up, < 45 down; overbought ≥ 70, oversold ≤ 30 noted);
+- stochastic %K vs %D (≥ 80 / ≤ 20 noted);
+- +DI vs −DI;
+- Bollinger %B (20, 2);
+- OBV 10-bar change (n/a without volume).
+
+### Research-only notice
+The strip moved below the workspace; it is still on the page and still checked by the QA suite.
+
+### Defect found and fixed
+A Spanish/Danish translation fragment contained its own English source (`' neutral'` → `' neutrales'`). The page re-translated its own output forever and froze in Spanish and Danish. The summary word is now "flat", and the new guard `tests/trading/test_i18n_fragments.js` fails if any fragment can feed itself.
+
+### Verification (logs in `evidence/logs/`)
+
+| Suite | Result |
+|---|---|
+| `test_outlook` (adds brute-force support/resistance and checklist tests) | 10/10 |
+| `test_i18n_fragments` | 1/1 |
+| `e2e_binance` | 16/16 |
+| All other trading suites | pass |
+| QA with axe | 211/211 |
+| Public axe | 18/18 |
+| Visual matrix | 126/126 |

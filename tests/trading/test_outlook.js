@@ -61,4 +61,24 @@ t('provisional bars are refused (closed bars only) and short series report what 
   let e = null; try { R.outlook(b2); } catch (x) { e = x; } ok(e, 'must refuse provisional bars');
   ok(/needs at least/.test(R.outlook(mk(closes.slice(0, 10))).notes.join(' ')));
 });
+t('next confirmed resistance / support = nearest swing high above / low below the close, confirmed 3 bars each side (brute force)', () => {
+  const wave = []; for (let k = 0; k < 300; k++) wave.push(100 + 12 * Math.sin(k / 9) + (k % 5) * 0.1);
+  const bs = mk(wave), o = R.outlook(bs), i = bs.length - 1, last = wave[i], hs = bs.map(b => b.high), ls = bs.map(b => b.low), res = [], sup = [];
+  for (let j = 3; j <= i - 3; j++) { let isH = true, isL = true;
+    for (let d = 1; d <= 3; d++) { if (!(hs[j] > hs[j - d] && hs[j] >= hs[j + d])) isH = false; if (!(ls[j] < ls[j - d] && ls[j] <= ls[j + d])) isL = false; }
+    if (isH && hs[j] > last) res.push(hs[j]); if (isL && ls[j] < last) sup.push(ls[j]); }
+  ok(o.resistance && Math.abs(o.resistance.price - Math.min(...res)) < 1e-4, 'resistance ' + (o.resistance && o.resistance.price) + ' vs ' + Math.min(...res));
+  ok(o.support && Math.abs(o.support.price - Math.max(...sup)) < 1e-4, 'support ' + (o.support && o.support.price) + ' vs ' + Math.max(...sup));
+  ok(o.resistance.touches >= 1 && o.support.distancePct < 0 && o.resistance.distancePct > 0, 'distances and touches');
+  const sw = o.endsIf.find(e => e.kind === 'swing'); ok(sw && sw.price === (o.direction === 'up' ? o.support.price : o.resistance.price), 'the structural end level is the next confirmed level against the trend');
+  ok(o.room && Math.abs(o.room.ratio - o.room.aheadPct / o.room.againstPct) < 1e-3, 'room ratio');
+});
+t('indicator checklist: nine readings; clear up-trend votes mostly up; SMA 200 unavailable below 200 bars; no volume → OBV n/a', () => {
+  ok(out.checks.length === 9, 'nine checks');
+  ok(out.checkSummary.up > out.checkSummary.down, JSON.stringify(out.checkSummary));
+  ok(out.checks.find(x => x.id === 'price_sma200').vote === null, 'SMA 200 needs 200 bars (140 here)');
+  const nv = bars.map(b => Object.assign({}, b, { volume: null }));
+  ok(R.outlook(nv).checks.find(x => x.id === 'obv').vote === null, 'OBV unavailable without volume');
+  const e50 = ema(closes, 50), last = closes.length - 1; ok(out.checks.find(x => x.id === 'price_ema50').vote === (closes[last] > e50[last] ? 1 : -1), 'price vs EMA 50 from independent EMA');
+});
 console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

@@ -70,12 +70,12 @@
   ✓ [ads] 1920px: slot 2 (leaderboard) below the workspace, above how-to
   ✓ [ads] 1920px: slot 3 (rectangle) directly above FAQ
   ✓ [ads] 1920px: no ad inside the workspace or dialogs; every slot labelled
-  ✓ [ads] 1920px: layout shift during load (CLS) < 0.1 — 0.019
+  ✓ [ads] 1920px: layout shift during load (CLS) < 0.1 — 0.017
   ✓ [ads] 1440px: slot 1 (300×600 sticky sidebar) hidden at this width — {"w":0,"vis":false}
   ✓ [ads] 1440px: slot 2 (leaderboard) below the workspace, above how-to
   ✓ [ads] 1440px: slot 3 (rectangle) directly above FAQ
   ✓ [ads] 1440px: no ad inside the workspace or dialogs; every slot labelled
-  ✓ [ads] 1440px: layout shift during load (CLS) < 0.1 — 0.039
+  ✓ [ads] 1440px: layout shift during load (CLS) < 0.1 — 0.049
   ✓ [ads] 390px: slot 1 (300×600 sticky sidebar) hidden at this width — {"w":0,"vis":false}
   ✓ [ads] 390px: slot 2 (leaderboard) below the workspace, above how-to
   ✓ [ads] 390px: slot 3 (rectangle) directly above FAQ
@@ -203,7 +203,7 @@
   ✓ [a11y] axe WCAG 2.2 AA, dark, events tab: no violations in the tool — []
   ✓ [a11y] axe WCAG 2.2 AA, dark, journal tab: no violations in the tool — []
   ✓ [ethics] no market data requested before the user chooses
-  ✓ [ethics] research-only disclaimer visible above the tool
+  ✓ [ethics] research-only disclaimer visible with the tool (below the workspace, owner request)
   ✓ [ethics] no buy/sell instructions or promises in the UI
   ✓ [ethics] direction never shown by colour alone (▲/▼/■ glyphs on coloured values)
   ✓ [ethics] imported data labelled as imported; unavailable shown as n/a
