@@ -10,9 +10,11 @@ const live = require('./lib_enable_live.js');
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:8765';
 const REC = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'binance_recorded_20261218.json'), 'utf8'));
 const WEEK = 7 * 864e5, IV = { '30m': 18e5, '1h': 36e5, '4h': 144e5, '1d': 864e5 };
-const newest = Math.max(...Object.values(REC.klines.BTCUSDT).map(r => r[r.length - 1][0]));
-const SHIFT = Math.max(0, Math.floor((Date.now() - newest) / WEEK)) * WEEK; // keep weekday and slot alignment
-function rows(sym, iv) { return (REC.klines[sym] || {})[iv] && REC.klines[sym][iv].map(r => [r[0] + SHIFT].concat(r.slice(1, 6), [r[6] + SHIFT], r.slice(7))); }
+// Recorded candles are moved forward in whole steps that keep their alignment: intraday intervals by whole 4 h slots (so the
+// newest recorded 4h candle is the one forming NOW, whenever the suite runs), daily candles by whole weeks.
+function shiftFor(iv) { const unit = iv === '1d' ? WEEK : IV['4h'], newest = REC.klines.BTCUSDT[iv === '1d' ? '1d' : '4h'].slice(-1)[0][0]; return Math.max(0, Math.floor((Date.now() - newest) / unit)) * unit; }
+const SHIFT = shiftFor('4h');
+function rows(sym, iv) { const sh = shiftFor(iv); return (REC.klines[sym] || {})[iv] && REC.klines[sym][iv].map(r => [r[0] + sh].concat(r.slice(1, 6), [r[6] + sh], r.slice(7))); }
 let pass = 0, fail = 0;
 async function t(name, fn) { try { await fn(); pass++; console.log('  ✓ ' + name); } catch (e) { fail++; console.log('  ✗ ' + name + '\n      ' + String(e && e.message || e).split('\n')[0]); } }
 function ok(x, m) { if (!x) throw new Error(m || 'expected truthy'); }
@@ -85,13 +87,23 @@ async function openPair(p, id) { await p.click('#tis-watch-list button:has-text(
     shared = await setup(b); const { p, log } = shared;
     await p.goto(BASE + '/trading-studio/'); await p.waitForSelector('#tis-watch-list button'); await openPair(p, 'BTCUSDT');
     const q = await p.textContent('#tis-quote');
-    ok(/BTC\/USDT/.test(q) && /Binance/.test(q) && /USDT/.test(q) && /24h \(Binance, rolling\)/.test(await p.textContent('#tis-quote').catch(() => '') + (await p.$('#tis-bn24') ? await p.textContent('#tis-bn24') : '')), q.slice(0, 200));
+    ok(/BTC\/USDT/.test(q) && /Binance/.test(q) && /USDT/.test(q) && /24h [+-]\d/.test(await p.textContent('#tis-quote').catch(() => '') + (await p.$('#tis-bn24') ? await p.textContent('#tis-bn24') : '')), q.slice(0, 200));
     const tfs = [...new Set(log.klines.map(k => k.interval))].sort();
     ok(tfs.join(',') === ['1d', '1h', '30m', '4h'].sort().join(','), 'native intervals requested: ' + tfs);
     await p.focus('#tis-canvas'); await p.keyboard.press('End'); await p.keyboard.press('ArrowLeft');
     const ro = await p.textContent('#tis-readout'), all = rows('BTCUSDT', '4h'), rec = all[all.length - 2];
     const m = ro.match(/O ([\d,.]+) H ([\d,.]+) L ([\d,.]+) C ([\d,.]+)/), n = s => Number(s.replace(/,/g, ''));
     ok(m && Math.abs(n(m[1]) - +rec[1]) < 0.006 && Math.abs(n(m[2]) - +rec[2]) < 0.006 && Math.abs(n(m[3]) - +rec[3]) < 0.006 && Math.abs(n(m[4]) - +rec[4]) < 0.006, ro.slice(0, 120) + ' vs ' + rec.slice(1, 5).join(' '));
+  });
+  await t('position bias card: long/short/no-bias label, trend range, closing level that would end the trend, history marked as not a forecast', async () => {
+    const { p } = shared;
+    await p.waitForSelector('#tis-bias', { timeout: 15000 });
+    const txt = await p.textContent('#tis-bias');
+    ok(/Position bias \(indicators, not advice\)/.test(txt) && /(Long bias|Short bias|Leaning long|Leaning short|No clear bias)/.test(txt), txt.slice(0, 120));
+    ok(/Trend (up|down) since \d{4}-\d{2}-\d{2}/.test(txt) && /range [\d,.]+ – [\d,.]+/.test(txt), 'trend range');
+    ok(/Ends if a closed 4h bar closes (below|above) [\d,.]+/.test(txt), 'end level');
+    ok(/No indicator can tell when a trend will end/.test(txt), 'honest limit stated');
+    ok(!/buy signal|sell signal|guaranteed|will reach|target price/i.test(txt), 'no instructions or targets');
   });
   await t('all ten timeframes available for Binance (2h, 6h, 8h, 12h, 1w, 1M aggregated; 30m, 1h, 4h, 1d native); 1M chart opens on the 1st', async () => {
     const { p } = shared;
@@ -217,6 +229,9 @@ async function openPair(p, id) { await p.click('#tis-watch-list button:has-text(
       await s.p.goto(BASE + '/' + lang + '/trading-studio/'); await s.p.waitForSelector('#tis-watch-list button');
       ok((await s.p.textContent('#tis-source option[value=binance]')).trim() === opt, lang + ' option');
       ok((await s.p.getAttribute('#tis-symbol', 'placeholder')).startsWith(ph), lang + ' placeholder ' + await s.p.getAttribute('#tis-symbol', 'placeholder'));
+      await s.p.click('#tab-data'); await s.p.waitForTimeout(300);
+      await s.p.click('#tis-watch-list button:has-text("BTCUSDT")'); await s.p.waitForSelector('#tis-bias', { timeout: 30000 });
+      const bias = await s.p.textContent('#tis-bias'); ok(lang === 'es' ? /Sesgo de posición/.test(bias) && /Ningún indicador/.test(bias) : /Positionsretning/.test(bias) && /Ingen indikator/.test(bias), lang + ' bias card: ' + bias.slice(0, 80));
       await s.p.click('#tab-data'); await s.p.waitForTimeout(300);
       ok((await s.p.textContent('#tis-tabpanel')).includes(panel), lang + ' panel');
       ok(!s.errs.length, s.errs.join(' | '));

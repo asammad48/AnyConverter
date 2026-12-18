@@ -1,0 +1,8 @@
+Live browser check started 2026-12-18T16:48:02.016Z (UTC)
+  ✓ Binance answers CORS for the production origin (Access-Control-Allow-Origin) — HTTP 200, Access-Control-Allow-Origin: *
+  ✓ real BTCUSDT candles load in the page (browser fetch with CORS), 24h statistics shown —  · 24h +0.07% · H 46,493.32 · L 43,817.80 · Vol 1.30B USDT · 4.63M trades
+  ✓ real live stream connects from the browser and updates the forming candle — ◐ Polled · last candle closed 48 min ago · checked 1 s ago● Live stream · forming 4h candle
+  ✓ real 1M and 8h horizons render (aggregated from real daily and 4h candles) — last 8h bar: 2026-12-18 08:00 UTC · O 44,831.01 H 45,550.00 L 43,817.80 C 45,370.62 · Vol 11,238.37 · E
+  ✓ no page errors
+
+Run finished 2026-12-18T16:48:05.291Z (UTC): 5 passed, 0 failed

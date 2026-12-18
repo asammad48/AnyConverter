@@ -52,7 +52,11 @@ function mockCandles(granularity, nowMs) {
   check('freshness chip shows measured polling state', /Polled · last candle closed .* ago/.test(await page.textContent('#tis-fresh')));
   const readout = await page.textContent('#tis-readout');
   check('readout shows UTC time and exact OHLC', /UTC · O .* H .* L .* C /.test(readout), readout.slice(0, 90));
-  check('forming bar is labelled provisional', /PROVISIONAL/.test(readout));
+  // The forming bar is checked on the native 1h chart: the default 4h chart is aggregated from closed 1h bars, so in the first
+  // hour of each 4-hour slot there is no forming 4h bar yet (by design, forming inputs never feed an aggregate).
+  await page.click('#tis-tf button[data-tf="1h"]'); await page.focus('#tis-canvas'); await page.keyboard.press('End');
+  check('forming bar is labelled provisional', /PROVISIONAL/.test(await page.textContent('#tis-readout')));
+  await page.click('#tis-tf button[data-tf="4h"]');
   await page.focus('#tis-canvas'); await page.keyboard.press('ArrowLeft');
   check('keyboard moves chart cursor to a closed bar', /closed$/.test(await page.textContent('#tis-readout')));
   check('inspector shows regime and evidence trace', await page.isVisible('#tis-inspector-body table.tis-t'));

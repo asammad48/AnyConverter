@@ -1,0 +1,29 @@
+Ledger (hand-calculated)
+  ✓ partial exits with fees: realized -20, fees 3, cash 977
+  ✓ FIFO across lots leaves the later lot open
+  ✓ short round trip
+  ✓ one fill closing and reversing closes the trade and opens a new one
+  ✓ order of input does not matter (sorted by time)
+  ✓ mark to market; missing price stays unknown
+  ✓ reconcile against a statement
+Fill import and merge
+  ✓ naive times use the chosen zone across DST; identical duplicate rows skipped; side synonyms
+  ✓ naive time without a zone is refused
+  ✓ same id with different values rejects the file
+  ✓ missing columns and bad values named by row
+  ✓ rows without ids get deterministic ids
+  ✓ merge skips identical duplicates and refuses conflicts
+  ✓ export/import roundtrip keeps the ledger identical
+Paper orders
+  ✓ market order fills at the next bar open with adverse slippage
+  ✓ limit buy fills at min(open, limit) only when low reaches it
+  ✓ stop sell gapping through fills at the open
+  ✓ order expires
+  ✓ provisional bars never fill paper orders
+Autopsy
+  ✓ plan written after entry fails the checks; size check uses planned risk
+  ✓ evidence at entry ignores everything after entry
+  ✓ events are labelled known/unknown at entry, no causal claim
+  ✓ missing context is reported
+
+23 passed, 0 failed

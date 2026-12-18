@@ -8,9 +8,10 @@ const fs = require('fs'), path = require('path'), pw = require('playwright'), li
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:8765';
 const OUT = process.env.EVIDENCE_DIR || path.join(__dirname, '..', '..', 'docs/trading/phase-01/final/binance/screenshots');
 const REC = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'binance_recorded_20261218.json'), 'utf8'));
-const WEEK = 7 * 864e5, newest = Math.max(...Object.values(REC.klines.BTCUSDT).map(r => r[r.length - 1][0]));
-const SHIFT = Math.max(0, Math.floor((Date.now() - newest) / WEEK)) * WEEK;
-const rows = (s, iv) => REC.klines[s] && REC.klines[s][iv] && REC.klines[s][iv].map(r => [r[0] + SHIFT].concat(r.slice(1, 6), [r[6] + SHIFT], r.slice(7)));
+const WEEK = 7 * 864e5, H4 = 144e5;
+// Intraday candles move forward by whole 4 h slots (newest = forming now), daily candles by whole weeks: alignment kept.
+const shiftFor = (iv) => { const unit = iv === '1d' ? WEEK : H4, newest = REC.klines.BTCUSDT[iv === '1d' ? '1d' : '4h'].slice(-1)[0][0]; return Math.max(0, Math.floor((Date.now() - newest) / unit)) * unit; };
+const rows = (s, iv) => { const sh = shiftFor(iv); return REC.klines[s] && REC.klines[s][iv] && REC.klines[s][iv].map(r => [r[0] + sh].concat(r.slice(1, 6), [r[6] + sh], r.slice(7))); };
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const b = await pw.chromium.launch(), list = [];

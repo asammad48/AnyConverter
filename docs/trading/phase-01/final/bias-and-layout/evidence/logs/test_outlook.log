@@ -1,0 +1,10 @@
+  ✓ direction and long bias in a clear up-trend; bias agrees with the regime label
+  ✓ trend start = first bar of the current EMA9 > EMA21 run (independent EMA); length, range and move from raw data
+  ✓ EMA-flip price is exact: a next close just below it crosses EMA9 under EMA21, just above it does not
+  ✓ nearest end level is the highest of the levels below the close (first that price would reach) and below the close
+  ✓ mirror image: a clear down-trend gives a short bias and end levels above the close
+  ✓ flat, noisy market: no clear bias (never forced to long or short)
+  ✓ duration history counts only completed runs that began with a real crossover; too few runs → no history
+  ✓ provisional bars are refused (closed bars only) and short series report what is missing
+
+8 passed, 0 failed

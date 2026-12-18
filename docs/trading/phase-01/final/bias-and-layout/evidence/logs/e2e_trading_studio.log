@@ -1,0 +1,49 @@
+  ✓ empty state shown before any choice
+  ✓ three ad slots present
+  ✓ single h1
+  ✓ chart renders from provider adapter
+  ✓ freshness chip shows measured polling state
+  ✓ readout shows UTC time and exact OHLC — 2026-12-18 12:00 UTC · O 61,427.40 H 61,762.73 L 60,049.17 C 60,557.15 · Vol 222.00 · EMA9
+  ✓ forming bar is labelled provisional
+  ✓ keyboard moves chart cursor to a closed bar
+  ✓ inspector shows regime and evidence trace
+  ✓ weekly horizon available from daily aggregation
+  ✓ 30m disabled for provider without 30m bars
+  ✓ indicator matrix has 4 decision horizons
+  ✓ compare overlay from cached instrument, labelled with cache time
+  ✓ CSV import reports bars and the kept gap — Imported 1199 bars, 1 gap(s) kept as missing bars (not filled). The file was read on this device only. It is kept for th
+  ✓ imported status chip
+  ✓ backtest runs and ledger reconciles
+  ✓ backtest reports benchmark and drawdown
+  ✓ risk refuses empty inputs (no advice defaults)
+  ✓ risk sizing matches hand calculation (18 units)
+  ✓ snapshot listed with verified hash
+  ✓ export contains snapshot and watchlist
+  ✓ watchlist persists after reload
+  ✓ restore from export brings back the watchlist
+  ✓ matrix cell drill-down shows formula and source bar
+  ✓ note attached to the selected bar and shown in the readout
+  ✓ events: unknown availability listed separately
+  ✓ events: latest vintage only (revision replaces initial)
+  ✓ events: fundamentals applied to equity instrument
+  ✓ events: feed HTML shown as text
+  ✓ time machine (strict): imported bars with unknown availability are excluded
+  ✓ time machine (strict): no verification claim when nothing could be checked
+  ✓ time machine (assumption): no item dated after the as-of moment, assumption stated
+  ✓ time machine: CPI shows initial value, revision excluded
+  ✓ time machine: chart rewinds to the as-of moment
+  ✓ journal: realized P&L from FIFO fills (USD +25.00 before fees, 2.30 fees) — Ledger by currencyStarting cash USDCurrencyRealized (before fees)FeesRealized netCashUSD+25.002.30+22.704,725.70Portfolio in one currencyBase currencyUSDEURGBPDKKPKRJPYBase currencyUSDRealized (before fees)+25.00Fees2.
+  ✓ journal: open position marked to the last closed bar
+  ✓ journal: reconciles with statement cash
+  ✓ journal: re-importing the same file adds nothing
+  ✓ autopsy: entry evidence, hindsight labels and missing plan
+  ✓ autopsy: event after entry labelled hindsight
+  ✓ walk-forward folds with embargo reported
+  ✓ trial log counts runs
+  ✓ risk: drawdown and concentration shown
+  ✓ invalid CSV imports nothing and names the row
+  ✓ quota error state with retry
+  ✓ no uncaught page errors
+  ✓ mobile: no horizontal page overflow — overflow 0px
+
+47 passed, 0 failed

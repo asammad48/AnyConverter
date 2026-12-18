@@ -113,5 +113,59 @@
     });
   }
 
-  return { METHODOLOGY_VERSION: METHODOLOGY_VERSION, DEFAULT_CONFIG: DEFAULT_CONFIG, evaluate: evaluate, sensitivity: sensitivity };
+  /* Position bias and trend status (methodology bias-1.0.0). Deterministic, from closed bars only; explained, not a forecast.
+   * - bias: 'long' / 'short' when the regime is trend-up / trend-down; 'leaning-long' / 'leaning-short' in a transition whose EMA
+   *   direction and composite score agree (|score| >= 0.2); otherwise 'none'.
+   * - trend: the current EMA(fast) vs EMA(slow) run: start bar, length, high/low range and % move since it began.
+   * - endsIf: closing prices that would end the trend, each exact for the NEXT closed bar:
+   *     emaFlip   = the close at which EMA(fast) would cross EMA(slow) (solved from the EMA recursions);
+   *     swing     = last confirmed swing low (up-trend) / swing high (down-trend), 3 bars each side;
+   *     atrTrail  = highest close since the start - 2 x ATR (up) / lowest close + 2 x ATR (down).
+   *   'nearest' is the first of these price would reach. No indicator can say WHEN a trend ends; this says WHAT would end it.
+   * - history: lengths of completed EMA runs in the same data (median, 75th percentile): past behaviour, not a forecast. */
+  var OUTLOOK_VERSION = 'bias-1.0.0';
+  function median(a) { var s = a.slice().sort(function (x, y) { return x - y; }), m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : null; }
+  function pct(a, q) { var s = a.slice().sort(function (x, y) { return x - y; }); return s.length ? s[Math.min(s.length - 1, Math.ceil(q * s.length) - 1)] : null; }
+  function outlook(bars, config, regimeResult) {
+    var cfg = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    if (config) Object.keys(config).forEach(function (k) { cfg[k] = config[k]; });
+    var out = { version: OUTLOOK_VERSION, bias: 'none', direction: null, trend: null, endsIf: [], nearest: null, adx: null, history: null, notes: [] };
+    var n = bars.length, i = n - 1;
+    if (n < cfg.emaSlow + 2) { out.notes.push('needs at least ' + (cfg.emaSlow + 2) + ' closed bars'); return out; }
+    var r = regimeResult || evaluate(bars, cfg), c = I.columns(bars);
+    var ef = I.ema(c.close, cfg.emaFast), es = I.ema(c.close, cfg.emaSlow), at = I.atr(c.high, c.low, c.close, cfg.atr), ax = I.adx(c.high, c.low, c.close, cfg.adx);
+    if (!ok(ef[i]) || !ok(es[i]) || ef[i] === es[i]) { out.notes.push('EMA direction undefined'); return out; }
+    var dir = ef[i] > es[i] ? 1 : -1; out.direction = dir > 0 ? 'up' : 'down'; out.adx = ok(ax.adx[i]) ? r4(ax.adx[i]) : null;
+    if (r.regime === 'trend-up') out.bias = 'long';
+    else if (r.regime === 'trend-down') out.bias = 'short';
+    else if (r.regime === 'transition' && ok(r.score) && Math.abs(r.score) >= 0.2 && Math.sign(r.score) === dir) out.bias = dir > 0 ? 'leaning-long' : 'leaning-short';
+    // Current run of the EMA direction, and completed runs for history.
+    var sign = function (q) { return ok(ef[q]) && ok(es[q]) && ef[q] !== es[q] ? (ef[q] > es[q] ? 1 : -1) : 0; };
+    var start = i; while (start - 1 >= 0 && sign(start - 1) === dir) start--;
+    var hi = -Infinity, lo = Infinity, hiAt = null, loAt = null, maxC = -Infinity, minC = Infinity;
+    for (var q = start; q <= i; q++) {
+      if (c.high[q] > hi) { hi = c.high[q]; hiAt = bars[q].openTimeUtc; } if (c.low[q] < lo) { lo = c.low[q]; loAt = bars[q].openTimeUtc; }
+      maxC = Math.max(maxC, c.close[q]); minC = Math.min(minC, c.close[q]);
+    }
+    var ref = start > 0 ? c.close[start - 1] : c.open[start];
+    out.trend = { startUtc: bars[start].openTimeUtc, bars: i - start + 1, startedAtDataStart: start === 0 || sign(start - 1) === 0, high: hi, highAtUtc: hiAt, low: lo, lowAtUtc: loAt,
+      movePct: r4((c.close[i] - ref) / ref * 100), close: c.close[i] };
+    var runs = [], len = 0, prev = 0;
+    for (var k = 0; k <= i; k++) { var sg = sign(k); if (sg === 0) { prev = 0; len = 0; continue; } if (sg === prev) len++; else { if (prev !== 0 && len > 0 && k - len > 0 && sign(k - len - 1) !== 0) runs.push(len); prev = sg; len = 1; } }
+    if (runs.length >= 3) out.history = { completedRuns: runs.length, medianBars: median(runs), p75Bars: pct(runs, 0.75), longestBars: Math.max.apply(null, runs), currentBars: i - start + 1 };
+    else out.notes.push('too few completed trends in the loaded data for a duration history');
+    // Exact EMA-flip close for the next bar: EMAf' = ef + af (x - ef), EMAs' = es + as (x - es); flip when EMAf' = EMAs'.
+    var af = 2 / (cfg.emaFast + 1), as = 2 / (cfg.emaSlow + 1), flip = (es[i] * (1 - as) - ef[i] * (1 - af)) / (af - as);
+    if (ok(flip) && flip > 0) out.endsIf.push({ kind: 'emaFlip', price: r4(flip), rule: 'EMA' + cfg.emaFast + ' would cross ' + (dir > 0 ? 'below' : 'above') + ' EMA' + cfg.emaSlow });
+    var sw = I.swingLevels(c.high, c.low, 3).filter(function (l) { return l.confirmedAtIndex <= i && l.type === (dir > 0 ? 'support' : 'resistance'); });
+    var lastSw = sw.length ? sw[sw.length - 1] : null;
+    if (lastSw && (dir > 0 ? lastSw.price < c.close[i] : lastSw.price > c.close[i])) out.endsIf.push({ kind: 'swing', price: r4(lastSw.price), atUtc: bars[lastSw.index].openTimeUtc, rule: 'close ' + (dir > 0 ? 'below the last swing low' : 'above the last swing high') });
+    if (ok(at[i])) { var tr = dir > 0 ? maxC - 2 * at[i] : minC + 2 * at[i]; if (dir > 0 ? tr < c.close[i] : tr > c.close[i]) out.endsIf.push({ kind: 'atrTrail', price: r4(tr), rule: (dir > 0 ? 'highest close since start - 2 x ATR' : 'lowest close since start + 2 x ATR') + cfg.atr }); }
+    var valid = out.endsIf.filter(function (e) { return dir > 0 ? e.price < c.close[i] : e.price > c.close[i]; });
+    if (valid.length) out.nearest = Object.assign({}, valid.reduce(function (a2, b2) { return dir > 0 ? (b2.price > a2.price ? b2 : a2) : (b2.price < a2.price ? b2 : a2); }));
+    if (out.nearest) out.nearest.distancePct = r4((out.nearest.price - c.close[i]) / c.close[i] * 100);
+    return out;
+  }
+
+  return { METHODOLOGY_VERSION: METHODOLOGY_VERSION, OUTLOOK_VERSION: OUTLOOK_VERSION, DEFAULT_CONFIG: DEFAULT_CONFIG, evaluate: evaluate, sensitivity: sensitivity, outlook: outlook };
 });
