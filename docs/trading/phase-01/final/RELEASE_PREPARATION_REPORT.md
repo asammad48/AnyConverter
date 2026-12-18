@@ -1,4 +1,34 @@
-# Release preparation: limited, CSV-based release
+# Release preparation: update 2026-12-18, live data ON by owner decision
+
+**Status: READY FOR OWNER DEPLOYMENT APPROVAL — LIVE DATA ENABLED BY OWNER DECISION**, conditional on the owner accepting the deferred obligations (`DEFERRED_OBLIGATIONS.md`), including the data-rights risk (DO-5).
+- Phase 01 is not DONE; Phase 00 has not passed; Phase 02 has not been started.
+- Nothing is merged or deployed.
+
+## Changes in this update
+
+| Area | Change |
+|---|---|
+| Live data | `LIVE_DATA_ENABLED` switched to `true` for both sources. The page CSP now allows `api.exchange.coinbase.com` and `api.twelvedata.com` (no other host). |
+| Wording | Homepage badge: "Live crypto & stocks · CSV import" (ES/DA localized). The search description, the Trading Studio meta, Open Graph and JSON-LD descriptions, FAQ, first step and watchlist note describe live crypto, live stocks with the visitor's own free Twelve Data key, and CSV import. |
+| Translation fix | The add-symbol placeholder stayed English on ES/DA pages, because the translation layer did not watch attribute changes made after load. It now does. New check in the locales suite (20/20). |
+| Tests | Live-off suite now verifies the rollback configuration. The CSP test verifies providers are allowed and every other host is blocked. The dashboard test allows the live badge and still rejects real-time, AI or prediction claims. |
+
+## Verification (final tree, Chromium; `release-prep/logs/`)
+
+| Area | Result |
+|---|---|
+| Engine | core 68, journal 23, events 10, adversarial 21, QA2 27, Twelve Data 5, calendar 6, independent reference 10, parity 13/13 |
+| Browser | e2e 47, locales 20, reliability 10, adversarial 15, QA2 9, Twelve Data 5, live-off rollback 9, gold 6, dashboard and search 13, CSP 4 |
+| **Real live checks** (network) | Coinbase: all checks passed. Twelve Data (demo key, AAPL): all checks passed; export contains no API key. |
+| Accessibility | QA with axe 211/211; public configuration 18/18 |
+| Visual matrix | 126/126 |
+| Screenshots | 36 in `release-prep/screenshots/` (Chromium; not physical devices) |
+| Site-wide suite | see `release-prep/logs/run_all_tests-branch.log` (53/58 = main) |
+
+---
+
+## Earlier report (limited CSV-based release, superseded for live data)
+
 
 **Status: READY FOR OWNER DEPLOYMENT APPROVAL — LIMITED CSV-BASED RELEASE**, conditional on the owner accepting the deferred obligations (`DEFERRED_OBLIGATIONS.md`).
 

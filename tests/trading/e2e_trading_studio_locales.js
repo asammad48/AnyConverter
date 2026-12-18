@@ -28,6 +28,9 @@ const ENGLISH = ['Evidence trace', 'Open positions', 'Closed trades', 'Rule chec
     check(lang + ': html lang and 4 hreflang links', (await p.getAttribute('html', 'lang')) === lang && (await p.$$('link[rel=alternate][hreflang]')).length === 4);
     check(lang + ': tab labels translated', (await p.textContent('#tab-risk')).trim() === c.tab);
     check(lang + ': ad label translated', (await p.textContent('.tis-ad-cap')).trim() === c.ad);
+    { const ph1 = await p.getAttribute('#tis-symbol', 'placeholder'); await p.selectOption('#tis-source', 'twelvedata'); await p.waitForTimeout(150);
+      const ph2 = await p.getAttribute('#tis-symbol', 'placeholder'); await p.selectOption('#tis-source', 'coinbase');
+      check(lang + ': symbol placeholder translated, also after switching market', !/^Add /.test(ph1) && !/^Add /.test(ph2) && ph1 !== ph2, ph1 + ' | ' + ph2); }
     await p.click('#tis-open-import');
     await p.setInputFiles('#csv-file', path.join(FIX, 'synthetic_test_1h.csv'));
     await p.fill('#csv-symbol', 'TESTCSV');

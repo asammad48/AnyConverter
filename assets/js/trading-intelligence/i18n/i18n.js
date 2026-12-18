@@ -272,9 +272,13 @@
       translateNode(r);
       new MutationObserver(function (muts) {
         if (busy) return; busy = true;
-        muts.forEach(function (m) { if (m.type === 'characterData') translateNode(m.target); else m.addedNodes.forEach(translateNode); });
+        muts.forEach(function (m) {
+          if (m.type === 'characterData') translateNode(m.target);
+          else if (m.type === 'attributes') { var v = m.target.getAttribute(m.attributeName); if (v) { var n = t(v); if (n !== v) m.target.setAttribute(m.attributeName, n); } }
+          else m.addedNodes.forEach(translateNode);
+        });
         busy = false;
-      }).observe(r, { childList: true, subtree: true, characterData: true });
+      }).observe(r, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'aria-label', 'title'] });
     });
   }
   // The chart readout is updated continuously; its numbers and UTC times stay as they are, only words change.

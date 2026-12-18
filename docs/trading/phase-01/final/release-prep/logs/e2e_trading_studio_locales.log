@@ -2,6 +2,7 @@
   ✓ es: html lang and 4 hreflang links
   ✓ es: tab labels translated
   ✓ es: ad label translated
+  ✓ es: symbol placeholder translated, also after switching market — Añadir producto, p. ej. SOL-USD | Añadir acción, p. ej. AAPL o VOD:LSE
   ✓ es: inspector translated
   ✓ es: journal translated
   ✓ es: no listed English labels left in the workspace
@@ -11,10 +12,11 @@
   ✓ da: html lang and 4 hreflang links
   ✓ da: tab labels translated
   ✓ da: ad label translated
+  ✓ da: symbol placeholder translated, also after switching market — Tilføj produkt, f.eks. SOL-USD | Tilføj aktie, f.eks. AAPL eller VOD:LSE
   ✓ da: inspector translated
   ✓ da: journal translated
   ✓ da: no listed English labels left in the workspace
   ✓ da: numbers and UTC times untouched
   ✓ da: no page errors
 
-18 passed, 0 failed
+20 passed, 0 failed

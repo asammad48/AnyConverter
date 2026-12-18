@@ -1,11 +1,14 @@
 #!/usr/bin/env node
-/* Platform-level lockout of live market data. Cloudflare Pages applies the /trading-studio/* Content-Security-Policy from
- * _headers; a local static server does not, so this test reads that policy from _headers and adds it to the page response,
- * exactly as written. Verifies, in EN / ES / DA:
- *  - the policy exists for all three routes and its connect-src allows no wildcard and no market-data provider;
- *  - under the policy the workspace runs with no policy violation (CSV import, worker analysis, backtest);
- *  - even code run in the page (the console) cannot reach Coinbase or Twelve Data: the browser blocks the connection.
- * This SIMULATES the header locally; it is not evidence of the deployed response (check that with curl -I after deployment). */
+/* Trading Studio page Content-Security-Policy (from _headers) with live data ON (owner decision 2026-12-18).
+ * Cloudflare Pages applies the /trading-studio/* policy; a local static server does not, so this test reads the policy from
+ * _headers and adds it to the page response exactly as written. Verifies, in EN / ES / DA:
+ *  - the policy exists for all three routes; connect-src has no wildcard and allows exactly the two market-data APIs
+ *    (api.exchange.coinbase.com, api.twelvedata.com) and no other data provider;
+ *  - the shipped page has live data on (no test patch applied here);
+ *  - under the policy the workspace runs with no violation: CSV import with worker analysis, and a live Coinbase load
+ *    (responses MOCKED at the network layer, after the browser's policy check);
+ *  - code run in the page cannot reach any other host (example.com, a different crypto API): the browser blocks it.
+ * This SIMULATES the header locally; check the deployed response with curl -I after deployment. */
 'use strict';
 const fs = require('fs'), path = require('path'), pw = require('playwright');
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:8765';
@@ -18,36 +21,43 @@ function policyFor(route) {
   for (let j = i + 1; j < lines.length && /^\s/.test(lines[j]); j++) { const m = /^\s+Content-Security-Policy:\s*(.+)$/.exec(lines[j]); if (m) return m[1]; }
   return null;
 }
+function candles(url) { // Coinbase shape: [time, low, high, open, close, volume], newest first
+  const g = +new URL(url).searchParams.get('granularity') || 3600, now = Math.floor(Date.now() / 1000 / g) * g, out = [];
+  for (let k = 1; k <= 300; k++) { const tm = now - k * g, c = 100 + Math.sin(k / 9) * 5; out.push([tm, c - 1, c + 1, c - 0.3, c, 10 + k % 7]); }
+  return out;
+}
 (async () => {
   const routes = { en: '/trading-studio/', es: '/es/trading-studio/', da: '/da/trading-studio/' };
-  await t('_headers has a policy for all three routes; connect-src has no wildcard and no market-data provider', async () => {
+  await t('_headers: policy for all three routes; connect-src has no wildcard and allows only the two market-data APIs', async () => {
     for (const r of Object.values(routes)) {
       const csp = policyFor(r); ok(csp, 'no policy for ' + r);
       const connect = (/connect-src ([^;]+);/.exec(csp) || [])[1] || '';
       ok(connect && !/(^|\s)https:(\s|$)|(^|\s)\*(\s|$)/.test(connect), r + ' connect-src has a wildcard: ' + connect);
-      ok(!/coinbase|twelvedata|stlouisfed/i.test(connect), r + ' provider host allowed: ' + connect);
+      ok(/(^|\s)https:\/\/api\.exchange\.coinbase\.com(\s|$)/.test(connect) && /(^|\s)https:\/\/api\.twelvedata\.com(\s|$)/.test(connect), r + ' provider APIs missing: ' + connect);
+      ok(!/stlouisfed|binance|kraken|polygon|alphavantage|finnhub/i.test(connect), r + ' unexpected provider: ' + connect);
     }
   });
   const b = await pw[process.env.BROWSER || 'chromium'].launch();
   for (const [lang, route] of Object.entries(routes)) {
-    await t(lang + ': under the policy the workspace runs; page code cannot reach Coinbase or Twelve Data', async () => {
+    await t(lang + ': shipped page has live data on; under the policy CSV and live Coinbase loads work; other hosts blocked', async () => {
       const csp = policyFor(route), p = await b.newPage(), errs = [];
       p.on('pageerror', e => errs.push(e.message));
       await p.route(/fonts\.|googletag|clarity|googlesyndication/, r => r.abort());
+      await p.route(/api\.exchange\.coinbase\.com/, r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(candles(r.request().url())) }));
       await p.route(u => new URL(u).pathname === route, async r => { const res = await r.fetch(); r.fulfill({ response: res, headers: Object.assign({}, res.headers(), { 'content-security-policy': csp }) }); });
       await p.addInitScript(() => { window.__cspv = []; document.addEventListener('securitypolicyviolation', e => window.__cspv.push(e.violatedDirective + ' ' + e.blockedURI)); });
-      await p.goto(BASE + route); await p.waitForSelector('#tis-watch-list li');
-      ok(await p.evaluate(() => !!(window.TIS && window.TIS.providers)), 'workspace scripts ran under the policy');
+      await p.goto(BASE + route); await p.waitForSelector('#tis-watch-list button');
+      ok(await p.evaluate(() => window.TIS.providers.liveEnabled('coinbase') && window.TIS.providers.liveEnabled('twelvedata')), 'shipped switch is on');
       await p.click('#tis-open-import'); await p.setInputFiles('#csv-file', path.join(__dirname, 'fixtures', 'synthetic_test_1h.csv'));
       await p.fill('#csv-symbol', 'TESTCSV'); await p.fill('#csv-ccy', 'USD'); await p.click('#csv-form button[type=submit]');
       await p.waitForFunction(() => document.querySelector('#tis-inspector-body .tis-lbl'), null, { timeout: 20000 });
+      await p.click('#tis-watch-list button:has-text("BTC-USD")');
+      await p.waitForFunction(() => /Coinbase Exchange/.test(document.querySelector('#tis-quote') ? document.querySelector('#tis-quote').textContent : '') && document.querySelector('#tis-inspector-body .tis-lbl'), null, { timeout: 20000 });
       const before = await p.evaluate(() => window.__cspv.slice());
       ok(before.length === 0, 'policy violations during normal use: ' + before.join(' | '));
       const r = await p.evaluate(async () => {
         const out = [];
-        for (const u of ['https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=3600', 'https://api.twelvedata.com/time_series?symbol=AAPL&interval=1h']) {
-          try { await fetch(u); out.push('reached'); } catch (e) { out.push('blocked'); }
-        }
+        for (const u of ['https://example.com/', 'https://api.kraken.com/0/public/Ticker?pair=XBTUSD']) { try { await fetch(u); out.push('reached'); } catch (e) { out.push('blocked'); } }
         await new Promise(res => setTimeout(res, 100));
         return { out, v: window.__cspv.filter(x => /connect-src/.test(x)) };
       });

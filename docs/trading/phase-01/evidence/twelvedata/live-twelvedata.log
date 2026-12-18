@@ -1,9 +1,9 @@
-Run 2026-12-18T06:53:36.705Z (UTC), key demo (public), base http://localhost:3000
+Run 2026-12-18T11:15:37.251Z (UTC), key demo (public), base http://127.0.0.1:8765
 PASS AAPL: key accepted from the browser :: ✓ Key accepted by Twelve Data · this minute 0 of 2584 requests · plan ultra.
 PASS AAPL: workspace loads live stock data :: No instrument selectedChoose an instrument from the watchlist, add a Coinbase product id, or import a CSV file. Nothing loads until you choose.BTC-USDETH-USD Im
 PASS AAPL: all Twelve Data requests succeeded and none carried the key in the URL :: [{"url":"https://api.twelvedata.com/api_usage?","status":200,"keyInUrl":false},{"url":"https://api.twelvedata.com/time_series?symbol=AAPL&interval=1h&outputsize=900&timezone=UTC&order=asc&format=JSON","status":200,"keyInUrl":false},{"url":"https://api.twelvedata.com/time_series?symbol=AAPL&interval=1day&outputsize=600&timezone=UTC&order=asc&format=JSON","status":200,"keyInUrl":false}]
 PASS AAPL: no page errors
 PASS AAPL: chart readout of the last closed daily bar (2026-12-17) equals Twelve Data (O 326.049988 H 329.89999 L 324.95999 C 328.73001) :: 2026-12-17 14:30 UTC · O 326.0500 H 329.9000 L 324.9600 C 328.7300 · Vol 62,507,700.00 · EMA9 336.1627 · EMA21 342.1914 · closed
-  AAPL: Session / calendarUS regular session (NYSE calendar) · NYSE regular session (New York time)Adjustmentsplit-adjusted, not dividen · Measured round trip184 ms
+  AAPL: Session / calendarUS regular session (NYSE calendar) · NYSE regular session (New York time)Adjustmentsplit-adjusted, not dividen · Measured round trip169 ms
 PASS AAPL: export contains no API key
-Finished 2026-12-18T06:53:44.203Z: all checks passed
+Finished 2026-12-18T11:15:43.693Z: all checks passed

@@ -1,12 +1,13 @@
 #!/usr/bin/env node
-/* Public configuration (limited, import-only release): the Coinbase and Twelve Data live-data integrations are unavailable to
- * visitors. Verifies that:
+/* ROLLBACK configuration: live data switched OFF (LIVE_DATA_ENABLED false). The public site ships with live data ON (owner
+ * decision 2026-12-18); this suite keeps the off switch verified so it can be used at any time. The off copy of providers.js is
+ * served inside this test browser only (lib_enable_live.routeOff). Verifies that, when off:
  *  - no live source is offered (no market picker options, no add-instrument form, empty default watchlist, no quick-picks);
- *  - nothing a visitor can do in the page turns them on: console globals (including the old test flag), mutating the exported
- *    switch, URL parameters, stored settings, and restoring a backup that contains live watchlist entries;
+ *  - nothing a visitor can do in the page turns them on: console globals, mutating the exported switch, URL parameters,
+ *    stored settings, and restoring a backup that contains live watchlist entries;
  *  - no request ever reaches Coinbase or Twelve Data;
  *  - import-only research (CSV import, analysis, backtest) works.
- * Needs a static server on BASE_URL. Deliberately does NOT use lib_enable_live. */
+ * Needs a static server on BASE_URL. */
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), pw = require('playwright');
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:8765';
@@ -15,7 +16,7 @@ async function t(name, fn) { try { await fn(); pass++; console.log('  ✓ ' + na
 function ok(x, m) { if (!x) throw new Error(m || 'expected truthy'); }
 (async () => {
   const b = await pw[process.env.BROWSER || 'chromium'].launch();
-  const ctx = await b.newContext({ acceptDownloads: true }), p = await ctx.newPage(), provider = [], errs = [];
+  const ctx = await require('./lib_enable_live.js').routeOff(await b.newContext({ acceptDownloads: true })), p = await ctx.newPage(), provider = [], errs = [];
   p.on('pageerror', e => errs.push(e.message));
   ctx.on('request', r => { if (/^https?:\/\/([^/]*\.)?(coinbase\.com|twelvedata\.com)\//.test(r.url())) provider.push(r.url()); });
   await ctx.route(/fonts\.|googletag|clarity|googlesyndication/, r => r.abort());

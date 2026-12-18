@@ -33,7 +33,8 @@
    * refuse to run while a source is off. In addition, the page's Content-Security-Policy (_headers, /trading-studio/*) blocks every
    * connection to the providers; enabling a source therefore also needs that policy changed. Automated browser tests serve a modified copy of this file inside their own test browser;
    * Node unit tests may opt in with the environment variable TIS_ENABLE_LIVE_FOR_TESTS=1 (Node only, never in a browser). */
-  var LIVE_DATA_ENABLED = Object.freeze({ coinbase: false, twelvedata: false });
+  // Owner decision 2026-12-18: live data ON for the public site (data-rights confirmation still outstanding; see DATA_RIGHTS_AND_LICENSING.md).
+  var LIVE_DATA_ENABLED = Object.freeze({ coinbase: true, twelvedata: true });
   var NODE_TEST_OVERRIDE = !!(isNode && typeof process !== 'undefined' && process.env && process.env.TIS_ENABLE_LIVE_FOR_TESTS === '1');
   function liveEnabled(source) { return Object.prototype.hasOwnProperty.call(LIVE_DATA_ENABLED, source) && (LIVE_DATA_ENABLED[source] === true || NODE_TEST_OVERRIDE); }
   function liveOff(source) { return Promise.reject(Object.assign(new Error('live data from ' + source + ' is switched off on this site'), { code: 'disabled', final: true })); }

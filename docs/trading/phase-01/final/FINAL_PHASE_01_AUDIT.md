@@ -70,3 +70,9 @@ See `RELEASE_PREPARATION_REPORT.md`, `RELEASE_RESTRICTIONS.md` and `DEFERRED_OBL
 | G7 | Release and rollback plans updated; awaiting owner approval |
 
 Phase 01 is not DONE; Phase 00 not passed; Phase 02 not started.
+
+## Update 2026-12-18: live data ON by owner decision
+
+The owner instructed that live data be kept on. G5 becomes: **live data enabled by owner decision; data rights unconfirmed (risk accepted by the owner, DO-5)**. The page CSP limits connections to the two provider APIs.
+
+Status: **READY FOR OWNER DEPLOYMENT APPROVAL — LIVE DATA ENABLED BY OWNER DECISION**, conditional on acceptance of `DEFERRED_OBLIGATIONS.md`. Phase 01 is not DONE.

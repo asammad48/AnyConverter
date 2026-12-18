@@ -1,24 +1,28 @@
-/* Test helper: the public site keeps live market data OFF, and there is no runtime switch in the page. To exercise the live
- * code paths, automated browser tests serve a modified copy of providers.js INSIDE THE TEST BROWSER ONLY (Playwright route),
- * with the frozen LIVE_DATA_ENABLED constant set to true. Nothing a visitor can do in the shipped page reproduces this.
- * Suites that check the default (off) behaviour simply do not call this helper. */
+/* Test helper: serves providers.js INSIDE THE TEST BROWSER ONLY (Playwright route) with the frozen LIVE_DATA_ENABLED constant set
+ * the way a suite needs it, whatever the shipped value is. Nothing a visitor can do in the shipped page reproduces this.
+ *   require('./lib_enable_live.js')(browser)            -> every new context/page gets live data ON
+ *   require('./lib_enable_live.js').disable(browser)    -> every new context/page gets live data OFF (rollback configuration)
+ *   require('./lib_enable_live.js').routeOn(ctxOrPage)  /  .routeOff(ctxOrPage) for a single context or page */
 'use strict';
 const fs = require('fs'), path = require('path');
 const SRC = path.join(__dirname, '..', '..', 'assets', 'js', 'trading-intelligence', 'providers', 'providers.js');
-const OFF = 'Object.freeze({ coinbase: false, twelvedata: false })', ON = 'Object.freeze({ coinbase: true, twelvedata: true })';
-function patched() {
+const RE = /Object\.freeze\(\{ coinbase: (true|false), twelvedata: (true|false) \}\)/;
+function patched(on) {
   const s = fs.readFileSync(SRC, 'utf8');
-  if (s.indexOf(OFF) < 0) throw new Error('lib_enable_live: live-data switch not found in providers.js');
-  return s.replace(OFF, ON);
+  if (!RE.test(s)) throw new Error('lib_enable_live: live-data switch not found in providers.js');
+  return s.replace(RE, 'Object.freeze({ coinbase: ' + on + ', twelvedata: ' + on + ' })');
 }
-async function routeOn(target) {
-  await target.route('**/assets/js/trading-intelligence/providers/providers.js*', (r) => r.fulfill({ status: 200, contentType: 'application/javascript; charset=utf-8', body: patched() }));
+async function route(target, on) {
+  await target.route('**/assets/js/trading-intelligence/providers/providers.js*', (r) => r.fulfill({ status: 200, contentType: 'application/javascript; charset=utf-8', body: patched(on) }));
   return target;
 }
-module.exports = function enableLiveForTests(browser) {
+function wrap(browser, on) {
   const nc = browser.newContext.bind(browser), np = browser.newPage.bind(browser);
-  browser.newContext = async (o) => routeOn(await nc(o));
-  browser.newPage = async (o) => routeOn(await np(o));
+  browser.newContext = async (o) => route(await nc(o), on);
+  browser.newPage = async (o) => route(await np(o), on);
   return browser;
-};
-module.exports.routeOn = routeOn;
+}
+module.exports = (browser) => wrap(browser, true);
+module.exports.disable = (browser) => wrap(browser, false);
+module.exports.routeOn = (t) => route(t, true);
+module.exports.routeOff = (t) => route(t, false);

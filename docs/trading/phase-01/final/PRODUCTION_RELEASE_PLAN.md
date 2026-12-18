@@ -48,3 +48,13 @@ Live data needs no decision for this release: it is unavailable by design (`RELE
 - Homepage (EN/ES/DA):
   - the Trading Studio card sits beside Creative Studio on desktop and below it on a phone;
   - searching "Gold analysis" / "Análisis técnico" / "Teknisk analyse" opens the localized Trading Studio.
+
+## Update 2026-12-18: live data ON (owner decision)
+
+Live crypto (Coinbase) and live stocks (Twelve Data, with the visitor's own key) are enabled (`RELEASE_RESTRICTIONS.md`).
+
+**Extra smoke checks after deployment:**
+- Open BTC-USD on `/trading-studio/` and confirm the chip shows "◐ polled" with a recent last-candle time.
+- The `connect-src` header lists the two provider APIs and no wildcard.
+
+**If a provider objects:** set its entry in `LIVE_DATA_ENABLED` to `false` and redeploy.

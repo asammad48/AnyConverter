@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /* Dashboard and global-search integration for Trading Intelligence Studio (EN / ES / DA), public configuration.
  *  - homepage: the Creative Studio promo card is unchanged and first; the Trading Studio promo card sits beside it on wide
- *    screens and below it on narrow screens, links to the localized route, says it is historical CSV research and does not
- *    advertise live data or AI; exactly one Quick Access entry; no horizontal overflow; light and dark themes;
+ *    screens and below it on narrow screens, links to the localized route, states live crypto and stocks plus CSV import
+ *    (owner decision 2026-12-18) and makes no AI or prediction claims; exactly one Quick Access entry; no horizontal
+ *    overflow; light and dark themes;
  *  - search: every listed intent returns Trading Studio first, linking to the localized route; the default suggestions show
  *    Trading Studio right after Creative Studio; Creative Studio's own search still works.
  * Needs a static server on BASE_URL. */
@@ -13,13 +14,13 @@ let pass = 0, fail = 0;
 async function t(name, fn) { try { await fn(); pass++; console.log('  ✓ ' + name); } catch (e) { fail++; console.log('  ✗ ' + name + '\n      ' + String(e && e.message || e).split('\n')[0]); } }
 function ok(x, m) { if (!x) throw new Error(m || 'expected truthy'); }
 const LANGS = {
-  en: { pre: '', route: '/trading-studio/', cs: '/creative-studio/', badge: /Historical CSV research/i, cta: 'Open Trading Studio',
+  en: { pre: '', route: '/trading-studio/', cs: '/creative-studio/', badge: /Live crypto &amp; stocks|Live crypto & stocks · CSV import/i, cta: 'Open Trading Studio',
     terms: ['Trading', 'Trading Studio', 'Trading indicators', 'Gold analysis', 'Technical analysis', 'Stock charts', 'Forex analysis', 'Cryptocurrency analysis',
       'Backtesting', 'Market analysis', 'Trading journal', 'RSI', 'MACD', 'Candlestick charts', 'Strategy testing', 'Risk analysis'] },
-  es: { pre: 'es/', route: '/es/trading-studio/', cs: '/es/creative-studio/', badge: /CSV históricos/i, cta: 'Abrir Trading Studio',
+  es: { pre: 'es/', route: '/es/trading-studio/', cs: '/es/creative-studio/', badge: /Cripto y acciones en vivo · CSV/i, cta: 'Abrir Trading Studio',
     terms: ['Trading', 'Análisis técnico', 'analisis tecnico', 'Indicadores de trading', 'Análisis del oro', 'Gráficos de acciones', 'Análisis forex', 'Criptomonedas',
       'Backtesting', 'Análisis de mercado', 'Diario de trading', 'Velas japonesas', 'Prueba de estrategias', 'Análisis de riesgo', 'RSI', 'MACD'] },
-  da: { pre: 'da/', route: '/da/trading-studio/', cs: '/da/creative-studio/', badge: /historiske CSV-data/i, cta: 'Åbn Trading Studio',
+  da: { pre: 'da/', route: '/da/trading-studio/', cs: '/da/creative-studio/', badge: /Live krypto og aktier · CSV-import/i, cta: 'Åbn Trading Studio',
     terms: ['Trading', 'Teknisk analyse', 'Tradingindikatorer', 'Guldanalyse', 'Aktiegrafer', 'Forexanalyse', 'Kryptovaluta', 'Backtesting', 'Markedsanalyse',
       'Tradingjournal', 'Lysestager', 'Strategitest', 'Risikoanalyse', 'RSI', 'MACD'] }
 };
@@ -53,11 +54,11 @@ const LANGS = {
         }
       }
     });
-    await t(lang + ': Trading Studio card says historical CSV research, no live data or AI claims; one Quick Access entry', async () => {
+    await t(lang + ': Trading Studio card states live data and CSV import, no AI or prediction claims; one Quick Access entry', async () => {
       const p = await open(lang, 1440, false);
       const txt = await p.textContent('.ts-promo');
       ok(L.badge.test(txt) && txt.indexOf(L.cta) >= 0, txt);
-      ok(!/live|en vivo|tiempo real|realtid|real-time|AI\b|IA\b|predic|forudsig|forecast|pronóstico/i.test(txt), 'no live/AI claims: ' + txt);
+      ok(!/tiempo real|realtid|real-time|AI\b|IA\b|predic|forudsig|forecast|pronóstico/i.test(txt), 'no real-time/AI claims: ' + txt);
       ok((await p.$$('.dash-quick-card[href="' + L.route + '"]')).length === 1, 'one Quick Access card');
       const hover = await p.evaluate(() => getComputedStyle(document.querySelector('.ts-promo')).transitionProperty);
       ok(/transform/.test(hover), 'same hover transition as Creative Studio');

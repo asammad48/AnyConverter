@@ -90,3 +90,20 @@ This is an engineering assessment, **not legal advice**. No subscription was pur
 2. If enabling: set `LIVE_DATA_ENABLED` per source, add any required attribution, and adjust cache retention to the confirmed limits.
 3. Decide whether exports may contain provider market data.
 4. Legal review of the overall disclaimer and financial-promotion rules, which is outside this assessment.
+
+## Owner decision, 2026-12-18: live data enabled
+
+The owner instructed: "Please keep live data on, because user don't have to import csv files again and again."
+
+Coinbase and Twelve Data live data are therefore **on for public visitors**. This decision was taken **before** the rights questions above were resolved, which this assessment recommended against. The risk sits with the owner:
+
+**Coinbase**
+- The primary market-data terms could not be retrieved (HTTP 403).
+- The secondary reading suggests display in end-user applications may be restricted.
+- If Coinbase objects, the source can be switched off at once (`RELEASE_RESTRICTIONS.md`).
+
+**Twelve Data**
+- Each visitor uses their own API key under their own plan; the site supplies no key and no data.
+- The terms say data is "solely for Internal Use". A visitor viewing their own data in their own browser is the most favourable reading, but it is not confirmed.
+
+**Open:** obtaining written confirmation or a licence from each provider remains open (DO-5) and is recommended. Nothing was purchased and no provider was contacted.

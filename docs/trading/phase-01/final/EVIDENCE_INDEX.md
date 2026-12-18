@@ -190,6 +190,8 @@ All paths relative to `docs/trading/phase-01/final/`. Integrity: `SHA256SUMS`. C
 - `release-prep/logs/e2e_trading_studio_locales.log`
 - `release-prep/logs/e2e_trading_studio_reliability.log`
 - `release-prep/logs/e2e_twelvedata.log`
+- `release-prep/logs/live_coinbase_check.log`
+- `release-prep/logs/live_twelvedata_check.log`
 - `release-prep/logs/qa_trading_studio.log`
 - `release-prep/logs/run_all_tests-branch.log`
 - `release-prep/logs/test_adversarial_phase01.log`
