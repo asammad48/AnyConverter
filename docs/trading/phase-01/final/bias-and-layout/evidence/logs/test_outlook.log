@@ -1,0 +1,18 @@
+  ✓ direction and long bias in a clear up-trend; bias agrees with the regime label
+  ✓ trend start = first bar of the current EMA9 > EMA21 run (independent EMA); length, range and move from raw data
+  ✓ EMA-flip price is exact: a next close just below it crosses EMA9 under EMA21, just above it does not
+  ✓ nearest end level is the highest of the levels below the close (first that price would reach) and below the close
+  ✓ mirror image: a clear down-trend gives a short bias and end levels above the close
+  ✓ flat, noisy market: no clear bias (never forced to long or short)
+  ✓ duration history counts only completed runs that began with a real crossover; too few runs → no history
+  ✓ provisional bars are refused (closed bars only) and short series report what is missing
+  ✓ next confirmed resistance / support = nearest swing high above / low below the close, confirmed 3 bars each side (brute force)
+  ✓ indicator checklist: eleven readings; clear up-trend votes mostly up; SMA 200 unavailable below 200 bars; no volume → OBV n/a
+  ✓ Supertrend (10, 3) equals an independent step-by-step implementation (Wilder ATR, ratcheting bands, flips on close)
+  ✓ anchored VWAP = sum(typical x volume) / sum(volume) from the anchor; null without volume
+  ✓ volume profile: volume spread by range overlap; POC is the heaviest bin; value area holds >= 70 % of volume
+  ✓ divergence: higher high with lower RSI = bearish; lower low with higher RSI = bullish; none when momentum confirms
+  ✓ multi-timeframe agreement counts trend directions per horizon and labels the agreement
+  ✓ agreement lifts a transition to a leaning bias only when ALL timeframes and >= 2/3 of the checks agree; reason stated
+
+16 passed, 0 failed

@@ -215,7 +215,7 @@ async function loadCsv(p) {
     p.on('request', r => { if (/coinbase/.test(r.url())) reqs.push(r.url()); });
     await p.goto(BASE + '/trading-studio/'); await p.waitForSelector('#tis-watch-list button'); await p.waitForTimeout(600);
     check('ethics', 'no market data requested before the user chooses', reqs.length === 0);
-    check('ethics', 'research-only disclaimer visible above the tool', await p.isVisible('.tis-notice'));
+    check('ethics', 'research-only disclaimer visible with the tool (below the workspace, owner request)', await p.isVisible('.tis-notice'));
     await loadCsv(p);
     // The FAQ question "Does this tool give buy or sell signals?" is answered "No"; check the tool UI and notices themselves.
     const all = (await p.evaluate(() => document.getElementById('tis-app').innerText + ' ' + document.querySelector('.tis-notice').innerText)).toLowerCase();

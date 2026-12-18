@@ -1,0 +1,11 @@
+  ✓ QA2-01/02/04 refresh keeps first observations; a revised candle gets a persistent version history that survives reload, export/restore and is removed by erase
+  ✓ QA2-03 the time machine resolves the revised candle to the vintage known at the as-of moment
+  ✓ QA2-05 the time machine makes no verification claim when nothing could be established
+  ✓ QA2-06 backtest: strict mode makes no decision on data of unknown availability; assumption mode lists every assumed bar and trades exactly as the engine
+  ✓ QA2-20 a snapshot that fails the evidence contract is neither saved nor exported
+  ✓ QA2-21 a legacy 1.0 snapshot is listed as legacy and migrated explicitly into a valid packet with recorded assumptions
+  ✓ QA2-22 journal autopsy of a reversed position shows the quantities and prices allocated to that trade
+  ✓ QA2-24 journal FX rates are validated by the shared validator and labelled user-declared
+  ✓ A2-01 a fresh profile with a rate-limited provider shows the error state (missing cache keys are not mistaken for cached data)
+
+9 passed, 0 failed

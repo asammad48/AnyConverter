@@ -1,0 +1,213 @@
+  ✓ [discovery] en search "trading" finds Trading Studio — /trading-studio/
+  ✓ [discovery] en search "bitcoin" finds Trading Studio — /trading-studio/
+  ✓ [discovery] en search "RSI" finds Trading Studio — /trading-studio/ /browser-info/
+  ✓ [discovery] en search "candlestick" finds Trading Studio — /trading-studio/
+  ✓ [discovery] en search "backtest" finds Trading Studio — /trading-studio/
+  ✓ [discovery] en homepage Quick Access card
+  ✓ [discovery] en header menu link
+  ✓ [discovery] es search "trading" finds Trading Studio — /es/trading-studio/
+  ✓ [discovery] es search "bolsa" finds Trading Studio — /es/trading-studio/
+  ✓ [discovery] es search "análisis" finds Trading Studio — /es/trading-studio/
+  ✓ [discovery] es homepage Quick Access card
+  ✓ [discovery] es header menu link
+  ✓ [discovery] da search "trading" finds Trading Studio — /da/trading-studio/
+  ✓ [discovery] da search "aktier" finds Trading Studio — /da/trading-studio/
+  ✓ [discovery] da search "tradinganalyse" finds Trading Studio — /da/trading-studio/
+  ✓ [discovery] da homepage Quick Access card
+  ✓ [discovery] da header menu link
+  ✓ [seo] en html lang
+  ✓ [seo] en title format "[Tool] Online Free/Gratis | AnyConverter" — Trading Intelligence Studio Online Free | AnyConverter
+  ✓ [seo] en description 140–160 chars — 154 chars
+  ✓ [seo] en canonical absolute and self
+  ✓ [seo] en hreflang en/es/da/x-default reciprocal
+  ✓ [seo] en Open Graph title/description/url/type
+  ✓ [seo] en JSON-LD valid: WebApplication, FAQPage, BreadcrumbList
+  ✓ [seo] en WebApplication url matches canonical
+  ✓ [seo] en exactly one h1 with the primary keyword
+  ✓ [seo] en robots "index, follow"
+  ✓ [seo] en preconnect to Google Fonts + display=swap
+  ✓ [seo] en every external script uses defer — 15 scripts
+  ✓ [seo] en inline critical CSS in head
+  ✓ [seo] en in sitemap with 4 alternates
+  ✓ [seo] en FAQ visible text matches FAQPage JSON-LD
+  ✓ [seo] es html lang
+  ✓ [seo] es title format "[Tool] Online Free/Gratis | AnyConverter" — Estudio de Análisis de Trading Online Gratis | AnyConverter
+  ✓ [seo] es description 140–160 chars — 158 chars
+  ✓ [seo] es canonical absolute and self
+  ✓ [seo] es hreflang en/es/da/x-default reciprocal
+  ✓ [seo] es Open Graph title/description/url/type
+  ✓ [seo] es JSON-LD valid: WebApplication, FAQPage, BreadcrumbList
+  ✓ [seo] es WebApplication url matches canonical
+  ✓ [seo] es exactly one h1 with the primary keyword
+  ✓ [seo] es robots "index, follow"
+  ✓ [seo] es preconnect to Google Fonts + display=swap
+  ✓ [seo] es every external script uses defer — 15 scripts
+  ✓ [seo] es inline critical CSS in head
+  ✓ [seo] es in sitemap with 4 alternates
+  ✓ [seo] es FAQ visible text matches FAQPage JSON-LD
+  ✓ [seo] da html lang
+  ✓ [seo] da title format "[Tool] Online Free/Gratis | AnyConverter" — Tradinganalyse Studie Online Gratis | AnyConverter
+  ✓ [seo] da description 140–160 chars — 153 chars
+  ✓ [seo] da canonical absolute and self
+  ✓ [seo] da hreflang en/es/da/x-default reciprocal
+  ✓ [seo] da Open Graph title/description/url/type
+  ✓ [seo] da JSON-LD valid: WebApplication, FAQPage, BreadcrumbList
+  ✓ [seo] da WebApplication url matches canonical
+  ✓ [seo] da exactly one h1 with the primary keyword
+  ✓ [seo] da robots "index, follow"
+  ✓ [seo] da preconnect to Google Fonts + display=swap
+  ✓ [seo] da every external script uses defer — 15 scripts
+  ✓ [seo] da inline critical CSS in head
+  ✓ [seo] da in sitemap with 4 alternates
+  ✓ [seo] da FAQ visible text matches FAQPage JSON-LD
+  ✓ [seo] titles unique across locales
+  ✓ [seo] descriptions unique across locales
+  ✓ [seo] no other page links to a missing trading URL — covered by site link checker in run_all_tests
+  ✓ [ads] en publisher id is the placeholder everywhere, with replace notes — 6 ids, 3 notes
+  ✓ [ads] es publisher id is the placeholder everywhere, with replace notes — 6 ids, 3 notes
+  ✓ [ads] da publisher id is the placeholder everywhere, with replace notes — 6 ids, 3 notes
+  ✓ [ads] 1920px: slot 1 (300×600 sticky sidebar) shown — {"w":300,"vis":true}
+  ✓ [ads] 1920px: slot 2 (leaderboard) below the workspace, above how-to
+  ✓ [ads] 1920px: slot 3 (rectangle) directly above FAQ
+  ✓ [ads] 1920px: no ad inside the workspace or dialogs; every slot labelled
+  ✓ [ads] 1920px: layout shift during load (CLS) < 0.1 — 0.019
+  ✓ [ads] 1440px: slot 1 (300×600 sticky sidebar) hidden at this width — {"w":0,"vis":false}
+  ✓ [ads] 1440px: slot 2 (leaderboard) below the workspace, above how-to
+  ✓ [ads] 1440px: slot 3 (rectangle) directly above FAQ
+  ✓ [ads] 1440px: no ad inside the workspace or dialogs; every slot labelled
+  ✓ [ads] 1440px: layout shift during load (CLS) < 0.1 — 0.049
+  ✓ [ads] 390px: slot 1 (300×600 sticky sidebar) hidden at this width — {"w":0,"vis":false}
+  ✓ [ads] 390px: slot 2 (leaderboard) below the workspace, above how-to
+  ✓ [ads] 390px: slot 3 (rectangle) directly above FAQ
+  ✓ [ads] 390px: no ad inside the workspace or dialogs; every slot labelled
+  ✓ [ads] 390px: layout shift during load (CLS) < 0.1 — 0.000
+  ✓ [responsive] light 320px: no horizontal page scroll — 0px
+  ✓ [responsive] light 320px: chart uses the width (≥ min(280, viewport − 60) px) — 280px
+  ✓ [responsive] light 320px: no control cut off at the screen edge (outside scrollable tables) — 0 controls
+  ✓ [responsive] light 320px: touch targets ≥ 24 px (WCAG 2.2 AA)
+  ✓ [responsive] light 320px: chart comes before the watchlist
+  ✓ [responsive] light 320px: no page errors
+  ✓ [responsive] light 375px: no horizontal page scroll — 0px
+  ✓ [responsive] light 375px: chart uses the width (≥ min(280, viewport − 60) px) — 335px
+  ✓ [responsive] light 375px: no control cut off at the screen edge (outside scrollable tables) — 0 controls
+  ✓ [responsive] light 375px: touch targets ≥ 24 px (WCAG 2.2 AA)
+  ✓ [responsive] light 375px: chart comes before the watchlist
+  ✓ [responsive] light 375px: no page errors
+  ✓ [responsive] light 390px: no horizontal page scroll — 0px
+  ✓ [responsive] light 390px: chart uses the width (≥ min(280, viewport − 60) px) — 350px
+  ✓ [responsive] light 390px: no control cut off at the screen edge (outside scrollable tables) — 0 controls
+  ✓ [responsive] light 390px: touch targets ≥ 24 px (WCAG 2.2 AA)
+  ✓ [responsive] light 390px: chart comes before the watchlist
+  ✓ [responsive] light 390px: no page errors
+  ✓ [responsive] light 768px: no horizontal page scroll — 0px
+  ✓ [responsive] light 768px: chart uses the width (≥ min(280, viewport − 60) px) — 692px
+  ✓ [responsive] light 768px: no control cut off at the screen edge (outside scrollable tables) — 0 controls
+  ✓ [responsive] light 768px: touch targets ≥ 24 px (WCAG 2.2 AA)
+  ✓ [responsive] light 768px: chart comes before the watchlist
+  ✓ [responsive] light 768px: no page errors
+  ✓ [responsive] light 1024px: no horizontal page scroll — 0px
+  ✓ [responsive] light 1024px: chart uses the width (≥ min(280, viewport − 60) px) — 636px
+  ✓ [responsive] light 1024px: no control cut off at the screen edge (outside scrollable tables) — 0 controls
+  ✓ [responsive] light 1024px: touch targets ≥ 24 px (WCAG 2.2 AA)
+  ✓ [responsive] light 1024px: chart comes before the watchlist
+  ✓ [responsive] light 1024px: no page errors
+  ✓ [responsive] light 1280px: no horizontal page scroll — 0px
+  ✓ [responsive] light 1280px: chart uses the width (≥ min(280, viewport − 60) px) — 610px
+  ✓ [responsive] light 1280px: no control cut off at the screen edge (outside scrollable tables) — 0 controls
+  ✓ [responsive] light 1280px: touch targets ≥ 24 px (WCAG 2.2 AA)
+  ✓ [responsive] light 1280px: no page errors
+  ✓ [responsive] light 1440px: no horizontal page scroll — 0px
+  ✓ [responsive] light 1440px: chart uses the width (≥ min(280, viewport − 60) px) — 770px
+  ✓ [responsive] light 1440px: no control cut off at the screen edge (outside scrollable tables) — 0 controls
+  ✓ [responsive] light 1440px: touch targets ≥ 24 px (WCAG 2.2 AA)
+  ✓ [responsive] light 1440px: no page errors
+  ✓ [responsive] light 1600px: no horizontal page scroll — 0px
+  ✓ [responsive] light 1600px: chart uses the width (≥ min(280, viewport − 60) px) — 614px
+  ✓ [responsive] light 1600px: no control cut off at the screen edge (outside scrollable tables) — 0 controls
+  ✓ [responsive] light 1600px: touch targets ≥ 24 px (WCAG 2.2 AA)
+  ✓ [responsive] light 1600px: no page errors
+  ✓ [responsive] light 1920px: no horizontal page scroll — 0px
+  ✓ [responsive] light 1920px: chart uses the width (≥ min(280, viewport − 60) px) — 934px
+  ✓ [responsive] light 1920px: no control cut off at the screen edge (outside scrollable tables) — 0 controls
+  ✓ [responsive] light 1920px: touch targets ≥ 24 px (WCAG 2.2 AA)
+  ✓ [responsive] light 1920px: no page errors
+  ✓ [responsive] dark 320px: no horizontal page scroll — 0px
+  ✓ [responsive] dark 320px: chart uses the width (≥ min(280, viewport − 60) px) — 280px
+  ✓ [responsive] dark 320px: no control cut off at the screen edge (outside scrollable tables) — 0 controls
+  ✓ [responsive] dark 320px: touch targets ≥ 24 px (WCAG 2.2 AA)
+  ✓ [responsive] dark 320px: chart comes before the watchlist
+  ✓ [responsive] dark 320px: no page errors
+  ✓ [responsive] dark 375px: no horizontal page scroll — 0px
+  ✓ [responsive] dark 375px: chart uses the width (≥ min(280, viewport − 60) px) — 335px
+  ✓ [responsive] dark 375px: no control cut off at the screen edge (outside scrollable tables) — 0 controls
+  ✓ [responsive] dark 375px: touch targets ≥ 24 px (WCAG 2.2 AA)
+  ✓ [responsive] dark 375px: chart comes before the watchlist
+  ✓ [responsive] dark 375px: no page errors
+  ✓ [responsive] dark 390px: no horizontal page scroll — 0px
+  ✓ [responsive] dark 390px: chart uses the width (≥ min(280, viewport − 60) px) — 350px
+  ✓ [responsive] dark 390px: no control cut off at the screen edge (outside scrollable tables) — 0 controls
+  ✓ [responsive] dark 390px: touch targets ≥ 24 px (WCAG 2.2 AA)
+  ✓ [responsive] dark 390px: chart comes before the watchlist
+  ✓ [responsive] dark 390px: no page errors
+  ✓ [responsive] dark 768px: no horizontal page scroll — 0px
+  ✓ [responsive] dark 768px: chart uses the width (≥ min(280, viewport − 60) px) — 692px
+  ✓ [responsive] dark 768px: no control cut off at the screen edge (outside scrollable tables) — 0 controls
+  ✓ [responsive] dark 768px: touch targets ≥ 24 px (WCAG 2.2 AA)
+  ✓ [responsive] dark 768px: chart comes before the watchlist
+  ✓ [responsive] dark 768px: no page errors
+  ✓ [responsive] dark 1024px: no horizontal page scroll — 0px
+  ✓ [responsive] dark 1024px: chart uses the width (≥ min(280, viewport − 60) px) — 636px
+  ✓ [responsive] dark 1024px: no control cut off at the screen edge (outside scrollable tables) — 0 controls
+  ✓ [responsive] dark 1024px: touch targets ≥ 24 px (WCAG 2.2 AA)
+  ✓ [responsive] dark 1024px: chart comes before the watchlist
+  ✓ [responsive] dark 1024px: no page errors
+  ✓ [responsive] dark 1280px: no horizontal page scroll — 0px
+  ✓ [responsive] dark 1280px: chart uses the width (≥ min(280, viewport − 60) px) — 610px
+  ✓ [responsive] dark 1280px: no control cut off at the screen edge (outside scrollable tables) — 0 controls
+  ✓ [responsive] dark 1280px: touch targets ≥ 24 px (WCAG 2.2 AA)
+  ✓ [responsive] dark 1280px: no page errors
+  ✓ [responsive] dark 1440px: no horizontal page scroll — 0px
+  ✓ [responsive] dark 1440px: chart uses the width (≥ min(280, viewport − 60) px) — 770px
+  ✓ [responsive] dark 1440px: no control cut off at the screen edge (outside scrollable tables) — 0 controls
+  ✓ [responsive] dark 1440px: touch targets ≥ 24 px (WCAG 2.2 AA)
+  ✓ [responsive] dark 1440px: no page errors
+  ✓ [responsive] dark 1600px: no horizontal page scroll — 0px
+  ✓ [responsive] dark 1600px: chart uses the width (≥ min(280, viewport − 60) px) — 614px
+  ✓ [responsive] dark 1600px: no control cut off at the screen edge (outside scrollable tables) — 0 controls
+  ✓ [responsive] dark 1600px: touch targets ≥ 24 px (WCAG 2.2 AA)
+  ✓ [responsive] dark 1600px: no page errors
+  ✓ [responsive] dark 1920px: no horizontal page scroll — 0px
+  ✓ [responsive] dark 1920px: chart uses the width (≥ min(280, viewport − 60) px) — 934px
+  ✓ [responsive] dark 1920px: no control cut off at the screen edge (outside scrollable tables) — 0 controls
+  ✓ [responsive] dark 1920px: touch targets ≥ 24 px (WCAG 2.2 AA)
+  ✓ [responsive] dark 1920px: no page errors
+  ✓ [functional] destructive "Erase journal" asks first and keeps data when cancelled
+  ✓ [functional] refreshing data keeps what the user typed in the Risk form
+  ✓ [functional] every visible button clicked without page errors — 47 controls; 
+  ✓ [a11y] keyboard reaches toolbar, timeframes, watchlist and chart in order — Add › tis-open-import › tis-history › tis-refresh › tis-snapshot › BTC-USDCoinbase ·  › ETH-USDCoinbase ·  › 30m › 1h › 2h › 4h › 6h › 8h › 12h › 1d › 1w
+  ✓ [a11y] tabs move with arrow keys
+  ✓ [a11y] chart is focusable and readable by keyboard (live readout)
+  ✓ [a11y] import dialog closes with Escape
+  ✓ [a11y] axe WCAG 2.2 AA, light, matrix tab: no violations in the tool — []
+  ✓ [a11y] axe WCAG 2.2 AA, light, risk tab: no violations in the tool — []
+  ✓ [a11y] axe WCAG 2.2 AA, light, backtest tab: no violations in the tool — []
+  ✓ [a11y] axe WCAG 2.2 AA, light, data tab: no violations in the tool — []
+  ✓ [a11y] axe WCAG 2.2 AA, light, time tab: no violations in the tool — []
+  ✓ [a11y] axe WCAG 2.2 AA, light, events tab: no violations in the tool — []
+  ✓ [a11y] axe WCAG 2.2 AA, light, journal tab: no violations in the tool — []
+  ✓ [a11y] axe WCAG 2.2 AA, dark, matrix tab: no violations in the tool — []
+  ✓ [a11y] axe WCAG 2.2 AA, dark, risk tab: no violations in the tool — []
+  ✓ [a11y] axe WCAG 2.2 AA, dark, backtest tab: no violations in the tool — []
+  ✓ [a11y] axe WCAG 2.2 AA, dark, data tab: no violations in the tool — []
+  ✓ [a11y] axe WCAG 2.2 AA, dark, time tab: no violations in the tool — []
+  ✓ [a11y] axe WCAG 2.2 AA, dark, events tab: no violations in the tool — []
+  ✓ [a11y] axe WCAG 2.2 AA, dark, journal tab: no violations in the tool — []
+  ✓ [ethics] no market data requested before the user chooses
+  ✓ [ethics] research-only disclaimer visible with the tool (below the workspace, owner request)
+  ✓ [ethics] no buy/sell instructions or promises in the UI
+  ✓ [ethics] direction never shown by colour alone (▲/▼/■ glyphs on coloured values)
+  ✓ [ethics] imported data labelled as imported; unavailable shown as n/a
+  ✓ [ethics] backtest states past results do not predict the future
+  ✓ [ethics] risk calculator has no pre-filled risk level
+
+211 passed, 0 failed, 0 not tested

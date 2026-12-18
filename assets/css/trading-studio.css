@@ -14,7 +14,7 @@
 .tis-main { flex: 1; min-width: 0; }
 .tis-rail { display: none; width: 300px; flex-shrink: 0; position: sticky; top: 72px; }
 @media (min-width: 1600px) { .tis-rail { display: block; } }
-.tis-notice { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.5; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface-2); color: var(--color-text-2); margin: 0 0 12px; }
+.tis-notice { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.5; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface-2); color: var(--color-text-2); margin: 12px 0 0; }
 .tis-app { background: var(--color-bg); border: 1px solid var(--color-border); border-radius: 16px; overflow: hidden; }
 .tis-m { font-family: var(--tis-mono); font-variant-numeric: tabular-nums; }
 .tis-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
@@ -46,15 +46,24 @@
 .tis-panel { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 12px; min-width: 0; }
 .tis-ph { margin: 0; padding: 10px 12px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--color-text-2); border-bottom: 1px solid var(--tis-grid); display: flex; align-items: center; gap: 8px; }
 .tis-pb { padding: 12px; }
-.tis-watch ul { list-style: none; margin: 0; padding: 4px 0; }
+.tis-watch ul { list-style: none; margin: 0; padding: 4px 0; max-height: 560px; overflow-y: auto; }
+@media (max-width: 1180px) { .tis-watch ul { max-height: 300px; } }
 .tis-watch li button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 12px; border: 0; background: transparent; color: var(--color-text); text-align: left; cursor: pointer; min-height: 44px; font: inherit; }
 .tis-watch li button[aria-current="true"] { background: var(--color-primary-light); }
 .tis-watch small { display: block; color: var(--color-text-2); font-size: 11px; }
 .tis-watch li.tis-watch-empty { padding: 10px 12px; color: var(--color-text-2); font-size: 13px; }
-.tis-quote { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--tis-grid); }
-.tis-quote h2 { margin: 0; font-size: 18px; }
+/* Chart header: compact quote (pair, price, change; source and 24h stats on one small line), timeframes and status chips. */
+.tis-chartbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 12px; border-bottom: 1px solid var(--tis-grid); }
+.tis-quote { flex: 1 1 260px; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.tis-quote .tis-q-meta { flex-basis: 100%; font: 11px/1.4 var(--tis-mono); color: var(--color-text-2); }
+.tis-q-chg { font: 600 12px var(--tis-mono); }
+.tis-chartbar .tis-seg button { min-height: 30px; min-width: 34px; padding: 2px 7px; font-size: 12px; }
+.tis-chartmeta { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px; }
+.tis-chartmeta .tis-chip { font-size: 11px; padding: 1px 7px; }
+.tis-chartmeta:empty, .tis-chartmeta > span:empty { display: none; }
+.tis-quote h2 { margin: 0; font-size: 15px; }
 .tis-prov { font: 12px var(--tis-mono); color: var(--color-text-2); }
-.tis-price { font: 700 22px var(--tis-mono); }
+.tis-price { font: 700 18px var(--tis-mono); }
 .tis-chart-wrap { position: relative; padding: 6px 8px 0; }
 .tis-chart-wrap canvas { display: block; width: 100%; height: 420px; touch-action: none; }
 .tis-chart-wrap:focus-visible { outline: 3px solid color-mix(in srgb, var(--color-primary) 45%, transparent); outline-offset: -3px; }
@@ -126,3 +135,16 @@ table.tis-t .n { text-align: right; font-family: var(--tis-mono); font-variant-n
 /* Checkboxes meet the 24 x 24 px minimum target size (WCAG 2.2 2.5.8). */
 #tis-app input[type="checkbox"], #tis-import input[type="checkbox"] { width: 24px; height: 24px; margin: 0 6px 0 0; vertical-align: middle; accent-color: var(--tis-pri-bg); }
 .tis-check { display: flex; align-items: center; gap: 4px; margin-top: 10px; min-height: 24px; }
+
+/* Position bias card */
+.tis-bias { margin: 0 0 10px; padding: 8px 10px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); }
+.tis-bias-main { font-size: 17px; font-weight: 700; margin: 2px 0 4px; }
+.tis-bias-end { font: 600 12px var(--tis-mono); margin: 4px 0; }
+/* Toolbar stays on one row on desktop: the market picker no longer stretches. */
+#tis-add { flex-wrap: nowrap; }
+#tis-add .tis-select { width: auto; max-width: 190px; }
+@media (max-width: 700px) { #tis-add { flex-wrap: wrap; } #tis-add .tis-select { max-width: none; } }
+.tis-bias-lvl { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 13px; margin: 2px 0; }
+.tis-bias-lvl > span:first-child { min-width: 112px; color: var(--color-text-2); }
+.tis-checks td { padding: 3px 6px; font-size: 12px; }
+.bias-up { color: var(--tis-bull); } .bias-dn { color: var(--tis-bear); }

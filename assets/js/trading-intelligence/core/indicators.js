@@ -154,6 +154,54 @@
 
   /* Session VWAP anchored at each session start (sessionKey(i) changes => reset). Requires volume;
    * returns all-null with reason when volume is unavailable (e.g. FX) or the market has no session anchor. */
+  /* Supertrend(n, mult): bands = (high + low) / 2 +/- mult x ATR(n) (Wilder). The upper band only moves down and the lower band only up
+   * while price stays inside; direction flips when a close crosses the active band. dir: 1 = up (line = lower band), -1 = down. */
+  function supertrend(high, low, close, n, mult) {
+    var a = atr(high, low, close, n), L = close.length, line = nulls(L), dir = nulls(L), fu = null, fl = null, d = null;
+    for (var i = 0; i < L; i++) {
+      if (!ok(a[i]) || !ok(high[i]) || !ok(low[i]) || !ok(close[i])) continue;
+      var mid = (high[i] + low[i]) / 2, bu = mid + mult * a[i], bl = mid - mult * a[i];
+      if (d === null) { fu = bu; fl = bl; d = close[i] >= mid ? 1 : -1; }
+      else {
+        var pc = close[i - 1];
+        fu = (bu < fu || pc > fu) ? bu : fu;
+        fl = (bl > fl || pc < fl) ? bl : fl;
+        if (d === -1 && close[i] > fu) d = 1; else if (d === 1 && close[i] < fl) d = -1;
+      }
+      dir[i] = d; line[i] = d === 1 ? fl : fu;
+    }
+    return { line: line, dir: dir };
+  }
+  /* Anchored VWAP: sum(typical price x volume) / sum(volume) from bar `from` to the end; null when any volume is unavailable. */
+  function anchoredVwap(high, low, close, volume, from) {
+    var pv = 0, vv = 0;
+    for (var i = Math.max(0, from); i < close.length; i++) { if (!ok(volume[i])) return null; var tp = (high[i] + low[i] + close[i]) / 3; pv += tp * volume[i]; vv += volume[i]; }
+    return vv > 0 ? pv / vv : null;
+  }
+  /* Volume profile of the last `lookback` bars in `bins` equal price bins: each bar's volume is spread over the bins its high-low range
+   * covers, in proportion to the overlap. POC = bin with most volume; value area = POC widened bin by bin (larger neighbour first)
+   * until it holds >= 70 % of the volume. Returns null without volume. */
+  function volumeProfile(high, low, volume, lookback, bins) {
+    var L = volume.length, from = Math.max(0, L - lookback), lo = Infinity, hi = -Infinity;
+    for (var i = from; i < L; i++) { if (!ok(volume[i])) return null; lo = Math.min(lo, low[i]); hi = Math.max(hi, high[i]); }
+    if (!(hi > lo)) return null;
+    var w = (hi - lo) / bins, vol = []; for (var b = 0; b < bins; b++) vol.push(0);
+    for (i = from; i < L; i++) {
+      var r = high[i] - low[i];
+      if (r <= 0) { vol[Math.min(bins - 1, Math.floor((low[i] - lo) / w))] += volume[i]; continue; }
+      for (b = Math.max(0, Math.floor((low[i] - lo) / w)); b <= Math.min(bins - 1, Math.floor((high[i] - lo) / w)); b++) {
+        var ov = Math.min(high[i], lo + (b + 1) * w) - Math.max(low[i], lo + b * w); if (ov > 0) vol[b] += volume[i] * ov / r;
+      }
+    }
+    var total = vol.reduce(function (x, y) { return x + y; }, 0), poc = 0;
+    for (b = 1; b < bins; b++) if (vol[b] > vol[poc]) poc = b;
+    var a = poc, z = poc, acc = vol[poc];
+    while (acc < 0.7 * total && (a > 0 || z < bins - 1)) {
+      var dn = a > 0 ? vol[a - 1] : -1, up = z < bins - 1 ? vol[z + 1] : -1;
+      if (up >= dn) { z++; acc += vol[z]; } else { a--; acc += vol[a]; }
+    }
+    return { poc: lo + (poc + 0.5) * w, val: lo + a * w, vah: lo + (z + 1) * w, low: lo, high: hi, binWidth: w, bars: L - from, volume: vol };
+  }
   function vwap(high, low, close, volume, sessionKeys) {
     var out = nulls(close.length), pv = 0, vv = 0, key = null;
     for (var i = 0; i < close.length; i++) {
@@ -266,6 +314,7 @@
   }
 
   return { FORMULA_SET_VERSION: FORMULA_SET_VERSION, REGISTRY: REGISTRY, sma: sma, ema: ema, rma: rma, rsi: rsi, macd: macd,
+    supertrend: supertrend, anchoredVwap: anchoredVwap, volumeProfile: volumeProfile,
     stochastic: stochastic, trueRange: trueRange, atr: atr, bollinger: bollinger, donchian: donchian, obv: obv, adx: adx, vwap: vwap,
     pivotsClassic: pivotsClassic, logReturns: logReturns, realizedVol: realizedVol, swingLevels: swingLevels,
     compute: compute, computeStandardSet: computeStandardSet, columns: cols, FORMULAS: FORMULAS, methodology: methodology };

@@ -1,0 +1,7 @@
+  ✓ without a key, a stock explains that the visitor's own Twelve Data key is needed
+  ✓ the key is saved on the device, checked with the usage endpoint, and sent only in the Authorization header
+  ✓ a US stock loads on the NYSE calendar (1h and 1d fetched, 4h and 1w built on the calendar)
+  ✓ an international stock loads with all four timeframes from the provider and says the calendar is not verified
+  ✓ export never contains the key; no page errors
+
+5 passed, 0 failed

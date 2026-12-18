@@ -1,0 +1,7 @@
+  ✓ request: key only in the Authorization header; symbol, exchange, interval and UTC time zone in the query
+  ✓ US listing: NYSE calendar, regular-session slots only (pre-market row refused), session-shortened last bar
+  ✓ international listing: provider sessions (calendar not verified), currency as stated, daily dates
+  ✓ errors: missing key, refused key, rate limit, unknown symbol, empty series
+  ✓ the API key is never exported and never restored from a file
+
+5 passed, 0 failed

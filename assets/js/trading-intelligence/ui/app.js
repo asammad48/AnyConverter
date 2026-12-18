@@ -25,12 +25,17 @@
   function announce(msg) { $('tis-live').textContent = msg; }
 
   // Binance is the preferred crypto source when it is switched on; each venue and quote asset stays its own instrument.
-  var DEFAULT_WATCHLIST = [{ id: 'BTCUSDT', source: 'binance', name: 'BTC/USDT', base: 'BTC', quote: 'USDT' }, { id: 'ETHUSDT', source: 'binance', name: 'ETH/USDT', base: 'ETH', quote: 'USDT' },
-    { id: 'BTC-USD', source: 'coinbase', name: 'Bitcoin / US Dollar' }, { id: 'ETH-USD', source: 'coinbase', name: 'Ether / US Dollar' }];
+  // 31 widely traded Binance spot pairs quoted in USDT (each checked as TRADING on Binance on 2026-12-18; TONUSDT was not and is left
+  // out). Only the pair a visitor opens is loaded. Any other pair can be added from the live Binance pair list.
+  var DEFAULT_BINANCE = ['BTC', 'ETH', 'SOL', 'BNB', 'XRP', 'ADA', 'DOGE', 'TRX', 'LINK', 'AVAX', 'DOT', 'LTC', 'BCH', 'XLM', 'SHIB', 'SUI', 'POL', 'UNI',
+    'ATOM', 'ETC', 'NEAR', 'APT', 'ARB', 'OP', 'PEPE', 'FIL', 'ICP', 'HBAR', 'AAVE', 'INJ', 'RENDER'];
+  var DEFAULT_WATCHLIST = DEFAULT_BINANCE.map(function (b) { return { id: b + 'USDT', source: 'binance', name: b + '/USDT', base: b, quote: 'USDT' }; }).concat([
+    { id: 'BTC-USD', source: 'coinbase', name: 'Bitcoin / US Dollar' }, { id: 'ETH-USD', source: 'coinbase', name: 'Ether / US Dollar' }]);
   // Names for searching the Binance pair list by asset name (names only: the list of pairs itself always comes from Binance).
   var ASSET_NAMES = { BTC: 'Bitcoin', ETH: 'Ethereum', SOL: 'Solana', BNB: 'BNB', XRP: 'XRP', ADA: 'Cardano', DOGE: 'Dogecoin', TRX: 'TRON', DOT: 'Polkadot', LTC: 'Litecoin',
     LINK: 'Chainlink', AVAX: 'Avalanche', MATIC: 'Polygon', POL: 'Polygon', SHIB: 'Shiba Inu', BCH: 'Bitcoin Cash', XLM: 'Stellar', ATOM: 'Cosmos', UNI: 'Uniswap', ETC: 'Ethereum Classic',
-    NEAR: 'NEAR Protocol', APT: 'Aptos', ARB: 'Arbitrum', OP: 'Optimism', TON: 'Toncoin', SUI: 'Sui', PEPE: 'Pepe', FIL: 'Filecoin', ICP: 'Internet Computer', HBAR: 'Hedera' };
+    NEAR: 'NEAR Protocol', APT: 'Aptos', ARB: 'Arbitrum', OP: 'Optimism', TON: 'Toncoin', SUI: 'Sui', PEPE: 'Pepe', FIL: 'Filecoin', ICP: 'Internet Computer', HBAR: 'Hedera',
+    AAVE: 'Aave', INJ: 'Injective', RENDER: 'Render' };
   var QUOTE_ORDER = ['USDT', 'USDC', 'FDUSD', 'USD', 'EUR', 'BTC', 'ETH', 'BNB', 'TRY', 'BRL', 'JPY', 'GBP'];
   var st = { watchlist: [], current: null, tf: '4h', data: null, analysis: null, chart: null, pollTimer: null, loadCtl: null, workers: {}, jobs: {}, jobSeq: 0, tab: 'matrix',
     history: 'standard', tmMode: 'strict', loadSeq: 0 };
@@ -372,6 +377,7 @@
       $('tis-inspector-body').removeAttribute('aria-busy');
       if (r.fallback && !st.fallbackNoticed) { st.fallbackNoticed = true; setNotice('warn', 'Background computation is unavailable in this browser, so analysis runs on the main thread in small steps and uses at most the latest ' + FALLBACK.maxAnalysisBarsPerHorizon.toLocaleString('en-US') + ' bars per horizon; replays are limited to ' + FALLBACK.maxBacktestBars.toLocaleString('en-US') + ' bars.'); }
       renderInspector(); refreshDisplayTab();
+      if (!st.tmChart) renderChart(); // draws the support / resistance lines of the new analysis
     }).catch(function (e) { if (e.code === 'cancelled') return; setNotice('err', 'Analysis failed: ' + e.message + '. Charts stay usable.'); });
   }
 
@@ -399,15 +405,26 @@
         w.source === 'csv' ? h('span', { class: 'tis-chip imported', text: '▣ file' }) : P.liveEnabled(w.source) ? h('span', { class: 'tis-chip delayed', text: '◐ polled' }) : h('span', { class: 'tis-chip na', text: '⊘ off' })])]));
     });
   }
+  function compactNum(x) { var a = Math.abs(x); return a >= 1e9 ? (x / 1e9).toFixed(2) + 'B' : a >= 1e6 ? (x / 1e6).toFixed(2) + 'M' : a >= 1e4 ? (x / 1e3).toFixed(1) + 'K' : fmt(x, 0); }
+  // Compact quote: pair, last price and change on one line; source, quote currency, session and (Binance) 24h statistics on one
+  // small line. Adjustment and price basis are in the tooltip and in Data & sources.
   function renderQuote() {
     var d = st.data, q = clear($('tis-quote'));
     if (!d) return;
     var bars = d.horizons[st.tf] || [], last = bars[bars.length - 1], prev = bars[bars.length - 2];
     var ch = last && prev ? last.close - prev.close : null;
-    q.appendChild(h('div', { class: 'tis-sp' }, [h('h2', { text: d.inst.name || d.inst.id }), h('div', { class: 'tis-prov', text: [d.source.venue, last ? last.currency : '', d.source.adjustment || '', d.source.session || '', d.source.priceBasis || ''].filter(Boolean).join(' · ') })]));
-    if (d.inst.source === 'binance' && st.bn24) q.appendChild(h('div', { class: 'tis-prov', id: 'tis-bn24', text: '24h (Binance, rolling): ' + (st.bn24.changePct >= 0 ? '+' : '') + st.bn24.changePct.toFixed(2) + '% · high ' + fmt(st.bn24.high) + ' · low ' + fmt(st.bn24.low) + ' · volume ' + fmt(st.bn24.quoteVolume, 0) + ' ' + (last ? last.currency : '') + ' · ' + st.bn24.trades + ' trades' }));
-    if (last) q.appendChild(h('div', { style: 'text-align:right' }, [h('div', { class: 'tis-price', text: fmt(last.close) }),
-      h('div', { class: 'tis-m ' + dirClass(ch), text: ch === null ? '' : (ch >= 0 ? '+' : '') + fmt(ch, Math.abs(last.close) >= 1000 ? 2 : Math.abs(last.close) >= 1 ? 4 : 6) + ' (' + (ch / prev.close * 100).toFixed(2) + '%) vs previous ' + st.tf + ' bar' })]));
+    q.appendChild(h('h2', { text: d.inst.name || d.inst.id }));
+    if (last) {
+      q.appendChild(h('span', { class: 'tis-price', text: fmt(last.close) }));
+      if (ch !== null) q.appendChild(h('span', { class: 'tis-q-chg ' + dirClass(ch), text: (ch > 0 ? '+' : '') + fmt(ch, Math.abs(last.close) >= 1000 ? 2 : Math.abs(last.close) >= 1 ? 4 : 6) + ' (' + (ch / prev.close * 100).toFixed(2) + '%) vs previous ' + st.tf + ' bar' }));
+    }
+    var full = [d.source.venue, last ? last.currency : '', d.source.adjustment || '', d.source.session || '', d.source.priceBasis || ''].filter(Boolean).join(' · ');
+    var meta = h('div', { class: 'tis-q-meta', title: full }, [[d.source.venue, last ? last.currency : '', d.source.session || ''].filter(Boolean).join(' · ')]);
+    if (d.inst.source === 'binance' && st.bn24) {
+      var b = st.bn24;
+      meta.appendChild(h('span', { id: 'tis-bn24', text: ' · 24h ' + (b.changePct >= 0 ? '+' : '') + b.changePct.toFixed(2) + '% · H ' + fmt(b.high) + ' · L ' + fmt(b.low) + ' · Vol ' + compactNum(b.quoteVolume) + ' ' + (last ? last.currency : '') + ' · ' + compactNum(b.trades) + ' trades' }));
+    }
+    q.appendChild(meta);
   }
   function renderChart() {
     var d = st.data; if (!d) return;
@@ -416,6 +433,9 @@
     var closes = bars.map(function (b) { return b.close; });
     var overlays = [{ label: 'EMA9', values: I.ema(closes, 9), color: 's1' }, { label: 'EMA21', values: I.ema(closes, 21), color: 's2', dash: [5, 3] }];
     var cmp = compareOverlay(bars); if (cmp) overlays.push(cmp);
+    // Next confirmed support / resistance of the decision horizon, drawn as dashed horizontal lines.
+    var sr = srLevels(); if (sr) { if (sr.resistance) overlays.push({ label: 'Resistance', values: bars.map(function () { return sr.resistance.price; }), color: 'bear', dash: [2, 4] });
+      if (sr.support) overlays.push({ label: 'Support', values: bars.map(function () { return sr.support.price; }), color: 'bull', dash: [2, 4] }); }
     $('tis-compare-legend').textContent = cmp ? cmp.label + ' (cached ' + utcShort(st.compare.savedAtUtc) + ' UTC)' : '';
     st.tmChart = false; $('tis-tm-back').hidden = true;
     st.chart.setData(bars, overlays, d.gaps.filter(function (g) { return bars.some(function (b) { return b.openTimeUtc === g.beforeUtc; }); }));
@@ -471,6 +491,53 @@
     return h('div', { class: 'tis-grp' }, [h('span', { text: name }), h('div', { class: 'tis-bar', role: 'img', 'aria-label': name + ' ' + (v === null ? 'unavailable' : v.toFixed(2)) }, [h('i', { style: 'left:' + left + '%;width:' + w + '%;background:var(' + (v === null ? '--tis-grid' : v >= 0 ? '--tis-bull' : '--tis-bear') + ')' })]),
       h('b', { class: v === null ? '' : dirClass(v), text: v === null ? 'n/a' : (v > 0 ? '+' : '') + v.toFixed(2) })]);
   }
+  /* Position bias card (regime.outlook, bias-1.0.0): long / short / no clear bias from the indicators, the current trend's range,
+   * the closing prices that would end it, and how long past trends in the same data lasted. Explained, not advice or a forecast. */
+  function srLevels() {
+    var a = st.analysis, tf = decisionTf(st.tf); if (!a || !a.closed || !a.closed[tf] || !a.closed[tf].length || !a.horizons[tf] || !a.horizons[tf].regime) return null;
+    if (a.outlookTf !== tf || a.outlook === undefined) { try { var res = {}; DECISION.forEach(function (h2) { res[h2] = a.horizons[h2] ? a.horizons[h2].regime : null; }); a.outlook = T.regime.outlook(a.closed[tf], null, a.horizons[tf].regime, { mtf: T.regime.mtfAgreement(res, DECISION) }); } catch (e) { a.outlook = null; } a.outlookTf = tf; }
+    return a.outlook;
+  }
+  function biasCard(o, tf) {
+    var box = h('div', { class: 'tis-bias', id: 'tis-bias' });
+    box.appendChild(h('div', { class: 'tis-lbl', text: 'Position bias (indicators, not advice)' }));
+    var lab = { long: ['▲ Long bias', 'bias-up'], 'leaning-long': ['△ Leaning long', 'bias-up'], short: ['▼ Short bias', 'bias-dn'], 'leaning-short': ['▽ Leaning short', 'bias-dn'], none: ['■ No clear bias', ''] }[o.bias];
+    box.appendChild(h('div', { class: 'tis-bias-main ' + lab[1], text: lab[0] }));
+    if (o.biasReason) box.appendChild(h('div', { class: 'tis-prov', id: 'tis-bias-why', text: 'Why: ' + o.biasReason }));
+    if (o.trend) box.appendChild(h('div', { class: 'tis-prov', text: (o.direction === 'up' ? 'Trend up since ' : 'Trend down since ') + T.chart.utc(o.trend.startUtc) + ' · ' + o.trend.bars + ' bars · range ' + fmt(o.trend.low) + ' – ' + fmt(o.trend.high) + ' · move ' + (o.trend.movePct >= 0 ? '+' : '') + o.trend.movePct.toFixed(2) + '%' }));
+    var kind = function (e) { return e.kind === 'emaFlip' ? 'EMA 9/21 cross' : e.kind === 'swing' ? (o.direction === 'up' ? 'next confirmed support' : 'next confirmed resistance') : e.kind === 'supertrend' ? 'Supertrend line' : '2×ATR trail'; };
+    // Multi-timeframe agreement across the decision horizons (trend direction of each).
+    var res = {}; DECISION.forEach(function (h2) { res[h2] = st.analysis && st.analysis.horizons[h2] ? st.analysis.horizons[h2].regime : null; });
+    var mt = T.regime.mtfAgreement(res, DECISION), arrow = function (d) { return d === 1 ? '▲' : d === -1 ? '▼' : d === 0 ? '■' : '–'; };
+    box.appendChild(h('div', { class: 'tis-bias-end', id: 'tis-mtf' }, ['Timeframes: ' + mt.rows.map(function (r) { return r.tf + ' ' + arrow(r.dir); }).join(' · ') + ' — ' + mt.up + ' up · ' + mt.down + ' down' + (mt.agree === 'all-up' || mt.agree === 'all-down' ? ' (all agree)' : '')]));
+    (o.divergences || []).forEach(function (d) {
+      box.appendChild(h('div', { class: 'tis-note' + (d.againstTrend ? ' warn' : ''), text: (d.againstTrend ? '⚠ ' : '') + (d.type === 'bearish' ? 'Bearish ' : 'Bullish ') + d.indicator + ' divergence: ' + (d.type === 'bearish' ? 'higher high ' : 'lower low ') + fmt(d.price1) + ' → ' + fmt(d.price2) + ', ' + d.indicator + ' ' + fmt(d.value1, 2) + ' → ' + fmt(d.value2, 2) + ' (' + d.fromUtc.slice(0, 10) + ' → ' + d.toUtc.slice(0, 10) + ')' }));
+    });
+    var lvl = function (name, l) { return h('div', { class: 'tis-bias-lvl' }, [h('span', { text: name }), h('b', { class: 'tis-m', text: fmt(l.price) }), h('span', { class: 'tis-prov', text: (l.distancePct >= 0 ? '+' : '') + l.distancePct.toFixed(2) + '% · touched ' + l.touches + '× · confirmed ' + T.chart.utc(l.confirmedAtUtc) })]); };
+    if (o.resistance) box.appendChild(lvl('Next resistance', o.resistance));
+    if (o.support) box.appendChild(lvl('Next support', o.support));
+    if (!o.resistance && !o.support) box.appendChild(h('div', { class: 'tis-prov', text: 'No confirmed support or resistance in the loaded data.' }));
+    if (o.nearest) box.appendChild(h('div', { class: 'tis-bias-end' }, ['Ends if a closed ' + tf + (o.direction === 'up' ? ' bar closes below ' : ' bar closes above ') + fmt(o.nearest.price) + ' (' + Math.abs(o.nearest.distancePct).toFixed(2) + '% away · ' + kind(o.nearest) + ')']));
+    var others = o.endsIf.filter(function (e) { return !o.nearest || e.kind !== o.nearest.kind; });
+    if (others.length) box.appendChild(h('div', { class: 'tis-prov', text: 'Other levels: ' + others.map(function (e) { return kind(e) + ' ' + fmt(e.price); }).join(' · ') }));
+    if (o.room) box.appendChild(h('div', { class: 'tis-prov', text: (o.direction === 'up' ? 'Room up to resistance ' : 'Room down to support ') + o.room.aheadPct.toFixed(2) + '% vs ' + o.room.againstPct.toFixed(2) + '% to the trend end · ' + o.room.ratio.toFixed(2) + ' : 1' }));
+    o.notes.forEach(function (n) { box.appendChild(h('div', { class: 'tis-note warn', text: '⚠ ' + n.charAt(0).toUpperCase() + n.slice(1) + '.' })); });
+    if (o.checks && o.checks.length) {
+      var cs = o.checkSummary;
+      box.appendChild(h('div', { class: 'tis-lbl', text: 'Indicator checks: ' + cs.up + ' up · ' + cs.down + ' down · ' + cs.neutral + ' flat' + (cs.unavailable ? ' · ' + cs.unavailable + ' n/a' : '') }));
+      box.appendChild(h('table', { class: 'tis-t tis-checks' }, [h('tbody', null, o.checks.map(function (x) {
+        return h('tr', null, [h('td', { text: x.name }), h('td', { class: 'n', text: x.value === null ? 'n/a' : fmt(x.value, Math.abs(x.value) >= 100 ? 2 : 3) }),
+          h('td', { class: 'n ' + (x.vote === 1 ? 'up' : x.vote === -1 ? 'dn' : x.vote === 0 ? 'flat' : ''), }, x.vote === null ? [x.note || 'n/a'] : [x.vote === 1 ? 'up' : x.vote === -1 ? 'down' : 'neutral', x.note ? ' · ' + x.note : null])]);
+      }))]));
+    }
+    if (o.supertrend) box.appendChild(h('div', { class: 'tis-prov', text: 'Supertrend (10, 3): ' + (o.supertrend.dir === 'up' ? 'up' : 'down') + ' · line ' + fmt(o.supertrend.line) + ' (' + (o.supertrend.distancePct >= 0 ? '+' : '') + o.supertrend.distancePct.toFixed(2) + '%)' }));
+    if (o.vwap) box.appendChild(h('div', { class: 'tis-prov', text: 'Anchored VWAP since the trend start: ' + fmt(o.vwap.value) + ' (price ' + (o.vwap.distancePct >= 0 ? '+' : '') + o.vwap.distancePct.toFixed(2) + '% from it)' }));
+    if (o.profile) box.appendChild(h('div', { class: 'tis-prov', text: 'Volume profile (' + o.profile.bars + ' bars): POC ' + fmt(o.profile.poc) + ' · value area ' + fmt(o.profile.val) + ' – ' + fmt(o.profile.vah) + (o.profile.inValueArea ? ' · price inside' : ' · price outside') }));
+    if (o.adx !== null) box.appendChild(h('div', { class: 'tis-prov', text: 'Trend strength: ADX ' + o.adx.toFixed(1) + (o.adx >= 25 ? ' (strong)' : o.adx >= 20 ? ' (moderate)' : ' (weak)') }));
+    if (o.history) box.appendChild(h('div', { class: 'tis-prov', text: 'Past trends in this data: median ' + o.history.medianBars + ' bars; 75% ended within ' + o.history.p75Bars + ' bars. This one: ' + o.history.currentBars + ' bars. Past behaviour, not a forecast.' }));
+    box.appendChild(h('div', { class: 'tis-prov', text: 'No indicator can tell when a trend will end; these are the closing prices that would end it.' }));
+    return box;
+  }
   function renderInspector() {
     var body = clear($('tis-inspector-body')), a = st.analysis;
     var tf = decisionTf(st.tf);
@@ -478,6 +545,7 @@
     if (tf !== st.tf) body.appendChild(h('div', { class: 'tis-note info', text: st.tf + ' is shown for context only. Evidence below is for the ' + tf + ' decision horizon.' }));
     var r = a && a.horizons[tf] && a.horizons[tf].regime;
     if (!r) { body.appendChild(h('div', { class: 'tis-note', text: 'No closed ' + tf + ' bars yet.' })); return; }
+    var ol = srLevels(); if (ol) body.appendChild(biasCard(ol, tf));
     var label = { 'trend-up': 'Trend · up', 'trend-down': 'Trend · down', range: 'Range', transition: 'Transition', 'insufficient-data': 'Insufficient data' }[r.regime];
     body.appendChild(h('div', { class: 'tis-lbl', text: 'Deterministic regime (v' + r.methodologyVersion + ')' }));
     body.appendChild(h('div', { style: 'font-size:18px;font-weight:700' }, [label + (r.regimeQualifier ? ' · ' + r.regimeQualifier : ''), r.structureEvent ? h('span', { class: 'tis-chip', style: 'margin-left:8px', text: r.structureEvent.replace('-', ' ') }) : null]));

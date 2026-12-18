@@ -1,0 +1,20 @@
+  ✓ en/light: homepage studio promo cards
+  ✓ en/light: Trading Studio empty state (live data unavailable)
+  ✓ en/light: Trading Studio with imported CSV, all 7 tabs
+  ✓ en/dark: homepage studio promo cards
+  ✓ en/dark: Trading Studio empty state (live data unavailable)
+  ✓ en/dark: Trading Studio with imported CSV, all 7 tabs
+  ✓ es/light: homepage studio promo cards
+  ✓ es/light: Trading Studio empty state (live data unavailable)
+  ✓ es/light: Trading Studio with imported CSV, all 7 tabs
+  ✓ es/dark: homepage studio promo cards
+  ✓ es/dark: Trading Studio empty state (live data unavailable)
+  ✓ es/dark: Trading Studio with imported CSV, all 7 tabs
+  ✓ da/light: homepage studio promo cards
+  ✓ da/light: Trading Studio empty state (live data unavailable)
+  ✓ da/light: Trading Studio with imported CSV, all 7 tabs
+  ✓ da/dark: homepage studio promo cards
+  ✓ da/dark: Trading Studio empty state (live data unavailable)
+  ✓ da/dark: Trading Studio with imported CSV, all 7 tabs
+
+18 passed, 0 failed
