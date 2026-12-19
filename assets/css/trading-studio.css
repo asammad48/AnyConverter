@@ -146,6 +146,7 @@ table.tis-t .n { text-align: right; font-family: var(--tis-mono); font-variant-n
 @media (max-width: 700px) { #tis-add { flex-wrap: wrap; } #tis-add .tis-select { max-width: none; } }
 .tis-bias-lvl { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 13px; margin: 2px 0; }
 .tis-bias-lvl > span:first-child { min-width: 112px; color: var(--color-text-2); }
+.tis-struct { margin: 6px 0 4px; padding-top: 4px; border-top: 1px dashed var(--color-border); }
 .tis-checks { table-layout: fixed; }
 .tis-checks td { padding: 3px 6px; font-size: 12px; }
 .tis-checks td:nth-child(1) { width: 44%; }

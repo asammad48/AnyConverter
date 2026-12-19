@@ -40,6 +40,11 @@ const rows = (s, iv) => { const sh = shiftFor(iv); return REC.klines[s] && REC.k
       if (sock) { const last = rows('BTCUSDT', '4h').slice(-1)[0]; sock.send(JSON.stringify({ e: 'kline', E: Date.now(), s: 'BTCUSDT', k: { t: last[0], T: last[6], i: '4h', o: last[1], h: last[2], l: last[3], c: last[4], v: last[5], n: last[8], x: false, q: last[7], V: last[9], Q: last[10] } })); }
       await p.waitForTimeout(1300);
       await shot('btcusdt-4h');
+      // the inspector scrolls inside its row on wide screens: let it grow for the whole-card picture, then restore it
+      await p.$eval('#tis-inspector-body', e => { e.style.maxHeight = 'none'; e.style.overflow = 'visible'; });
+      await (await p.$('#tis-bias')).scrollIntoViewIfNeeded(); await shot('bias-card', '#tis-bias');
+      await p.$eval('#tis-inspector-body', e => { e.style.maxHeight = ''; e.style.overflow = ''; }); await p.evaluate(() => window.scrollTo(0, 0));
+      if (process.env.TEXT_DUMP) fs.writeFileSync(path.join(process.env.TEXT_DUMP, lang + '-' + size + '-bias.txt'), await p.$eval('#tis-bias', e => e.innerText));
       await p.click('#tab-data'); await p.waitForTimeout(300); await p.click('#bn-load-book');
       await p.waitForFunction(() => document.querySelectorAll('#bn-book table').length === 2, null, { timeout: 8000 });
       await (await p.$('#bn-book')).scrollIntoViewIfNeeded();

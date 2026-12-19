@@ -440,7 +440,8 @@
     var cmp = compareOverlay(bars); if (cmp) overlays.push(cmp);
     // Next confirmed support / resistance of the decision horizon, drawn as dashed horizontal lines.
     var sr = srLevels(); if (sr) { if (sr.resistance) overlays.push({ label: 'Resistance', values: bars.map(function () { return sr.resistance.price; }), color: 'bear', dash: [2, 4] });
-      if (sr.support) overlays.push({ label: 'Support', values: bars.map(function () { return sr.support.price; }), color: 'bull', dash: [2, 4] }); }
+      if (sr.support) overlays.push({ label: 'Support', values: bars.map(function () { return sr.support.price; }), color: 'bull', dash: [2, 4] });
+      if (sr.bos && sr.bos.chochLevel) overlays.push({ label: 'CHoCH', values: bars.map(function () { return sr.bos.chochLevel.price; }), color: sr.bos.direction === 'up' ? 'bear' : 'bull', dash: [8, 4] }); }
     $('tis-compare-legend').textContent = cmp ? cmp.label + ' (cached ' + utcShort(st.compare.savedAtUtc) + ' UTC)' : '';
     st.tmChart = false; $('tis-tm-back').hidden = true;
     st.chart.setData(bars, overlays, d.gaps.filter(function (g) { return bars.some(function (b) { return b.openTimeUtc === g.beforeUtc; }); }));
@@ -510,7 +511,7 @@
     box.appendChild(h('div', { class: 'tis-bias-main ' + lab[1], text: lab[0] }));
     if (o.biasReason) box.appendChild(h('div', { class: 'tis-prov', id: 'tis-bias-why', text: 'Why: ' + o.biasReason }));
     if (o.trend) box.appendChild(h('div', { class: 'tis-prov', text: (o.direction === 'up' ? 'Trend up since ' : 'Trend down since ') + T.chart.utc(o.trend.startUtc) + ' · ' + o.trend.bars + ' bars · range ' + fmt(o.trend.low) + ' – ' + fmt(o.trend.high) + ' · move ' + (o.trend.movePct >= 0 ? '+' : '') + o.trend.movePct.toFixed(2) + '%' }));
-    var kind = function (e) { return e.kind === 'emaFlip' ? 'EMA 9/21 cross' : e.kind === 'swing' ? (o.direction === 'up' ? 'next confirmed support' : 'next confirmed resistance') : e.kind === 'supertrend' ? 'Supertrend line' : '2×ATR trail'; };
+    var kind = function (e) { return e.kind === 'emaFlip' ? 'EMA 9/21 cross' : e.kind === 'swing' ? (o.direction === 'up' ? 'next confirmed support' : 'next confirmed resistance') : e.kind === 'supertrend' ? 'Supertrend line' : e.kind === 'choch' ? 'CHoCH level' : '2×ATR trail'; };
     // Multi-timeframe agreement across the decision horizons (trend direction of each).
     var res = {}; DECISION.forEach(function (h2) { res[h2] = st.analysis && st.analysis.horizons[h2] ? st.analysis.horizons[h2].regime : null; });
     var mt = T.regime.mtfAgreement(res, DECISION), arrow = function (d) { return d === 1 ? '▲' : d === -1 ? '▼' : d === 0 ? '■' : '–'; };
@@ -526,6 +527,7 @@
     var others = o.endsIf.filter(function (e) { return !o.nearest || e.kind !== o.nearest.kind; });
     if (others.length) box.appendChild(h('div', { class: 'tis-prov', text: 'Other levels: ' + others.map(function (e) { return kind(e) + ' ' + fmt(e.price); }).join(' · ') }));
     if (o.room) box.appendChild(h('div', { class: 'tis-prov', text: (o.direction === 'up' ? 'Room up to resistance ' : 'Room down to support ') + o.room.aheadPct.toFixed(2) + '% vs ' + o.room.againstPct.toFixed(2) + '% to the trend end · ' + o.room.ratio.toFixed(2) + ' : 1' }));
+    if (o.structure || (o.bos && o.bos.last) || o.sweeps) box.appendChild(structureBlock(o));
     o.notes.forEach(function (n) { box.appendChild(h('div', { class: 'tis-note warn', text: '⚠ ' + n.charAt(0).toUpperCase() + n.slice(1) + '.' })); });
     if (o.checks && o.checks.length) {
       var cs = o.checkSummary;
@@ -542,6 +544,22 @@
     if (o.history) box.appendChild(h('div', { class: 'tis-prov', text: 'Past trends in this data: median ' + o.history.medianBars + ' bars; 75% ended within ' + o.history.p75Bars + ' bars. This one: ' + o.history.currentBars + ' bars. Past behaviour, not a forecast.' }));
     box.appendChild(h('div', { class: 'tis-prov', text: 'No indicator can tell when a trend will end; these are the closing prices that would end it.' }));
     return box;
+  }
+  /* Market structure: confirmed swings only (3 bars each side), closed bars only; describes what happened, not what will happen. */
+  function structureBlock(o) {
+    var wrap = h('div', { class: 'tis-struct', id: 'tis-struct' }, [h('div', { class: 'tis-lbl', text: 'Market structure' })]), s = o.structure, b = o.bos;
+    var word = { HH: 'higher high', LH: 'lower high', EH: 'equal high', HL: 'higher low', LL: 'lower low', EL: 'equal low' };
+    if (s) wrap.appendChild(h('div', { class: 'tis-bias-end', id: 'tis-struct-state', title: s.highs.concat(s.lows).map(function (p) { return fmt(p.price) + ' @ ' + T.chart.utc(p.atUtc); }).join(' · ') },
+      ['Structure: ' + (s.state === 'up' ? 'higher highs and higher lows (up)' : s.state === 'down' ? 'lower highs and lower lows (down)' : 'mixed (' + word[s.highLabel] + ', ' + word[s.lowLabel] + ')') + ' — highs ' + fmt(s.highs[0].price) + ' → ' + fmt(s.highs[1].price) + ' · lows ' + fmt(s.lows[0].price) + ' → ' + fmt(s.lows[1].price)]));
+    else wrap.appendChild(h('div', { class: 'tis-prov', text: 'Not enough confirmed swings for a structure reading.' }));
+    if (b && b.last) wrap.appendChild(h('div', { class: 'tis-prov', id: 'tis-struct-break', title: 'Swing ' + fmt(b.last.level) + ' @ ' + T.chart.utc(b.last.levelAtUtc) },
+      ['Last break: ' + b.last.type + (b.last.dir === 'up' ? ' up through ' : ' down through ') + fmt(b.last.level) + ' · ' + T.chart.utc(b.last.barUtc) + ' · bars ago: ' + b.last.barsAgo + (b.last.type === 'CHoCH' ? ' · the structure turned' : '')]));
+    if (b && b.chochLevel) wrap.appendChild(h('div', { class: 'tis-prov', text: (b.direction === 'up' ? 'Structure turns down if a bar closes below ' : 'Structure turns up if a bar closes above ') + fmt(b.chochLevel.price) + ' (CHoCH)' }));
+    // the latest sweep of each direction, newest first
+    var sw = ['bearish', 'bullish'].map(function (ty) { return (o.sweeps || []).filter(function (x) { return x.type === ty; }).pop(); }).filter(Boolean).sort(function (a, b) { return a.barsAgo - b.barsAgo; });
+    wrap.appendChild(h('div', { class: 'tis-prov', id: 'tis-struct-sweeps', text: sw.length ? 'Liquidity sweeps (last 20 bars): ' + sw.map(function (x) { return (x.type === 'bearish' ? 'bearish ' : 'bullish ') + fmt(x.level) + ' (bars ago: ' + x.barsAgo + (x.wickAtr !== null ? ', wick ' + x.wickAtr.toFixed(2) + ' ATR' : '') + ')'; }).join(' · ') : 'Liquidity sweeps (last 20 bars): none' }));
+    wrap.appendChild(h('div', { class: 'tis-prov', text: 'BOS: a close beyond the last swing in the structure direction. CHoCH: a close beyond it against that direction. Sweep: a wick beyond a swing that closes back inside.' }));
+    return wrap;
   }
   function renderInspector() {
     var body = clear($('tis-inspector-body')), a = st.analysis;

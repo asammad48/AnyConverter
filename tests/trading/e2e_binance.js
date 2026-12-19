@@ -105,6 +105,12 @@ async function openPair(p, id) { await p.click('#tis-watch-list button:has-text(
     ok(/Ends if a closed 4h bar closes (below|above) [\d,.]+/.test(txt), 'end level');
     ok(/No indicator can tell when a trend will end/.test(txt), 'honest limit stated');
     ok(!/buy signal|sell signal|guaranteed|will reach|target price/i.test(txt), 'no instructions or targets');
+    // market structure (recorded BTCUSDT 4h): mixed swing structure, last break a BOS down, CHoCH level in the end levels and on the chart
+    const ms = await p.textContent('#tis-struct');
+    ok(/Structure: (higher highs and higher lows \(up\)|lower highs and lower lows \(down\)|mixed \([a-z ]+, [a-z ]+\)) — highs [\d,.]+ → [\d,.]+ · lows [\d,.]+ → [\d,.]+/.test(ms), ms.slice(0, 200));
+    ok(/Last break: (BOS|CHoCH) (up|down) through [\d,.]+ · \d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC · bars ago: \d+/.test(ms), 'last break');
+    ok(/Liquidity sweeps \(last 20 bars\): /.test(ms), 'sweeps line');
+    ok(!/buy signal|sell signal|guaranteed|will reach|target price/i.test(ms), 'no instructions in structure');
   });
   await t('the inspector and bias card follow the chart timeframe (30m and 2h analysed, not replaced by a decision horizon)', async () => {
     const { p } = shared;
@@ -243,6 +249,9 @@ async function openPair(p, id) { await p.click('#tis-watch-list button:has-text(
       await s.p.click('#tab-data'); await s.p.waitForTimeout(300);
       await s.p.click('#tis-watch-list button:has-text("BTCUSDT")'); await s.p.waitForSelector('#tis-bias', { timeout: 30000 });
       const bias = await s.p.textContent('#tis-bias'); ok(lang === 'es' ? /Sesgo de posición/.test(bias) && /Ningún indicador/.test(bias) : /Positionsretning/.test(bias) && /Ingen indikator/.test(bias), lang + ' bias card: ' + bias.slice(0, 80));
+      const ms = await s.p.textContent('#tis-struct');
+      ok(lang === 'es' ? /Estructura de mercado/.test(ms) && /Última ruptura: /.test(ms) && /Barridos de liquidez/.test(ms) : /Markedsstruktur/.test(ms) && /Seneste brud: /.test(ms) && /Likviditetssweeps/.test(ms), lang + ' structure: ' + ms.slice(0, 120));
+      ok(!/Structure|Last break|higher high|lower low|bars ago|Liquidity sweep|through|wick|a close beyond|happened/.test(ms + (await s.p.textContent('#tis-bias'))), lang + ' structure has no English left: ' + ms.slice(0, 300));
       await s.p.click('#tab-data'); await s.p.waitForTimeout(300);
       ok((await s.p.textContent('#tis-tabpanel')).includes(panel), lang + ' panel');
       ok(!s.errs.length, s.errs.join(' | '));
