@@ -106,6 +106,16 @@ async function openPair(p, id) { await p.click('#tis-watch-list button:has-text(
     ok(/No indicator can tell when a trend will end/.test(txt), 'honest limit stated');
     ok(!/buy signal|sell signal|guaranteed|will reach|target price/i.test(txt), 'no instructions or targets');
   });
+  await t('the inspector and bias card follow the chart timeframe (30m and 2h analysed, not replaced by a decision horizon)', async () => {
+    const { p } = shared;
+    for (const tf of ['30m', '2h']) {
+      await p.click('#tis-tf button[data-tf="' + tf + '"]');
+      await p.waitForFunction((x) => new RegExp('^' + x + ' ').test(document.getElementById('tis-insp-tf').textContent.trim()), tf, { timeout: 20000 });
+      ok(await p.$('#tis-bias'), tf + ' bias card');
+      ok(!/shown for context only/.test(await p.textContent('#tis-inspector-body')), tf + ' no context-only fallback');
+    }
+    await p.click('#tis-tf button[data-tf="4h"]');
+  });
   await t('all ten timeframes available for Binance (2h, 6h, 8h, 12h, 1w, 1M aggregated; 30m, 1h, 4h, 1d native); 1M chart opens on the 1st', async () => {
     const { p } = shared;
     const dis = await p.$$eval('#tis-tf button', x => x.filter(e => e.disabled).map(e => e.getAttribute('data-tf')));

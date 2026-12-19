@@ -146,5 +146,11 @@ table.tis-t .n { text-align: right; font-family: var(--tis-mono); font-variant-n
 @media (max-width: 700px) { #tis-add { flex-wrap: wrap; } #tis-add .tis-select { max-width: none; } }
 .tis-bias-lvl { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 13px; margin: 2px 0; }
 .tis-bias-lvl > span:first-child { min-width: 112px; color: var(--color-text-2); }
+.tis-checks { table-layout: fixed; }
 .tis-checks td { padding: 3px 6px; font-size: 12px; }
+.tis-checks td:nth-child(1) { width: 44%; }
+.tis-checks td:nth-child(2) { width: 24%; }
+.tis-checks td:nth-child(3) { width: 32%; white-space: normal; overflow-wrap: anywhere; }
+/* On wide screens the inspector scrolls inside the row instead of stretching the page (and the watchlist) far below the chart. */
+@media (min-width: 821px) { #tis-inspector-body { max-height: 760px; overflow-y: auto; overscroll-behavior: contain; } }
 .bias-up { color: var(--tis-bull); } .bias-dn { color: var(--tis-bear); }

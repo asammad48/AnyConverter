@@ -76,6 +76,7 @@ All paths relative to `docs/trading/phase-01/final/`. Integrity: `SHA256SUMS`. C
 - `bias-and-layout/evidence/logs/qa_trading_studio.log`
 - `bias-and-layout/evidence/logs/run_all_tests-branch.log`
 - `bias-and-layout/evidence/logs/test_adversarial_phase01.log`
+- `bias-and-layout/evidence/logs/test_asset_versions.log`
 - `bias-and-layout/evidence/logs/test_binance.log`
 - `bias-and-layout/evidence/logs/test_calendar_verification.log`
 - `bias-and-layout/evidence/logs/test_i18n_fragments.log`
@@ -138,6 +139,8 @@ All paths relative to `docs/trading/phase-01/final/`. Integrity: `SHA256SUMS`. C
 - `bias-and-layout/evidence/visual/es-light-mobile-time.jpg`
 - `bias-and-layout/evidence/visual/es-light-tablet-time.jpg`
 - `bias-and-layout/evidence/visual/visual-matrix.csv`
+- `bias-and-layout/screenshots/after-fix-1880-30m.png`
+- `bias-and-layout/screenshots/after-fix-390-30m.png`
 - `bias-and-layout/screenshots/da-desktop-btcusdt-4h.jpg`
 - `bias-and-layout/screenshots/da-desktop-data-binance-panel.jpg`
 - `bias-and-layout/screenshots/da-desktop-pair-search.jpg`
@@ -158,6 +161,7 @@ All paths relative to `docs/trading/phase-01/final/`. Integrity: `SHA256SUMS`. C
 - `bias-and-layout/screenshots/es-mobile-data-binance-panel.jpg`
 - `bias-and-layout/screenshots/es-mobile-pair-search.jpg`
 - `bias-and-layout/screenshots/index.json`
+- `bias-and-layout/screenshots/live-before-fix-1880.png`
 - `binance/BINANCE_API_CAPABILITY_MATRIX.md`
 - `binance/BINANCE_DATA_RIGHTS_REVIEW.md`
 - `binance/BINANCE_INTEGRATION_REPORT.md`
