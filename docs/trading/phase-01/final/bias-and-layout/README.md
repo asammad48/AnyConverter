@@ -165,3 +165,53 @@ Live screenshots showed the old price header, no bias card, a two-row toolbar an
 ### Screenshots
 - `screenshots/live-before-fix-1880.png`: the live site in a fresh browser, before this fix.
 - `screenshots/after-fix-1880-30m.png` and `screenshots/after-fix-390-30m.png`: the same layout with these fixes, using real Binance data with 30m selected.
+
+## Market structure in the Position bias card (2026-12-19, outlook bias-1.3.0, structure-1.0.0)
+
+### What was added
+Three market-structure readings, shown in a "Market structure" block inside the Position bias card. All are deterministic, use closed bars only and use confirmed swings only: a swing high (low) needs 3 lower highs (higher lows) on each side and counts only from the bar that confirms it (`confirmedAtIndex`). The result for a bar never changes when later bars arrive (no repainting). They describe what has happened; they do not forecast.
+
+1. **Swing structure.** Compares the last two confirmed swing highs and the last two confirmed swing lows.
+   - Up = higher high and higher low. Down = lower high and lower low. Anything else = mixed (the two labels are shown, e.g. "higher high, lower low").
+   - Card: `Structure: mixed (higher high, lower low) — highs 46,185.45 → 46,493.32 · lows 43,675.00 → 42,507.00`. Hovering shows the dates.
+2. **Break of structure (BOS) and change of character (CHoCH).** The engine walks the bars from the start of the data.
+   - The "active" swing high (low) is the latest confirmed swing high (low) that no close has gone beyond yet.
+   - A close above the active high is a break up; a close below the active low is a break down. The structure direction is the direction of the last break.
+   - A break in that direction is a BOS (continuation). A break against it is a CHoCH (the structure turns). The first break in the data has nothing to compare with and is reported as a BOS.
+   - Card: the last break with its type, direction, level, bar time and bars ago, and the CHoCH level ("Structure turns up if a bar closes above 46,493.32 (CHoCH)").
+   - When the structure direction matches the EMA 9/21 direction, the CHoCH level is also an "Ends if" level (kind `choch`) and takes part in "nearest". It is drawn on the chart as a long-dashed line labelled CHoCH.
+3. **Liquidity sweeps** (last 20 closed bars).
+   - Bearish sweep: the bar's high goes above a confirmed swing high that no earlier close had gone beyond, and the bar closes back below it.
+   - Bullish sweep: mirror image below a swing low. A close beyond the level is a break, not a sweep.
+   - If one bar sweeps several levels, the furthest one is reported. The wick beyond the level is given in ATR(14) of that bar.
+   - Card: the latest sweep of each direction.
+
+### How it affects the bias
+The bias rule itself is unchanged. Structure only adds notes:
+- swing structure opposite to the bias → warning ("it does not confirm the bias");
+- a BOS or CHoCH against the bias in the last 10 bars → warning;
+- a sweep against the bias in the last 20 bars → warning;
+- a BOS or CHoCH with the bias in the last 10 bars → recorded as `structureConfirms`.
+
+### On the recorded real BTCUSDT 4h data
+Structure mixed (higher high, lower low); last break a BOS down through 43,675 eleven bars before the end; CHoCH level 46,493.32; a bullish sweep of 43,675 twelve bars before the end, shown as a warning against the leaning-short bias.
+
+### Tests
+- **`test_structure` (8/8, new):** independent brute-force reference (own swing detection, per-bar re-scan of breaks and sweeps) on:
+  - a zigzag up-trend (HH/HL, BOS up only);
+  - the same trend followed by a top (first break down is a CHoCH, then BOS; structure turns down);
+  - the CHoCH level and its use in "Ends if" and "nearest";
+  - a constructed sweep bar (exact level and wick in ATR; a close beyond the level is not a sweep);
+  - no repainting (every prefix of the data agrees with the full run);
+  - a fresh CHoCH against a long bias producing the warning;
+  - the recorded real BTCUSDT 4h data (engine equals the reference).
+- **`e2e_binance` (17/17):** the block renders in English with the expected wording; in Spanish and Danish it is translated with no English words left.
+- **`test_i18n_fragments`:** 1/1 (no fragment feeds itself).
+- **Asset version:** restamped; `test_asset_versions` 1/1.
+- **All other trading suites:** pass (logs in `evidence/logs/`). Indicator parity 13/13.
+- **QA with axe:** 211/211. **Public axe:** 18/18 with axe-core 4.10.3. (axe-core 4.14.1 also reports `label-content-name-mismatch` on the shared site header's search and language buttons, outside the Trading Studio; not changed here.)
+- **Visual matrix:** 126/126.
+- **Site-wide runner:** 53/58, the same five unrelated failures as on main.
+
+### Screenshots
+`screenshots/{en,es,da}-{desktop,mobile}-bias-card.jpg` (the whole card with the new block) and `screenshots/{en,es,da}-{desktop,mobile}-btcusdt-4h.jpg` (the workspace with the CHoCH line), from recorded real Binance data.

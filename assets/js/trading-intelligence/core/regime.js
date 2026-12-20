@@ -17,6 +17,8 @@
   };
   function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
   function ok(x) { return typeof x === 'number' && isFinite(x); }
+  // Price text for notes, same digits as the chart (2 decimals from 1,000, 4 from 1, else 6).
+  function px(x) { var a = Math.abs(x), d = a >= 1000 ? 2 : a >= 1 ? 4 : 6; return x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }
   function r4(x) { return ok(x) ? Math.round(x * 10000) / 10000 : null; }
 
   /* bars: closed bars only, ascending. Returns a fully traced evaluation of the LAST bar. */
@@ -123,7 +125,7 @@
    *     atrTrail  = highest close since the start - 2 x ATR (up) / lowest close + 2 x ATR (down).
    *   'nearest' is the first of these price would reach. No indicator can say WHEN a trend ends; this says WHAT would end it.
    * - history: lengths of completed EMA runs in the same data (median, 75th percentile): past behaviour, not a forecast. */
-  var OUTLOOK_VERSION = 'bias-1.2.0';
+  var OUTLOOK_VERSION = 'bias-1.3.0';
   function median(a) { var s = a.slice().sort(function (x, y) { return x - y; }), m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : null; }
   function pct(a, q) { var s = a.slice().sort(function (x, y) { return x - y; }); return s.length ? s[Math.min(s.length - 1, Math.ceil(q * s.length) - 1)] : null; }
   /* Indicator checklist for the last closed bar: each reading votes up (+1), down (-1), neutral (0) or is unavailable (null). */
@@ -168,10 +170,66 @@
     var up = rows.filter(function (x) { return x.dir === 1; }).length, dn = rows.filter(function (x) { return x.dir === -1; }).length, known = rows.filter(function (x) { return x.dir !== null; }).length;
     return { rows: rows, up: up, down: dn, flat: known - up - dn, unavailable: rows.length - known, agree: known > 0 && (up === known ? 'all-up' : dn === known ? 'all-down' : up > dn ? 'mostly-up' : dn > up ? 'mostly-down' : 'mixed') };
   }
+
+  /* ---------- Market structure (methodology structure-1.0.0) ----------
+   * Deterministic, closed bars only, confirmed swings only: a swing (3 bars each side) exists from its confirmedAtIndex on, never earlier.
+   * Nothing here repaints: the result for bar i depends only on bars 0..i. Description of what happened, not a forecast. */
+  var STRUCTURE_VERSION = 'structure-1.0.0';
+  function confirmedSwings(c, i, k) { return I.swingLevels(c.high, c.low, k || 3).filter(function (l) { return l.confirmedAtIndex <= i; }); }
+  /* Swing structure: compares the last two confirmed swing highs and the last two confirmed swing lows.
+   * up = higher high AND higher low; down = lower high AND lower low; anything else = mixed. */
+  function swingStructure(bars, i, sw) {
+    var c = I.columns(bars); sw = sw || confirmedSwings(c, i, 3);
+    var hs = sw.filter(function (l) { return l.type === 'resistance'; }), ls = sw.filter(function (l) { return l.type === 'support'; });
+    if (hs.length < 2 || ls.length < 2) return null;
+    var pt = function (l) { return { price: r4(l.price), atUtc: bars[l.index].openTimeUtc, index: l.index }; };
+    var h1 = hs[hs.length - 2], h2 = hs[hs.length - 1], l1 = ls[ls.length - 2], l2 = ls[ls.length - 1];
+    var hl = h2.price > h1.price ? 'HH' : h2.price < h1.price ? 'LH' : 'EH', ll = l2.price > l1.price ? 'HL' : l2.price < l1.price ? 'LL' : 'EL';
+    return { state: hl === 'HH' && ll === 'HL' ? 'up' : hl === 'LH' && ll === 'LL' ? 'down' : 'mixed', highLabel: hl, lowLabel: ll, highs: [pt(h1), pt(h2)], lows: [pt(l1), pt(l2)] };
+  }
+  /* Break of structure / change of character, walked bar by bar from the start of the data.
+   * The 'active' swing high (low) is the most recently confirmed swing high (low) that no close has gone beyond yet.
+   * A close above the active high is a break up; a close below the active low is a break down. The structure direction is the
+   * direction of the last break. A break in that direction is a BOS (continuation); a break against it is a CHoCH (the structure turns).
+   * The first break in the data has no direction to compare with and is reported as a BOS.
+   * chochLevel = the active swing on the other side: the close beyond it would be the next CHoCH. */
+  function bosChoch(bars, i, k) {
+    var c = I.columns(bars), sw = I.swingLevels(c.high, c.low, k || 3), byConf = {};
+    sw.forEach(function (l) { if (l.confirmedAtIndex <= i) (byConf[l.confirmedAtIndex] = byConf[l.confirmedAtIndex] || []).push(l); });
+    var hi = null, lo = null, trend = 0, events = [];
+    for (var t = 0; t <= i; t++) {
+      if (hi && c.close[t] > hi.price) { events.push({ type: trend === -1 ? 'CHoCH' : 'BOS', dir: 'up', level: hi, index: t }); trend = 1; hi = null; }
+      if (lo && c.close[t] < lo.price) { events.push({ type: trend === 1 ? 'CHoCH' : 'BOS', dir: 'down', level: lo, index: t }); trend = -1; lo = null; }
+      (byConf[t] || []).forEach(function (l) { if (l.type === 'resistance') hi = l; else lo = l; });
+    }
+    var ev = function (e) { return { type: e.type, dir: e.dir, level: r4(e.level.price), levelAtUtc: bars[e.level.index].openTimeUtc, barUtc: bars[e.index].openTimeUtc, barsAgo: i - e.index }; };
+    var against = trend === 1 ? lo : trend === -1 ? hi : null;
+    return { direction: trend === 1 ? 'up' : trend === -1 ? 'down' : null, last: events.length ? ev(events[events.length - 1]) : null, events: events.slice(-5).map(ev), count: events.length,
+      chochLevel: against ? { price: r4(against.price), atUtc: bars[against.index].openTimeUtc, confirmedAtUtc: bars[against.confirmedAtIndex].closeTimeUtc } : null };
+  }
+  /* Liquidity sweeps in the last `lookback` closed bars. A bearish sweep: the bar's high goes above a confirmed swing high that no
+   * earlier close had gone beyond, and the bar closes back below it. A bullish sweep: the low goes below such a swing low and the bar
+   * closes back above it. When one bar sweeps several levels, the furthest one (largest liquidity taken) is reported.
+   * wickAtr = how far the wick went beyond the level, in ATR(14) of that bar. */
+  function sweeps(bars, i, lookback, k) {
+    var c = I.columns(bars), sw = I.swingLevels(c.high, c.low, k || 3), at = I.atr(c.high, c.low, c.close, 14), out = [];
+    sw.forEach(function (l) { l.brokenAt = null; for (var q = l.confirmedAtIndex + 1; q <= i; q++) if (l.type === 'resistance' ? c.close[q] > l.price : c.close[q] < l.price) { l.brokenAt = q; break; } });
+    for (var t = Math.max(0, i - (lookback || 20) + 1); t <= i; t++) {
+      var live = sw.filter(function (l) { return l.confirmedAtIndex < t && (l.brokenAt === null || l.brokenAt >= t); }), best = { bearish: null, bullish: null };
+      live.forEach(function (l) {
+        if (l.type === 'resistance' && c.high[t] > l.price && c.close[t] < l.price && (!best.bearish || l.price > best.bearish.price)) best.bearish = l;
+        if (l.type === 'support' && c.low[t] < l.price && c.close[t] > l.price && (!best.bullish || l.price < best.bullish.price)) best.bullish = l;
+      });
+      ['bearish', 'bullish'].forEach(function (ty) { var l = best[ty]; if (!l) return;
+        var wick = ty === 'bearish' ? c.high[t] - l.price : l.price - c.low[t];
+        out.push({ type: ty, level: r4(l.price), levelAtUtc: bars[l.index].openTimeUtc, barUtc: bars[t].openTimeUtc, barsAgo: i - t, wickAtr: ok(at[t]) && at[t] > 0 ? r4(wick / at[t]) : null }); });
+    }
+    return out;
+  }
   function outlook(bars, config, regimeResult, ctx) {
     var cfg = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
     if (config) Object.keys(config).forEach(function (k) { cfg[k] = config[k]; });
-    var out = { version: OUTLOOK_VERSION, bias: 'none', biasReason: null, direction: null, trend: null, endsIf: [], nearest: null, support: null, resistance: null, room: null, supertrend: null, divergences: [], vwap: null, profile: null, checks: [], checkSummary: null, adx: null, history: null, notes: [] };
+    var out = { version: OUTLOOK_VERSION, bias: 'none', biasReason: null, direction: null, trend: null, endsIf: [], nearest: null, support: null, resistance: null, room: null, supertrend: null, divergences: [], vwap: null, profile: null, checks: [], checkSummary: null, adx: null, history: null, structure: null, bos: null, sweeps: [], notes: [] };
     var n = bars.length, i = n - 1;
     if (n < cfg.emaSlow + 2) { out.notes.push('needs at least ' + (cfg.emaSlow + 2) + ' closed bars'); return out; }
     var r = regimeResult || evaluate(bars, cfg), c = I.columns(bars);
@@ -221,6 +279,10 @@
     if (ok(av)) out.vwap = { anchorUtc: bars[start].openTimeUtc, value: r4(av), distancePct: r4((c.close[i] - av) / av * 100) };
     var vp = I.volumeProfile(c.high, c.low, c.volume, 200, 24);
     if (vp) out.profile = { poc: r4(vp.poc), val: r4(vp.val), vah: r4(vp.vah), bars: vp.bars, inValueArea: c.close[i] >= vp.val && c.close[i] <= vp.vah };
+    // Market structure: swing structure, last BOS/CHoCH and recent liquidity sweeps (closed bars, confirmed swings only).
+    out.structure = swingStructure(bars, i, allSw); out.bos = bosChoch(bars, i, 3); out.sweeps = sweeps(bars, i, cfg.sweepLookback || 20, 3);
+    var sdir = dir > 0 ? 'up' : 'down';
+    if (out.bos.direction === sdir && out.bos.chochLevel) out.endsIf.push({ kind: 'choch', price: out.bos.chochLevel.price, atUtc: out.bos.chochLevel.atUtc, rule: 'close ' + (dir > 0 ? 'below' : 'above') + ' the swing whose break would turn the structure (CHoCH)' });
     var valid = out.endsIf.filter(function (e) { return dir > 0 ? e.price < c.close[i] : e.price > c.close[i]; });
     if (valid.length) out.nearest = Object.assign({}, valid.reduce(function (a2, b2) { return dir > 0 ? (b2.price > a2.price ? b2 : a2) : (b2.price < a2.price ? b2 : a2); }));
     if (out.nearest) out.nearest.distancePct = r4((out.nearest.price - c.close[i]) / c.close[i] * 100);
@@ -238,10 +300,20 @@
     if (out.bias === 'none' && r.regime === 'transition' && agreeTf && agreeCk) { out.bias = dir > 0 ? 'leaning-long' : 'leaning-short'; out.biasReason = 'transition; all timeframes and ' + (dir > 0 ? up : dn) + ' of ' + ready + ' indicator checks agree'; }
     else if (!out.biasReason) out.biasReason = r.regime === 'trend-up' || r.regime === 'trend-down' ? 'trending regime (ADX ' + (out.adx !== null ? out.adx.toFixed(1) : 'n/a') + ' ≥ ' + cfg.adxTrend + ')'
       : r.regime === 'range' ? 'ranging market (ADX below ' + cfg.adxRange + ')' : out.bias !== 'none' ? 'transition; composite score and EMA direction agree' : 'transition without enough agreement';
+    var bdir = out.bias === 'long' || out.bias === 'leaning-long' ? 'up' : out.bias === 'short' || out.bias === 'leaning-short' ? 'down' : null, fresh = cfg.structureFreshBars || 10;
+    if (bdir && out.structure && out.structure.state !== 'mixed' && out.structure.state !== bdir) out.notes.push('swing structure is ' + (out.structure.state === 'up' ? 'up (higher highs and higher lows)' : 'down (lower highs and lower lows)') + ': it does not confirm the bias');
+    var le = out.bos.last;
+    if (bdir && le && le.barsAgo <= fresh) {
+      if (le.dir !== bdir) out.notes.push('a ' + (le.type === 'CHoCH' ? 'change of character (CHoCH)' : 'break of structure') + ' ' + le.dir + ' happened ' + le.barsAgo + ' bar(s) ago, against the bias');
+      else out.structureConfirms = le.type;
+    }
+    var swAgainst = bdir ? out.sweeps.filter(function (x) { return x.type === (bdir === 'up' ? 'bearish' : 'bullish'); }) : [];
+    if (swAgainst.length) { var ls2 = swAgainst[swAgainst.length - 1]; out.notes.push('a ' + ls2.type + ' liquidity sweep of ' + px(ls2.level) + ' happened ' + ls2.barsAgo + ' bar(s) ago, against the bias'); }
     if ((out.bias === 'long' || out.bias === 'leaning-long') && dn > up) out.notes.push('most indicator checks point down: the bias is not confirmed by them');
     if ((out.bias === 'short' || out.bias === 'leaning-short') && up > dn) out.notes.push('most indicator checks point up: the bias is not confirmed by them');
     return out;
   }
 
-  return { METHODOLOGY_VERSION: METHODOLOGY_VERSION, OUTLOOK_VERSION: OUTLOOK_VERSION, DEFAULT_CONFIG: DEFAULT_CONFIG, evaluate: evaluate, sensitivity: sensitivity, outlook: outlook, mtfAgreement: mtfAgreement, divergences: divergences };
+  return { METHODOLOGY_VERSION: METHODOLOGY_VERSION, OUTLOOK_VERSION: OUTLOOK_VERSION, DEFAULT_CONFIG: DEFAULT_CONFIG, evaluate: evaluate, sensitivity: sensitivity, outlook: outlook, mtfAgreement: mtfAgreement, divergences: divergences,
+    STRUCTURE_VERSION: STRUCTURE_VERSION, swingStructure: swingStructure, bosChoch: bosChoch, sweeps: sweeps };
 });

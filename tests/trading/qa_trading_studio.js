@@ -13,7 +13,7 @@ const FIX = path.join(__dirname, 'fixtures');
 fs.mkdirSync(OUT, { recursive: true });
 let pass = 0, fail = 0, notTested = 0; const lines = [];
 function check(area, name, ok, detail) { ok === null ? notTested++ : ok ? pass++ : fail++; const l = (ok === null ? '  – NOT_TESTED ' : ok ? '  ✓ ' : '  ✗ ') + '[' + area + '] ' + name + (detail ? ' — ' + detail : ''); lines.push(l); console.log(l); }
-const PAGES = [{ lang: 'en', url: '/trading-studio/', h1: 'Trading Intelligence Studio', kw: 'Trading' }, { lang: 'es', url: '/es/trading-studio/', h1: 'Estudio de Análisis de Trading', kw: 'Trading' }, { lang: 'da', url: '/da/trading-studio/', h1: 'Tradinganalyse Studie', kw: 'Trading' }];
+const PAGES = [{ lang: 'en', url: '/trading-studio/', h1: 'Crypto Technical Analysis Tool', kw: 'Technical Analysis' }, { lang: 'es', url: '/es/trading-studio/', h1: 'Análisis Técnico Cripto y Bitcoin', kw: 'Análisis Técnico' }, { lang: 'da', url: '/da/trading-studio/', h1: 'Teknisk Analyse af Aktier og Krypto', kw: 'Teknisk Analyse' }];
 function candles(g) { const end = Math.floor(Date.now() / (g * 1000)) * g, rows = []; let p = 100, s = g; for (let i = 0; i < 300; i++) { s = (s * 1664525 + 1013904223) >>> 0; const o = p, c = o * (1 + ((s / 4294967296) - 0.49) * 0.02); rows.push([end - i * g, Math.min(o, c) * 0.998, Math.max(o, c) * 1.002, o, c, 10]); p = c; } return rows; }
 async function prep(p) {
   await p.route(/fonts\.(googleapis|gstatic)\.com|googletagmanager|clarity\.ms|googlesyndication/, r => r.abort());

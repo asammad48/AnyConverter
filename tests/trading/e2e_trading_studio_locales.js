@@ -8,8 +8,8 @@ const FIX = path.join(__dirname, 'fixtures');
 let pass = 0, fail = 0;
 function check(n, c, d) { (c ? pass++ : fail++); console.log((c ? '  ✓ ' : '  ✗ ') + n + (d ? ' — ' + d : '')); }
 const CASES = {
-  es: { h1: 'Estudio de Análisis de Trading', tab: 'Riesgo', insp: 'Rastro de evidencia', journal: 'Posiciones abiertas', ad: 'Publicidad' },
-  da: { h1: 'Tradinganalyse Studie', tab: 'Risiko', insp: 'Evidensspor', journal: 'Åbne positioner', ad: 'Annonce' }
+  es: { h1: 'Análisis Técnico Cripto y Bitcoin', tab: 'Riesgo', insp: 'Rastro de evidencia', journal: 'Posiciones abiertas', ad: 'Publicidad' },
+  da: { h1: 'Teknisk Analyse af Aktier og Krypto', tab: 'Risiko', insp: 'Evidensspor', journal: 'Åbne positioner', ad: 'Annonce' }
 };
 // English labels that must not remain on a localized page once the workspace is in use.
 const ENGLISH = ['Evidence trace', 'Open positions', 'Closed trades', 'Rule checks', 'Indicator matrix', 'Run replay', 'Known at entry', 'Then vs now', 'Watchlist', 'Advertisement'];

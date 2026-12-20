@@ -1,0 +1,11 @@
+  ✓ swing structure on a clear zigzag up-trend: higher highs and higher lows, last two points match the reference swings
+  ✓ every break in the up-trend is a BOS up (after the first), and the events equal the independent reference
+  ✓ CHoCH after a top: the first break down after the up-trend is a CHoCH, later breaks down are BOS; structure turns down
+  ✓ CHoCH level = latest confirmed swing low not yet closed below (up structure); it is a Position bias "Ends if" level
+  ✓ liquidity sweep: a bar wicks above an intact swing high and closes back below it → bearish sweep, exact level and wick
+  ✓ no repainting: results for bar m use only bars 0..m (every prefix agrees with the full run)
+  ✓ fresh CHoCH against the bias becomes a warning note; a fresh BOS with the bias is marked as confirming
+      BTCUSDT 4h: structure mixed (HH/LL), last BOS down @ 43675 11 bars ago, CHoCH level 46493.32, sweeps 4
+  ✓ real recorded BTCUSDT 4h: engine equals the independent reference; levels sit on the right side of the close
+
+8 passed, 0 failed

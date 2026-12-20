@@ -3,7 +3,7 @@
   ✓ single h1
   ✓ chart renders from provider adapter
   ✓ freshness chip shows measured polling state
-  ✓ readout shows UTC time and exact OHLC — 2026-12-18 20:00 UTC · O 60,169.51 H 60,678.26 L 60,049.17 C 60,557.15 · Vol 76.00 · EMA9 
+  ✓ readout shows UTC time and exact OHLC — 2026-12-19 16:00 UTC · O 60,169.51 H 60,678.26 L 60,049.17 C 60,557.15 · Vol 76.00 · EMA9 
   ✓ forming bar is labelled provisional
   ✓ keyboard moves chart cursor to a closed bar
   ✓ inspector shows regime and evidence trace
