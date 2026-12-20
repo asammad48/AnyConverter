@@ -288,9 +288,9 @@
     ['transition without enough agreement', 'transición sin suficiente coincidencia', 'overgang uden tilstrækkelig enighed'],
     ['Timeframes: ', 'Marcos temporales: ', 'Tidsrammer: '],
     [' (all agree)', ' (todos coinciden)', ' (alle enige)'],
-    ['Bearish ', 'Divergencia bajista de ', 'Bearish '],
-    ['Bullish ', 'Divergencia alcista de ', 'Bullish '],
-    [' divergence: ', ' : ', ' divergens: '],
+    ['Bearish ', 'Divergencia bajista de ', 'Faldende '],
+    ['Bullish ', 'Divergencia alcista de ', 'Stigende '],
+    [' divergence: ', ': ', ' divergens: '],
     ['higher high ', 'máximo más alto ', 'højere top '],
     ['lower low ', 'mínimo más bajo ', 'lavere bund '],
     ['Supertrend line', 'línea Supertrend', 'Supertrend-linje'],
@@ -427,6 +427,13 @@
     ['Background computation is unavailable', 'El cálculo en segundo plano no está disponible', 'Baggrundsberegning er ikke tilgængelig'],
   ];
   if (lang !== 'es' && lang !== 'da') { root.TIS = root.TIS || {}; root.TIS.i18n = { lang: 'en', t: function (s) { return s; } }; return; }
+  // Number patterns that fixed fragments cannot cover ('9 of 11 indicator checks', '4 down' at the end of the timeframe line).
+  // A translation never matches its own pattern, so applying them again changes nothing.
+  var RX = [
+    [/(\d+) of (\d+) /g, '$1 de $2 ', '$1 af $2 '],
+    [/(\d+) down( \(|$)/g, '$1 a la baja$2', '$1 ned$2']
+  ];
+  var rx = RX.map(function (r) { return [r[0], r[lang === 'es' ? 1 : 2]]; });
   var col = lang === 'es' ? 1 : 2, map = {}, frags = FRAG.map(function (r) { return [r[0], r[col]]; }).sort(function (a, b) { return b[0].length - a[0].length; });
   E.forEach(function (r) { map[r[0]] = r[col]; });
   function t(s) {
@@ -434,6 +441,7 @@
     var tr = s.trim(); if (map[tr] !== undefined) return s.replace(tr, map[tr]);
     var out = s;
     for (var i = 0; i < frags.length; i++) if (out.indexOf(frags[i][0]) >= 0) out = out.split(frags[i][0]).join(frags[i][1]);
+    for (var r = 0; r < rx.length; r++) out = out.replace(rx[r][0], rx[r][1]);
     return out;
   }
   var busy = false;

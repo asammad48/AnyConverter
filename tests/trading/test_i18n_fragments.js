@@ -15,5 +15,9 @@ for (const k of [1, 2]) {
   const apply = (t) => { let out = t; sorted.forEach(([en, tr]) => { if (en !== tr) out = out.split(en).join(tr); }); return out; };
   frag.forEach(r => { const once = apply(r[0]), twice = apply(once); if (once !== twice) bad.push((k === 1 ? 'es' : 'da') + ': ' + JSON.stringify(r[0]) + ' not stable: ' + JSON.stringify(once) + ' -> ' + JSON.stringify(twice)); });
 }
+// Number patterns (RX): a translation must never match its own pattern again, or the page would rewrite it forever.
+const ri = src.indexOf('var RX = ['), rj = src.indexOf('];', ri), rx = eval(src.slice(ri + 'var RX = '.length, rj + 1));
+const samples = ['transition; all timeframes and 9 of 11 indicator checks agree', 'Timeframes: 1h ▲ — 0 up · 4 down (all agree)', 'x — 1 up · 3 down'];
+rx.forEach(r => [1, 2].forEach(k => samples.forEach(sm => { const once = sm.replace(r[0], r[k]); r[0].lastIndex = 0; if (r[0].test(once) && once !== sm) bad.push('rx ' + r[0] + ' -> ' + JSON.stringify(once) + ' still matches'); r[0].lastIndex = 0; })));
 console.log(bad.length ? '  ✗ self-feeding fragments:\n      ' + bad.join('\n      ') : '  ✓ ' + frag.length + ' fragments, none feeds itself; translation is idempotent');
 console.log('\n' + (bad.length ? 0 : 1) + ' passed, ' + (bad.length ? 1 : 0) + ' failed'); process.exit(bad.length ? 1 : 0);

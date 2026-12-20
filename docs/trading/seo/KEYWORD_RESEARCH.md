@@ -32,3 +32,8 @@
 - **DA:** title "Teknisk Analyse af Aktier og Krypto Online Gratis | AnyConverter"; H1 "Teknisk Analyse af Aktier og Krypto".
 - In all three languages: meta description (140–160 characters), Open Graph title and description, WebApplication and breadcrumb names, the "How to use" heading, and four new FAQ entries (visible and in the FAQPage schema). The entries cover the position size calculator, free backtesting, BOS/CHoCH and liquidity sweeps, and live charts with indicators.
 - Phrases about signals or predictions are not targeted (the studio gives no advice).
+
+## Follow-up (2026-12-20)
+- Sitemap: `lastmod` of the three Trading Studio URLs set to 2026-12-20; hreflang alternates, canonical tags and robots.txt checked (unchanged, consistent).
+- Homepage studio cards (EN/ES/DA) use the new names as link text.
+- Site search (`assets/js/shared.js`): new names and the researched phrases added as keywords and exact intents; the old names stay searchable. Because `/assets/*` is cached for a year, the `shared.js?v=` tag was bumped on every page that loads it.

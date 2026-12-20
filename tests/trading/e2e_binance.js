@@ -251,7 +251,7 @@ async function openPair(p, id) { await p.click('#tis-watch-list button:has-text(
       const bias = await s.p.textContent('#tis-bias'); ok(lang === 'es' ? /Sesgo de posición/.test(bias) && /Ningún indicador/.test(bias) : /Positionsretning/.test(bias) && /Ingen indikator/.test(bias), lang + ' bias card: ' + bias.slice(0, 80));
       const ms = await s.p.textContent('#tis-struct');
       ok(lang === 'es' ? /Estructura de mercado/.test(ms) && /Última ruptura: /.test(ms) && /Barridos de liquidez/.test(ms) : /Markedsstruktur/.test(ms) && /Seneste brud: /.test(ms) && /Likviditetssweeps/.test(ms), lang + ' structure: ' + ms.slice(0, 120));
-      ok(!/Structure|Last break|higher high|lower low|bars ago|Liquidity sweep|through|wick|a close beyond|happened/.test(ms + (await s.p.textContent('#tis-bias'))), lang + ' structure has no English left: ' + ms.slice(0, 300));
+      ok(!/Structure|Last break|higher high|lower low|bars ago|Liquidity sweep|through|wick|a close beyond|happened|\d of \d|\d down|Bullish|Bearish/.test(ms + (await s.p.textContent('#tis-bias'))), lang + ' structure has no English left: ' + ms.slice(0, 300));
       await s.p.click('#tab-data'); await s.p.waitForTimeout(300);
       ok((await s.p.textContent('#tis-tabpanel')).includes(panel), lang + ' panel');
       ok(!s.errs.length, s.errs.join(' | '));
