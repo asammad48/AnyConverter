@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Phase 09 Verification Suite
+ * Story Desk — Phase 09 Verification Suite
  * Tests for Provider Capability Registry, Pluggable Adapters, Notebooks & Job Lifecycle
  */
 
@@ -23,7 +23,7 @@ const {
 
 async function runPhase09Tests() {
   console.log('================================================================');
-  console.log('  ANYCONVERTER CREATIVE STUDIO — PHASE 09 VERIFICATION SUITE   ');
+  console.log('  STORY DESK — PHASE 09 VERIFICATION SUITE   ');
   console.log('================================================================\n');
 
   let passed = 0;

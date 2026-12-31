@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — BYOK (Bring Your Own Key) Vault
+ * Story Desk — BYOK (Bring Your Own Key) Vault
  * File 08 Implementation: Browser-Only Credential Vault & Cryptography
  *
  * Core Principles:

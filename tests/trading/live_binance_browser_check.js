@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* LIVE browser check (real network, Chromium): the Trading Studio page loads real Binance spot candles and the real live stream,
+/* LIVE browser check (real network, Chromium): the Trade Diary page loads real Binance spot candles and the real live stream,
  * so browser CORS and WebSocket access are exercised for real. Binance is switched ON inside this test browser only.
  * The page origin is the local test server; the production origin cannot be served from here. Binance answers
  * Access-Control-Allow-Origin: * (checked in this run with Origin: https://anyconverter.io), so the result does not depend on origin.
@@ -22,7 +22,7 @@ function ok(x, m) { if (!x) throw new Error(m || 'expected truthy'); }
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (/CORS|Access-Control/i.test(m.text())) cors.push(m.text()); });
   await ctx.route(/fonts\.|googletag|clarity|googlesyndication/, r => r.abort());
   await t('real BTCUSDT candles load in the page (browser fetch with CORS), 24h statistics shown', async () => {
-    await p.goto(BASE + '/trading-studio/'); await p.waitForSelector('#tis-watch-list button');
+    await p.goto(BASE + '/trade-diary/'); await p.waitForSelector('#tis-watch-list button');
     await p.click('#tis-watch-list button:has-text("BTCUSDT")');
     await p.waitForFunction(() => document.querySelector('#tis-inspector-body .tis-lbl'), null, { timeout: 60000 });
     const q = await p.textContent('#tis-quote'); ok(/BTC\/USDT/.test(q) && /Binance/.test(q), q.slice(0, 160));

@@ -55,7 +55,7 @@ async function render(browser,example) {
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   try {
-    await page.goto(origin+'/creative-studio/');
+    await page.goto(origin+'/story-desk/');
     await page.waitForFunction(()=>window.studioApp?.initialized);
     await page.locator('#cs-shot-gallery-open').click();
     await page.locator(example.chart?'[data-intent=statistic]':'[data-intent=diagram]').click();

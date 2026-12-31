@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>JWT Dekoder Online Gratis | AnyConverter</title>
-  <meta name="description" content="Dekod og inspicér ethvert JWT-token øjeblikkeligt. Se den Base64-kodede header, JSON-payload og udløbsstatus. Alt sker i din browser — tokenet behandles i…">
+  <meta name="description" content="Dekod og inspicér ethvert JWT-token øjeblikkeligt. Se den Base64-kodede header, JSON-payload og udløbsstatus. Gratis i din browser. Intet at installere.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://anyconverter.io/da/jwt-decoder/">
   <link rel="alternate" hreflang="en" href="https://anyconverter.io/jwt-decoder/">
@@ -14,7 +14,7 @@
 
 <meta property="og:type" content="website">
   <meta property="og:title" content="JWT Dekoder Online Gratis | AnyConverter">
-  <meta property="og:description" content="Dekod og inspicér ethvert JWT-token øjeblikkeligt. Se den Base64-kodede header, JSON-payload og udløbsstatus. Alt sker i din browser — tokenet behandles i…">
+  <meta property="og:description" content="Dekod og inspicér ethvert JWT-token øjeblikkeligt. Se den Base64-kodede header, JSON-payload og udløbsstatus. Gratis i din browser. Intet at installere.">
   <meta property="og:url" content="https://anyconverter.io/da/jwt-decoder/">
   <meta property="og:site_name" content="AnyConverter">
   <meta property="og:image" content="https://anyconverter.io/assets/img/og-image.png">
@@ -23,7 +23,7 @@
   <meta property="og:image:alt" content="AnyConverter free online tools">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="JWT Dekoder Online Gratis | AnyConverter">
-  <meta name="twitter:description" content="Dekod og inspicér ethvert JWT-token øjeblikkeligt. Se den Base64-kodede header, JSON-payload og udløbsstatus. Alt sker i din browser — tokenet behandles i…">
+  <meta name="twitter:description" content="Dekod og inspicér ethvert JWT-token øjeblikkeligt. Se den Base64-kodede header, JSON-payload og udløbsstatus. Gratis i din browser. Intet at installere.">
   <meta name="twitter:image" content="https://anyconverter.io/assets/img/og-image.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,7 +44,7 @@
     .hero-desc{font-size:1.0625rem;color:var(--color-text-2,#6B7280);max-width:680px;line-height:1.6}
     @font-face{font-family:'Inter';font-display:swap}
   </style>
-  <link rel="stylesheet" href="/assets/css/style.css?v=20261217ui">
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261230">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -92,7 +92,7 @@
             </div>
             <textarea id="jwt-input" class="ac-input" placeholder="Indsæt dit JWT token her (eyJ... eller Bearer eyJ...)" spellcheck="false" autocomplete="off" style="min-height:220px;height:100%;font-family:var(--font-mono);font-size:13px;line-height:1.5;resize:vertical;padding:12px;border:none"></textarea>
             <div id="jwt-token-display" style="display:none;padding:10px 12px;background:var(--color-surface-2,#F9FAFB);border-top:1px solid var(--color-border);font-family:var(--font-mono);font-size:12px;word-break:break-all;line-height:1.6">
-              <span id="jwt-part-header" style="color:#DC2626;font-weight:600" title="Header"></span>.<span id="jwt-part-payload" style="color:#7C3AED;font-weight:600" title="Payload"></span>.<span id="jwt-part-sig" style="color:#0284C7;font-weight:600" title="Signatur"></span>
+              <span id="jwt-part-header" style="color:var(--ink-red);font-weight:600" title="Header"></span>.<span id="jwt-part-payload" style="color:#7C3AED;font-weight:600" title="Payload"></span>.<span id="jwt-part-sig" style="color:#0284C7;font-weight:600" title="Signatur"></span>
             </div>
             <div id="jwt-error" style="display:none;padding:10px 12px;margin:8px;background:#FEF2F2;border-left:3px solid #DC2626;border-radius:4px;color:#991B1B;font-size:12px"></div>
           </div>
@@ -110,14 +110,14 @@
             </div>
             <div id="jwt-result" style="display:none;padding:12px;flex-direction:column;gap:12px;overflow-y:auto">
               <!-- Sikkerhedsbemærkning -->
-              <div class="jwt-security-notice" style="padding:8px 12px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.25);border-radius:6px;font-size:11px;color:#B45309;display:flex;align-items:center;gap:6px">
+              <div class="jwt-security-notice" style="padding:8px 12px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.25);border-radius:6px;font-size:11px;color:var(--ink-amber);display:flex;align-items:center;gap:6px">
                 <span aria-hidden="true">🔒</span>
                 <span><strong>Signatur ikke verificeret:</strong> Værktøjet afkoder og inspicerer klientside-krav; det godkender eller verificerer ikke signaturen kryptografisk.</span>
               </div>
 
               <!-- Header-blok -->
               <div class="jwt-block">
-                <div style="font-size:11px;font-weight:700;color:#DC2626;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px">Header (Algoritme og Type)</div>
+                <div style="font-size:11px;font-weight:700;color:var(--ink-red);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px">Header (Algoritme og Type)</div>
                 <pre id="jwt-header" style="margin:0;background:var(--color-code-bg,#0F172A);color:#F8FAFC;border-radius:8px;padding:10px 12px;font-size:12px;font-family:var(--font-mono);overflow-x:auto;white-space:pre-wrap;word-break:break-all"></pre>
               </div>
 
@@ -144,9 +144,9 @@
       </div>
       <aside class="tool-side" aria-label="Muligheder">
         <div class="ss-divider">Relaterede værktøjer</div>
-        <a href="/da/uuid-generator/" class="ss-link"><img src="/assets/img/icon-hash.svg" alt="JWT Dekoder Online Gratis icon" width="18" height="18" loading="lazy"> UUID Generator</a>
-        <a href="/da/hash-generator/" class="ss-link"><img src="/assets/img/icon-hash.svg" alt="JWT Dekoder Online Gratis icon" width="18" height="18" loading="lazy"> Hash Generator</a>
-        <a href="/da/base64-encoder/" class="ss-link"><img src="/assets/img/icon-base64.svg" alt="JWT Dekoder Online Gratis icon" width="18" height="18" loading="lazy"> Base64 Encoder</a>
+        <a href="/da/uuid-generator/" class="ss-link"><img src="/assets/img/icon-hash.svg" alt="" width="18" height="18" loading="lazy"> UUID Generator</a>
+        <a href="/da/hash-generator/" class="ss-link"><img src="/assets/img/icon-hash.svg" alt="" width="18" height="18" loading="lazy"> Hash Generator</a>
+        <a href="/da/base64-encoder/" class="ss-link"><img src="/assets/img/icon-base64.svg" alt="" width="18" height="18" loading="lazy"> Base64 Encoder</a>
         <div style="margin-top:16px">
           <p class="ad-label">Reklame</p>
           <div class="ad-slot" style="min-height:250px">
@@ -196,18 +196,6 @@
         <li>Klientsidebehandling af tokenet</li>
       </ul>
     </section>
-    <!-- SEO keyword implementation: 2026-08-21 -->
-    <section class="seo-content" data-seo-keyword-plan="2026-08-21">
-      <h2>Token decoder: praktisk brug</h2>
-      <p>Brug token decoder, når du har brug for et hurtigt, klart og privat resultat uden at oprette en konto. Siden dækker også relaterede behov som token decoder online, token decoder validator, token decoder formatter, så du kan vælge den rigtige arbejdsgang.</p>
-      <h3>Hvornår det er nyttigt</h3>
-      <ul>
-        <li><strong>Bedst til:</strong> Indsætte kode, strukturerede data, tokens, hashes eller kodet tekst og få et læsbart resultat hurtigt.</li>
-        <li><strong>Nyttige detaljer:</strong> Brug eksempler, valideringsbeskeder, kopieringshandlinger og formatering til at fange fejl tidligt.</li>
-        <li><strong>Næste trin:</strong> Åbn en relateret formatter, validator, encoder, parser eller konverter, når arbejdsgangen skifter format.</li>
-      </ul>
-      <p>Fortsæt eventuelt med <a href="/da/json-formatter/">JSON Formatter og Validator</a>, <a href="/da/regex-tester/">Online Regex Tester</a>, <a href="/da/base64-encoder/">Base64 Encoder og Decoder</a>, <a href="/da/hash-generator/">Hash Generator</a>.</p>
-    </section>
 
     <div class="ad-slot ad-slot--rectangle" style="margin:0 auto 32px">
       <div class="adsbygoogle" style="display:block" aria-hidden="true"></div>
@@ -240,16 +228,17 @@
     <section class="related-tools">
       <h2>Relaterede Værktøjer</h2>
       <div class="tool-grid">
-        <a href="/da/hash-generator/" class="tool-card"><img src="/assets/img/icon-hash.svg" alt="Hash Generator Online icon" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Hash Generator Online</h3><p>Generer kryptografiske hashes MD5, SHA-1, SHA-256 og SHA-512 online gratis.</p><span class="tool-card-link">Prøv det →</span></a>
-        <a href="/da/base64-encoder/" class="tool-card"><img src="/assets/img/icon-base64.svg" alt="Base64 Encoder og Decoder Online Gratis icon" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Base64 Encoder og Decoder Online Gratis</h3><p>Kodér og dekodér Base64 online gratis.</p><span class="tool-card-link">Prøv det →</span></a>
-        <a href="/da/uuid-generator/" class="tool-card"><img src="/assets/img/icon-uuid.svg" alt="UUID Generator Online Gratis icon" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>UUID Generator Online Gratis</h3><p>Generer UUID v4 og v7 i store maengder, kopier eller download resultater og valider UUID-format i browseren. Med klare trin, praktiske resultater og ingen konto.</p><span class="tool-card-link">Prøv det →</span></a>
-        <a href="/da/url-encoder/" class="tool-card"><img src="/assets/img/icon-url.svg" alt="URL Encoder og Decoder Online Gratis icon" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>URL Encoder og Decoder Online Gratis</h3><p>Kodér eller dekodér URL.</p><span class="tool-card-link">Prøv det →</span></a>
-        <a href="/da/cron-expression-parser/" class="tool-card"><img src="/assets/img/icon-timer.svg" alt="Cron Udtryks Parser Online Gratis icon" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Cron Udtryks Parser Online Gratis</h3><p>Afkod ethvert cron-udtryk til læsbar tekst øjeblikkeligt.</p><span class="tool-card-link">Prøv det →</span></a>
+        <a href="/da/hash-generator/" class="tool-card"><img src="/assets/img/icon-hash.svg" alt="" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Hash Generator Online</h3><p>Generer kryptografiske hashes MD5, SHA-1, SHA-256 og SHA-512 online gratis.</p><span class="tool-card-link">Prøv det →</span></a>
+        <a href="/da/base64-encoder/" class="tool-card"><img src="/assets/img/icon-base64.svg" alt="" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Base64 Encoder og Decoder Online Gratis</h3><p>Kodér og dekodér Base64 online gratis.</p><span class="tool-card-link">Prøv det →</span></a>
+        <a href="/da/uuid-generator/" class="tool-card"><img src="/assets/img/icon-uuid.svg" alt="" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>UUID Generator Online Gratis</h3><p>Generer UUID v4 og v7 i store mængder, kopier eller download resultater og valider UUID-format i browseren.</p><span class="tool-card-link">Prøv det →</span></a>
+        <a href="/da/url-encoder/" class="tool-card"><img src="/assets/img/icon-url.svg" alt="" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>URL Encoder og Decoder Online Gratis</h3><p>Kodér eller dekodér URL.</p><span class="tool-card-link">Prøv det →</span></a>
+        <a href="/da/cron-expression-parser/" class="tool-card"><img src="/assets/img/icon-timer.svg" alt="" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Cron Udtryks Parser Online Gratis</h3><p>Afkod ethvert cron-udtryk til læsbar tekst øjeblikkeligt.</p><span class="tool-card-link">Prøv det →</span></a>
       </div>
     </section>
+  <nav class="category-links" aria-label="Gennemse efter kategori"><a href="/da/developer-tools/">Udvikling</a><a href="/da/pdf-tools/">PDF</a><a href="/da/calculators/">Beregnere</a><a href="/da/text-tools/">Tekst</a><a href="/da/productivity-tools/">Produktivitet</a><a href="/da/browser-tools/">Browser</a><a href="/da/blog/">Blog</a><a href="/da/about/">Om os</a><a href="/da/faq/">Ofte stillede spørgsmål</a><a href="/da/security/">Sikkerhed</a><a href="/da/press/">Presse</a><a href="/da/cookies/">Cookies</a><a href="/da/terms/">Vilkår</a><a href="/da/story-desk/">Story Desk</a><a href="/da/trade-diary/">Trade Diary</a></nav>
   </main>
   <footer id="site-footer" class="site-footer"></footer>
-  <script src="/assets/js/shared.js?v=20261220ts-seo" defer></script>
+  <script src="/assets/js/shared.js?v=20261230" defer></script>
   <script src="/assets/js/tools/jwt-decoder.js" defer></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Phase 10: Optimistic Concurrency & Conflict Resolver
+ * Story Desk — Phase 10: Optimistic Concurrency & Conflict Resolver
  * Tracks baseRevision, workingRevision, and remoteRevision.
  * Prevents silent overwriting when concurrent devices edit the same project.
  * Supports strategies:

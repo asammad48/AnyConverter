@@ -41,7 +41,7 @@ async function exportOne(context, origin, template, format) {
   page.on('pageerror', error => problems.push(String(error.stack).split('\n').slice(0, 3).join(' / ')));
   page.on('response', response => { if (response.status() === 404) problems.push(`404 ${response.url().slice(0, 160)}`); });
   page.on('console', message => { if (message.type() === 'error' && !/googletagmanager|status of 404/.test(message.text())) problems.push(message.text().slice(0, 300)); });
-  await page.goto(`${origin}/creative-studio/`);
+  await page.goto(`${origin}/story-desk/`);
   await page.evaluate(() => localStorage.clear());
   await page.screenshot({ path: path.join(out, 'debug-start.png') }).catch(() => {});
   await page.locator('#cs-btn-topic').click();

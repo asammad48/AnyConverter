@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Vector QR & vCard 3.0 Generator
+ * Story Desk — Vector QR & vCard 3.0 Generator
  * Client-side vector SVG generation for vCards and URLs with quiet-zone and contrast verification.
  */
 

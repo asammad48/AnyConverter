@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Caption & Subtitle Editor (SRT & WebVTT)
+ * Story Desk — Caption & Subtitle Editor (SRT & WebVTT)
  * Bidirectional subtitle parser, generator, frame clock alignment, and safe-zone line wrapping.
  */
 
@@ -64,7 +64,7 @@ class CaptionEditor {
    * Export cues to WebVTT (.vtt) format
    */
   exportVtt() {
-    let vtt = 'WEBVTT - AnyConverter Creative Studio\n\n';
+    let vtt = 'WEBVTT - Story Desk\n\n';
     vtt += this.cues.map((cue) => {
       const startTime = this._msToVttTime(cue.startMs);
       const endTime = this._msToVttTime(cue.endMs);

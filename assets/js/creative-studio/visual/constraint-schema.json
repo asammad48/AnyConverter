@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "Creative Studio cinematic shot layout",
+  "title": "Story Desk cinematic shot layout",
   "description": "Optional customData.layout field. Absence selects the original Phase 01 renderer.",
   "type": "object",
   "additionalProperties": false,

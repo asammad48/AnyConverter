@@ -32,7 +32,7 @@ async function main() {
     const dialogs = [];
     page.on('pageerror', error => errors.push(error.message));
     page.on('dialog', dialog => { dialogs.push(dialog.message()); dialog.dismiss(); });
-    await page.goto(origin + '/creative-studio/');
+    await page.goto(origin + '/story-desk/');
     await page.waitForFunction(() => window.app?.initialized);
     await page.locator('#cs-shot-gallery-open').click();
     await page.locator('[data-intent=feature]').click();

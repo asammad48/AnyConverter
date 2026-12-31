@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * AnyConverter Creative Studio — Phase 07 Unit & Integration Suite
+ * Story Desk — Phase 07 Unit & Integration Suite
  * Validates Creation Wizards, Deterministic Native Parser, AI Prompt Compiler & Storyboards.
  */
 
@@ -12,7 +12,7 @@ const { PromptCompiler } = require('../../../assets/js/creative-studio/prompt-co
 const { StoryboardManager } = require('../../../assets/js/creative-studio/storyboard-manager');
 
 console.log('================================================================');
-console.log('  ANYCONVERTER CREATIVE STUDIO — PHASE 07 VERIFICATION SUITE   ');
+console.log('  STORY DESK — PHASE 07 VERIFICATION SUITE   ');
 console.log('================================================================\n');
 
 let passCount = 0;

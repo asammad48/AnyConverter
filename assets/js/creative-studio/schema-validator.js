@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Schema Validator & Migration Engine
+ * Story Desk — Schema Validator & Migration Engine
  * Zero-dependency JSON Schema validator and migrator for ProjectDocument and ManifestDocument.
  */
 

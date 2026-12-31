@@ -182,7 +182,7 @@ async function testFullResolutionExports(browser, page, dialog) {
   const context = await browser.newContext({viewport:{width:1440,height:900}});
   try {
     const reopened = await context.newPage();
-    await reopened.goto(origin+'/creative-studio/');
+    await reopened.goto(origin+'/story-desk/');
     await reopened.locator('#cs-storyboard-open').waitFor();
     await context.setOffline(true);
     await reopened.locator('#cs-file-input').setInputFiles(path.join(output,'full-9x16.acstudio'));
@@ -403,7 +403,7 @@ async function testBrandTransfer(browser, page) {
   const context = await browser.newContext({viewport:{width:1440,height:900}});
   try {
     const target = await context.newPage();
-    await target.goto(origin+'/creative-studio/');
+    await target.goto(origin+'/story-desk/');
     await target.locator('#cs-storyboard-open').waitFor();
     await context.setOffline(true);
     await target.locator('#cs-storyboard-open').click();
@@ -438,7 +438,7 @@ async function testBrandTransfer(browser, page) {
     await saved.getByRole('option',{name:'Offline fixture'}).waitFor({state:'attached'});
     await context.setOffline(false);
     const libraryPage = await context.newPage();
-    await libraryPage.goto(origin+'/creative-studio/');
+    await libraryPage.goto(origin+'/story-desk/');
     await libraryPage.locator('#cs-storyboard-open').waitFor();
     await context.setOffline(true);
     await libraryPage.locator('#cs-storyboard-open').click();
@@ -551,7 +551,7 @@ async function testAudioReplacement(page) {
     const context = await page.context().browser().newContext({viewport:{width:1440,height:900}});
     try {
       const reopened = await context.newPage();
-      await reopened.goto(origin+'/creative-studio/');
+      await reopened.goto(origin+'/story-desk/');
       await reopened.locator('#cs-storyboard-open').waitFor();
       await context.setOffline(true);
       await reopened.locator('#cs-file-input').setInputFiles(path.join(output,'replaced-audio.acstudio'));
@@ -594,7 +594,7 @@ async function run() {
       const errors = [];
       page.on('pageerror',error=>errors.push(error.message));
       if (!route && output) await page.context().tracing.start({screenshots:true,snapshots:true});
-      await page.goto(`${origin}/${route}creative-studio/`);
+      await page.goto(`${origin}/${route}story-desk/`);
       const launcher = page.locator('#cs-storyboard-open');
       await launcher.click();
       const dialog = page.locator('#cs-storyboard');
@@ -673,7 +673,7 @@ async function run() {
         const recovered = await browser.newContext({viewport:{width:1440,height:900}});
         const reopened = await recovered.newPage();
         reopened.on('pageerror',error=>errors.push(error.message));
-        await reopened.goto(origin+'/creative-studio/');
+        await reopened.goto(origin+'/story-desk/');
         await reopened.locator('#cs-storyboard-open').waitFor();
         await recovered.setOffline(true);
         await reopened.locator('#cs-file-input').setInputFiles(path.join(output,'three-shots.acstudio'));

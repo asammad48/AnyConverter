@@ -42,7 +42,7 @@ async function download(page,selector,filename) {
   const browser = await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
   try {
     const page = await browser.newPage({viewport:{width:1440,height:900}});
-    await page.goto(origin+'/creative-studio/');
+    await page.goto(origin+'/story-desk/');
     await page.locator('#cs-shot-gallery-open').click();
     await page.locator('[data-intent=feature]').click();
     const panel = page.locator('#cs-shot-gallery-editor');
@@ -80,7 +80,7 @@ async function download(page,selector,filename) {
     const archive = await download(page,'#cs-btn-save-project','focus-track.acstudio');
     const context = await browser.newContext({viewport:{width:1440,height:900}});
     const reopened = await context.newPage();
-    await reopened.goto(origin+'/creative-studio/');
+    await reopened.goto(origin+'/story-desk/');
     await reopened.waitForFunction(()=>window.app);
     await context.setOffline(true);
     await reopened.locator('#cs-file-input').setInputFiles(archive);

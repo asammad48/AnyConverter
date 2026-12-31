@@ -160,7 +160,7 @@ function serve(folder) {
   const headers = {};
   let inside = false;
   for (const line of fs.readFileSync(path.join(REPO, '_headers'), 'utf8').split(/\r?\n/)) {
-    if (/^\S/.test(line)) inside = line.trim() === '/creative-studio/*';
+    if (/^\S/.test(line)) inside = line.trim() === '/story-desk/*';
     else if (inside && line.includes(':')) {
       const at = line.indexOf(':');
       headers[line.slice(0, at).trim()] = line.slice(at + 1).trim();
@@ -234,7 +234,7 @@ async function render(folder, { music = true, stems = false } = {}) {
       try {
         if (story.error) throw new Error(story.error);
         if (!music) story.music = false;
-        await page.goto(`http://127.0.0.1:${server.address().port}/creative-studio/`, { waitUntil: 'load' });
+        await page.goto(`http://127.0.0.1:${server.address().port}/story-desk/`, { waitUntil: 'load' });
         const file = `${slug(story.title || story.topic) || `story-${number}`}.webm`;
         const saving = page.waitForEvent('download', { timeout: 60 * 60 * 1000 });
         saving.catch(() => {});

@@ -16,8 +16,8 @@ const FFMPEG_BIN = path.resolve('node_modules/ffmpeg-static/ffmpeg.exe');
   // Serve static files on localhost:3000 to enable secure context & WebCodecs
   const server = http.createServer((req, res) => {
     let filePath = path.join(process.cwd(), req.url.split('?')[0]);
-    if (req.url === '/' || req.url === '/creative-studio/') {
-      filePath = path.join(process.cwd(), 'creative-studio/index.html');
+    if (req.url === '/' || req.url === '/story-desk/') {
+      filePath = path.join(process.cwd(), 'story-desk/index.html');
     }
     if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
       const ext = path.extname(filePath);
@@ -43,7 +43,7 @@ const FFMPEG_BIN = path.resolve('node_modules/ffmpeg-static/ffmpeg.exe');
     headless: true
   });
   const page = await browser.newPage();
-  await page.goto('http://localhost:3000/creative-studio/');
+  await page.goto('http://localhost:3000/story-desk/');
 
   // Ensure WebMMuxer and NativeCanvasRenderAdapter are active
   const webmMuxerJs = fs.readFileSync('assets/js/vendor/webm-muxer.js', 'utf8');

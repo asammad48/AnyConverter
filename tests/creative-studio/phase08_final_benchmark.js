@@ -27,7 +27,7 @@ function browserRss() {
     for(const aspect of ['16x9','9x16','1x1']){
       const page=await browser.newPage({viewport:{width:1440,height:1000}});
       const start=performance.now();
-      await page.goto(origin+'/creative-studio/',{waitUntil:'domcontentloaded'});
+      await page.goto(origin+'/story-desk/',{waitUntil:'domcontentloaded'});
       await page.waitForFunction(()=>app?.initialized);
       const readyMs=performance.now()-start;
       const opening=performance.now();

@@ -31,7 +31,7 @@ const rows = (s, iv) => { const sh = shiftFor(iv); return REC.klines[s] && REC.k
       const p = await ctx.newPage(); let sock = null;
       await p.routeWebSocket(/data-stream\.binance\.vision/, ws => { sock = ws; });
       const shot = async (n, el) => { const f = `${lang}-${size}-${n}.jpg`; await (el ? (await p.$(el)).screenshot({ path: path.join(OUT, f), type: 'jpeg', quality: 72 }) : p.screenshot({ path: path.join(OUT, f), type: 'jpeg', quality: 72 })); list.push(f); };
-      await p.goto(BASE + '/' + pre + 'trading-studio/'); await p.waitForSelector('#tis-watch-list button');
+      await p.goto(BASE + '/' + pre + 'trade-diary/'); await p.waitForSelector('#tis-watch-list button');
       await p.focus('#tis-symbol'); await p.waitForFunction(() => document.querySelectorAll('#tis-symbols option').length > 5); await p.fill('#tis-symbol', 'SOL'); await p.waitForTimeout(200);
       await shot('pair-search', '.tis-app, #tis-app');
       await p.fill('#tis-symbol', '');

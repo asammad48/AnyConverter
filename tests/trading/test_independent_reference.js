@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Compares Trading Studio's engine with INDEPENDENT reference answers computed in Python from the documented rules
+/* Compares Trade Diary's engine with INDEPENDENT reference answers computed in Python from the documented rules
  * (tests/trading/reference/independent_reference.py -> tests/trading/fixtures/independent_reference.json). The engine never produces
  * its own expected values here. Run: node tests/trading/test_independent_reference.js */
 'use strict';

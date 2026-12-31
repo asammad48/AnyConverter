@@ -731,7 +731,7 @@
       const request = job.request && !job.done ? job.request : formRequest();
       const answer = await call(account(), '/kaggle/topic/notebook', AbortSignal.timeout(60000), request);
       const address = URL.createObjectURL(new Blob([answer.script], { type: 'text/x-python' }));
-      element('a', { href: address, download: 'anyconverter-kaggle-notebook.py' }).click();
+      element('a', { href: address, download: 'story-desk-kaggle-notebook.py' }).click();
       setTimeout(() => URL.revokeObjectURL(address), 60000);
       notebookSteps.style.display = '';
     } catch (error) {

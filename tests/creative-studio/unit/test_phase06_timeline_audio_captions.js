@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * AnyConverter Creative Studio — Phase 06 Unit & Integration Suite
+ * Story Desk — Phase 06 Unit & Integration Suite
  * Validates Multitrack NLE Timeline, Audio Ducking, SRT/VTT Captions, and Selective Scene Invalidation.
  */
 
@@ -12,7 +12,7 @@ const { CaptionEditor } = require('../../../assets/js/creative-studio/caption-ed
 const { SceneInvalidationTracker } = require('../../../assets/js/creative-studio/scene-invalidation');
 
 console.log('================================================================');
-console.log('  ANYCONVERTER CREATIVE STUDIO — PHASE 06 VERIFICATION SUITE   ');
+console.log('  STORY DESK — PHASE 06 VERIFICATION SUITE   ');
 console.log('================================================================\n');
 
 let passCount = 0;

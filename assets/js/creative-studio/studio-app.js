@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Main Browser Application Controller
+ * Story Desk — Main Browser Application Controller
  * Connects UI DOM elements to GraphicsCanvas, BusinessCardEngine, QrVcardEngine,
  * AcStudioArchive, CommandEngine, RenderAdapter, and ThreeSceneAdapter.
  */
@@ -57,7 +57,7 @@
       const AnimationEngineClass = checkEngine('AnimationEngine', window.AnimationEngine);
 
       if (missing.length > 0) {
-        const errorMsg = `Creative Studio engine initialization failed: Missing required modules [${missing.join(', ')}].`;
+        const errorMsg = `Story Desk engine initialization failed: Missing required modules [${missing.join(', ')}].`;
         this._renderMissingDependencyBanner(missing, errorMsg);
         throw new Error(errorMsg);
       }
@@ -760,7 +760,7 @@
         id: 'layer-title',
         name: 'Main Title',
         type: 'text',
-        content: 'Creative Studio',
+        content: 'Story Desk',
         fontSize: 64,
         fontWeight: 700,
         fill: '#ffffff',
@@ -1495,8 +1495,8 @@
         fullName:document.getElementById('cs-vcard-name')?.value.trim(),
         email:document.getElementById('cs-vcard-email')?.value.trim(),
         phone:document.getElementById('cs-vcard-phone')?.value.trim()
-      } : {fullName:'Alex Morgan',organization:'AnyConverter Studio',email:'studio@anyconverter.io',
-        url:'https://anyconverter.io'};
+      } : {fullName:'Alex Morgan',organization:'Story Desk',email:'studio@example.com',
+        url:'https://example.com'};
       if (!contact.fullName) {
         document.getElementById('cs-vcard-name')?.focus();
         return;

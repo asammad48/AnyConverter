@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Portable .acstudio Container (ZIP Packager & Unpackager)
+ * Story Desk — Portable .acstudio Container (ZIP Packager & Unpackager)
  * Pure JavaScript client/node compatible archive module with strict security guards.
  */
 
@@ -113,7 +113,7 @@ class AcStudioArchive {
       kind: projectDocument.kind || 'video',
       createdAt: options.createdAt || now,
       updatedAt: now,
-      generator: 'AnyConverter Creative Studio v1.0',
+      generator: 'Story Desk v1.0',
       entrypoint: 'project.json',
       assets: manifestAssets,
       security: {

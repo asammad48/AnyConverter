@@ -10,7 +10,7 @@ async function main() {
   const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
   try {
     const page=await browser.newPage();
-    await page.goto((process.env.PHASE09_ORIGIN || 'http://127.0.0.1:3031')+'/creative-studio/');
+    await page.goto((process.env.PHASE09_ORIGIN || 'http://127.0.0.1:3031')+'/story-desk/');
     await page.waitForFunction(()=>app?.initialized);
     for (let i=0;i<initialBriefs.length;i++) {
       const row=initialBriefs[i];

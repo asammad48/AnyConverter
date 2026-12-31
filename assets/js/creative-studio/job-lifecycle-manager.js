@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — AI Job Lifecycle & Output Verification Manager
+ * Story Desk — AI Job Lifecycle & Output Verification Manager
  * File 09 Implementation: State Machine, Cache Key, Magic Byte Verification
  *
  * Core Principles:

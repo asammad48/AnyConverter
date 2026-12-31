@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Pluggable RenderAdapter Interface
+ * Story Desk — Pluggable RenderAdapter Interface
  * Decouples video compositing from encoder engines:
  * 1. Native Canvas + WebCodecs Video/Audio (Primary Zero-Cost Deterministic Default)
  * 2. MediaRecorder fallback (strictly labelled realtime/variable-frame-rate)
@@ -655,7 +655,7 @@ class NativeCanvasRenderAdapter extends RenderAdapter {
     // Title and project name in production styling
     ctx.fillStyle = '#ffffff';
     ctx.font = '600 36px "Bricolage Grotesque", Inter, sans-serif';
-    ctx.fillText(project.title || 'AnyConverter Creative Studio', 80, 90);
+    ctx.fillText(project.title || 'Story Desk', 80, 90);
 
     // Subtitle
     ctx.fillStyle = '#94a3b8';
@@ -778,14 +778,14 @@ class RemotionRenderAdapter extends RenderAdapter {
       return {
         engine: 'Remotion',
         available: false,
-        reason: 'REMOTION_COMMERCIAL_LICENSE_REQUIRED: Under AnyConverter rule G-02, Remotion is gated. An Automators/Company license is required to activate this engine.'
+        reason: 'REMOTION_COMMERCIAL_LICENSE_REQUIRED: Under project rule G-02, Remotion is gated. An Automators/Company license is required to activate this engine.'
       };
     }
 
     return {
       engine: 'Remotion',
       available: false,
-      reason: 'REMOTION_BUNDLE_NOT_COMPILED: A prebuilt Remotion WebAssembly/Worker bundle is not distributed in zero-backend AnyConverter mode.'
+      reason: 'REMOTION_BUNDLE_NOT_COMPILED: A prebuilt Remotion WebAssembly/Worker bundle is not distributed in zero-backend mode.'
     };
   }
 

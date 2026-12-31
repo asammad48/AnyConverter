@@ -67,9 +67,9 @@ function startServer() {
 
     // 1. Check EN, ES, DA Localized UI Interface
     const routes = [
-      { lang: 'en', url: `http://127.0.0.1:${PORT}/creative-studio/` },
-      { lang: 'es', url: `http://127.0.0.1:${PORT}/es/creative-studio/` },
-      { lang: 'da', url: `http://127.0.0.1:${PORT}/da/creative-studio/` }
+      { lang: 'en', url: `http://127.0.0.1:${PORT}/story-desk/` },
+      { lang: 'es', url: `http://127.0.0.1:${PORT}/es/story-desk/` },
+      { lang: 'da', url: `http://127.0.0.1:${PORT}/da/story-desk/` }
     ];
 
     for (const r of routes) {
@@ -109,7 +109,7 @@ function startServer() {
     }
 
     // 2. Test Real Editor Interactions on English Page
-    await page.goto(`http://127.0.0.1:${PORT}/creative-studio/`, { waitUntil: 'networkidle' });
+    await page.goto(`http://127.0.0.1:${PORT}/story-desk/`, { waitUntil: 'networkidle' });
     await page.waitForTimeout(500);
 
     // Initial state check

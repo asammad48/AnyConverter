@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Deterministic Native Mini-Language Parser
+ * Story Desk — Deterministic Native Mini-Language Parser
  * Converts structured text instructions into editable scenes with ZERO AI calls and zero server requests.
  */
 

@@ -53,7 +53,7 @@
     results.forEach(function(r, i) {
       var best = i === 1 || i === 2;
       html += '<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-radius:8px;background:' + (best ? 'var(--color-primary-light,#F3E7E4)' : 'var(--color-surface-2,#F5F1EE)') + ';border:1px solid ' + (best ? 'var(--color-border-focus,#B04A45)' : 'var(--color-border,#DDD8D0)') + '">' +
-        '<div><span style="font-weight:600;font-size:16px">' + r.time + '</span>' + (best ? ' <span style="font-size:11px;background:var(--color-primary,#B04A45);color:#fff;padding:2px 6px;border-radius:4px">Recommended</span>' : '') + '</div>' +
+        '<div><span style="font-weight:600;font-size:16px">' + r.time + '</span>' + (best ? ' <span style="font-size:11px;background:var(--color-primary-fill, var(--color-primary,#B04A45));color:#fff;padding:2px 6px;border-radius:4px">Recommended</span>' : '') + '</div>' +
         '<div style="text-align:right;font-size:13px;color:var(--color-text-2,#3F3A36)">' + r.cycles + ' cycles · ' + r.hours + ' hrs</div>' +
         '</div>';
     });

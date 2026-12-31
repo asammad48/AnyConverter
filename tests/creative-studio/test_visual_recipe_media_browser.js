@@ -11,7 +11,7 @@ async function main() {
   const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
   const context=await browser.newContext({acceptDownloads:true,viewport:{width:1440,height:960}});
   async function open(page) {
-    await page.goto(origin+'/creative-studio/');
+    await page.goto(origin+'/story-desk/');
     await page.waitForFunction(()=>app?.initialized);
   }
   async function load(page,archive) {

@@ -20,7 +20,7 @@ async function study(browser,engine,[locale,prefix,width,height]) {
   const row={engine,locale,width,height,browser:browser.version(),errors:[]};
   page.on('pageerror',error=>row.errors.push(error.message));
   try {
-    await page.goto(`${origin}/${prefix}creative-studio/`);
+    await page.goto(`${origin}/${prefix}story-desk/`);
     await page.waitForFunction(()=>app?.initialized);
     const start=performance.now();
     const launcher=page.getByRole('button',{name:open[locale],exact:true});

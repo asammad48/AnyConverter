@@ -51,7 +51,7 @@
         <span style="width:22px;height:22px;border-radius:50%;background:${isActive?'var(--color-primary,#B04A45)':isDone?'#059669':'var(--color-border,#DDD8D0)'};color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">${isDone?'✓':i+1}</span>
         <span style="flex:1;${isDone?'text-decoration:line-through;color:var(--color-text-3,#7C7169)':''}">${escHtml(item.title)}</span>
         <span style="font-size:12px;color:${isActive?'var(--color-primary,#B04A45)':'var(--color-text-3,#7C7169)'};font-weight:600">${item.dur} min</span>
-        ${!running&&currentIdx===-1?`<button data-del="${item.id}" style="background:none;border:none;color:#DC2626;cursor:pointer;font-size:15px" aria-label="Delete">×</button>`:''}`;
+        ${!running&&currentIdx===-1?`<button data-del="${item.id}" style="background:none;border:none;color:var(--ink-red);cursor:pointer;font-size:15px" aria-label="Delete">×</button>`:''}`;
       const delBtn = li.querySelector(`[data-del]`);
       if (delBtn) {
         delBtn.addEventListener('click', () => {

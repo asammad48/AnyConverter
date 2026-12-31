@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Phase 10: Resumable Chunked Upload Engine
+ * Story Desk — Phase 10: Resumable Chunked Upload Engine
  * Implements Google Drive v3 Resumable Upload protocol for large assets and project packages (>5MB).
  * Enforces 256KB-aligned chunk boundaries, exponential backoff retries,
  * network disconnect recovery, token-expiration pause/resume, and QuotaExceeded detection.

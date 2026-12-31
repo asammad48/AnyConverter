@@ -35,7 +35,7 @@ async function main() {
   try {
     const page=await browser.newPage({acceptDownloads:true});
     page.on('pageerror',error=>observations.errors.push(error.message));
-    await page.goto(origin+'/creative-studio/');
+    await page.goto(origin+'/story-desk/');
     await page.waitForFunction(()=>window.app?.initialized);
     await memory('initialized');
     const launch=page.locator('#cs-storyboard-open');
@@ -122,7 +122,7 @@ async function main() {
     observations.archiveSaveMs=await download(page,'#cs-btn-save-project','audit-ui.acstudio');
     const fresh=await browser.newContext({acceptDownloads:true});
     const reopened=await fresh.newPage();
-    await reopened.goto(origin+'/creative-studio/');
+    await reopened.goto(origin+'/story-desk/');
     await reopened.waitForFunction(()=>window.app?.initialized);
     await fresh.setOffline(true);
     const openStarted=performance.now();

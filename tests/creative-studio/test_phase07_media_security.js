@@ -11,7 +11,7 @@ async function main() {
     const reports = {};
     const errors = [];
     page.on('pageerror',error=>errors.push(error.message));
-    await page.goto('http://localhost:3000/creative-studio/');
+    await page.goto('http://localhost:3000/story-desk/');
     await page.waitForFunction(()=>app?.initialized);
     await page.locator('#cs-shot-gallery-open').click();
     await page.locator('[data-intent=feature]').click();

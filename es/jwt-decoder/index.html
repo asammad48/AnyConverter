@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Decodificador JWT Online Gratis | AnyConverter</title>
-  <meta name="description" content="Usa el decodificador de tokens JWT gratis en el navegador. Incluye ejemplos, usos comunes, herramientas relacionadas y resultados rápidos.">
+  <meta name="description" content="Usa el decodificador de tokens JWT gratis en el navegador. Incluye ejemplos, usos comunes, herramientas relacionadas y resultados rápidos. Sin instalar nada.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://anyconverter.io/es/jwt-decoder/">
   <link rel="alternate" hreflang="en" href="https://anyconverter.io/jwt-decoder/">
@@ -14,7 +14,7 @@
 
 <meta property="og:type" content="website">
   <meta property="og:title" content="Decodificador JWT Online Gratis | AnyConverter">
-  <meta property="og:description" content="Usa el decodificador de tokens JWT gratis en el navegador. Incluye ejemplos, usos comunes, herramientas relacionadas y resultados rápidos.">
+  <meta property="og:description" content="Usa el decodificador de tokens JWT gratis en el navegador. Incluye ejemplos, usos comunes, herramientas relacionadas y resultados rápidos. Sin instalar nada.">
   <meta property="og:url" content="https://anyconverter.io/es/jwt-decoder/">
   <meta property="og:site_name" content="AnyConverter">
   <meta property="og:image" content="https://anyconverter.io/assets/img/og-image.png">
@@ -23,7 +23,7 @@
   <meta property="og:image:alt" content="AnyConverter free online tools">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Decodificador JWT Online Gratis | AnyConverter">
-  <meta name="twitter:description" content="Usa el decodificador de tokens JWT gratis en el navegador. Incluye ejemplos, usos comunes, herramientas relacionadas y resultados rápidos.">
+  <meta name="twitter:description" content="Usa el decodificador de tokens JWT gratis en el navegador. Incluye ejemplos, usos comunes, herramientas relacionadas y resultados rápidos. Sin instalar nada.">
   <meta name="twitter:image" content="https://anyconverter.io/assets/img/og-image.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,7 +44,7 @@
     .hero-desc{font-size:1.0625rem;color:var(--color-text-2,#6B7280);max-width:680px;line-height:1.6}
     @font-face{font-family:'Inter';font-display:swap}
   </style>
-  <link rel="stylesheet" href="/assets/css/style.css?v=20261217ui">
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261230">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -92,7 +92,7 @@
             </div>
             <textarea id="jwt-input" class="ac-input" placeholder="Pega tu token JWT aquí (eyJ... o Bearer eyJ...)" spellcheck="false" autocomplete="off" style="min-height:220px;height:100%;font-family:var(--font-mono);font-size:13px;line-height:1.5;resize:vertical;padding:12px;border:none"></textarea>
             <div id="jwt-token-display" style="display:none;padding:10px 12px;background:var(--color-surface-2,#F9FAFB);border-top:1px solid var(--color-border);font-family:var(--font-mono);font-size:12px;word-break:break-all;line-height:1.6">
-              <span id="jwt-part-header" style="color:#DC2626;font-weight:600" title="Encabezado"></span>.<span id="jwt-part-payload" style="color:#7C3AED;font-weight:600" title="Payload"></span>.<span id="jwt-part-sig" style="color:#0284C7;font-weight:600" title="Firma"></span>
+              <span id="jwt-part-header" style="color:var(--ink-red);font-weight:600" title="Encabezado"></span>.<span id="jwt-part-payload" style="color:#7C3AED;font-weight:600" title="Payload"></span>.<span id="jwt-part-sig" style="color:#0284C7;font-weight:600" title="Firma"></span>
             </div>
             <div id="jwt-error" style="display:none;padding:10px 12px;margin:8px;background:#FEF2F2;border-left:3px solid #DC2626;border-radius:4px;color:#991B1B;font-size:12px"></div>
           </div>
@@ -110,14 +110,14 @@
             </div>
             <div id="jwt-result" style="display:none;padding:12px;flex-direction:column;gap:12px;overflow-y:auto">
               <!-- Aviso de seguridad -->
-              <div class="jwt-security-notice" style="padding:8px 12px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.25);border-radius:6px;font-size:11px;color:#B45309;display:flex;align-items:center;gap:6px">
+              <div class="jwt-security-notice" style="padding:8px 12px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.25);border-radius:6px;font-size:11px;color:var(--ink-amber);display:flex;align-items:center;gap:6px">
                 <span aria-hidden="true">🔒</span>
                 <span><strong>Firma no verificada:</strong> Esta herramienta decodifica e inspecciona claims del cliente; no autentica ni valida criptográficamente la firma.</span>
               </div>
 
               <!-- Bloque de encabezado -->
               <div class="jwt-block">
-                <div style="font-size:11px;font-weight:700;color:#DC2626;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px">Encabezado (Algoritmo y Tipo)</div>
+                <div style="font-size:11px;font-weight:700;color:var(--ink-red);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px">Encabezado (Algoritmo y Tipo)</div>
                 <pre id="jwt-header" style="margin:0;background:var(--color-code-bg,#0F172A);color:#F8FAFC;border-radius:8px;padding:10px 12px;font-size:12px;font-family:var(--font-mono);overflow-x:auto;white-space:pre-wrap;word-break:break-all"></pre>
               </div>
 
@@ -144,9 +144,9 @@
       </div>
       <aside class="tool-side" aria-label="Opciones">
         <div class="ss-divider">Herramientas relacionadas</div>
-        <a href="/es/uuid-generator/" class="ss-related-link"><img src="/assets/img/icon-hash.svg" alt="Decodificador JWT Online Gratis icon" width="18" height="18" loading="lazy">Generador de UUID</a>
-        <a href="/es/hash-generator/" class="ss-related-link"><img src="/assets/img/icon-hash.svg" alt="Decodificador JWT Online Gratis icon" width="18" height="18" loading="lazy">Generador de Hash</a>
-        <a href="/es/base64-encoder/" class="ss-related-link"><img src="/assets/img/icon-base64.svg" alt="Decodificador JWT Online Gratis icon" width="18" height="18" loading="lazy">Codificador Base64</a>
+        <a href="/es/uuid-generator/" class="ss-related-link"><img src="/assets/img/icon-hash.svg" alt="" width="18" height="18" loading="lazy">Generador de UUID</a>
+        <a href="/es/hash-generator/" class="ss-related-link"><img src="/assets/img/icon-hash.svg" alt="" width="18" height="18" loading="lazy">Generador de Hash</a>
+        <a href="/es/base64-encoder/" class="ss-related-link"><img src="/assets/img/icon-base64.svg" alt="" width="18" height="18" loading="lazy">Codificador Base64</a>
         <div style="margin-top:16px">
           <p class="ad-label">Publicidad</p>
           <div class="ad-slot" style="min-height:250px">
@@ -196,18 +196,6 @@
         <li>Procesamiento del lado del cliente para los tokens</li>
       </ul>
     </section>
-    <!-- SEO keyword implementation: 2026-08-21 -->
-    <section class="seo-content" data-seo-keyword-plan="2026-08-21">
-      <h2>Token decoder: usos prácticos</h2>
-      <p>Usa token decoder cuando necesites una respuesta rápida, clara y privada sin crear una cuenta. La página también cubre variantes relacionadas como token decoder online, token decoder validador, token decoder formateador para que puedas elegir el flujo correcto.</p>
-      <h3>Cuándo usarlo</h3>
-      <ul>
-        <li><strong>Ideal para:</strong> Pegar código, datos estructurados, tokens, hashes o texto codificado y obtener un resultado claro al instante.</li>
-        <li><strong>Detalles útiles:</strong> Usa ejemplos, mensajes de validación, acciones de copia y opciones de formato para detectar errores antes de publicar.</li>
-        <li><strong>Siguiente paso:</strong> Continúa con otro formateador, validador, codificador, parser o convertidor cuando cambie el formato de trabajo.</li>
-      </ul>
-      <p>Para continuar, prueba también <a href="/es/json-formatter/">Formateador y Validador de JSON</a>, <a href="/es/regex-tester/">Probador de Expresiones Regulares</a>, <a href="/es/base64-encoder/">Codificador y Decodificador Base64</a>, <a href="/es/hash-generator/">Generador de Hash</a>.</p>
-    </section>
 
     <div class="ad-slot ad-slot--rectangle" style="margin:0 auto 32px">
       <div class="adsbygoogle" style="display:block" aria-hidden="true"></div>
@@ -225,16 +213,17 @@
     <section class="related-tools">
       <h2>Herramientas Relacionadas</h2>
       <div class="tool-grid">
-        <a href="/es/hash-generator/" class="tool-card"><img src="/assets/img/icon-hash.svg" alt="Generador de Hash icon" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Generador de Hash</h3><p>Usa Generador de Hash gratis en el navegador.</p><span class="tool-card-link">Probar →</span></a>
-        <a href="/es/base64-encoder/" class="tool-card"><img src="/assets/img/icon-base64.svg" alt="Codificador Base64 Online Gratis icon" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Codificador Base64 Online Gratis</h3><p>Convierte texto plano a Base64 online gratis y decodifica Base64 a texto.</p><span class="tool-card-link">Probar →</span></a>
-        <a href="/es/uuid-generator/" class="tool-card"><img src="/assets/img/icon-uuid.svg" alt="Generador de UUID Online Gratis icon" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Generador de UUID Online Gratis</h3><p>Genera UUID v4 y v7 en lote, copia o descarga resultados y valida el formato UUID directamente en el navegador.</p><span class="tool-card-link">Probar →</span></a>
-        <a href="/es/url-encoder/" class="tool-card"><img src="/assets/img/icon-url.svg" alt="Codificador URL Online Gratis icon" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Codificador URL Online Gratis</h3><p>Usa url encoder gratis en el navegador.</p><span class="tool-card-link">Probar →</span></a>
-        <a href="/es/cron-expression-parser/" class="tool-card"><img src="/assets/img/icon-timer.svg" alt="Analizador de Expresiones Cron Online Gratis icon" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Analizador de Expresiones Cron Online Gratis</h3><p>Usa Analizador de Expresiones Cron gratis en el navegador.</p><span class="tool-card-link">Probar →</span></a>
+        <a href="/es/hash-generator/" class="tool-card"><img src="/assets/img/icon-hash.svg" alt="" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Generador de Hash</h3><p>Genera hashes criptográficos MD5, SHA-1, SHA-256 y SHA-512 online de forma gratuita.</p><span class="tool-card-link">Probar →</span></a>
+        <a href="/es/base64-encoder/" class="tool-card"><img src="/assets/img/icon-base64.svg" alt="" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Codificador Base64 Online Gratis</h3><p>Convierte texto plano a Base64 online gratis y decodifica Base64 a texto.</p><span class="tool-card-link">Probar →</span></a>
+        <a href="/es/uuid-generator/" class="tool-card"><img src="/assets/img/icon-uuid.svg" alt="" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Generador de UUID Online Gratis</h3><p>Genera UUID v4 y v7 en lote, copia o descarga resultados y valida el formato UUID directamente en el navegador.</p><span class="tool-card-link">Probar →</span></a>
+        <a href="/es/url-encoder/" class="tool-card"><img src="/assets/img/icon-url.svg" alt="" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Codificador URL Online Gratis</h3><p>Codifica o decodifica URLs y parámetros de consulta online de forma gratuita.</p><span class="tool-card-link">Probar →</span></a>
+        <a href="/es/cron-expression-parser/" class="tool-card"><img src="/assets/img/icon-timer.svg" alt="" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Analizador de Expresiones Cron Online Gratis</h3><p>Decodifica cualquier expresión cron en texto legible al instante.</p><span class="tool-card-link">Probar →</span></a>
       </div>
     </section>
+  <nav class="category-links" aria-label="Explorar por categoría"><a href="/es/developer-tools/">Desarrollo</a><a href="/es/pdf-tools/">PDF</a><a href="/es/calculators/">Calculadoras</a><a href="/es/text-tools/">Texto</a><a href="/es/productivity-tools/">Productividad</a><a href="/es/browser-tools/">Navegador</a><a href="/es/blog/">Blog</a><a href="/es/about/">Acerca de</a><a href="/es/faq/">Preguntas frecuentes</a><a href="/es/security/">Seguridad</a><a href="/es/press/">Prensa</a><a href="/es/cookies/">Cookies</a><a href="/es/terms/">Términos</a><a href="/es/story-desk/">Story Desk</a><a href="/es/trade-diary/">Trade Diary</a></nav>
   </main>
   <footer id="site-footer" class="site-footer"></footer>
-  <script src="/assets/js/shared.js?v=20261220ts-seo" defer></script>
+  <script src="/assets/js/shared.js?v=20261230" defer></script>
   <script src="/assets/js/tools/jwt-decoder.js" defer></script>
 </body>
 </html>

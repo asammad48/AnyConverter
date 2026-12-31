@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — AI Natural-Language Prompt Compiler
+ * Story Desk — AI Natural-Language Prompt Compiler
  * Compiles free-form creative prompts into structured, shot-by-shot production plans with budget bounds.
  */
 

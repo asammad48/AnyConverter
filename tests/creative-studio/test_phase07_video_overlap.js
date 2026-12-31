@@ -13,7 +13,7 @@ async function main() {
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',args:['--no-sandbox']});
   try {
     const page=await browser.newPage({viewport:{width:1440,height:960},acceptDownloads:true});
-    await page.goto('http://localhost:3000/creative-studio/');
+    await page.goto('http://localhost:3000/story-desk/');
     await page.waitForFunction(()=>app?.initialized);
     for(const [label,asset] of [['Landscape source',landscape],['Portrait source',portrait]]){
       await page.locator('#cs-shot-gallery-open').click();

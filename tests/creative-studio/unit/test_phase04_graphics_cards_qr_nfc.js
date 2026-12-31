@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * AnyConverter Creative Studio — Phase 04 Unit & Integration Suite
+ * Story Desk — Phase 04 Unit & Integration Suite
  * Validates 2D Graphics Canvas, Print Business Cards, QR/vCard, and NFC Adapter.
  */
 
@@ -14,7 +14,7 @@ const { QrVcardEngine } = require('../../../assets/js/creative-studio/qr-vcard')
 const { NfcAdapter } = require('../../../assets/js/creative-studio/nfc-adapter');
 
 console.log('================================================================');
-console.log('  ANYCONVERTER CREATIVE STUDIO — PHASE 04 VERIFICATION SUITE   ');
+console.log('  STORY DESK — PHASE 04 VERIFICATION SUITE   ');
 console.log('================================================================\n');
 
 let passCount = 0;

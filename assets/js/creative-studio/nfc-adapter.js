@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Web NFC NDEF Adapter
+ * Story Desk — Web NFC NDEF Adapter
  * Feature detection, NDEF payload writing, read-back verification, and graceful unsupported fallback.
  */
 
@@ -107,7 +107,7 @@ class NfcAdapter {
    */
   generateDownloadablePayload(record) {
     return [
-      '# AnyConverter Creative Studio — NFC NDEF Payload',
+      '# Story Desk — NFC NDEF Payload',
       `# Record Type: ${record.recordType.toUpperCase()}`,
       `# Generated: ${new Date().toISOString()}`,
       '# Notice: Graphic design export does NOT program physical NFC chips.',

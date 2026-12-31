@@ -1,6 +1,6 @@
 /**
- * AnyConverter Creative Studio — Phase 14 Master Release Gate Suite
- * Final end-to-end integration verification across all 14 Creative Studio architectural files.
+ * Story Desk — Phase 14 Master Release Gate Suite
+ * Final end-to-end integration verification across all 14 Story Desk architectural files.
  * Covers Native Studio, Google Drive, AI Providers, Budgeting, Continuity, Security & Licenses.
  */
 
@@ -23,7 +23,7 @@ const { LocalAgentBridge } = require('../../../assets/js/creative-studio/agent-b
 
 async function runPhase14MasterGateTests() {
   console.log('================================================================');
-  console.log('  ANYCONVERTER CREATIVE STUDIO — PHASE 14 MASTER RELEASE GATE   ');
+  console.log('  STORY DESK — PHASE 14 MASTER RELEASE GATE   ');
   console.log('================================================================\n');
 
   let passed = 0;
@@ -335,7 +335,7 @@ async function runPhase14MasterGateTests() {
   console.log('\n================================================================');
   console.log(`Results: ${passed}/${total} Phase 14 Master Release Gates passed.`);
   if (passed === total) {
-    console.log('STATUS: PASS FOR ANYCONVERTER CREATIVE STUDIO PRODUCTION RELEASE');
+    console.log('STATUS: PASS FOR STORY DESK PRODUCTION RELEASE');
     process.exit(0);
   } else {
     console.error('STATUS: FAILURES DETECTED IN MASTER RELEASE GATE');

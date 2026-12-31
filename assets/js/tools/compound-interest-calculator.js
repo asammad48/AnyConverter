@@ -433,7 +433,7 @@
 
       '  <!-- Inflation & EAR Sub-panel -->',
       '  <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:8px;padding:12px 16px;margin-bottom:16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:13px;">',
-      '    <div><span>' + T.realBalance + ':</span> <strong id="ac-ci-real-val" style="color:#059669;">—</strong></div>',
+      '    <div><span>' + T.realBalance + ':</span> <strong id="ac-ci-real-val" style="color:var(--ink-green);">—</strong></div>',
       '    <div><span>' + T.totalContributed + ':</span> <strong id="ac-ci-contrib-val">—</strong></div>',
       '    <div><span>' + T.earApy + ':</span> <strong id="ac-ci-ear-val">—</strong></div>',
       '  </div>',
@@ -441,9 +441,9 @@
       '  <!-- Visual Stacked Bar -->',
       '  <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:8px;padding:14px;margin-bottom:16px;">',
       '    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:6px;">',
-      '      <span style="color:#3B82F6;">' + T.chartPrincipal + ': <strong id="ac-bar-ci-prin">—</strong></span>',
-      '      <span style="color:#F59E0B;">' + T.chartDeposits + ': <strong id="ac-bar-ci-dep">—</strong></span>',
-      '      <span style="color:#10B981;">' + T.chartInterest + ': <strong id="ac-bar-ci-int">—</strong></span>',
+      '      <span style="color:var(--ink-blue);">' + T.chartPrincipal + ': <strong id="ac-bar-ci-prin">—</strong></span>',
+      '      <span style="color:var(--ink-amber);">' + T.chartDeposits + ': <strong id="ac-bar-ci-dep">—</strong></span>',
+      '      <span style="color:var(--ink-green);">' + T.chartInterest + ': <strong id="ac-bar-ci-int">—</strong></span>',
       '    </div>',
       '    <div style="height:12px;border-radius:6px;overflow:hidden;background:#3B82F6;display:flex;">',
       '      <div id="ci-bar-prin" style="background:#3B82F6;height:100%;width:20%;"></div>',
@@ -464,7 +464,7 @@
       '            <th style="padding:8px;">' + T.colDeposits + '</th>',
       '            <th style="padding:8px;">' + T.colInterest + '</th>',
       '            <th style="padding:8px;">' + T.colClosing + '</th>',
-      '            <th style="padding:8px;color:#059669;">' + T.colRealBalance + '</th>',
+      '            <th style="padding:8px;color:var(--ink-green);">' + T.colRealBalance + '</th>',
       '          </tr>',
       '        </thead>',
       '        <tbody id="ci-tbody"></tbody>',
@@ -626,10 +626,10 @@
       tr.innerHTML = [
         '<td style="padding:8px;text-align:left;font-weight:600;">' + (LANG === 'da' ? 'År' : (LANG === 'es' ? 'Año' : 'Year')) + ' ' + row.year + '</td>',
         '<td style="padding:8px;">' + formatMoney(row.openingBalance) + '</td>',
-        '<td style="padding:8px;color:#F59E0B;">+' + formatMoney(row.deposits) + '</td>',
-        '<td style="padding:8px;color:#10B981;">+' + formatMoney(row.interest) + '</td>',
+        '<td style="padding:8px;color:var(--ink-amber);">+' + formatMoney(row.deposits) + '</td>',
+        '<td style="padding:8px;color:var(--ink-green);">+' + formatMoney(row.interest) + '</td>',
         '<td style="padding:8px;font-weight:600;">' + formatMoney(row.closingBalance) + '</td>',
-        '<td style="padding:8px;color:#059669;">' + formatMoney(row.realBalance) + '</td>'
+        '<td style="padding:8px;color:var(--ink-green);">' + formatMoney(row.realBalance) + '</td>'
       ].join('');
       tbody.appendChild(tr);
     });

@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Visual Storyboard Manager
+ * Story Desk — Visual Storyboard Manager
  * Storyboard cards, one-click native fallback toggles, and credential-free JSON/CSV export.
  */
 

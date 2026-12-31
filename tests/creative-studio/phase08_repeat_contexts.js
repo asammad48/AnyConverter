@@ -11,7 +11,7 @@ async function exportOnce(browser, mode, index) {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
-  await page.goto(origin + '/creative-studio/');
+  await page.goto(origin + '/story-desk/');
   await page.waitForFunction(() => app?.initialized);
   await page.locator('#cs-file-input').setInputFiles(archive);
   await page.waitForFunction(() => app.lastOpenedUnpack && app.totalFrames === 1800);
@@ -35,7 +35,7 @@ async function exportOnce(browser, mode, index) {
   const sharedErrors = [];
   sharedPage.on('pageerror', error => sharedErrors.push(error.message));
   sharedPage.on('console', message => { if (message.type() === 'error') sharedErrors.push(message.text()); });
-  await sharedPage.goto(origin + '/creative-studio/');
+  await sharedPage.goto(origin + '/story-desk/');
   await sharedPage.waitForFunction(() => app?.initialized);
   await sharedPage.locator('#cs-file-input').setInputFiles(archive);
   await sharedPage.waitForFunction(() => app.lastOpenedUnpack && app.totalFrames === 1800);

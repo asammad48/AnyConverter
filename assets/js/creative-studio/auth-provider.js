@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Browser-Only Auth Provider
+ * Story Desk — Browser-Only Auth Provider
  * File 08 Implementation: Google Identity Services (GIS) Token Model
  *
  * Immutable Principles:

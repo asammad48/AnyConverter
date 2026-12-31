@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-/* Trading Studio page Content-Security-Policy (from _headers) with live data ON (owner decision 2026-12-18).
- * Cloudflare Pages applies the /trading-studio/* policy; a local static server does not, so this test reads the policy from
+/* Trade Diary page Content-Security-Policy (from _headers) with live data ON (owner decision 2026-12-18).
+ * Cloudflare Pages applies the /trade-diary/* policy; a local static server does not, so this test reads the policy from
  * _headers and adds it to the page response exactly as written. Verifies, in EN / ES / DA:
  *  - the policy exists for all three routes; connect-src has no wildcard and allows exactly the two market-data APIs
  *    (api.exchange.coinbase.com, api.twelvedata.com) and no other data provider;
@@ -27,7 +27,7 @@ function candles(url) { // Coinbase shape: [time, low, high, open, close, volume
   return out;
 }
 (async () => {
-  const routes = { en: '/trading-studio/', es: '/es/trading-studio/', da: '/da/trading-studio/' };
+  const routes = { en: '/trade-diary/', es: '/es/trade-diary/', da: '/da/trade-diary/' };
   await t('_headers: policy for all three routes; connect-src has no wildcard and allows only the listed market-data APIs (Coinbase, Twelve Data, Binance market-data-only hosts)', async () => {
     for (const r of Object.values(routes)) {
       const csp = policyFor(r); ok(csp, 'no policy for ' + r);

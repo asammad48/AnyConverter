@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Phase 13: Agent Interoperability Compiler & Schema
+ * Story Desk — Phase 13: Agent Interoperability Compiler & Schema
  * Enables AI assistants (ChatGPT, Claude, custom agents) to generate valid,
  * editable AnyConverter projects via portable JSON without a remote backend.
  * Enforces strict security bounds: anti-XSS, anti-pollution, path traversal bans,
@@ -113,7 +113,7 @@ class AgentInteropSecurity {
 
 class CreationRequestCompiler {
   /**
-   * Compile a portable CreationRequest into a full AnyConverter ProjectDocument
+   * Compile a portable CreationRequest into a full Story Desk ProjectDocument
    * @param {Object|string} creationRequestRaw
    * @returns {Object} Fully fledged ProjectDocument
    */
@@ -225,7 +225,7 @@ class CreationRequestCompiler {
       durationSeconds: accumulatedTime,
       scenes,
       metadata: {
-        generator: 'AnyConverter Agent Interop Compiler v1.0',
+        generator: 'Story Desk Agent Interop Compiler v1.0',
         generatedByAgent: true,
         templateId,
         intent,

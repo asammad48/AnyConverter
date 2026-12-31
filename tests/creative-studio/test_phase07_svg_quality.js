@@ -18,7 +18,7 @@ async function main() {
     const page=await context.newPage();
     const errors=[];
     page.on('pageerror',error=>errors.push(error.message));
-    await page.goto(origin+'/creative-studio/');
+    await page.goto(origin+'/story-desk/');
     await page.waitForFunction(()=>app?.initialized);
     if (!baseline) await context.setOffline(true);
     await page.locator('#cs-file-input').setInputFiles(media);

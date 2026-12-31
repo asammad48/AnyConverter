@@ -1,5 +1,5 @@
 /**
- * "Topic Video" window in the Creative Studio: open the folder a topic run
+ * "Topic Video" window in the Story Desk: open the folder a topic run
  * produced (stories.json and its pictures), change lines, voices and pictures,
  * preview, and export the video again. Everything stays in the browser.
  */

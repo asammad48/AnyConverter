@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Phase 11: Selective Shot Regeneration & Rollback Engine
+ * Story Desk — Phase 11: Selective Shot Regeneration & Rollback Engine
  * Manages non-destructive shot versioning, candidate evaluations, instant rollbacks,
  * middle-scene edit isolation, and missing asset relinking diagnostics.
  */

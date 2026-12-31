@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Phase 11 Verification Suite
+ * Story Desk — Phase 11 Verification Suite
  * Tests for Character & World Bible, Episodic Drama Series, Selective Shot Regeneration & Consent
  */
 
@@ -25,7 +25,7 @@ const {
 
 async function runPhase11Tests() {
   console.log('================================================================');
-  console.log('  ANYCONVERTER CREATIVE STUDIO — PHASE 11 VERIFICATION SUITE   ');
+  console.log('  STORY DESK — PHASE 11 VERIFICATION SUITE   ');
   console.log('================================================================\n');
 
   let passed = 0;

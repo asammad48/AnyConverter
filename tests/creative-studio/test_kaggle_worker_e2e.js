@@ -1,7 +1,7 @@
 'use strict';
 
 // Kaggle Worker proxy: (A) HTTP contract tests against workers/kaggle-proxy/src/index.js,
-// (B) real headless Chromium flow in /creative-studio/ with a mock Kaggle upstream and the live local Worker.
+// (B) real headless Chromium flow in /story-desk/ with a mock Kaggle upstream and the live local Worker.
 // All credentials used here are throwaway test values; nothing is read from or written to real accounts.
 
 const assert = require('node:assert/strict');
@@ -327,7 +327,7 @@ async function browserFlow(zipBuffer) {
     page.on('pageerror', e => errors.push(e.message));
     const workerCalls = [];
     page.on('request', r => { if (r.url().startsWith(worker.base)) workerCalls.push(`${r.method()} ${new URL(r.url()).pathname}`); });
-    await page.goto(origin + '/creative-studio/', { waitUntil: 'networkidle' });
+    await page.goto(origin + '/story-desk/', { waitUntil: 'networkidle' });
     const dialog = page.locator('.cs-storyboard-dialog');
     await page.locator('#cs-storyboard-open').click();
     await dialog.getByRole('button', { name: 'AI Prompt Video', exact: true }).click();
@@ -389,7 +389,7 @@ async function browserFlow(zipBuffer) {
     const off = await browser.newContext({ acceptDownloads: true, viewport: { width: 1440, height: 900 } });
     const offPage = await off.newPage();
     offPage.on('pageerror', e => errors.push('offline:' + e.message));
-    await offPage.goto(origin + '/creative-studio/', { waitUntil: 'networkidle' });
+    await offPage.goto(origin + '/story-desk/', { waitUntil: 'networkidle' });
     await offPage.locator('#cs-storyboard-open').waitFor();
     await off.setOffline(true);
     await offPage.locator('#cs-file-input').setInputFiles(acs);
@@ -402,7 +402,7 @@ async function browserFlow(zipBuffer) {
     const ctx3 = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const p3 = await ctx3.newPage();
     p3.on('pageerror', e => errors.push('bad-pin:' + e.message));
-    await p3.goto(origin + '/creative-studio/', { waitUntil: 'networkidle' });
+    await p3.goto(origin + '/story-desk/', { waitUntil: 'networkidle' });
     await p3.locator('#cs-storyboard-open').click();
     const d3 = p3.locator('.cs-storyboard-dialog');
     await d3.getByRole('button', { name: 'AI Prompt Video', exact: true }).click();
@@ -424,7 +424,7 @@ async function browserFlow(zipBuffer) {
     p4.on('pageerror', e => errors.push('blank-url:' + e.message));
     const hits = [];
     p4.on('request', r => { if (r.url().startsWith(worker.base)) hits.push(r.url()); });
-    await p4.goto(origin + '/creative-studio/', { waitUntil: 'networkidle' });
+    await p4.goto(origin + '/story-desk/', { waitUntil: 'networkidle' });
     await p4.locator('#cs-storyboard-open').click();
     const d4 = p4.locator('.cs-storyboard-dialog');
     await d4.getByRole('button', { name: 'AI Prompt Video', exact: true }).click();

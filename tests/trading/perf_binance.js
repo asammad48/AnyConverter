@@ -12,7 +12,7 @@ const BASE = process.env.BASE_URL || 'http://127.0.0.1:8765';
     for (let k = 0; k < 3; k++) {
       const ctx = await b.newContext(); await live.routeBinance(ctx); await ctx.route(/fonts\.|googletag|clarity|googlesyndication/, r => r.abort());
       const p = await ctx.newPage(); let reqs = 0; p.on('request', r => { if (/klines/.test(r.url())) reqs++; });
-      await p.goto(BASE + '/trading-studio/'); await p.waitForSelector('#tis-watch-list button'); await p.selectOption('#tis-history', preset);
+      await p.goto(BASE + '/trade-diary/'); await p.waitForSelector('#tis-watch-list button'); await p.selectOption('#tis-history', preset);
       const t0 = Date.now(); await p.click('#tis-watch-list button:has-text("BTCUSDT")');
       await p.waitForFunction(() => document.querySelector('#tis-inspector-body .tis-lbl'), null, { timeout: 90000 });
       runs.push({ ms: Date.now() - t0, klineRequests: reqs });

@@ -5,9 +5,9 @@ const os = require('node:os');
 const fs = require('node:fs/promises');
 
 const locales = {
-  en:{ route:'/creative-studio/', saved:'Editor saved for offline use.' },
-  es:{ route:'/es/creative-studio/', saved:'Editor disponible sin conexión.' },
-  da:{ route:'/da/creative-studio/', saved:'Editoren er gemt til offlinebrug.' }
+  en:{ route:'/story-desk/', saved:'Editor saved for offline use.' },
+  es:{ route:'/es/story-desk/', saved:'Editor disponible sin conexión.' },
+  da:{ route:'/da/story-desk/', saved:'Editoren er gemt til offlinebrug.' }
 };
 
 async function restart(locale, archive) {

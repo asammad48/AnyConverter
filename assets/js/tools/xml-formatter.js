@@ -129,8 +129,8 @@ document.addEventListener('DOMContentLoaded', function () {
     return text
       .replace(/(&lt;\?[^?]*?\?&gt;)/g, '<span style="color:#94A3B8">$1</span>')
       .replace(/(&lt;!--[\s\S]*?--&gt;)/g, '<span style="color:#64748B">$1</span>')
-      .replace(/(&lt;\/?)([\w:.-]+)/g, '$1<span style="color:#7DD3FC">$2</span>')
-      .replace(/([\w:-]+)=(&quot;[^&]*&quot;)/g, '<span style="color:#86EFAC">$1</span>=<span style="color:#FB923C">$2</span>');
+      .replace(/(&lt;\/?)([\w:.-]+)/g, '$1<span style="color:var(--ink-blue)">$2</span>')
+      .replace(/([\w:-]+)=(&quot;[^&]*&quot;)/g, '<span style="color:var(--ink-green)">$1</span>=<span style="color:var(--ink-amber)">$2</span>');
   }
 
   function formatXML() {
@@ -210,7 +210,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (result.error) {
       setInputStatus('err', '✕ ' + result.error, '');
       setOutputStatus('err', '✕ Invalid XML', '');
-      outputEl.innerHTML = '<div style="padding:20px;text-align:center;color:#DC2626;font-size:14px;font-weight:600">✕ Invalid XML</div>';
+      outputEl.innerHTML = '<div style="padding:20px;text-align:center;color:var(--ink-red);font-size:14px;font-weight:600">✕ Invalid XML</div>';
       updateStats(0, 0, 0, 1);
     } else {
       setInputStatus('ok', '✓ Valid XML — no errors', '');

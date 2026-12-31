@@ -28,7 +28,7 @@ for (const [language, words] of Object.entries(dictionaries)) {
 
 const scripts = page => [...read(page).matchAll(/toon\/([a-z-]+)\.js/g)].map(match => match[1]);
 const needed = ['strings', 'captions', 'director', 'sound', 'overlays', 'picture-film', 'topic-panel', 'topic-create'];
-for (const page of ['creative-studio/index.html', 'es/creative-studio/index.html', 'da/creative-studio/index.html']) {
+for (const page of ['story-desk/index.html', 'es/story-desk/index.html', 'da/story-desk/index.html']) {
   const loaded = scripts(page);
   for (const name of needed) assert.ok(loaded.includes(name), `${page} does not load toon/${name}.js`);
   assert.ok(loaded.indexOf('strings') < loaded.indexOf('topic-panel'), `${page}: strings.js must come first`);

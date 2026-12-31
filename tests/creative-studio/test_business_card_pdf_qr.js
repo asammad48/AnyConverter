@@ -11,11 +11,11 @@ const { QrVcardEngine } = require('../../assets/js/creative-studio/qr-vcard.js')
   const qrEngine = new QrVcardEngine();
   const vcard = qrEngine.formatVcard({
     fullName: 'Alex Morgan',
-    organization: 'AnyConverter Studio',
+    organization: 'Story Desk',
     title: 'Lead Architect',
     email: 'alex.morgan@anyconverter.example.com',
     phone: '+1-555-4321',
-    url: 'https://anyconverter.io/creative-studio/'
+    url: 'https://anyconverter.io/story-desk/'
   });
 
   const cardEngine = new BusinessCardEngine({ trimWidthMm: 85, trimHeightMm: 55, bleedMm: 3 });
@@ -32,7 +32,7 @@ const { QrVcardEngine } = require('../../assets/js/creative-studio/qr-vcard.js')
   cardEngine.addLayerToSide('front', {
     id: 'front-title',
     type: 'text',
-    content: 'Lead Architect | AnyConverter Studio',
+    content: 'Lead Architect | Story Desk',
     fontSize: 14,
     x: 40,
     y: 85

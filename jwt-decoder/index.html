@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>JWT Decoder Online Free | AnyConverter</title>
-  <meta name="description" content="Decode a three-part JWT header and payload, inspect exp status, and view the signature string. Decoder only; it does not verify signatures.">
+  <meta name="description" content="Decode a three-part JWT header and payload, inspect exp status, and view the signature string. Decoder only; it does not verify signatures. Free to use.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://anyconverter.io/jwt-decoder/">
   <link rel="alternate" hreflang="en" href="https://anyconverter.io/jwt-decoder/">
@@ -14,7 +14,7 @@
 
 <meta property="og:type" content="website">
   <meta property="og:title" content="JWT Decoder Online Free | AnyConverter">
-  <meta property="og:description" content="Decode a three-part JWT header and payload, inspect exp status, and view the signature string. Decoder only; it does not verify signatures.">
+  <meta property="og:description" content="Decode a three-part JWT header and payload, inspect exp status, and view the signature string. Decoder only; it does not verify signatures. Free to use.">
   <meta property="og:url" content="https://anyconverter.io/jwt-decoder/">
   <meta property="og:site_name" content="AnyConverter">
   <meta property="og:image" content="https://anyconverter.io/assets/img/og-image.png">
@@ -23,7 +23,7 @@
   <meta property="og:image:alt" content="AnyConverter free online tools">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="JWT Decoder Online Free | AnyConverter">
-  <meta name="twitter:description" content="Decode a three-part JWT header and payload, inspect exp status, and view the signature string. Decoder only; it does not verify signatures.">
+  <meta name="twitter:description" content="Decode a three-part JWT header and payload, inspect exp status, and view the signature string. Decoder only; it does not verify signatures. Free to use.">
   <meta name="twitter:image" content="https://anyconverter.io/assets/img/og-image.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,7 +44,7 @@
     .hero-desc{font-size:1.0625rem;color:var(--color-text-2,#6B7280);max-width:680px;line-height:1.6}
     @font-face{font-family:'Inter';font-display:swap}
   </style>
-  <link rel="stylesheet" href="/assets/css/style.css?v=20261217ui">
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261230">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -92,7 +92,7 @@
             </div>
             <textarea id="jwt-input" class="ac-input" placeholder="Paste your JWT token here (eyJ... or Bearer eyJ...)" spellcheck="false" autocomplete="off" style="min-height:220px;height:100%;font-family:var(--font-mono);font-size:13px;line-height:1.5;resize:vertical;padding:12px;border:none"></textarea>
             <div id="jwt-token-display" style="display:none;padding:10px 12px;background:var(--color-surface-2,#F9FAFB);border-top:1px solid var(--color-border);font-family:var(--font-mono);font-size:12px;word-break:break-all;line-height:1.6">
-              <span id="jwt-part-header" style="color:#DC2626;font-weight:600" title="Header"></span>.<span id="jwt-part-payload" style="color:#7C3AED;font-weight:600" title="Payload"></span>.<span id="jwt-part-sig" style="color:#0284C7;font-weight:600" title="Signature"></span>
+              <span id="jwt-part-header" style="color:var(--ink-red);font-weight:600" title="Header"></span>.<span id="jwt-part-payload" style="color:#7C3AED;font-weight:600" title="Payload"></span>.<span id="jwt-part-sig" style="color:#0284C7;font-weight:600" title="Signature"></span>
             </div>
             <div id="jwt-error" style="display:none;padding:10px 12px;margin:8px;background:#FEF2F2;border-left:3px solid #DC2626;border-radius:4px;color:#991B1B;font-size:12px"></div>
           </div>
@@ -110,14 +110,14 @@
             </div>
             <div id="jwt-result" style="display:none;padding:12px;flex-direction:column;gap:12px;overflow-y:auto">
               <!-- Non-verification warning -->
-              <div class="jwt-security-notice" style="padding:8px 12px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.25);border-radius:6px;font-size:11px;color:#B45309;display:flex;align-items:center;gap:6px">
+              <div class="jwt-security-notice" style="padding:8px 12px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.25);border-radius:6px;font-size:11px;color:var(--ink-amber);display:flex;align-items:center;gap:6px">
                 <span aria-hidden="true">🔒</span>
                 <span><strong>Signature Unverified:</strong> Decoding inspects client-side claims only; it does not authenticate or cryptographically verify the signature.</span>
               </div>
 
               <!-- Header block -->
               <div class="jwt-block">
-                <div style="font-size:11px;font-weight:700;color:#DC2626;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px">Header (Algorithm &amp; Token Type)</div>
+                <div style="font-size:11px;font-weight:700;color:var(--ink-red);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px">Header (Algorithm &amp; Token Type)</div>
                 <pre id="jwt-header" style="margin:0;background:var(--color-code-bg,#0F172A);color:#F8FAFC;border-radius:8px;padding:10px 12px;font-size:12px;font-family:var(--font-mono);overflow-x:auto;white-space:pre-wrap;word-break:break-all"></pre>
               </div>
 
@@ -246,9 +246,10 @@
         <a href="/cron-expression-parser/" class="tool-card"><img src="/assets/img/icon-timer.svg" alt="Cron Expression Parser icon" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Cron Expression Parser</h3><p>Decode any cron expression into plain English instantly.</p><span class="tool-card-link">Try it →</span></a>
       </div>
     </section>
+  <nav class="category-links" aria-label="Browse by category"><a href="/developer-tools/">Developer tools</a><a href="/pdf-tools/">PDF tools</a><a href="/calculators/">Calculators</a><a href="/text-tools/">Text tools</a><a href="/productivity-tools/">Productivity tools</a><a href="/browser-tools/">Browser tools</a><a href="/blog/">Blog</a><a href="/about/">About</a><a href="/faq/">FAQ</a><a href="/security/">Security</a><a href="/press/">Press</a><a href="/cookies/">Cookies</a><a href="/terms/">Terms</a><a href="/story-desk/">Story Desk</a><a href="/trade-diary/">Trade Diary</a></nav>
   </main>
   <footer id="site-footer" class="site-footer"></footer>
-  <script src="/assets/js/shared.js?v=20261220ts-seo" defer></script>
+  <script src="/assets/js/shared.js?v=20261230" defer></script>
   <script src="/assets/js/tools/jwt-decoder.js" defer></script>
 </body>
 </html>

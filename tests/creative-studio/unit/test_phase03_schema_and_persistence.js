@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * AnyConverter Creative Studio — Phase 03 Unit & Integration Suite
+ * Story Desk — Phase 03 Unit & Integration Suite
  * Validates all 7 mandatory exit criteria from File 03 §7.
  */
 
@@ -13,7 +13,7 @@ const { CommandEngine } = require('../../../assets/js/creative-studio/command-en
 const { StorageManager } = require('../../../assets/js/creative-studio/storage-manager');
 
 console.log('================================================================');
-console.log('  ANYCONVERTER CREATIVE STUDIO — PHASE 03 VERIFICATION SUITE   ');
+console.log('  STORY DESK — PHASE 03 VERIFICATION SUITE   ');
 console.log('================================================================\n');
 
 let passCount = 0;

@@ -2,7 +2,7 @@ const fs = require('node:fs/promises');
 const { chromium } = require('playwright-core');
 
 const base = process.env.PHASE08_ORIGIN || 'http://127.0.0.1:3011';
-const filmRoot = process.env.PHASE08_FILM_ROOT || '/creative-studio/';
+const filmRoot = process.env.PHASE08_FILM_ROOT || '/story-desk/';
 const output = process.env.PHASE08_OUTPUT || 'reports/creative-studio/visual-quality/phase-08/final-defect-closure/verification/release-gate-playback.json';
 const films = ['solar-16x9', 'solar-9x16', 'solar-1x1'];
 

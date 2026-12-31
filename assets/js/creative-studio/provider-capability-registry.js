@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — AI Provider Capability Registry
+ * Story Desk — AI Provider Capability Registry
  * File 09 Implementation: Capability Registry & Policy Enforcement
  *
  * Immutable Principles:

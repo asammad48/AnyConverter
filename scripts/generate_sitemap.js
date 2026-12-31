@@ -186,21 +186,21 @@ function buildClusters() {
     });
   }
 
-  // 6. Creative Studio Application Cluster
+  // 6. Story Desk Application Cluster
   clusters.push({
     type: 'studio',
-    slug: 'creative-studio',
+    slug: 'story-desk',
     priority: '0.9',
     changefreq: 'weekly',
     routes: {
-      en: '/creative-studio/',
-      es: '/es/creative-studio/',
-      da: '/da/creative-studio/'
+      en: '/story-desk/',
+      es: '/es/story-desk/',
+      da: '/da/story-desk/'
     },
     files: {
-      en: 'creative-studio/index.html',
-      es: 'es/creative-studio/index.html',
-      da: 'da/creative-studio/index.html'
+      en: 'story-desk/index.html',
+      es: 'es/story-desk/index.html',
+      da: 'da/story-desk/index.html'
     }
   });
 

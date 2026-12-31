@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Spanish and Danish Trading Studio pages: translated static content and translated workspace UI (Chromium).
+/* Spanish and Danish Trade Diary pages: translated static content and translated workspace UI (Chromium).
  * Needs a static server on BASE_URL (default http://127.0.0.1:8765). Reports any English UI labels still visible. */
 'use strict';
 const path = require('path'), pw = require('playwright');
@@ -8,8 +8,8 @@ const FIX = path.join(__dirname, 'fixtures');
 let pass = 0, fail = 0;
 function check(n, c, d) { (c ? pass++ : fail++); console.log((c ? '  ✓ ' : '  ✗ ') + n + (d ? ' — ' + d : '')); }
 const CASES = {
-  es: { h1: 'Análisis Técnico Cripto y Bitcoin', tab: 'Riesgo', insp: 'Rastro de evidencia', journal: 'Posiciones abiertas', ad: 'Publicidad' },
-  da: { h1: 'Teknisk Analyse af Aktier og Krypto', tab: 'Risiko', insp: 'Evidensspor', journal: 'Åbne positioner', ad: 'Annonce' }
+  es: { h1: 'Trade Diary: Análisis Técnico Cripto, Bitcoin y Backtest', tab: 'Riesgo', insp: 'Rastro de evidencia', journal: 'Posiciones abiertas', ad: 'Publicidad' },
+  da: { h1: 'Trade Diary: Teknisk Analyse af Aktier og Krypto', tab: 'Risiko', insp: 'Evidensspor', journal: 'Åbne positioner', ad: 'Annonce' }
 };
 // English labels that must not remain on a localized page once the workspace is in use.
 const ENGLISH = ['Evidence trace', 'Open positions', 'Closed trades', 'Rule checks', 'Indicator matrix', 'Run replay', 'Known at entry', 'Then vs now', 'Watchlist', 'Advertisement'];
@@ -22,7 +22,7 @@ const ENGLISH = ['Evidence trace', 'Open positions', 'Closed trades', 'Rule chec
     const p = await b.newPage({ viewport: { width: 1440, height: 1000 } });
     p.on('pageerror', e => errors.push(e.message));
     await p.route(/fonts\.(googleapis|gstatic)\.com|googletagmanager|clarity\.ms|googlesyndication|coinbase/, r => r.abort());
-    await p.goto(BASE + '/' + lang + '/trading-studio/');
+    await p.goto(BASE + '/' + lang + '/trade-diary/');
     await p.waitForSelector('#tis-watch-list button');
     check(lang + ': h1 translated', (await p.textContent('h1')).trim() === c.h1);
     check(lang + ': html lang and 4 hreflang links', (await p.getAttribute('html', 'lang')) === lang && (await p.$$('link[rel=alternate][hreflang]')).length === 4);

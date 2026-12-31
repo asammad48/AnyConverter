@@ -10,17 +10,17 @@ async function main() {
       await page.goto(origin+route);
       await page.waitForFunction(()=>app?.initialized);
     };
-    await go('/creative-studio/');
+    await go('/story-desk/');
     const exportResult=()=>page.evaluate(()=>app.exportVideo({requirePublishable:true,silent:true}));
     for (const archive of ['optional-media-missing','product-explainer']) {
-      await go("/creative-studio/");
+      await go("/story-desk/");
       await page.locator('#cs-file-input').setInputFiles('reports/creative-studio/visual-quality/phase-06/evidence/'+archive+'.acstudio');
       await page.waitForFunction(()=>app.lastOpenedUnpack && app.project.shots.some(shot=>shot.customData?.gallery));
       const result=await exportResult();
       assert.equal(result.blocked,true);
       assert.match(result.error,archive.includes('missing')?/Required media/:/asset rights/);
     }
-    await go('/creative-studio/');
+    await go('/story-desk/');
     await page.locator('#cs-shot-gallery-open').click();
     await page.locator('[data-intent=feature]').click();
     const panel=page.locator('#cs-shot-gallery-editor');
@@ -49,7 +49,7 @@ async function main() {
       StudioAssetRegistry.rightsStatus(record.rights)==='recorded'));
     assert.deepEqual(await page.evaluate(()=>[StudioAssetRegistry.rightsStatus({licenseId:'MIT',confirmed:true}),
       StudioAssetRegistry.rightsStatus({licenseId:'CC-BY-SA-4.0',attribution:'Author'})]),['unresolved','confirmation']);
-    await go('/creative-studio/');
+    await go('/story-desk/');
     await page.locator('#cs-shot-gallery-open').click();
     await page.locator('[data-intent=feature]').click();
     const newPanel=page.locator('#cs-shot-gallery-editor');
@@ -87,7 +87,7 @@ async function main() {
         assert(await newPanel.getByLabel('Horizontal focal point',{exact:true}).isDisabled());
       }
     }
-    for(const [route,query] of [['/es/creative-studio/','contraseña'],['/da/creative-studio/','adgangskode']]){
+    for(const [route,query] of [['/es/story-desk/','contraseña'],['/da/story-desk/','adgangskode']]){
       await go(route);
       const count=await page.evaluate(query=>StudioProceduralCatalog.suggest(query,document.documentElement.lang==='es'?1:2).length,query);
       assert(count>=3);

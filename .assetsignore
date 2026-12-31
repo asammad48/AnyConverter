@@ -5,6 +5,7 @@
 .vs/
 .agents/
 .claude/
+.mcp.json
 attached_assets/
 reports/
 node_modules/
@@ -65,3 +66,6 @@ package.json
 package-lock.json
 playwright.config.js
 wrangler.jsonc
+
+# Page build scripts and templates. Leading slash: assets/js/tools/ must stay public.
+/tools/

@@ -8,7 +8,7 @@ const { chromium } = require('playwright-core');
 const origin = process.env.PHASE09_ORIGIN || 'http://127.0.0.1:3000';
 const output = process.env.PHASE09_OUTPUT;
 const brief = {
-  topic:'AnyConverter Creative Studio',purpose:'Build videos from an editable storyboard',audience:'Independent video creators',
+  topic:'Story Desk',purpose:'Build videos from an editable storyboard',audience:'Independent video creators',
   facts:'Describe the video you want to make\nReview the suggested shot sequence\nAdjust the visual treatment\nExport a playable film\nKeep the editable project for later'
 };
 
@@ -79,7 +79,7 @@ async function run() {
     const page = await primary.newPage();
     page.on('pageerror',error=>errors.push(error.message));
     const navigationStart = performance.now();
-    await page.goto(origin+'/creative-studio/');
+    await page.goto(origin+'/story-desk/');
     await page.waitForFunction(()=>window.app?.initialized);
     const initializationMs = performance.now()-navigationStart;
     if (process.env.PHASE09_DEMONSTRATIONS) {
@@ -141,7 +141,7 @@ async function run() {
     const fresh = await browser.newContext({viewport:{width:1440,height:1000},acceptDownloads:true,...recordings});
     const reopened = await fresh.newPage();
     reopened.on('pageerror',error=>errors.push(error.message));
-    await reopened.goto(origin+'/creative-studio/');
+    await reopened.goto(origin+'/story-desk/');
     await reopened.waitForFunction(()=>window.app?.initialized);
     await fresh.setOffline(true);
     await reopened.locator('#cs-file-input').setInputFiles(path.join(output,'projects','landscape.acstudio'));

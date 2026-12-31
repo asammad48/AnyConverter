@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Phase 11: Episodic Drama Planner & Continuity Tracker
+ * Story Desk — Phase 11: Episodic Drama Planner & Continuity Tracker
  * Manages Series -> Episodes -> Scenes -> Shots hierarchy with dialogue beats,
  * character assignment, camera directions, and automated continuity checking.
  */

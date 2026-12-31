@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Phase 12: Billing Unit Registry & Pricing Manifest
+ * Story Desk — Phase 12: Billing Unit Registry & Pricing Manifest
  * Maps diverse provider resource units (Text Tokens, Video Seconds, Image Count, GPU Minutes, Voice Characters).
  * Enforces dated source tracking, prevents calling every resource a "token", and forbids fake $0 estimates.
  */

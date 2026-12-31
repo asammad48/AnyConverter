@@ -85,8 +85,8 @@
         </td>`;
       });
       cells += `<td style="text-align:center;padding:6px;font-size:12px;color:var(--color-text-2,#3F3A36)">${doneThisWeek}/7</td>`;
-      cells += `<td style="text-align:center;padding:6px;font-size:12px;color:#F59E0B">${streak > 0 ? '🔥' + streak : '—'}</td>`;
-      cells += `<td style="text-align:center;padding:6px"><button data-del="${h.id}" style="background:none;border:none;cursor:pointer;color:#DC2626;font-size:16px" aria-label="Delete">×</button></td>`;
+      cells += `<td style="text-align:center;padding:6px;font-size:12px;color:var(--ink-amber)">${streak > 0 ? '🔥' + streak : '—'}</td>`;
+      cells += `<td style="text-align:center;padding:6px"><button data-del="${h.id}" style="background:none;border:none;cursor:pointer;color:var(--ink-red);font-size:16px" aria-label="Delete">×</button></td>`;
       tr.innerHTML = cells;
       tr.querySelectorAll('[data-hid]').forEach(btn => {
         btn.addEventListener('click', () => {

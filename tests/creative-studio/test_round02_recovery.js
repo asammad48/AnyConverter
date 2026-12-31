@@ -20,7 +20,7 @@ async function main() {
       const page = await browser.newPage({ viewport: { width: 1024, height: 768 }, acceptDownloads: true });
       const pageErrors = [];
       page.on('pageerror', error => pageErrors.push(error.message));
-      await page.goto(`${origin}/${prefix}creative-studio/`);
+      await page.goto(`${origin}/${prefix}story-desk/`);
       await page.waitForFunction(() => window.app?.initialized);
       await page.evaluate(() => app.updateFrameDisplay());
       assert.ok((await page.locator('#cs-frame-display').textContent()).startsWith(frameLabel));

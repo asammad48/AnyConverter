@@ -20,8 +20,8 @@ const EVIDENCE_DIR = path.resolve('reports/creative-studio/live-localhost-qa/rec
 
   const server = http.createServer((req, res) => {
     let filePath = path.join(process.cwd(), req.url.split('?')[0]);
-    if (req.url === '/' || req.url === '/creative-studio/') {
-      filePath = path.join(process.cwd(), 'creative-studio/index.html');
+    if (req.url === '/' || req.url === '/story-desk/') {
+      filePath = path.join(process.cwd(), 'story-desk/index.html');
     }
     if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
       const ext = path.extname(filePath);
@@ -47,7 +47,7 @@ const EVIDENCE_DIR = path.resolve('reports/creative-studio/live-localhost-qa/rec
     headless: true
   });
   const page = await browser.newPage();
-  await page.goto('http://localhost:3003/creative-studio/');
+  await page.goto('http://localhost:3003/story-desk/');
 
   // Ensure WebCodecs muxer and timeline scripts
   const webmMuxerJs = fs.readFileSync('assets/js/vendor/webm-muxer.js', 'utf8');

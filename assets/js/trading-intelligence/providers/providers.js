@@ -34,7 +34,7 @@
    * obtained (docs/trading/phase-01/final/DATA_RIGHTS_AND_LICENSING.md). Import-only research mode works regardless.
    * To enable after the owner's approval, set the source to true here (a reviewed code change). There is no runtime switch in the
    * browser: no setting, URL parameter, stored flag or global turns it on, the object is frozen, and the network adapters themselves
-   * refuse to run while a source is off. In addition, the page's Content-Security-Policy (_headers, /trading-studio/*) blocks every
+   * refuse to run while a source is off. In addition, the page's Content-Security-Policy (_headers, /trade-diary/*) blocks every
    * connection to the providers; enabling a source therefore also needs that policy changed. Automated browser tests serve a modified copy of this file inside their own test browser;
    * Node unit tests may opt in with the environment variable TIS_ENABLE_LIVE_FOR_TESTS=1 (Node only, never in a browser). */
   // Owner decision 2026-12-18: live data ON for the public site (data-rights confirmation still outstanding; see DATA_RIGHTS_AND_LICENSING.md).

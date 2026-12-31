@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Reliability, security and performance checks for /trading-studio/ (Chromium).
+/* Reliability, security and performance checks for /trade-diary/ (Chromium).
  * Needs a static server on BASE_URL (default http://127.0.0.1:8765). Provider responses are mocked. */
 'use strict';
 const path = require('path'), fs = require('fs'), os = require('os'), pw = require('playwright');
@@ -26,7 +26,7 @@ function bigCsv(n) {
   // 1. Offline and reconnect
   {
     const ctx = await b.newContext(); const p = await ctx.newPage(); await mock(p);
-    await p.goto(BASE + '/trading-studio/'); await p.click('#tis-watch-list button:has-text("BTC-USD")');
+    await p.goto(BASE + '/trade-diary/'); await p.click('#tis-watch-list button:has-text("BTC-USD")');
     await p.waitForFunction(() => document.querySelector('#tis-inspector-body .tis-lbl'));
     await ctx.setOffline(true); await p.evaluate(() => window.dispatchEvent(new Event('offline')));
     await p.waitForFunction(() => /Offline/.test(document.getElementById('tis-fresh').textContent));
@@ -39,7 +39,7 @@ function bigCsv(n) {
   // 2. Cached data shown when the provider fails later
   {
     const ctx = await b.newContext(); const p = await ctx.newPage(); await mock(p);
-    await p.goto(BASE + '/trading-studio/'); await p.click('#tis-watch-list button:has-text("BTC-USD")');
+    await p.goto(BASE + '/trade-diary/'); await p.click('#tis-watch-list button:has-text("BTC-USD")');
     await p.waitForFunction(() => document.querySelector('#tis-inspector-body .tis-lbl'));
     await p.unroute(/api\.exchange\.coinbase\.com/); await p.route(/api\.exchange\.coinbase\.com/, r => r.abort('failed'));
     await p.reload(); await p.click('#tis-watch-list button:has-text("BTC-USD")');
@@ -51,7 +51,7 @@ function bigCsv(n) {
   {
     const ctx = await b.newContext(); await ctx.addInitScript(() => { try { Object.defineProperty(window, 'indexedDB', { value: undefined }); } catch (e) {} });
     const p = await ctx.newPage(); await mock(p); const errs = []; p.on('pageerror', e => errs.push(e.message));
-    await p.goto(BASE + '/trading-studio/'); await p.click('#tis-watch-list button:has-text("BTC-USD")');
+    await p.goto(BASE + '/trade-diary/'); await p.click('#tis-watch-list button:has-text("BTC-USD")');
     await p.waitForFunction(() => document.querySelector('#tis-inspector-body .tis-lbl'));
     await p.click('#tis-snapshot'); await p.waitForFunction(() => /Snapshot saved/.test(document.getElementById('tis-notice-area').textContent));
     check('without IndexedDB the tool still works (in-memory storage)', errs.length === 0, errs.join(' | '));
@@ -60,7 +60,7 @@ function bigCsv(n) {
   // 4. Malicious input is never executed or rendered as HTML
   {
     const ctx = await b.newContext(); const p = await ctx.newPage(); await mock(p);
-    await p.goto(BASE + '/trading-studio/');
+    await p.goto(BASE + '/trade-diary/');
     const evil = '<img src=x onerror="window.__xss=1">';
     const f1 = path.join(TMP, 'evil.csv'); fs.writeFileSync(f1, 'time,open,high,low,close\n2026-01-05T00:00:00Z,1,2,1,2\n2026-01-05T01:00:00Z,2,3,2,3\n');
     await p.click('#tis-open-import'); await p.setInputFiles('#csv-file', f1); await p.fill('#csv-symbol', evil); await p.fill('#csv-venue', evil);
@@ -83,7 +83,7 @@ function bigCsv(n) {
   {
     const ctx = await b.newContext(); const p = await ctx.newPage(); const reqs = [];
     await mock(p); p.on('request', r => { if (/coinbase/.test(r.url())) reqs.push({ url: r.url(), headers: r.headers() }); });
-    await p.goto(BASE + '/trading-studio/'); await p.click('#tis-watch-list button:has-text("BTC-USD")');
+    await p.goto(BASE + '/trade-diary/'); await p.click('#tis-watch-list button:has-text("BTC-USD")');
     await p.waitForFunction(() => document.querySelector('#tis-inspector-body .tis-lbl'));
     const leaky = reqs.filter(r => r.headers.cookie || r.headers.authorization || r.headers.referer || /key|token|secret/i.test(r.url));
     check('provider requests carry no cookies, auth, referrer or keys', reqs.length > 0 && leaky.length === 0, reqs.length + ' requests');
@@ -95,7 +95,7 @@ function bigCsv(n) {
     const compute = [], total = [], longest = [];
     for (let run = 0; run < 5; run++) {
       const ctx = await b.newContext({ viewport: { width: 1440, height: 1000 } }); const p = await ctx.newPage(); await mock(p);
-      await p.goto(BASE + '/trading-studio/'); await p.waitForSelector('#tis-watch-list button');
+      await p.goto(BASE + '/trade-diary/'); await p.waitForSelector('#tis-watch-list button');
       await p.evaluate(() => { window.__long = []; new PerformanceObserver(l => l.getEntries().forEach(e => window.__long.push(e.duration))).observe({ entryTypes: ['longtask'] }); });
       await p.click('#tis-open-import'); await p.setInputFiles('#csv-file', f); await p.fill('#csv-symbol', 'BIG');
       const t0 = Date.now(); await p.click('#csv-form button[type=submit]');

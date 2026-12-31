@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Provider Security & Decision Engine
+ * Story Desk — Provider Security & Decision Engine
  * File 08 Implementation: Decision Tree, CSP Config, Redaction & Sanitization
  *
  * Core Principles:
@@ -91,7 +91,7 @@
       if (meta.usesThirdPartyProxy || meta.proxyUrl) {
         return {
           verdict: CONNECTION_VERDICT.REJECTED_UNSAFE,
-          reason: 'Routing API keys through third-party CORS proxies violates AnyConverter zero-backend security principles and risks credential theft.'
+          reason: 'Routing API keys through third-party CORS proxies violates our zero-backend security principles and risks credential theft.'
         };
       }
 
@@ -181,7 +181,7 @@
     }
 
     /**
-     * Generates Content Security Policy specification for Creative Studio
+     * Generates Content Security Policy specification for Story Desk
      * @returns {string}
      */
     static getStudioCSP() {

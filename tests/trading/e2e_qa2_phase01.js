@@ -40,7 +40,7 @@ async function open(ctx) {
     const u = new URL(r.request().url()), g = +u.searchParams.get('granularity');
     r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(candles(g, Date.parse(u.searchParams.get('start')), Date.parse(u.searchParams.get('end')), revise)) });
   });
-  await p.goto(BASE + '/trading-studio/'); await p.waitForSelector('#tis-watch-list button');
+  await p.goto(BASE + '/trade-diary/'); await p.waitForSelector('#tis-watch-list button');
   return { p, errors };
 }
 async function loadBtc(p) { await p.click('#tis-watch-list button:has-text("BTC-USD")'); await p.waitForFunction(() => document.querySelector('#tis-inspector-body .tis-lbl'), null, { timeout: 20000 }); }
@@ -201,7 +201,7 @@ async function dataTab(p) { await p.click('#tab-data'); await p.waitForTimeout(4
     const ctx = await newCtx(); const p = await ctx.newPage();
     await p.route(/fonts\.|googletag|clarity|googlesyndication/, r => r.abort());
     await p.route(/api\.exchange\.coinbase\.com/, r => r.fulfill({ status: 429, body: '{}', headers: { 'access-control-allow-origin': '*' } }));
-    await p.goto(BASE + '/trading-studio/'); await p.waitForSelector('#tis-watch-list button');
+    await p.goto(BASE + '/trade-diary/'); await p.waitForSelector('#tis-watch-list button');
     await p.click('#tis-watch-list button:has-text("ETH-USD")');
     await p.waitForSelector('#tis-state .tis-empty[role=alert]', { timeout: 30000 });
     ok(/rate limit/.test(await p.textContent('#tis-state')) && !/not available for this source/.test(await p.textContent('#tis-state')), await p.textContent('#tis-state'));

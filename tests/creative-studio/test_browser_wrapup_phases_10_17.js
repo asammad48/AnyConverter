@@ -286,7 +286,7 @@ async function main() {
   try {
     // 1. Phase 10: Quick Create starter suggestions, Six-Mode continuity, Responsive/Locale checks
     {
-      for (const [locale, route] of [['en', '/creative-studio/'], ['es', '/es/creative-studio/'], ['da', '/da/creative-studio/']]) {
+      for (const [locale, route] of [['en', '/story-desk/'], ['es', '/es/story-desk/'], ['da', '/da/story-desk/']]) {
         for (const [label, vp] of [['mobile375', { width: 375, height: 812 }], ['tablet768', { width: 768, height: 1024 }], ['desktop1280', { width: 1280, height: 800 }]]) {
           const ctx = await browser.newContext({ viewport: vp });
           const page = await ctx.newPage();
@@ -309,7 +309,7 @@ async function main() {
       const ctx = await browser.newContext({ acceptDownloads: true, viewport: { width: 1440, height: 900 } });
       const page = await ctx.newPage();
       page.on('pageerror', err => report.errors.push('p10-sixmode:' + err.message));
-      await page.goto(origin + '/creative-studio/', { waitUntil: 'networkidle' });
+      await page.goto(origin + '/story-desk/', { waitUntil: 'networkidle' });
       const dialog = page.locator('.cs-storyboard-dialog');
       await page.locator('#cs-storyboard-open').click();
       await dialog.locator('details.cs-quick-create > summary').click();
@@ -347,7 +347,7 @@ async function main() {
       // Reopen archive offline in fresh context
       const offCtx = await browser.newContext({ acceptDownloads: true, viewport: { width: 1440, height: 900 } });
       const offPage = await offCtx.newPage();
-      await offPage.goto(origin + '/creative-studio/', { waitUntil: 'networkidle' });
+      await offPage.goto(origin + '/story-desk/', { waitUntil: 'networkidle' });
       await offPage.locator('#cs-storyboard-open').waitFor();
       await offCtx.setOffline(true);
       await offPage.locator('#cs-file-input').setInputFiles(archive);
@@ -362,7 +362,7 @@ async function main() {
       const ctx = await browser.newContext({ acceptDownloads: true, viewport: { width: 1440, height: 900 } });
       const page = await ctx.newPage();
       page.on('pageerror', err => report.errors.push('p11:' + err.message));
-      await page.goto(origin + '/creative-studio/', { waitUntil: 'networkidle' });
+      await page.goto(origin + '/story-desk/', { waitUntil: 'networkidle' });
       await page.locator('#cs-storyboard-open').waitFor();
       const wavBytes = makeMonoWav(28, 340, 12);
       const musicBytes = makeMonoWav(32, 190, 0);
@@ -459,7 +459,7 @@ async function main() {
       const ctx = await browser.newContext({ acceptDownloads: true, viewport: { width: 1440, height: 900 } });
       const page = await ctx.newPage();
       page.on('pageerror', err => report.errors.push('p17-browser3d:' + err.message));
-      await page.goto(origin + '/creative-studio/', { waitUntil: 'networkidle' });
+      await page.goto(origin + '/story-desk/', { waitUntil: 'networkidle' });
       const dialog = page.locator('.cs-storyboard-dialog');
       await page.locator('#cs-storyboard-open').click();
       await dialog.getByLabel('Topic or product').fill('Parrot Hosts Standup');
@@ -480,7 +480,7 @@ async function main() {
           id,
           mimeType: 'model/gltf-binary',
           originalFileName: 'parrot-rig.glb',
-          rights: { userOwned: true, confirmed: true, license: 'CC0-1.0', creator: 'AnyConverter Studio' }
+          rights: { userOwned: true, confirmed: true, license: 'CC0-1.0', creator: 'Story Desk' }
         });
         const ed = window.app.storyboardEditor;
         ed.refreshBlenderModels();
@@ -527,7 +527,7 @@ async function main() {
       // Reopen 3D archive offline, edit caption & switch shot pose hold, then verify re-export
       const offCtx = await browser.newContext({ acceptDownloads: true, viewport: { width: 1440, height: 900 } });
       const offPage = await offCtx.newPage();
-      await offPage.goto(origin + '/creative-studio/', { waitUntil: 'networkidle' });
+      await offPage.goto(origin + '/story-desk/', { waitUntil: 'networkidle' });
       await offPage.locator('#cs-storyboard-open').waitFor();
       await offCtx.setOffline(true);
       await offPage.locator('#cs-file-input').setInputFiles(arch17);
@@ -554,7 +554,7 @@ async function main() {
       const ctx = await browser.newContext({ acceptDownloads: true, viewport: { width: 1440, height: 900 } });
       const page = await ctx.newPage();
       page.on('pageerror', err => report.errors.push('p13_14_16:' + err.message));
-      await page.goto(origin + '/creative-studio/', { waitUntil: 'networkidle' });
+      await page.goto(origin + '/story-desk/', { waitUntil: 'networkidle' });
       await page.locator('#cs-storyboard-open').waitFor();
       const logoPng = makeBrandLogoPng();
 
@@ -657,7 +657,7 @@ async function main() {
       const ctx = await browser.newContext({ acceptDownloads: true, viewport: { width: 1280, height: 800 } });
       const page = await ctx.newPage();
       page.on('pageerror', err => report.errors.push('p15:' + err.message));
-      await page.goto(origin + '/creative-studio/', { waitUntil: 'networkidle' });
+      await page.goto(origin + '/story-desk/', { waitUntil: 'networkidle' });
       await page.locator('#cs-storyboard-open').waitFor();
 
       await page.evaluate(async () => {

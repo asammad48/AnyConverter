@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * AnyConverter Creative Studio — Phase 05 Unit & Integration Suite
+ * Story Desk — Phase 05 Unit & Integration Suite
  * Validates R1 through R8 acceptance tests for Animation & Rendering.
  */
 
@@ -12,7 +12,7 @@ const { ThreeSceneAdapter } = require('../../../assets/js/creative-studio/three-
 const { ExportPreflight } = require('../../../assets/js/creative-studio/export-preflight');
 
 console.log('================================================================');
-console.log('  ANYCONVERTER CREATIVE STUDIO — PHASE 05 VERIFICATION SUITE   ');
+console.log('  STORY DESK — PHASE 05 VERIFICATION SUITE   ');
 console.log('================================================================\n');
 
 let passCount = 0;
@@ -68,7 +68,7 @@ runTest('R3: Frame 47 Deterministic Keyframe Interpolation & Typewriter Preset',
   const anim = new AnimationEngine();
 
   // Test Typewriter Preset at Frame 47 (span 0 to 100 frames)
-  const fullText = 'Welcome to AnyConverter Creative Studio';
+  const fullText = 'Welcome to Story Desk';
   const textAtFrame47 = anim.evaluateTypewriter(fullText, 0, 100, 47);
   const expectedLength = Math.floor((47 / 100) * fullText.length);
 

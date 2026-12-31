@@ -9,7 +9,7 @@ const origin = process.env.STUDIO_ORIGIN || 'http://127.0.0.1:4173';
     for (const width of [900, 375]) {
       const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: true });
       const page = await context.newPage();
-      await page.goto(origin + '/creative-studio/');
+      await page.goto(origin + '/story-desk/');
       await page.locator('#cs-btn-mobile-inspector').click();
       await page.locator('#cs-layout-editor summary').click();
       await page.locator('#cs-layout-preset').selectOption('dialogue');
@@ -69,7 +69,7 @@ const origin = process.env.STUDIO_ORIGIN || 'http://127.0.0.1:4173';
       const fresh = await browser.newContext();
       try {
         const reopened = await fresh.newPage();
-        await reopened.goto(origin + '/creative-studio/');
+        await reopened.goto(origin + '/story-desk/');
         await reopened.waitForFunction(() => window.studioApp?.initialized);
         await fresh.setOffline(true);
         await reopened.locator('#cs-file-input').setInputFiles({

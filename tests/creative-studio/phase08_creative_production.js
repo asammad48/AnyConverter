@@ -44,7 +44,7 @@ async function save(page,name,selector){const pending=page.waitForEvent('downloa
     const trace = process.env.PHASE08_TRACE !== '0';
     const page=await browser.newPage({viewport:{width:1500,height:1000},acceptDownloads:true});const errors=[];page.on('pageerror',error=>errors.push(error.message));
     if (trace) await page.context().tracing.start({screenshots:true,snapshots:true});
-    await page.goto(origin+'/creative-studio/');await page.waitForFunction(()=>window.studioApp?.initialized);await page.locator('#cs-project-title').fill('How Solar Panels Generate Electricity');
+    await page.goto(origin+'/story-desk/');await page.waitForFunction(()=>window.studioApp?.initialized);await page.locator('#cs-project-title').fill('How Solar Panels Generate Electricity');
     for(let i=0;i<scenes.length;i++){await insert(page,i?'diagram':'process');await editShot(page,scenes[i],i);}
     await insert(page,'statistic');
     const editor=page.locator('#cs-shot-gallery-editor');await editor.locator('[data-field=title]').fill('Global solar electricity generation');await editor.locator('[data-field=caption]').fill(caption);

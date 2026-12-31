@@ -59,7 +59,7 @@
                                    : 'Rect p.' + a.page + ' @(' + a.x + ',' + a.y + ') ' + a.w + '×' + a.h;
       row.innerHTML = '<span style="flex:1">' + desc + '</span>';
       var btn = document.createElement('button');
-      btn.textContent = '✕'; btn.style.cssText = 'background:none;border:none;cursor:pointer;color:#EF4444';
+      btn.textContent = '✕'; btn.style.cssText = 'background:none;border:none;cursor:pointer;color:var(--ink-red)';
       btn.addEventListener('click', function() { annotations.splice(i,1); updateAnnotList(); });
       row.appendChild(btn); list.appendChild(row);
     });

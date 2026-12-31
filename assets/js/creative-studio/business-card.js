@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Business Card & Print Layout Engine
+ * Story Desk — Business Card & Print Layout Engine
  * Two-sided artboards, print margins, 3mm bleed, crop marks, and local CSV batch generator.
  */
 
