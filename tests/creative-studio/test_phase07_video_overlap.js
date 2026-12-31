@@ -5,7 +5,7 @@ const fs = require('node:fs/promises');
 const { createHash } = require('node:crypto');
 
 async function main() {
-  const landscape=process.env.PHASE07_LANDSCAPE || 'tests/story-desk/fixtures/external_input_video.mp4';
+  const landscape=process.env.PHASE07_LANDSCAPE || 'tests/creative-studio/fixtures/external_input_video.mp4';
   const portrait=process.env.PHASE07_PORTRAIT;
   const output=process.env.PHASE07_OUTPUT || '/tmp/phase07-v3';
   assert(portrait,'Provide a portrait footage fixture with PHASE07_PORTRAIT');

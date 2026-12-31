@@ -3,7 +3,7 @@ const fs=require('node:fs/promises');
 const path=require('node:path');
 const {chromium,firefox,webkit}=require('playwright-core');
 const origin=process.env.PHASE08_ORIGIN||'http://127.0.0.1:3000';
-const fixture=path.resolve('reports/story-desk/visual-quality/phase-08/creative-production-correction/generalisation/financial.acstudio');
+const fixture=path.resolve('reports/creative-studio/visual-quality/phase-08/creative-production-correction/generalisation/financial.acstudio');
 const cases=[
   ['chromium',chromium,{executablePath:'/usr/bin/chromium',args:['--no-sandbox']},'/story-desk/','Chart data and source','Missing'],
   ['firefox',firefox,{env:{...process.env,MOZ_DISABLE_CONTENT_SANDBOX:'1'},firefoxUserPrefs:{'security.sandbox.content.level':0}},'/es/story-desk/','Datos y fuente','Ausente'],

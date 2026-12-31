@@ -3,7 +3,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const playwright = require('playwright-core');
 
-const media = 'reports/story-desk/visual-quality/phase-07/targeted-review/exports/selected-icon.acstudio';
+const media = 'reports/creative-studio/visual-quality/phase-07/targeted-review/exports/selected-icon.acstudio';
 async function main() {
   const output=process.env.PHASE07_OUTPUT || '/tmp/phase07-svg-review';
   const origin=process.env.PHASE07_ORIGIN || 'http://localhost:3000';

@@ -106,7 +106,7 @@ const FFMPEG_BIN = path.resolve('node_modules/ffmpeg-static/ffmpeg.exe');
   assert.strictEqual(res2s.frameAccurate, true, 'Render was not frame-accurate');
 
   const videoBuffer2s = Buffer.from(res2s.base64.split(',')[1], 'base64');
-  const videoPath2s = path.join(process.cwd(), 'reports/story-desk/live-localhost-qa/recovery-evidence/J03_live_native_animation.webm');
+  const videoPath2s = path.join(process.cwd(), 'reports/creative-studio/live-localhost-qa/recovery-evidence/J03_live_native_animation.webm');
   fs.writeFileSync(videoPath2s, videoBuffer2s);
   console.log(`Saved J03_live_native_animation.webm (${videoBuffer2s.length} bytes)`);
 
@@ -119,7 +119,7 @@ const FFMPEG_BIN = path.resolve('node_modules/ffmpeg-static/ffmpeg.exe');
   console.log('2s Stream Details:', probeStream2s);
 
   // Extract frames
-  const framesDir2s = path.join(process.cwd(), 'reports/story-desk/live-localhost-qa/recovery-evidence/frames_2s');
+  const framesDir2s = path.join(process.cwd(), 'reports/creative-studio/live-localhost-qa/recovery-evidence/frames_2s');
   if (!fs.existsSync(framesDir2s)) fs.mkdirSync(framesDir2s, { recursive: true });
   execSync(`"${FFMPEG_BIN}" -v error -y -i "${videoPath2s}" -vf "fps=2" "${path.join(framesDir2s, 'frame_%02d.png')}"`);
 
@@ -203,7 +203,7 @@ const FFMPEG_BIN = path.resolve('node_modules/ffmpeg-static/ffmpeg.exe');
 
   assert.ok(res1min.success, '60s render failed');
   const videoBuffer1min = Buffer.from(res1min.base64.split(',')[1], 'base64');
-  const videoPath1min = path.join(process.cwd(), 'reports/story-desk/live-localhost-qa/recovery-evidence/live_1minute_project.webm');
+  const videoPath1min = path.join(process.cwd(), 'reports/creative-studio/live-localhost-qa/recovery-evidence/live_1minute_project.webm');
   fs.writeFileSync(videoPath1min, videoBuffer1min);
   console.log(`Saved live_1minute_project.webm (${videoBuffer1min.length} bytes)`);
 
@@ -213,7 +213,7 @@ const FFMPEG_BIN = path.resolve('node_modules/ffmpeg-static/ffmpeg.exe');
   assert.strictEqual(parseInt(probeFramesOut60s, 10), 1800, `60-second video MUST have exactly 1800 decoded frames! Got: ${probeFramesOut60s}`);
 
   // Extract sample frames across 60s (0s, 30s, 58s)
-  const frameDir1min = path.join(process.cwd(), 'reports/story-desk/live-localhost-qa/recovery-evidence/frames_1min');
+  const frameDir1min = path.join(process.cwd(), 'reports/creative-studio/live-localhost-qa/recovery-evidence/frames_1min');
   if (!fs.existsSync(frameDir1min)) fs.mkdirSync(frameDir1min, { recursive: true });
   execSync(`"${FFMPEG_BIN}" -v error -y -i "${videoPath1min}" -vf "fps=1/20" "${path.join(frameDir1min, 'frame_%02d.png')}"`);
 

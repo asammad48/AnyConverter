@@ -43,7 +43,7 @@ const LANGS = {
           const p = await open(lang, w, dark);
           const r = await p.evaluate(() => {
             const cards = [...document.querySelectorAll('.studio-promos > a')].map(a => { const b = a.getBoundingClientRect(); return { cls: a.className, href: a.getAttribute('href'), x: b.left, y: b.top, w: b.width, h: b.height, text: a.textContent }; });
-            const de = document.documentElement; return { cards, overflow: de.scrollWidth > de.clientWidth + 1, csCount: document.querySelectorAll('a.cs-promo[href$="creative-studio/"]').length };
+            const de = document.documentElement; return { cards, overflow: de.scrollWidth > de.clientWidth + 1, csCount: document.querySelectorAll('a.cs-promo[href$="story-desk/"]').length };
           });
           const [cs, ts] = r.cards;
           ok(r.cards.length === 2 && cs.cls === 'cs-promo' && ts.cls === 'cs-promo ts-promo', 'two cards, Story Desk first: ' + r.cards.map(c => c.cls).join('|'));

@@ -7,8 +7,8 @@ const assert = require('assert');
 
 const FFPROBE_BIN = path.resolve('node_modules/ffprobe-static/bin/win32/x64/ffprobe.exe');
 const FFMPEG_BIN = path.resolve('node_modules/ffmpeg-static/ffmpeg.exe');
-const OUTPUT_VIDEO = path.resolve('reports/story-desk/live-localhost-qa/recovery-evidence/live_5minute_benchmark.webm');
-const EVIDENCE_DIR = path.resolve('reports/story-desk/live-localhost-qa/recovery-evidence');
+const OUTPUT_VIDEO = path.resolve('reports/creative-studio/live-localhost-qa/recovery-evidence/live_5minute_benchmark.webm');
+const EVIDENCE_DIR = path.resolve('reports/creative-studio/live-localhost-qa/recovery-evidence');
 
 (async () => {
   console.log('================================================================');
@@ -295,7 +295,7 @@ const EVIDENCE_DIR = path.resolve('reports/story-desk/live-localhost-qa/recovery
       check250,
       check295
     };
-  }, `http://localhost:3002/reports/story-desk/live-localhost-qa/recovery-evidence/live_5minute_benchmark.webm`);
+  }, `http://localhost:3002/reports/creative-studio/live-localhost-qa/recovery-evidence/live_5minute_benchmark.webm`);
 
   console.log('Playback Verification at 250s:', playbackCheck.check250);
   console.log('Playback Verification at 295s:', playbackCheck.check295);

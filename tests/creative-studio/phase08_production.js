@@ -2,7 +2,7 @@ const fs=require('node:fs/promises');
 const path=require('node:path');
 const {chromium}=require('playwright-core');
 const origin=process.env.PHASE08_ORIGIN||'http://127.0.0.1:3000';
-const out=process.env.PHASE08_OUTPUT||path.resolve('reports/story-desk/visual-quality/phase-08/production');
+const out=process.env.PHASE08_OUTPUT||path.resolve('reports/creative-studio/visual-quality/phase-08/production');
 const scenes=[
   {type:'flowchart',direction:'horizontal',title:'Sunlight reaches the panel',caption:'Incoming solar energy reaches photovoltaic cells.',duration:210,labels:['Sunlight','Incoming energy','Panel surface','PV cells','Absorbed energy'],symbols:['sunlight','energy-flow','solar-panel','pv-cell','charge']},
   {type:'process',direction:'vertical',title:'A cell separates charge',caption:'Light frees charge carriers. The junction’s electric field separates electrons and holes.',duration:270,labels:['Incoming light','PV material','Charge carriers','Internal field','Separated charge'],symbols:['sunlight','pv-cell','particle-field','energy-flow','charge']},

@@ -14,7 +14,7 @@ async function main() {
     const exportResult=()=>page.evaluate(()=>app.exportVideo({requirePublishable:true,silent:true}));
     for (const archive of ['optional-media-missing','product-explainer']) {
       await go("/story-desk/");
-      await page.locator('#cs-file-input').setInputFiles('reports/story-desk/visual-quality/phase-06/evidence/'+archive+'.acstudio');
+      await page.locator('#cs-file-input').setInputFiles('reports/creative-studio/visual-quality/phase-06/evidence/'+archive+'.acstudio');
       await page.waitForFunction(()=>app.lastOpenedUnpack && app.project.shots.some(shot=>shot.customData?.gallery));
       const result=await exportResult();
       assert.equal(result.blocked,true);

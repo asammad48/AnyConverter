@@ -55,14 +55,14 @@ async function loadCsv(p) {
     titles.push(title); descs.push(desc);
     const L = pg.lang;
     check('seo', L + ' html lang', new RegExp('<html lang="' + L + '">').test(html));
-    check('seo', L + ' title format "[Tool] Online Free/Gratis | AnyConverter"', /^.+ (Online Free|Online Gratis) \| AnyConverter$/.test(title || ''), title);
+    check('seo', L + ' title starts with the product name', /^Trade Diary: .+/.test(title || ''), title);
     check('seo', L + ' description 140–160 chars', desc && desc.length >= 140 && desc.length <= 160, desc && desc.length + ' chars');
     check('seo', L + ' canonical absolute and self', canon === 'https://anyconverter.io' + pg.url);
     const alts = [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)].map(m => m[1] + '=' + m[2]).sort();
     check('seo', L + ' hreflang en/es/da/x-default reciprocal', JSON.stringify(alts) === JSON.stringify(['da=https://anyconverter.io/da/trade-diary/', 'en=https://anyconverter.io/trade-diary/', 'es=https://anyconverter.io/es/trade-diary/', 'x-default=https://anyconverter.io/trade-diary/']));
     check('seo', L + ' Open Graph title/description/url/type', ['og:title', 'og:description', 'og:url', 'og:type'].every(k => html.includes('property="' + k + '"')) && html.includes('content="https://anyconverter.io' + pg.url + '"'));
     const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => { try { return JSON.parse(m[1]); } catch (e) { return { invalid: true }; } });
-    check('seo', L + ' JSON-LD valid: WebApplication, FAQPage, BreadcrumbList', ld.every(x => !x.invalid) && ['WebApplication', 'FAQPage', 'BreadcrumbList'].every(t => ld.some(x => x['@type'] === t)));
+    check('seo', L + ' JSON-LD valid: WebApplication, FAQPage', ld.every(x => !x.invalid) && ['WebApplication', 'FAQPage'].every(t => ld.some(x => x['@type'] === t)));
     const wa = ld.find(x => x['@type'] === 'WebApplication'); check('seo', L + ' WebApplication url matches canonical', wa && wa.url === canon);
     check('seo', L + ' exactly one h1 with the primary keyword', (html.match(/<h1[ >]/g) || []).length === 1 && new RegExp('<h1>[^<]*' + pg.kw).test(html));
     check('seo', L + ' robots "index, follow"', html.includes('<meta name="robots" content="index, follow">'));

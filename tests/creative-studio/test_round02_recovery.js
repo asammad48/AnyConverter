@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { chromium } = require('playwright-core');
 
 const origin = process.env.PHASE08_ORIGIN || 'http://127.0.0.1:3000';
-const archive = 'reports/story-desk/visual-quality/phase-09/acceptance-recovery/' +
+const archive = 'reports/creative-studio/visual-quality/phase-09/acceptance-recovery/' +
   'editable-projects/phase-07/local-svg-definitions.acstudio';
 const locales = [
   ['', 'Frame', 'Could not open this project.', 'The illustration in shot'],

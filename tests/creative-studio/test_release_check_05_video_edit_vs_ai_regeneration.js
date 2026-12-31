@@ -11,7 +11,7 @@ const { TimelineEditor } = require(path.resolve('assets/js/creative-studio/timel
 
   // PART A: ORDINARY NON-DESTRUCTIVE EDITING OF IMPORTED/FLATTENED VIDEO
   console.log('\n--- PART A: Ordinary Editing of Flattened/Imported Video ---');
-  const inputVideoPath = path.resolve('tests/story-desk/fixtures/external_input_video.mp4');
+  const inputVideoPath = path.resolve('tests/creative-studio/fixtures/external_input_video.mp4');
   console.log('Importing flattened video asset:', inputVideoPath);
   const inputStats = fs.statSync(inputVideoPath);
   console.log(`Video File Size: ${inputStats.size} bytes`);

@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const path=require('node:path');
 const {chromium}=require('playwright-core');
-const root='reports/story-desk/visual-quality/phase-09/acceptance-recovery/editable-projects/phase-07/';
+const root='reports/creative-studio/visual-quality/phase-09/acceptance-recovery/editable-projects/phase-07/';
 const output=process.argv[2];
 const origin=process.env.PHASE09_ORIGIN || 'http://127.0.0.1:3031';
 async function main() {

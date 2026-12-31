@@ -1,5 +1,5 @@
 const fs=require('node:fs/promises');const path=require('node:path');const {chromium}=require('playwright-core');
-const origin=process.env.PHASE08_ORIGIN||'http://127.0.0.1:3000';const out=process.env.PHASE08_OUTPUT||path.resolve('reports/story-desk/visual-quality/phase-08/generalisation');
+const origin=process.env.PHASE08_ORIGIN||'http://127.0.0.1:3000';const out=process.env.PHASE08_OUTPUT||path.resolve('reports/creative-studio/visual-quality/phase-08/generalisation');
 const projects=[
   {id:'supply-chain',ratio:'9:16',type:'branch',title:'From order to fulfilment',caption:'Branches separate stock checks, packing and carrier handoff.',labels:['Order','Validate','Stock check','Reserve','Pick','Pack','Label','Carrier','Route','Track','Deliver','Confirm']},
   {id:'milestones',ratio:'16:9',type:'timeline',title:'A project reaches launch',caption:'Each milestone reveals only after its dependency is complete.',labels:['Brief','Prototype','Test','Release','Review']},

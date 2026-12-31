@@ -3,7 +3,7 @@ const path=require('node:path');
 const {chromium}=require('playwright-core');
 const {examples,suspense}=require('./phase08-creative-examples');
 
-const root=path.resolve(process.env.PHASE08_OUTPUT||'reports/story-desk/visual-quality/phase-08/creative-production-correction');
+const root=path.resolve(process.env.PHASE08_OUTPUT||'reports/creative-studio/visual-quality/phase-08/creative-production-correction');
 const origin=process.env.PHASE08_ORIGIN||'http://127.0.0.1:3000';
 
 async function save(page,selector,target) {

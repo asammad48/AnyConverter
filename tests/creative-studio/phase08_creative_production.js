@@ -2,7 +2,7 @@ const fs=require('node:fs/promises');
 const path=require('node:path');
 const {chromium}=require('playwright-core');
 const origin=process.env.PHASE08_ORIGIN||'http://127.0.0.1:3000';
-const out=process.env.PHASE08_OUTPUT||path.resolve('reports/story-desk/visual-quality/phase-08/creative-production-correction/production');
+const out=process.env.PHASE08_OUTPUT||path.resolve('reports/creative-studio/visual-quality/phase-08/creative-production-correction/production');
 const scenes=require('./phase08-scientific-scenes');
 const historicalDataset = {
   label: 'Ember via Our World in Data · 2026 vintage',

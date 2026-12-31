@@ -9,7 +9,7 @@ const PORT = 3000;
 const ROOT = process.cwd();
 const FFPROBE_BIN = path.resolve('node_modules/ffprobe-static/bin/win32/x64/ffprobe.exe');
 const FFMPEG_BIN = path.resolve('node_modules/ffmpeg-static/ffmpeg.exe');
-const EVIDENCE_DIR = path.resolve('reports/story-desk/live-localhost-qa/recovery-evidence');
+const EVIDENCE_DIR = path.resolve('reports/creative-studio/live-localhost-qa/recovery-evidence');
 if (!fs.existsSync(EVIDENCE_DIR)) fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
 
 const MIME_TYPES = {

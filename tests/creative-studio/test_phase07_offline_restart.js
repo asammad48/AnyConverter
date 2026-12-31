@@ -57,7 +57,7 @@ async function restart(locale, archive) {
 
 async function main() {
   const archive = path.resolve(process.argv[2] ||
-    'reports/story-desk/visual-quality/phase-07/targeted-review/exports/selected-icon.acstudio');
+    'reports/creative-studio/visual-quality/phase-07/targeted-review/exports/selected-icon.acstudio');
   const requested = process.env.PHASE07_OFFLINE_LOCALES?.split(',') || Object.keys(locales);
   for (const locale of requested) {
     assert.ok(locales[locale], `Unknown locale: ${locale}`);

@@ -5,8 +5,8 @@ const { execSync } = require('child_process');
 
 const FFPROBE_BIN = path.resolve('node_modules/ffprobe-static/bin/win32/x64/ffprobe.exe');
 const FFMPEG_BIN = path.resolve('node_modules/ffmpeg-static/ffmpeg.exe');
-const GLB_FILE = path.resolve('tests/story-desk/fixtures/test_character.glb');
-const EVIDENCE_DIR = path.resolve('reports/story-desk/live-localhost-qa/recovery-evidence');
+const GLB_FILE = path.resolve('tests/creative-studio/fixtures/test_character.glb');
+const EVIDENCE_DIR = path.resolve('reports/creative-studio/live-localhost-qa/recovery-evidence');
 
 (async () => {
   console.log('=== REAL 3D glTF/GLB RENDERING & ANIMATION TEST ===');

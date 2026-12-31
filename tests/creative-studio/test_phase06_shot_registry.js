@@ -68,7 +68,7 @@ delete shape.externalField;
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { AcStudioArchive } = require('../../assets/js/creative-studio/archive');
-const published = join(__dirname, '../../reports/story-desk/visual-quality/phase-06/evidence');
+const published = join(__dirname, '../../reports/creative-studio/visual-quality/phase-06/evidence');
 const archive = new AcStudioArchive();
 for (const file of ['product-explainer.acstudio', 'shot-library.acstudio']) {
   const { project } = archive.unpackage(readFileSync(join(published, file)));

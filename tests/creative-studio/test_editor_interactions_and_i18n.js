@@ -5,7 +5,7 @@ const { chromium } = require('playwright-core');
 
 const PORT = 3000;
 const ROOT = process.cwd();
-const EVIDENCE_DIR = path.resolve(ROOT, 'reports/story-desk/live-localhost-qa/recovery-evidence');
+const EVIDENCE_DIR = path.resolve(ROOT, 'reports/creative-studio/live-localhost-qa/recovery-evidence');
 const SCREENSHOT_DIR = path.join(EVIDENCE_DIR, 'screenshots');
 
 const MIME_TYPES = {

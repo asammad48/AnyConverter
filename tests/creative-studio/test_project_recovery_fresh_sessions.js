@@ -3,8 +3,8 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const ARCHIVE_OUTPUT = path.resolve('reports/story-desk/live-localhost-qa/recovery-evidence/live_complete_recovery_project.acstudio');
-const INPUT_VIDEO = path.resolve('tests/story-desk/fixtures/external_input_video.mp4');
+const ARCHIVE_OUTPUT = path.resolve('reports/creative-studio/live-localhost-qa/recovery-evidence/live_complete_recovery_project.acstudio');
+const INPUT_VIDEO = path.resolve('tests/creative-studio/fixtures/external_input_video.mp4');
 
 (async () => {
   console.log('=== FULL PROJECT RECOVERY (.acstudio) MULTI-SESSION TEST ===');

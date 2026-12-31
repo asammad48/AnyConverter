@@ -7,8 +7,8 @@ const assert = require('assert');
 
 const FFPROBE_BIN = path.resolve('node_modules/ffprobe-static/bin/win32/x64/ffprobe.exe');
 const FFMPEG_BIN = path.resolve('node_modules/ffmpeg-static/ffmpeg.exe');
-const INPUT_VIDEO = path.resolve('tests/story-desk/fixtures/external_input_video.mp4');
-const EVIDENCE_DIR = path.resolve('reports/story-desk/live-localhost-qa/recovery-evidence');
+const INPUT_VIDEO = path.resolve('tests/creative-studio/fixtures/external_input_video.mp4');
+const EVIDENCE_DIR = path.resolve('reports/creative-studio/live-localhost-qa/recovery-evidence');
 
 (async () => {
   console.log('================================================================');
