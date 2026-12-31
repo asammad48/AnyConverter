@@ -88,6 +88,8 @@ async function loadCsv(p) {
     const p = await ctx.newPage(); await prep(p);
     await p.addInitScript(() => { window.__cls = 0; new PerformanceObserver(l => l.getEntries().forEach(e => { if (!e.hadRecentInput) window.__cls += e.value; })).observe({ type: 'layout-shift', buffered: true }); });
     await p.goto(BASE + '/trade-diary/'); await p.waitForSelector('#tis-watch-list button'); await p.waitForTimeout(400);
+    // empty ad slots stay hidden until an ad unit is inside, so add a stand-in unit before checking placement
+    await p.evaluate(() => document.querySelectorAll('.ad-slot').forEach(s => s.appendChild(document.createElement('ins'))));
     const geo = await p.evaluate(() => {
       const r = el => { const x = el.getBoundingClientRect(); return { x: x.left, y: x.top + scrollY, w: x.width, h: x.height, vis: getComputedStyle(el).display !== 'none' && x.width > 0 }; };
       const app = r(document.getElementById('tis-app')), rail = document.querySelector('.tis-rail'), lb = document.querySelector('.ad-slot--leaderboard'), rc = document.querySelector('.ad-slot--rectangle');

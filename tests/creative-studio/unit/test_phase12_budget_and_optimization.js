@@ -319,7 +319,7 @@ async function runPhase12Tests() {
     assert.ok(plan.costLabel.includes('Cost estimate not available'));
 
     // Verify disclaimer is present
-    assert.ok(plan.disclaimer.includes('AnyConverter collects zero payments'));
+    assert.ok(plan.disclaimer.includes('Story Desk collects zero payments'));
 
     console.log('PASS');
     passed++;
