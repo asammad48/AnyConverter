@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* XAU/USD (gold spot, quoted in USD per troy ounce) historical research workflow from a user-owned CSV file.
  * The dataset is GENERATED here and labelled synthetic (no licensed gold data is used or fetched). Expected values are computed in this
- * file directly from the generated rows, independently of Trading Studio's engine. Needs a static server on BASE_URL. */
+ * file directly from the generated rows, independently of Trade Diary's engine. Needs a static server on BASE_URL. */
 'use strict';
 const path = require('path'), fs = require('fs'), os = require('os'), pw = require('playwright');
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:8765';
@@ -33,7 +33,7 @@ function utcDaily(day) { const g = rows.filter(r => new Date(r.t).toISOString().
   const ctx = await b.newContext({ viewport: { width: 1440, height: 1000 }, acceptDownloads: true }), p = await ctx.newPage(), net = [], errs = [];
   p.on('pageerror', e => errs.push(e.message)); p.on('request', r => { if (!/localhost|127\.0\.0\.1/.test(r.url())) net.push(r.url()); });
   await p.route(/fonts\.|googletag|clarity|googlesyndication/, r => r.abort());
-  await p.goto(BASE + '/trading-studio/'); await p.waitForSelector('#tis-watch-list li');
+  await p.goto(BASE + '/trade-diary/'); await p.waitForSelector('#tis-watch-list li');
   const importAs = async (cal, keep) => {
     // Clear the previous import's notice first, so the wait below cannot be satisfied by stale text.
     await p.evaluate(() => { document.getElementById('tis-notice-area').textContent = ''; });

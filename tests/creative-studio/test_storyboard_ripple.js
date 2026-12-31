@@ -67,7 +67,7 @@ async function checkViewports(browser) {
   ]) {
     const page = await browser.newPage();
     try {
-      await page.goto(origin+'/'+route+'creative-studio/');
+      await page.goto(origin+'/'+route+'story-desk/');
       await page.locator('#cs-storyboard-open').click();
       const dialog = page.locator('#cs-storyboard');
       await dialog.getByRole('button',{name:add,exact:true}).click();
@@ -96,7 +96,7 @@ async function testMediaMask(browser,output) {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror',error=>errors.push(error.message));
-  await page.goto(origin+'/creative-studio/');
+  await page.goto(origin+'/story-desk/');
   await page.locator('#cs-shot-gallery-open').click();
   await page.locator('[data-intent=feature]').click();
   const panel = page.locator('#cs-shot-gallery-editor');
@@ -152,7 +152,7 @@ async function testMediaMask(browser,output) {
   const recovered = await browser.newContext({viewport:{width:900,height:900}});
   const reopened = await recovered.newPage();
   reopened.on('pageerror',error=>errors.push(error.message));
-  await reopened.goto(origin+'/creative-studio/');
+  await reopened.goto(origin+'/story-desk/');
   await reopened.locator('#cs-shot-gallery-open').waitFor();
   await recovered.setOffline(true);
   await reopened.locator('#cs-file-input').setInputFiles(archive);
@@ -194,7 +194,7 @@ async function run() {
     await context.tracing.start({screenshots:true,snapshots:true});
     const page = await context.newPage();
     page.on('pageerror',error=>errors.push(error.message));
-    await page.goto(origin+'/creative-studio/');
+    await page.goto(origin+'/story-desk/');
     await page.locator('#cs-storyboard-open').click();
     const dialog = page.locator('#cs-storyboard');
     const buttons = name=>dialog.getByRole('button',{name,exact:true});
@@ -327,7 +327,7 @@ async function run() {
     const recovered = await browser.newContext({viewport:{width:900,height:900}});
     const reopened = await recovered.newPage();
     reopened.on('pageerror',error=>errors.push(error.message));
-    await reopened.goto(origin+'/creative-studio/');
+    await reopened.goto(origin+'/story-desk/');
     await reopened.locator('#cs-storyboard-open').waitFor();
     await recovered.setOffline(true);
     await reopened.locator('#cs-file-input').setInputFiles(archive);

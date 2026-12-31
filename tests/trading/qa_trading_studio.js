@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Full QA for /trading-studio/ (EN, ES, DA): discovery, SEO, ads, responsive layout, every button, accessibility,
+/* Full QA for /trade-diary/ (EN, ES, DA): discovery, SEO, ads, responsive layout, every button, accessibility,
  * keyboard use and design-ethics checks. Chromium via Playwright. Provider responses are mocked.
  *   python3 -m http.server 8765 --bind 127.0.0.1
  *   AXE_PATH=/path/to/axe-core/axe.min.js node tests/trading/qa_trading_studio.js
@@ -13,7 +13,7 @@ const FIX = path.join(__dirname, 'fixtures');
 fs.mkdirSync(OUT, { recursive: true });
 let pass = 0, fail = 0, notTested = 0; const lines = [];
 function check(area, name, ok, detail) { ok === null ? notTested++ : ok ? pass++ : fail++; const l = (ok === null ? '  – NOT_TESTED ' : ok ? '  ✓ ' : '  ✗ ') + '[' + area + '] ' + name + (detail ? ' — ' + detail : ''); lines.push(l); console.log(l); }
-const PAGES = [{ lang: 'en', url: '/trading-studio/', h1: 'Crypto Technical Analysis Tool', kw: 'Technical Analysis' }, { lang: 'es', url: '/es/trading-studio/', h1: 'Análisis Técnico Cripto y Bitcoin', kw: 'Análisis Técnico' }, { lang: 'da', url: '/da/trading-studio/', h1: 'Teknisk Analyse af Aktier og Krypto', kw: 'Teknisk Analyse' }];
+const PAGES = [{ lang: 'en', url: '/trade-diary/', h1: 'Crypto Technical Analysis Tool', kw: 'Technical Analysis' }, { lang: 'es', url: '/es/trade-diary/', h1: 'Análisis Técnico Cripto y Bitcoin', kw: 'Análisis Técnico' }, { lang: 'da', url: '/da/trade-diary/', h1: 'Teknisk Analyse af Aktier og Krypto', kw: 'Teknisk Analyse' }];
 function candles(g) { const end = Math.floor(Date.now() / (g * 1000)) * g, rows = []; let p = 100, s = g; for (let i = 0; i < 300; i++) { s = (s * 1664525 + 1013904223) >>> 0; const o = p, c = o * (1 + ((s / 4294967296) - 0.49) * 0.02); rows.push([end - i * g, Math.min(o, c) * 0.998, Math.max(o, c) * 1.002, o, c, 10]); p = c; } return rows; }
 async function prep(p) {
   await p.route(/fonts\.(googleapis|gstatic)\.com|googletagmanager|clarity\.ms|googlesyndication/, r => r.abort());
@@ -37,11 +37,11 @@ async function loadCsv(p) {
     for (const q of queries) {
       await p.click('#search-btn'); await p.fill('#search-input', q); await p.waitForTimeout(250);
       const hrefs = await p.$$eval('#search-results .search-result-item', a => a.map(x => x.getAttribute('href')));
-      check('discovery', lang + ' search "' + q + '" finds Trading Studio', hrefs.includes(pre + '/trading-studio/'), hrefs.slice(0, 3).join(' '));
+      check('discovery', lang + ' search "' + q + '" finds Trade Diary', hrefs.includes(pre + '/trade-diary/'), hrefs.slice(0, 3).join(' '));
       await p.keyboard.press('Escape');
     }
-    check('discovery', lang + ' homepage Quick Access card', (await p.$$('.dash-quick-card[href="' + pre + '/trading-studio/"]')).length === 1);
-    check('discovery', lang + ' header menu link', (await p.$$('#site-header a[href="' + pre + '/trading-studio/"]')).length >= 1);
+    check('discovery', lang + ' homepage Quick Access card', (await p.$$('.dash-quick-card[href="' + pre + '/trade-diary/"]')).length === 1);
+    check('discovery', lang + ' header menu link', (await p.$$('#site-header a[href="' + pre + '/trade-diary/"]')).length >= 1);
     await p.close();
   }
   const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
@@ -59,7 +59,7 @@ async function loadCsv(p) {
     check('seo', L + ' description 140–160 chars', desc && desc.length >= 140 && desc.length <= 160, desc && desc.length + ' chars');
     check('seo', L + ' canonical absolute and self', canon === 'https://anyconverter.io' + pg.url);
     const alts = [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)].map(m => m[1] + '=' + m[2]).sort();
-    check('seo', L + ' hreflang en/es/da/x-default reciprocal', JSON.stringify(alts) === JSON.stringify(['da=https://anyconverter.io/da/trading-studio/', 'en=https://anyconverter.io/trading-studio/', 'es=https://anyconverter.io/es/trading-studio/', 'x-default=https://anyconverter.io/trading-studio/']));
+    check('seo', L + ' hreflang en/es/da/x-default reciprocal', JSON.stringify(alts) === JSON.stringify(['da=https://anyconverter.io/da/trade-diary/', 'en=https://anyconverter.io/trade-diary/', 'es=https://anyconverter.io/es/trade-diary/', 'x-default=https://anyconverter.io/trade-diary/']));
     check('seo', L + ' Open Graph title/description/url/type', ['og:title', 'og:description', 'og:url', 'og:type'].every(k => html.includes('property="' + k + '"')) && html.includes('content="https://anyconverter.io' + pg.url + '"'));
     const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => { try { return JSON.parse(m[1]); } catch (e) { return { invalid: true }; } });
     check('seo', L + ' JSON-LD valid: WebApplication, FAQPage, BreadcrumbList', ld.every(x => !x.invalid) && ['WebApplication', 'FAQPage', 'BreadcrumbList'].every(t => ld.some(x => x['@type'] === t)));
@@ -87,7 +87,7 @@ async function loadCsv(p) {
     const ctx = await b.newContext({ viewport: { width: vp.w, height: vp.h }, isMobile: !!vp.mobile, hasTouch: !!vp.mobile });
     const p = await ctx.newPage(); await prep(p);
     await p.addInitScript(() => { window.__cls = 0; new PerformanceObserver(l => l.getEntries().forEach(e => { if (!e.hadRecentInput) window.__cls += e.value; })).observe({ type: 'layout-shift', buffered: true }); });
-    await p.goto(BASE + '/trading-studio/'); await p.waitForSelector('#tis-watch-list button'); await p.waitForTimeout(400);
+    await p.goto(BASE + '/trade-diary/'); await p.waitForSelector('#tis-watch-list button'); await p.waitForTimeout(400);
     const geo = await p.evaluate(() => {
       const r = el => { const x = el.getBoundingClientRect(); return { x: x.left, y: x.top + scrollY, w: x.width, h: x.height, vis: getComputedStyle(el).display !== 'none' && x.width > 0 }; };
       const app = r(document.getElementById('tis-app')), rail = document.querySelector('.tis-rail'), lb = document.querySelector('.ad-slot--leaderboard'), rc = document.querySelector('.ad-slot--rectangle');
@@ -111,7 +111,7 @@ async function loadCsv(p) {
       const mobile = w < 768;
       const ctx = await b.newContext({ viewport: { width: w, height: mobile ? 844 : 1000 }, colorScheme: scheme, isMobile: mobile, hasTouch: mobile });
       const p = await ctx.newPage(); await prep(p); const errs = []; p.on('pageerror', e => errs.push(e.message));
-      await p.goto(BASE + '/trading-studio/'); await p.waitForSelector('#tis-watch-list button');
+      await p.goto(BASE + '/trade-diary/'); await p.waitForSelector('#tis-watch-list button');
       await loadCsv(p);
       const r = await p.evaluate(() => {
         const over = document.documentElement.scrollWidth - innerWidth;
@@ -138,7 +138,7 @@ async function loadCsv(p) {
     const ctx = await b.newContext({ viewport: { width: 1440, height: 1000 }, acceptDownloads: true });
     const p = await ctx.newPage(); await prep(p); const errs = []; p.on('pageerror', e => errs.push(e.message));
     p.on('dialog', d => d.dismiss());
-    await p.goto(BASE + '/trading-studio/'); await p.waitForSelector('#tis-watch-list button');
+    await p.goto(BASE + '/trade-diary/'); await p.waitForSelector('#tis-watch-list button');
     await p.click('#tis-watch-list button:has-text("BTC-USD")'); await p.waitForFunction(() => document.querySelector('#tis-inspector-body .tis-lbl'));
     await loadCsv(p);
     const clicked = [];
@@ -181,7 +181,7 @@ async function loadCsv(p) {
   /* ---------- 6. Keyboard and accessibility ---------- */
   {
     const ctx = await b.newContext({ viewport: { width: 1440, height: 1000 } }); const p = await ctx.newPage(); await prep(p);
-    await p.goto(BASE + '/trading-studio/'); await p.waitForSelector('#tis-watch-list button');
+    await p.goto(BASE + '/trade-diary/'); await p.waitForSelector('#tis-watch-list button');
     await p.focus('#tis-symbol'); const order = [];
     for (let i = 0; i < 16; i++) { await p.keyboard.press('Tab'); order.push(await p.evaluate(() => { const a = document.activeElement; return (a.id || a.getAttribute('data-tf') || a.getAttribute('data-tab') || a.textContent.trim()).slice(0, 18); })); }
     check('a11y', 'keyboard reaches toolbar, timeframes, watchlist and chart in order', order.includes('tis-open-import') && order.includes('1h') && order.some(x => /BTC-USD/.test(x)), order.join(' › '));
@@ -213,7 +213,7 @@ async function loadCsv(p) {
   {
     const ctx = await b.newContext({ viewport: { width: 1440, height: 1000 } }); const p = await ctx.newPage(); await prep(p); const reqs = [];
     p.on('request', r => { if (/coinbase/.test(r.url())) reqs.push(r.url()); });
-    await p.goto(BASE + '/trading-studio/'); await p.waitForSelector('#tis-watch-list button'); await p.waitForTimeout(600);
+    await p.goto(BASE + '/trade-diary/'); await p.waitForSelector('#tis-watch-list button'); await p.waitForTimeout(600);
     check('ethics', 'no market data requested before the user chooses', reqs.length === 0);
     check('ethics', 'research-only disclaimer visible with the tool (below the workspace, owner request)', await p.isVisible('.tis-notice'));
     await loadCsv(p);

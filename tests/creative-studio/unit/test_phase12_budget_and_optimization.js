@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Phase 12 Verification Suite
+ * Story Desk — Phase 12 Verification Suite
  * Tests for AI Token, GPU Credit, Duration, Budget & Retry Optimization
  */
 
@@ -19,7 +19,7 @@ const {
 
 async function runPhase12Tests() {
   console.log('================================================================');
-  console.log('  ANYCONVERTER CREATIVE STUDIO — PHASE 12 VERIFICATION SUITE   ');
+  console.log('  STORY DESK — PHASE 12 VERIFICATION SUITE   ');
   console.log('================================================================\n');
 
   let passed = 0;

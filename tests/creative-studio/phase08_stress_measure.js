@@ -22,7 +22,7 @@ function rssKiB() { try { return Number(execFileSync('ps', ['-C', 'chromium', '-
       page.on('pageerror', error => consoleErrors.push(error.message));
       const fixture = path.join(fixtureDir, `solar-stress-${seconds}s.acstudio`);
       const started = Date.now();
-      await page.goto(origin + '/creative-studio/');
+      await page.goto(origin + '/story-desk/');
       const initializedMs = Date.now() - started;
       await page.waitForFunction(() => window.app?.initialized);
       await page.locator('#cs-file-input').setInputFiles(fixture);

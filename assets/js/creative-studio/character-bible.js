@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Phase 11: Character, World & Series Bible
+ * Story Desk — Phase 11: Character, World & Series Bible
  * Persistent repository for reusable actors, environments, voice profiles,
  * and continuity anchors for episodic drama series.
  * Supports native 2D/3D rigs, reference-supported AI, and strict consent validation.

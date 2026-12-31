@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Export Preflight Engine
+ * Story Desk — Export Preflight Engine
  * Pre-render capability negotiation, asset completeness check, CSS filter audit, and device checks.
  */
 

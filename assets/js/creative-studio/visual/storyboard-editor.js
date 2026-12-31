@@ -715,7 +715,7 @@
           'Brandet kræver sit indlejrede PNG-logo og registrerede rettigheder.'));
       }
       const kit = {brandKitVersion:1,brand,projectId:crypto.randomUUID(),revisionId:crypto.randomUUID(),
-        title:'AnyConverter Brand Kit',kind:'brand-kit',assets:asset ? [asset] : []};
+        title:'Story Desk Brand Kit',kind:'brand-kit',assets:asset ? [asset] : []};
       return this.app.archive.package(kit,id ? new Map([[id,bytes]]) : new Map());
     }
 
@@ -792,9 +792,9 @@
       Object.assign(promptInput,{
         rows:3,maxLength:1800,
         placeholder:this.t(
-          'Describe the video you want AnyConverter to create (e.g. Explain how solar panels work in 4 visual steps)…',
-          'Describe el vídeo que quieres crear en AnyConverter (p. ej., Explica cómo funciona la energía solar en 4 pasos)…',
-          'Beskriv den video, du vil have AnyConverter til at oprette (f.eks. Forklar hvordan solceller virker i 4 trin)…')
+          'Describe the video you want to create (e.g. Explain how solar panels work in 4 visual steps)…',
+          'Describe el vídeo que quieres crear (p. ej., Explica cómo funciona la energía solar en 4 pasos)…',
+          'Beskriv den video, du vil oprette (f.eks. Forklar hvordan solceller virker i 4 trin)…')
       });
       const providerSelect = this.options([
         ['free-local',this.t('Built-in storyboard + background music (No Key)','Guion integrado + música de fondo (sin clave)','Indbygget storyboard + baggrundsmusik (uden nøgle)')],
@@ -1022,12 +1022,12 @@
           styleId:styleSelect.value,
           continuity:continuityInput.value.trim(),
           scenes:compiler.buildBriefFromPrompt(text,{locale:this.locale,seconds}).scenes.slice(0,Math.min(8,Math.floor(seconds/4))),
-          title:'AnyConverter AI Video Generator',
+          title:'Story Desk AI Video Generator',
           modelId:'stabilityai/stable-video-diffusion-img2vid-xt',
           defaultPrompt:text
         });
         const url = URL.createObjectURL(new Blob([JSON.stringify(nb,null,2)],{type:'application/x-ipynb+json'}));
-        this.app.downloadFile(url,'anyconverter-ai-video-kaggle-colab.ipynb');
+        this.app.downloadFile(url,'story-desk-ai-video-kaggle-colab.ipynb');
         setTimeout(()=>URL.revokeObjectURL(url),1000);
         statusLine.textContent = this.t(
           'Downloaded .ipynb notebook. Run it on free Kaggle or Colab GPU, then import the output .zip below.',

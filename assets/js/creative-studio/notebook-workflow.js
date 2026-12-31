@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Reproducible Notebook Workflow Generator
+ * Story Desk — Reproducible Notebook Workflow Generator
  * File 09 Implementation: Colab / Kaggle .ipynb Generator & Import Workflow
  *
  * Core Principles:
@@ -7,7 +7,7 @@
  * - Version-pinned nbformat v4 JSON output.
  * - Zero embedded API keys or credentials.
  * - Explicit CUDA/GPU checks with graceful abort.
- * - Output manifest (`manifest.json`) and ZIP generation for seamless import into AnyConverter.
+ * - Output manifest (`manifest.json`) and ZIP generation for seamless import into Story Desk.
  */
 
 (function (root, factory) {
@@ -50,12 +50,12 @@
             `**Model:** \`${modelId}\`  \n`,
             `**Target Runtime:** Google Colab (T4 / A100 GPU) or Kaggle GPU  \n`,
             `**Hardware Requirement:** Minimum **${vramRequiredGb} GB VRAM** GPU  \n`,
-            `**AnyConverter Integration:** Offline GPU Fallback (Zero Backend Inference Cost)  \n\n`,
+            `**Story Desk Integration:** Offline GPU Fallback (Zero Backend Inference Cost)  \n\n`,
             `---\n\n`,
             `### 🔒 Privacy & Safety Notice\n`,
-            `- **Zero Embedded Secrets:** This notebook does NOT require or embed any AnyConverter or third-party secret keys.\n`,
+            `- **Zero Embedded Secrets:** This notebook does NOT require or embed any Story Desk or third-party secret keys.\n`,
             `- **User-Run Sandbox:** All execution takes place strictly within your own Colab/Kaggle session.\n`,
-            `- **Output Destination:** Outputs are saved locally in this environment and packaged into a ZIP archive for you to download and import into AnyConverter.\n`
+            `- **Output Destination:** Outputs are saved locally in this environment and packaged into a ZIP archive for you to download and import into Story Desk.\n`
           ]
         },
 
@@ -116,10 +116,10 @@
           metadata: {},
           outputs: [],
           source: [
-            `# 5. Package Outputs into ZIP Archive for AnyConverter Import\n`,
+            `# 5. Package Outputs into ZIP Archive for Story Desk Import\n`,
             `import shutil\n`,
             `\n`,
-            `archive_path = "anyconverter_ai_shot_package"\n`,
+            `archive_path = "story_desk_ai_shot_package"\n`,
             `shutil.make_archive(archive_path, 'zip', OUTPUT_DIR)\n`,
             `print(f"✅ Archive created: {archive_path}.zip")\n\n`,
             `# Prompt browser download\n`,
@@ -136,11 +136,11 @@
           cell_type: 'markdown',
           metadata: {},
           source: [
-            `### 📥 How to Import into AnyConverter Creative Studio\n`,
-            `1. Download the generated \`anyconverter_ai_shot_package.zip\`.\n`,
-            `2. In AnyConverter Creative Studio, open your project.\n`,
+            `### 📥 How to Import into Story Desk\n`,
+            `1. Download the generated \`story_desk_ai_shot_package.zip\`.\n`,
+            `2. In Story Desk, open your project.\n`,
             `3. Click **Add Track / Import Layer** -> **Import Generated Media ZIP**.\n`,
-            `4. AnyConverter reads \`manifest.json\`, verifies file hashes, and places each clip on its scene.\n`
+            `4. Story Desk reads \`manifest.json\`, verifies file hashes, and places each clip on its scene.\n`
           ]
         }
       ];

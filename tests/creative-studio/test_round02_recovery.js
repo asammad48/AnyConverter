@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { chromium } = require('playwright-core');
 
 const origin = process.env.PHASE08_ORIGIN || 'http://127.0.0.1:3000';
-const archive = 'reports/creative-studio/visual-quality/phase-09/acceptance-recovery/' +
+const archive = 'reports/story-desk/visual-quality/phase-09/acceptance-recovery/' +
   'editable-projects/phase-07/local-svg-definitions.acstudio';
 const locales = [
   ['', 'Frame', 'Could not open this project.', 'The illustration in shot'],
@@ -20,7 +20,7 @@ async function main() {
       const page = await browser.newPage({ viewport: { width: 1024, height: 768 }, acceptDownloads: true });
       const pageErrors = [];
       page.on('pageerror', error => pageErrors.push(error.message));
-      await page.goto(`${origin}/${prefix}creative-studio/`);
+      await page.goto(`${origin}/${prefix}story-desk/`);
       await page.waitForFunction(() => window.app?.initialized);
       await page.evaluate(() => app.updateFrameDisplay());
       assert.ok((await page.locator('#cs-frame-display').textContent()).startsWith(frameLabel));

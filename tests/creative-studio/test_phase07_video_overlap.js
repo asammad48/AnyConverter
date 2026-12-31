@@ -5,7 +5,7 @@ const fs = require('node:fs/promises');
 const { createHash } = require('node:crypto');
 
 async function main() {
-  const landscape=process.env.PHASE07_LANDSCAPE || 'tests/creative-studio/fixtures/external_input_video.mp4';
+  const landscape=process.env.PHASE07_LANDSCAPE || 'tests/story-desk/fixtures/external_input_video.mp4';
   const portrait=process.env.PHASE07_PORTRAIT;
   const output=process.env.PHASE07_OUTPUT || '/tmp/phase07-v3';
   assert(portrait,'Provide a portrait footage fixture with PHASE07_PORTRAIT');
@@ -13,7 +13,7 @@ async function main() {
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',args:['--no-sandbox']});
   try {
     const page=await browser.newPage({viewport:{width:1440,height:960},acceptDownloads:true});
-    await page.goto('http://localhost:3000/creative-studio/');
+    await page.goto('http://localhost:3000/story-desk/');
     await page.waitForFunction(()=>app?.initialized);
     for(const [label,asset] of [['Landscape source',landscape],['Portrait source',portrait]]){
       await page.locator('#cs-shot-gallery-open').click();

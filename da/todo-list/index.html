@@ -37,7 +37,7 @@
     .hero-desc{font-size:1.0625rem;color:var(--color-text-2,#6B7280);max-width:680px;line-height:1.6}
     @font-face{font-family:'Inter';font-display:swap}
   </style>
-  <link rel="stylesheet" href="/assets/css/style.css?v=20261217ui">
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261230">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -83,7 +83,7 @@
           </div>
           <!-- Filter bar -->
           <div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap">
-            <button data-filter="all" style="padding:6px 14px;border:1px solid var(--color-border,#DDD8D0);border-radius:20px;font-size:12px;cursor:pointer;background:var(--color-primary,#B04A45);color:var(--color-surface,#fff)">Alle</button>
+            <button data-filter="all" style="padding:6px 14px;border:1px solid var(--color-border,#DDD8D0);border-radius:20px;font-size:12px;cursor:pointer;background:var(--color-primary-fill, var(--color-primary,#B04A45));color:var(--color-surface,#fff)">Alle</button>
             <button data-filter="active" style="padding:6px 14px;border:1px solid var(--color-border,#DDD8D0);border-radius:20px;font-size:12px;cursor:pointer;background:var(--color-surface,#fff);color:var(--color-text-body,#374151)">Aktive</button>
             <button data-filter="completed" style="padding:6px 14px;border:1px solid var(--color-border,#DDD8D0);border-radius:20px;font-size:12px;cursor:pointer;background:var(--color-surface,#fff);color:var(--color-text-body,#374151)">Gennemførte</button>
             <button id="todo-clear" style="padding:6px 14px;border:1px solid var(--color-border,#DDD8D0);border-radius:20px;font-size:12px;cursor:pointer;background:var(--color-surface,#fff);color:var(--color-error,#DC2626);margin-left:auto">Ryd gennemførte</button>
@@ -146,18 +146,19 @@
         <section class="related-tools">
       <h2>Relaterede Værktøjer</h2>
       <div class="tool-grid">
-        <a href="/da/daily-planner/" class="tool-card"><img src="/assets/img/icon-planner.svg" alt="Daglig Planlægger Online Gratis icon" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Daglig Planlægger Online Gratis</h3><p>Planlæg dagen med tidslinje, opgaver, varigheder, hurtige skabeloner og lokal lagring i browseren. Med klare trin, praktiske resultater og ingen konto.</p><span class="tool-card-link">Prøv det →</span></a>
-        <a href="/da/sticky-notes/" class="tool-card"><img src="/assets/img/icon-sticky.svg" alt="Sticky Notes Online Gratis icon" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Sticky Notes Online Gratis</h3><p>Opret private sticky notes i browseren med automatisk lagring.</p><span class="tool-card-link">Prøv det →</span></a>
-        <a href="/da/habit-tracker/" class="tool-card"><img src="/assets/img/icon-habit.svg" alt="Vanetracker Online Gratis icon" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Vanetracker Online Gratis</h3><p>Opbyg og vedligehold daglige vaner med et visuelt ugentligt gitter.</p><span class="tool-card-link">Prøv det →</span></a>
-        <a href="/da/stopwatch/" class="tool-card"><img src="/assets/img/icon-stopwatch.svg" alt="Stopur Online Gratis icon" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Stopur Online Gratis</h3><p>Præcisionsstopur med rundetimer.</p><span class="tool-card-link">Prøv det →</span></a>
-        <a href="/da/team-picker/" class="tool-card"><img src="/assets/img/icon-team.svg" alt="Holdvælger icon" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Holdvælger</h3><p>Lav retfærdige tilfældige teams fra en navneliste, balancer grupper, bland resultater og kopier holdene. Med klare trin, praktiske resultater og ingen konto.</p><span class="tool-card-link">Prøv det →</span></a>
+        <a href="/da/daily-planner/" class="tool-card"><img src="/assets/img/icon-planner.svg" alt="" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Daglig Planlægger Online Gratis</h3><p>Planlæg dagen med tidslinje, opgaver, varigheder, hurtige skabeloner og lokal lagring i browseren.</p><span class="tool-card-link">Prøv det →</span></a>
+        <a href="/da/sticky-notes/" class="tool-card"><img src="/assets/img/icon-sticky.svg" alt="" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Sticky Notes Online Gratis</h3><p>Opret private sticky notes i browseren med automatisk lagring.</p><span class="tool-card-link">Prøv det →</span></a>
+        <a href="/da/habit-tracker/" class="tool-card"><img src="/assets/img/icon-habit.svg" alt="" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Vanetracker Online Gratis</h3><p>Opbyg og vedligehold daglige vaner med et visuelt ugentligt gitter.</p><span class="tool-card-link">Prøv det →</span></a>
+        <a href="/da/stopwatch/" class="tool-card"><img src="/assets/img/icon-stopwatch.svg" alt="" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Stopur Online Gratis</h3><p>Præcisionsstopur med rundetimer.</p><span class="tool-card-link">Prøv det →</span></a>
+        <a href="/da/team-picker/" class="tool-card"><img src="/assets/img/icon-team.svg" alt="" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Holdvælger</h3><p>Lav retfærdige tilfældige teams fra en navneliste, balancer grupper, bland resultater og kopier holdene.</p><span class="tool-card-link">Prøv det →</span></a>
       </div>
     </section>
 
+  <nav class="category-links" aria-label="Gennemse efter kategori"><a href="/da/developer-tools/">Udvikling</a><a href="/da/pdf-tools/">PDF</a><a href="/da/calculators/">Beregnere</a><a href="/da/text-tools/">Tekst</a><a href="/da/productivity-tools/">Produktivitet</a><a href="/da/browser-tools/">Browser</a><a href="/da/blog/">Blog</a><a href="/da/about/">Om os</a><a href="/da/faq/">Ofte stillede spørgsmål</a><a href="/da/security/">Sikkerhed</a><a href="/da/press/">Presse</a><a href="/da/cookies/">Cookies</a><a href="/da/terms/">Vilkår</a><a href="/da/story-desk/">Story Desk</a><a href="/da/trade-diary/">Trade Diary</a></nav>
   </main>
   <footer id="site-footer" class="site-footer"></footer>
   <script src="/assets/js/shared/analytics.js" defer></script>
-  <script src="/assets/js/shared.js?v=20261220ts-seo" defer></script>
-  <script src="/assets/js/tools/todo-list.js" defer></script>
+  <script src="/assets/js/shared.js?v=20261230" defer></script>
+  <script src="/assets/js/tools/todo-list.js?v=20261230" defer></script>
 </body>
 </html>

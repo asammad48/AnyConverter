@@ -11,7 +11,7 @@ async function main() {
     const reports = {};
     const errors = [];
     page.on('pageerror',error=>errors.push(error.message));
-    await page.goto('http://localhost:3000/creative-studio/');
+    await page.goto('http://localhost:3000/story-desk/');
     await page.waitForFunction(()=>app?.initialized);
     await page.locator('#cs-shot-gallery-open').click();
     await page.locator('[data-intent=feature]').click();
@@ -52,7 +52,7 @@ async function main() {
     }
     reports.rights=['unknown','NC','ND','unconfirmed SA'];
     await panel.getByLabel('Remove photo metadata on import',{exact:true}).check();
-    await file.setInputFiles(process.env.PHASE07_TEST_PHOTO || 'reports/creative-studio/visual-quality/phase-06/evidence/feature-screen.png');
+    await file.setInputFiles(process.env.PHASE07_TEST_PHOTO || 'reports/story-desk/visual-quality/phase-06/evidence/feature-screen.png');
     await status.getByText('.png',{exact:false}).waitFor();
     reports.privacy=await page.evaluate(()=>app.project.assets.at(-1).extractionMethod);
     assert.equal(reports.privacy,'local-metadata-stripped');
@@ -66,7 +66,7 @@ async function main() {
     await columns.fill('9');
     await panel.getByRole('button',{name:'Use grid'}).click();
     await panel.getByText('Use up to 32 cells',{exact:false}).waitFor();
-    await file.setInputFiles('tests/creative-studio/fixtures/external_input_video.mp4');
+    await file.setInputFiles('tests/story-desk/fixtures/external_input_video.mp4');
     await status.getByText('Footage is silent',{exact:false}).waitFor();
     assert.equal(await page.evaluate(()=>!!StudioShotComposition.mediaNodes(app.project)[0].atlas),false);
     reports.atlas=['grid validation','edge preview','replacement clears atlas'];

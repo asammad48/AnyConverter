@@ -10,7 +10,7 @@ require('../../assets/js/creative-studio/visual/assets/asset-registry');
 delete globalThis.window;
 const api = require('../../assets/js/creative-studio/visual/visual-recipe');
 const brief = {
-  intent:'launch',locale:'en',aspect:'16:9',styleId:'product',topic:'Creative Studio',
+  intent:'launch',locale:'en',aspect:'16:9',styleId:'product',topic:'Story Desk',
   purpose:'Build and export an editable storyboard',audience:'First-time creators',
   facts:'Enter a clear goal\nArrange six scenes\nSave the editable project\nExport the finished film'
 };

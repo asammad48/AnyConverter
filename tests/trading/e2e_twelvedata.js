@@ -43,7 +43,7 @@ function rows(sym, interval) {
       : { symbol: 'VOD', interval: iv, currency: 'GBp', exchange_timezone: 'Europe/London', exchange: 'LSE', mic_code: 'XLON', type: 'Common Stock' };
     r.fulfill({ status: 200, contentType: 'application/json', headers: h, body: JSON.stringify({ meta, values: rows(sym, iv), status: 'ok' }) });
   });
-  await p.goto(BASE + '/trading-studio/'); await p.waitForSelector('#tis-watch-list button');
+  await p.goto(BASE + '/trade-diary/'); await p.waitForSelector('#tis-watch-list button');
   await t('without a key, a stock explains that the visitor\'s own Twelve Data key is needed', async () => {
     await p.selectOption('#tis-source', 'twelvedata'); await p.fill('#tis-symbol', 'aapl'); await p.click('#tis-add button[type=submit]');
     await p.waitForFunction(() => /Twelve Data API key/.test(document.getElementById('tis-state').textContent), null, { timeout: 10000 });

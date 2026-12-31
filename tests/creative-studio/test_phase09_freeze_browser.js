@@ -20,7 +20,7 @@ async function run(engine) {
   page.on('pageerror',e=>report.pageErrors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')report.consoleErrors.push(m.text());});
   async function initialize(target) {
-    await target.goto(origin+'/creative-studio/');
+    await target.goto(origin+'/story-desk/');
     await target.waitForFunction(()=>window.app?.initialized);
   }
   async function download(target,selector,file) {

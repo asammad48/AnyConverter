@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Selective Scene Invalidation & Dependency Tracker
+ * Story Desk — Selective Scene Invalidation & Dependency Tracker
  * Ensures editing Scene 8 invalidates ONLY Scene 8, keeping all other scene asset hashes unchanged.
  */
 

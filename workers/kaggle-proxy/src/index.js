@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Stateless Kaggle GPU Proxy Worker
+ * Story Desk — Stateless Kaggle GPU Proxy Worker
  *
  * Bridges static AnyConverter browser requests cleanly to Kaggle REST API
  * (`kernels/push` -> `kernels/status` -> `kernels/output`) without exposing

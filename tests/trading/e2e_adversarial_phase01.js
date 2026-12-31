@@ -31,7 +31,7 @@ async function setup(ctxOpts, opts) {
     const end = opts.staleHours ? Date.now() - opts.staleHours * 36e5 : Date.now();
     r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(candles(g, end, prod === 'ETH-USD' ? 77 : g)) });
   });
-  await p.goto(BASE + '/trading-studio/'); await p.waitForSelector('#tis-watch-list button');
+  await p.goto(BASE + '/trade-diary/'); await p.waitForSelector('#tis-watch-list button');
   return { ctx, p, errors };
 }
 async function importCsv(p, file, symbol, keep) {

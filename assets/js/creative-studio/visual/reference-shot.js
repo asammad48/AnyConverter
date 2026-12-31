@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — ReferenceShot Module (V2 Enhanced)
+ * Story Desk — ReferenceShot Module (V2 Enhanced)
  * Encapsulates purposeful cinematic shots with composition rules,
  * typography hierarchy, camera choreography, and mode-gated diagnostics.
  */
@@ -242,7 +242,7 @@
       ctx.globalAlpha = ReferenceShot.clamp(enterEase, 0, 1);
 
       // Topic Badge
-      const badgeText = (this.badge || 'ANYCONVERTER').toUpperCase();
+      const badgeText = (this.badge || 'STORY DESK').toUpperCase();
       ctx.font = '600 13px Inter, -apple-system, sans-serif';
       const badgeW = ctx.measureText(badgeText).width + 24;
       ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
@@ -328,7 +328,7 @@
         } else if (effectiveMotif === 'placeholder') {
           cardTitle = 'unsupported-topic-placeholder.canvas';
         } else {
-          cardTitle = 'anyconverter-pipeline.engine.js';
+          cardTitle = 'story-desk-pipeline.engine.js';
         }
       }
 
@@ -573,7 +573,7 @@
       ctx.fillText('AC', x + w / 2, y + 76);
 
       ctx.font = '700 18px Inter, sans-serif';
-      ctx.fillText('AnyConverter Studio', x + w / 2, y + 135);
+      ctx.fillText('Story Desk', x + w / 2, y + 135);
 
       ctx.font = '400 13px Inter, sans-serif';
       ctx.fillStyle = '#94a3b8';

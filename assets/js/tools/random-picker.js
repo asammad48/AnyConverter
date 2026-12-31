@@ -30,7 +30,7 @@
   function pick() {
     const items = getItems();
     if (items.length === 0) {
-      resultEl.innerHTML = '<p style="color:#DC2626;font-size:13px">Please enter some items first.</p>';
+      resultEl.innerHTML = '<p style="color:var(--ink-red);font-size:13px">Please enter some items first.</p>';
       poolEl.innerHTML = '';
       return;
     }
@@ -40,7 +40,7 @@
 
     resultEl.innerHTML = `<div style="font-weight:600;font-size:13px;color:var(--color-text-body,#6F625A);margin-bottom:8px">Selected (${n}):</div>` +
       [...picked].map(item =>
-        `<span style="display:inline-block;background:var(--color-primary,#B04A45);color:#fff;border-radius:20px;padding:4px 14px;font-size:13px;margin:3px">${escHtml(item)}</span>`
+        `<span style="display:inline-block;background:var(--color-primary-fill, var(--color-primary,#B04A45));color:#fff;border-radius:20px;padding:4px 14px;font-size:13px;margin:3px">${escHtml(item)}</span>`
       ).join('');
 
     poolEl.innerHTML = `<div style="font-weight:600;font-size:12px;color:var(--color-text-2,#3F3A36);margin-bottom:6px">All items:</div>` +

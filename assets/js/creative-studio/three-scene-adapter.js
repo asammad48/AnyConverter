@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Three.js 3D Scene Graph Adapter
+ * Story Desk — Three.js 3D Scene Graph Adapter
  * Manages glTF character models, WebGL camera/lighting, model keyframe animations,
  * timeline synchronization, and context loss recovery with 2D fallback.
  */

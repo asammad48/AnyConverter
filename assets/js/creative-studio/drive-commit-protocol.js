@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Phase 10: Commit-Manifest-Last Protocol Engine
+ * Story Desk — Phase 10: Commit-Manifest-Last Protocol Engine
  * Transactional sync protocol engine for Google Drive individual files.
  * Enforces strict 5-step ordering:
  *   Step 1: Compute local revision ID & SHA-256 asset hashes
@@ -250,7 +250,7 @@ class DriveCommitProtocol {
         previousRevisionId: this.lastGoodRevisionId,
         currentRevisionFileId: revFile.id,
         updatedAt: new Date().toISOString(),
-        generator: 'AnyConverter Creative Studio v1.0',
+        generator: 'Story Desk v1.0',
         assetCount: uploadedAssetsMeta.length
       };
 

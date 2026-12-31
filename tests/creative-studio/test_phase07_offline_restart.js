@@ -5,9 +5,9 @@ const os = require('node:os');
 const fs = require('node:fs/promises');
 
 const locales = {
-  en:{ route:'/creative-studio/', saved:'Editor saved for offline use.' },
-  es:{ route:'/es/creative-studio/', saved:'Editor disponible sin conexión.' },
-  da:{ route:'/da/creative-studio/', saved:'Editoren er gemt til offlinebrug.' }
+  en:{ route:'/story-desk/', saved:'Editor saved for offline use.' },
+  es:{ route:'/es/story-desk/', saved:'Editor disponible sin conexión.' },
+  da:{ route:'/da/story-desk/', saved:'Editoren er gemt til offlinebrug.' }
 };
 
 async function restart(locale, archive) {
@@ -57,7 +57,7 @@ async function restart(locale, archive) {
 
 async function main() {
   const archive = path.resolve(process.argv[2] ||
-    'reports/creative-studio/visual-quality/phase-07/targeted-review/exports/selected-icon.acstudio');
+    'reports/story-desk/visual-quality/phase-07/targeted-review/exports/selected-icon.acstudio');
   const requested = process.env.PHASE07_OFFLINE_LOCALES?.split(',') || Object.keys(locales);
   for (const locale of requested) {
     assert.ok(locales[locale], `Unknown locale: ${locale}`);

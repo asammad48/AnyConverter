@@ -23,7 +23,7 @@ async function main() {
     const requests = [];
     page.on('requestfailed', request => { if (request.url().startsWith('https://api.iconify.design/')) requests.push(request.failure()?.errorText); });
     page.on('pageerror',error=>errors.push(error.message));
-    await page.goto((process.env.PHASE07_ORIGIN || 'http://localhost:3000') + '/creative-studio/');
+    await page.goto((process.env.PHASE07_ORIGIN || 'http://localhost:3000') + '/story-desk/');
     await page.waitForFunction(()=>window.app?.initialized);
     await context.setOffline(true);
     const concepts = ['password safety and verification', 'organization workflow delivery', 'data table chart filter'];

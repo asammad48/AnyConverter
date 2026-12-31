@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — 2D Keyframe Animation & Interpolation Engine
+ * Story Desk — 2D Keyframe Animation & Interpolation Engine
  * Deterministic property curves, easing mathematics, and visual motion presets.
  */
 

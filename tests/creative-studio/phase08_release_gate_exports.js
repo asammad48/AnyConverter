@@ -15,7 +15,7 @@ const expectedFrames = Number(process.env.PHASE08_EXPECTED_FRAMES || 1500);
     for (let i = 0; i < repeats; i++) {
       const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, acceptDownloads: true });
       const page = await context.newPage();
-      await page.goto(base + '/creative-studio/');
+      await page.goto(base + '/story-desk/');
       await page.waitForFunction(() => window.app?.initialized, null, { timeout: 120000 });
       await page.locator('#cs-file-input').setInputFiles(archive);
       await page.waitForFunction(expected => app.lastOpenedUnpack && app.totalFrames === expected, expectedFrames, { timeout: 120000 });

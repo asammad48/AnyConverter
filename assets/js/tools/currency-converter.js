@@ -52,7 +52,7 @@
             var infoEl = document.getElementById('cc-rate-info');
             if (infoEl) {
               infoEl.style.display = 'block';
-              infoEl.innerHTML = '<span style="color:#B45309;font-weight:600;">⚠ Offline:</span> Using previously cached rates from ' + (cached.timeLastUpdate || cached.time_last_update_utc || cached.savedAt) + ' (source: ' + (cached.source || 'open.er-api.com') + '). Live rates unavailable; rates may be outdated.';
+              infoEl.innerHTML = '<span style="color:var(--ink-amber);font-weight:600;">⚠ Offline:</span> Using previously cached rates from ' + (cached.timeLastUpdate || cached.time_last_update_utc || cached.savedAt) + ' (source: ' + (cached.source || 'open.er-api.com') + '). Live rates unavailable; rates may be outdated.';
             }
             loadedFromCache = true;
             convert();
@@ -71,7 +71,7 @@
       var infoEl = document.getElementById('cc-rate-info');
       if (infoEl) {
         infoEl.style.display = 'block';
-        infoEl.innerHTML = '<span style="color:#DC2626;font-weight:600;">✕ Current exchange rate unavailable.</span> Live market rates could not be retrieved and no verified cached rates are available. Please check your internet connection and retry.';
+        infoEl.innerHTML = '<span style="color:var(--ink-red);font-weight:600;">✕ Current exchange rate unavailable.</span> Live market rates could not be retrieved and no verified cached rates are available. Please check your internet connection and retry.';
       }
       var pop = document.getElementById('cc-popular');
       if (pop) pop.style.display = 'none';
@@ -163,7 +163,7 @@
       var infoEl = document.getElementById('cc-rate-info');
       if (infoEl && !rates[to]) {
         infoEl.style.display = 'block';
-        infoEl.innerHTML = '<span style="color:#DC2626;font-weight:600;">✕ Rate unavailable for currency: ' + to + '</span>';
+        infoEl.innerHTML = '<span style="color:var(--ink-red);font-weight:600;">✕ Rate unavailable for currency: ' + to + '</span>';
       }
       return;
     }
@@ -211,7 +211,7 @@
       '<div style="background:var(--color-bg,#F7F6F3);padding:10px;border-radius:6px;font-size:12px;">',
       '  <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>Effective Amount Received:</span><strong id="cc-eff-received">—</strong></div>',
       '  <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>Effective Execution Rate:</span><strong id="cc-eff-rate">—</strong></div>',
-      '  <div style="display:flex;justify-content:space-between;color:#B45309;"><span>Total Cost (Spread Markup + Wire Fee):</span><strong id="cc-eff-cost">—</strong></div>',
+      '  <div style="display:flex;justify-content:space-between;color:var(--ink-amber);"><span>Total Cost (Spread Markup + Wire Fee):</span><strong id="cc-eff-cost">—</strong></div>',
       '</div>',
       '<p style="font-size:11px;color:var(--color-text-3,#7C7169);margin-top:8px;margin-bottom:0;">Mid-market rates shown are indicative benchmark rates. Banks typically charge a 1% to 3.5% FX markup plus outgoing wire fees.</p>'
     ].join('\n');

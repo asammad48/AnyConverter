@@ -23,12 +23,12 @@ function walk(dir) {
 const daMortgage = fs.readFileSync('da/mortgage-calculator/index.html', 'utf8');
 assert(daMortgage.includes('boliglånsbetalinger'), 'da/mortgage-calculator must contain correct Danish "boliglånsbetalinger"');
 assert(!daMortgage.includes('boliglansbetalinger'), 'da/mortgage-calculator must not contain misspelled "boliglansbetalinger"');
-assert(daMortgage.includes('beregner. Med klare trin'), 'da/mortgage-calculator must contain sentence-terminating period before "Med klare trin"');
+assert(!daMortgage.includes('beregner Med klare trin'), 'da/mortgage-calculator must not run two sentences together');
 
 const daSpeed = fs.readFileSync('da/internet-speed-test/index.html', 'utf8');
 assert(daSpeed.includes('Kør en internethastighedstest'), 'da/internet-speed-test must contain proper Danish imperative "Kør"');
 assert(!daSpeed.includes('Koer en internethastighedstest'), 'da/internet-speed-test must not contain Anglicized "Koer"');
-assert(daSpeed.includes('forbindelseskvalitet. Med klare trin'), 'da/internet-speed-test must contain period before "Med klare trin"');
+assert(!daSpeed.includes('forbindelseskvalitet Med klare trin'), 'da/internet-speed-test must not run two sentences together');
 
 // 2. Verify Spanish specific corrections
 const esWordCounter = fs.readFileSync('es/word-counter/index.html', 'utf8');
@@ -54,11 +54,11 @@ console.log('✓ About pages (ES, DA) verified free of English UI fragments and 
 const esBlood = fs.readFileSync('es/blood-type-compatibility/index.html', 'utf8');
 assert(!esBlood.includes('Usa blood type compatibility'), 'es/blood-type-compatibility must not contain English slug in meta description');
 assert(!esBlood.includes('Blood type compatibility: usos'), 'es/blood-type-compatibility must not contain English slug in heading');
-assert(esBlood.includes('Compatibilidad de grupos sanguíneos: usos prácticos'), 'es/blood-type-compatibility must have Spanish heading');
+assert(esBlood.includes('Cómo leer la compatibilidad sanguínea'), 'es/blood-type-compatibility must have Spanish heading');
 
 const daBlood = fs.readFileSync('da/blood-type-compatibility/index.html', 'utf8');
 assert(!daBlood.includes('Blood type compatibility: praktisk'), 'da/blood-type-compatibility must not contain English slug in heading');
-assert(daBlood.includes('Blodtypekompatibilitet: praktisk brug'), 'da/blood-type-compatibility must have Danish heading');
+assert(daBlood.includes('Sådan bruger du blodtypekompatibilitetstjekkeren'), 'da/blood-type-compatibility must have Danish heading');
 console.log('✓ Blood Type Compatibility pages (ES, DA) verified with localized titles and meta');
 
 // 5. Sitewide Danish scans (diacritics, sentence boundaries, ASCII fallback detection)

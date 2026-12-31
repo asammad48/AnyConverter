@@ -22,7 +22,7 @@ function ok(x, m) { if (!x) throw new Error(m || 'expected truthy'); }
   await ctx.route(/fonts\.|googletag|clarity|googlesyndication/, r => r.abort());
   for (const lang of ['', 'es/', 'da/']) {
     await t((lang || 'en/') + ': no live source offered (picker, add form, default watchlist, quick-picks)', async () => {
-      await p.goto(BASE + '/' + lang + 'trading-studio/'); await p.waitForSelector('#tis-watch-list li');
+      await p.goto(BASE + '/' + lang + 'trade-diary/'); await p.waitForSelector('#tis-watch-list li');
       ok(!(await p.$('#tis-add')) && !(await p.$('#tis-source')), 'add-instrument form removed');
       ok(!(await p.$('#tis-watch-list button')), 'default watchlist has no live entries');
       ok(!(await p.$('.tis-quickpick button')), 'no live quick-pick buttons');
@@ -33,7 +33,7 @@ function ok(x, m) { if (!x) throw new Error(m || 'expected truthy'); }
     });
   }
   await t('empty state and Data tab explain that live data is off; no key entry', async () => {
-    await p.goto(BASE + '/trading-studio/'); await p.waitForSelector('#tis-watch-list li');
+    await p.goto(BASE + '/trade-diary/'); await p.waitForSelector('#tis-watch-list li');
     ok(/switched off until the data rights are confirmed/.test(await p.textContent('#tis-state')), 'empty state');
     await p.click('#tab-data'); await p.waitForTimeout(300);
     ok((await p.$('#td-off')) && !(await p.$('#td-key')), 'no key entry while off');
@@ -55,7 +55,7 @@ function ok(x, m) { if (!x) throw new Error(m || 'expected truthy'); }
   });
   await t('URL parameters and stored settings cannot switch live data on', async () => {
     await p.evaluate(() => { try { localStorage.setItem('TIS_ENABLE_LIVE_FOR_TESTS', 'true'); localStorage.setItem('tis-live', 'on'); } catch (e) { /* ignore */ } });
-    await p.goto(BASE + '/trading-studio/?live=1&source=coinbase&symbol=BTC-USD#live'); await p.waitForSelector('#tis-watch-list li');
+    await p.goto(BASE + '/trade-diary/?live=1&source=coinbase&symbol=BTC-USD#live'); await p.waitForSelector('#tis-watch-list li');
     ok(!(await p.$('#tis-source')) && !(await p.$('#tis-watch-list button')), 'still nothing live offered');
     ok(!(await p.evaluate(() => window.TIS.providers.liveEnabled('coinbase') || window.TIS.providers.liveEnabled('twelvedata'))), 'still off');
   });

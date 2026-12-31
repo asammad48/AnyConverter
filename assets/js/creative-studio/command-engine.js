@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Deterministic Command History & Undo/Redo Engine
+ * Story Desk — Deterministic Command History & Undo/Redo Engine
  * Command pattern implementation for reversible, transactional editing operations.
  */
 

@@ -4,7 +4,7 @@ const pw = require('playwright'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..'), OUT = process.env.EVIDENCE_DIR || path.join(ROOT, 'docs/trading/phase-01/independent-qa/evidence/visual');
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:8765';
 const TABS = ['matrix', 'time', 'events', 'journal', 'risk', 'backtest', 'data'];
-const LANGS = { en: '/trading-studio/', es: '/es/trading-studio/', da: '/da/trading-studio/' };
+const LANGS = { en: '/trade-diary/', es: '/es/trade-diary/', da: '/da/trade-diary/' };
 const SIZES = { desktop: { width: 1440, height: 1000 }, tablet: { width: 820, height: 1180 }, mobile: { width: 390, height: 844 } };
 (async () => {
   const b = await pw.chromium.launch(), rows = [];

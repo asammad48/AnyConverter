@@ -44,11 +44,11 @@
       if (i >= typedWords.length) return '<span>' + word + ' </span>';
       var tw = typedWords[i];
       if (i < typedWords.length - 1) {
-        return tw === word ? '<span style="color:#22C55E">' + word + ' </span>' : '<span style="color:#EF4444">' + word + ' </span>';
+        return tw === word ? '<span style="color:var(--ink-green)">' + word + ' </span>' : '<span style="color:var(--ink-red)">' + word + ' </span>';
       }
       var chars = word.split('').map(function(c, j) {
         if (j >= tw.length) return '<span>' + c + '</span>';
-        return tw[j] === c ? '<span style="color:#22C55E">' + c + '</span>' : '<span style="color:#EF4444">' + c + '</span>';
+        return tw[j] === c ? '<span style="color:var(--ink-green)">' + c + '</span>' : '<span style="color:var(--ink-red)">' + c + '</span>';
       }).join('');
       return '<span>' + chars + ' </span>';
     }).join('');

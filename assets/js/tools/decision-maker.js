@@ -20,7 +20,7 @@
     const options = getOptions();
     if (options.length < 2) {
       displayEl.textContent = '';
-      resultEl.innerHTML = '<p style="color:#DC2626;font-size:13px">Please enter at least 2 options.</p>';
+      resultEl.innerHTML = '<p style="color:var(--ink-red);font-size:13px">Please enter at least 2 options.</p>';
       return;
     }
 

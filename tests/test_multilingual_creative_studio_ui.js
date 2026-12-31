@@ -1,5 +1,5 @@
 /**
- * Targeted Multilingual UI & Parity Verification for AnyConverter Creative Studio
+ * Targeted Multilingual UI & Parity Verification for Story Desk
  * Verifies EN, ES, and DA studio interfaces for matching DOM selectors, motif options,
  * brand mode options, script includes, and canonical/hreflang tags.
  */
@@ -11,9 +11,9 @@ const assert = require('assert');
 const ROOT = process.cwd();
 
 const LOCALES = [
-  { code: 'en', path: path.join(ROOT, 'creative-studio/index.html'), url: 'https://anyconverter.io/creative-studio/' },
-  { code: 'es', path: path.join(ROOT, 'es/creative-studio/index.html'), url: 'https://anyconverter.io/es/creative-studio/' },
-  { code: 'da', path: path.join(ROOT, 'da/creative-studio/index.html'), url: 'https://anyconverter.io/da/creative-studio/' }
+  { code: 'en', path: path.join(ROOT, 'story-desk/index.html'), url: 'https://anyconverter.io/story-desk/' },
+  { code: 'es', path: path.join(ROOT, 'es/story-desk/index.html'), url: 'https://anyconverter.io/es/story-desk/' },
+  { code: 'da', path: path.join(ROOT, 'da/story-desk/index.html'), url: 'https://anyconverter.io/da/story-desk/' }
 ];
 
 const REQUIRED_SELECTORS = [
@@ -81,10 +81,10 @@ function runMultilingualCreativeStudioChecks() {
 
     // 1. Verify Canonical & Hreflang Tags
     assert(html.includes(`rel="canonical" href="${loc.url}"`), `[${loc.code}] Missing or invalid canonical tag`);
-    assert(html.includes('hreflang="en" href="https://anyconverter.io/creative-studio/"'), `[${loc.code}] Missing hreflang en`);
-    assert(html.includes('hreflang="es" href="https://anyconverter.io/es/creative-studio/"'), `[${loc.code}] Missing hreflang es`);
-    assert(html.includes('hreflang="da" href="https://anyconverter.io/da/creative-studio/"'), `[${loc.code}] Missing hreflang da`);
-    assert(html.includes('hreflang="x-default" href="https://anyconverter.io/creative-studio/"'), `[${loc.code}] Missing hreflang x-default`);
+    assert(html.includes('hreflang="en" href="https://anyconverter.io/story-desk/"'), `[${loc.code}] Missing hreflang en`);
+    assert(html.includes('hreflang="es" href="https://anyconverter.io/es/story-desk/"'), `[${loc.code}] Missing hreflang es`);
+    assert(html.includes('hreflang="da" href="https://anyconverter.io/da/story-desk/"'), `[${loc.code}] Missing hreflang da`);
+    assert(html.includes('hreflang="x-default" href="https://anyconverter.io/story-desk/"'), `[${loc.code}] Missing hreflang x-default`);
     console.log(`  ✓ Canonical and hreflang alternate tags verified for ${loc.code.toUpperCase()}`);
 
     // 2. Verify Essential Interactive UI Selectors

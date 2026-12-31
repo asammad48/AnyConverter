@@ -2,7 +2,7 @@ const fs=require('node:fs/promises');
 const path=require('node:path');
 const {chromium}=require('playwright-core');
 const origin=process.env.PHASE08_ORIGIN||'http://127.0.0.1:3000';
-const out=process.env.PHASE08_OUTPUT||path.resolve('reports/creative-studio/visual-quality/phase-08/creative-production-correction/production');
+const out=process.env.PHASE08_OUTPUT||path.resolve('reports/story-desk/visual-quality/phase-08/creative-production-correction/production');
 const scenes=require('./phase08-scientific-scenes');
 const historicalDataset = {
   label: 'Ember via Our World in Data · 2026 vintage',
@@ -44,7 +44,7 @@ async function save(page,name,selector){const pending=page.waitForEvent('downloa
     const trace = process.env.PHASE08_TRACE !== '0';
     const page=await browser.newPage({viewport:{width:1500,height:1000},acceptDownloads:true});const errors=[];page.on('pageerror',error=>errors.push(error.message));
     if (trace) await page.context().tracing.start({screenshots:true,snapshots:true});
-    await page.goto(origin+'/creative-studio/');await page.waitForFunction(()=>window.studioApp?.initialized);await page.locator('#cs-project-title').fill('How Solar Panels Generate Electricity');
+    await page.goto(origin+'/story-desk/');await page.waitForFunction(()=>window.studioApp?.initialized);await page.locator('#cs-project-title').fill('How Solar Panels Generate Electricity');
     for(let i=0;i<scenes.length;i++){await insert(page,i?'diagram':'process');await editShot(page,scenes[i],i);}
     await insert(page,'statistic');
     const editor=page.locator('#cs-shot-gallery-editor');await editor.locator('[data-field=title]').fill('Global solar electricity generation');await editor.locator('[data-field=caption]').fill(caption);

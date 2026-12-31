@@ -61,7 +61,7 @@
     .color-swatches{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
     .swatch{border-radius:12px;padding:16px 20px;min-width:140px}
     .swatch-name{font-size:13px;font-weight:700;margin-bottom:3px}
-    .swatch-hex{font-size:12px;font-family:monospace;opacity:0.8}
+    .swatch-hex{font-size:12px;font-family:monospace}
     .usage-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
     @media(max-width:540px){.usage-grid{grid-template-columns:1fr}}
     .usage-box{background:var(--color-surface,#fff);border:1.5px solid var(--color-border-light,#ECE7DF);border-radius:12px;padding:20px}
@@ -72,9 +72,9 @@
     .press-contact{background:linear-gradient(135deg,var(--color-primary-light,#F3E7E4),var(--color-surface-2,#F5F1EE));border-radius:16px;padding:32px;text-align:center;margin-top:16px}
     .press-contact h3{font-size:1.1rem;font-weight:700;margin-bottom:8px}
     .press-contact p{font-size:15px;color:var(--color-text-body,#374151);margin-bottom:16px}
-    .press-contact a.btn{display:inline-block;background:var(--color-primary,#B04A45);color:var(--color-surface,#fff);font-weight:700;padding:11px 24px;border-radius:9999px;text-decoration:none;font-size:14px}
+    .press-contact a.btn{display:inline-block;background:var(--color-primary-fill, var(--color-primary,#B04A45));color:var(--color-surface,#fff);font-weight:700;padding:11px 24px;border-radius:9999px;text-decoration:none;font-size:14px}
   </style>
-  <link rel="stylesheet" href="/assets/css/style.css?v=20261217ui">
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261230">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -156,11 +156,11 @@
       <p class="logo-note">Logotipo mostrado sobre fondo oscuro. Formato SVG. Para obtener los archivos del logotipo, contacta a <a href="mailto:press@anyconverter.io">press@anyconverter.io</a>.</p>
 
       <div class="color-swatches">
-        <div class="swatch" style="background:var(--color-primary,#B04A45);color:var(--color-surface,#fff)">
+        <div class="swatch" style="background:var(--color-primary-fill, var(--color-primary,#B04A45));color:var(--color-surface,#fff)">
           <div class="swatch-name">Rojo Principal</div>
           <div class="swatch-hex">var(--color-primary,#B04A45)</div>
         </div>
-        <div class="swatch" style="background:var(--color-primary-alt,#C28A3D);color:var(--color-surface,#fff)">
+        <div class="swatch" style="background:var(--color-primary-alt,#C28A3D);color:#1a1815">
           <div class="swatch-name">Dorado de Acento</div>
           <div class="swatch-hex">var(--color-primary-alt,#C28A3D)</div>
         </div>
@@ -205,23 +205,12 @@
       </div>
 
     </div>
-    <!-- SEO keyword implementation: 2026-08-21 -->
-    <section class="seo-content" data-seo-keyword-plan="2026-08-21">
-      <h2>Kit de prensa de AnyConverter: usos prácticos</h2>
-      <p>Usa kit de prensa de AnyConverter cuando necesites una respuesta rápida, clara y privada sin crear una cuenta. La página también cubre variantes relacionadas como recursos de prensa, activos de marca, noticias de AnyConverter para que puedas elegir el flujo correcto.</p>
-      <h3>Cuándo usarlo</h3>
-      <ul>
-        <li><strong>Ideal para:</strong> Entender AnyConverter, su enfoque de privacidad, políticas, seguridad y categorías de herramientas.</li>
-        <li><strong>Detalles útiles:</strong> Usa estas páginas para confirmar cómo funciona el sitio, dónde se procesan los datos y cómo contactar al equipo.</li>
-        <li><strong>Siguiente paso:</strong> Vuelve al directorio de herramientas cuando quieras usar PDF, calculadoras, convertidores o utilidades del navegador.</li>
-      </ul>
-      <p>Para continuar, prueba también <a href="/es/about/">Construido para Todos. Gratis para Siempre.</a>, <a href="/es/faq/">Preguntas Frecuentes</a>, <a href="/es/privacy/">Política de Privacidad</a>, <a href="/es/security/">Seguridad en AnyConverter</a>.</p>
-    </section>
 
+  <nav class="category-links" aria-label="Explorar por categoría"><a href="/es/developer-tools/">Desarrollo</a><a href="/es/pdf-tools/">PDF</a><a href="/es/calculators/">Calculadoras</a><a href="/es/text-tools/">Texto</a><a href="/es/productivity-tools/">Productividad</a><a href="/es/browser-tools/">Navegador</a><a href="/es/blog/">Blog</a><a href="/es/about/">Acerca de</a><a href="/es/faq/">Preguntas frecuentes</a><a href="/es/security/">Seguridad</a><a href="/es/cookies/">Cookies</a><a href="/es/terms/">Términos</a><a href="/es/story-desk/">Story Desk</a><a href="/es/trade-diary/">Trade Diary</a></nav>
   </main>
 
   <footer id="site-footer" class="site-footer"></footer>
   <div id="toast" class="toast" aria-live="polite"></div>
-  <script src="/assets/js/shared.js?v=20261220ts-seo" defer></script>
+  <script src="/assets/js/shared.js?v=20261230" defer></script>
 </body>
 </html>

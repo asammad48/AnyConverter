@@ -33,7 +33,7 @@
     .dc-root{max-width:1280px;width:100%;margin:0 auto;background:var(--ac-bg,#f7f4ef);color:var(--ac-ink,#1f1a17);font-family:'Instrument Sans',ui-sans-serif,system-ui,sans-serif}
     .dc-root{--dc-padX:40px;--dc-h1Size:46px;--dc-heroPad:36px 40px 30px;--dc-gridCols:minmax(0,1fr) 300px;--dc-stepCols:repeat(3,minmax(0,1fr));--dc-featCols:repeat(2,minmax(0,1fr));--dc-relCols:repeat(3,minmax(0,1fr))}@media (max-width:759px){.dc-root{--dc-padX:16px;--dc-h1Size:30px;--dc-heroPad:20px 16px 18px;--dc-gridCols:1fr;--dc-stepCols:1fr;--dc-featCols:1fr;--dc-relCols:1fr}}
   </style>
-  <link rel="stylesheet" href="/assets/css/style.css?v=20261217ui">
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261230">
 </head>
 <body>
   <header id="site-header" class="site-header"></header>
@@ -146,6 +146,7 @@
         <a href="/scan-to-pdf/" class="tool-card"><img src="/assets/img/icon-scan-pdf.svg" alt="Scan to PDF icon" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Scan to PDF</h3><p>Combine scanned photos into a single PDF with thumbnail previews.</p><span class="tool-card-link">Try it →</span></a>
       </div>
     </section>
+  <nav class="category-links" aria-label="Browse by category"><a href="/developer-tools/">Developer tools</a><a href="/pdf-tools/">PDF tools</a><a href="/calculators/">Calculators</a><a href="/text-tools/">Text tools</a><a href="/productivity-tools/">Productivity tools</a><a href="/browser-tools/">Browser tools</a><a href="/blog/">Blog</a><a href="/about/">About</a><a href="/faq/">FAQ</a><a href="/security/">Security</a><a href="/press/">Press</a><a href="/cookies/">Cookies</a><a href="/terms/">Terms</a><a href="/story-desk/">Story Desk</a><a href="/trade-diary/">Trade Diary</a></nav>
   </main>
   <footer id="site-footer" class="site-footer"></footer>
   <script type="text/x-dc-template" id="dc-template"><div style="padding:{{ heroPad }};background:var(--ac-hero,#f3e9e0);border-bottom:1px solid var(--ac-line,#e6ded4);display:flex;flex-direction:column;gap:12px">
@@ -214,12 +215,12 @@
 </div>
 <sc-if value="{{ toastOn }}" hint-placeholder-val="{{ false }}"><div role="status" style="position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ac-ink,#1f1a17);color:var(--ac-surface,#fff);padding:12px 18px;border-radius:10px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.2);z-index:50">{{ toastMsg }}</div></sc-if>
 </script>
-  <script src="/assets/js/shared.js?v=20261220ts-seo" defer></script>
-  <script src="/assets/js/tools/dc-runtime.js?v=20261012" defer></script>
-  <script src="/assets/js/tools/pdf-to-jpg.js?v=20261012" defer></script>
+  <script src="/assets/js/shared.js?v=20261230" defer></script>
+  <script src="/assets/js/tools/dc-runtime.js?v=20261230" defer></script>
+  <script src="/assets/js/tools/pdf-to-jpg.js?v=20261230" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
-  <script src="/assets/js/tools/pdf-workflow-chain.js?v=20261124" defer></script>
+  <script src="/assets/js/tools/pdf-workflow-chain.js?v=20261230" defer></script>
 </body>
 </html>

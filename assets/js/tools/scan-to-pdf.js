@@ -32,7 +32,7 @@
       info.textContent = (i+1) + '. ' + f.name + ' (' + (f.size/1024).toFixed(1) + ' KB)';
       info.style.flex = '1';
       var btn = document.createElement('button');
-      btn.textContent = '✕'; btn.style.cssText = 'background:none;border:none;cursor:pointer;color:#EF4444;font-size:14px';
+      btn.textContent = '✕'; btn.style.cssText = 'background:none;border:none;cursor:pointer;color:var(--ink-red);font-size:14px';
       btn.addEventListener('click', function () { fileList.splice(i, 1); updateList(); });
       row.appendChild(thumb); row.appendChild(info); row.appendChild(btn);
       container.appendChild(row);

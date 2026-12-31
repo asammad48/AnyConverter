@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Phase 00 design handoff: captures the CURRENT Trading Studio screens and application states (public default: live data off), and
+/* Phase 00 design handoff: captures the CURRENT Trade Diary screens and application states (public default: live data off), and
  * extracts the design tokens (CSS custom properties) the workspace uses. Output: docs/trading/phase-01/final/design-handoff/.
  * Needs a static server on BASE_URL. Live-state screenshots use simulated provider responses and are labelled so. */
 'use strict';
@@ -16,7 +16,7 @@ function candles(g) { const end = Math.floor(Date.now() / 1000 / g) * g, rows = 
   for (const [lang, theme] of [['en', 'light'], ['en', 'dark'], ['es', 'light'], ['da', 'light']]) {
     const ctx = await b.newContext({ viewport: { width: 1440, height: 1000 }, colorScheme: theme }), p = await ctx.newPage(), pre = lang === 'en' ? '' : lang + '/';
     await p.route(/fonts\.|googletag|clarity|googlesyndication/, r => r.abort());
-    await p.goto(BASE + '/' + pre + 'trading-studio/'); await p.waitForSelector('#tis-watch-list button');
+    await p.goto(BASE + '/' + pre + 'trade-diary/'); await p.waitForSelector('#tis-watch-list button');
     const tag = lang + '-' + theme;
     await shot(p, tag + '-01-empty-live-off', 'Empty workspace; live data switched off by default');
     await p.click('#tis-watch-list button:has-text("BTC-USD")'); await p.waitForTimeout(300); await shot(p, tag + '-02-live-off-unavailable', 'Unavailable: live source switched off');
@@ -39,7 +39,7 @@ function candles(g) { const end = Math.floor(Date.now() / 1000 / g) * g, rows = 
   let mode = 'ok';
   await p.route(/api\.exchange\.coinbase\.com/, r => mode === 'ok' ? r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(candles(+new URL(r.request().url()).searchParams.get('granularity'))) })
     : mode === 'quota' ? r.fulfill({ status: 429, body: '{}', headers: { 'access-control-allow-origin': '*' } }) : new Promise(() => {}));
-  await p.goto(BASE + '/trading-studio/'); await p.waitForSelector('#tis-watch-list button');
+  await p.goto(BASE + '/trade-diary/'); await p.waitForSelector('#tis-watch-list button');
   mode = 'hang'; await p.click('#tis-watch-list button:has-text("ETH-USD")'); await p.waitForTimeout(600); await shot(p, 'sim-07-loading', 'Loading (simulated provider)');
   mode = 'ok'; await p.click('#tis-watch-list button:has-text("BTC-USD")'); await p.waitForFunction(() => document.querySelector('#tis-inspector-body .tis-lbl'), null, { timeout: 20000 }); await shot(p, 'sim-08-ready-live', 'Ready: live polled data (simulated provider)');
   await ctx.setOffline(true); await p.evaluate(() => window.dispatchEvent(new Event('offline'))); await p.waitForTimeout(300); await shot(p, 'sim-09-offline-stale', 'Offline: earlier data shown, marked'); await ctx.setOffline(false);

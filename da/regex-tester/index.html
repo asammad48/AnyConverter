@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Regex Tester Online Gratis | AnyConverter</title>
-  <meta name="description" content="Test og fejlret regulære udtryk online i realtid. Indtast dit mønster og testteksten for at se fremhævede matches, capture-grupper og positionsindekser.…">
+  <meta name="description" content="Test JavaScript-regex mod tekst eller logfiler. Se fremhævede matches og capture-grupper, og eksporter resultatet som CSV eller JSON. Helt gratis.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://anyconverter.io/da/regex-tester/">
   <link rel="alternate" hreflang="en" href="https://anyconverter.io/regex-tester/">
@@ -14,7 +14,7 @@
 
 <meta property="og:type" content="website">
   <meta property="og:title" content="Regex Tester Online Gratis | AnyConverter">
-  <meta property="og:description" content="Test og fejlret regulære udtryk online i realtid. Indtast dit mønster og testteksten for at se fremhævede matches, capture-grupper og positionsindekser.…">
+  <meta property="og:description" content="Test JavaScript-regex mod tekst eller logfiler. Se fremhævede matches og capture-grupper, og eksporter resultatet som CSV eller JSON. Helt gratis.">
   <meta property="og:url" content="https://anyconverter.io/da/regex-tester/">
   <meta property="og:site_name" content="AnyConverter">
   <meta property="og:image" content="https://anyconverter.io/assets/img/og-image.png">
@@ -23,7 +23,7 @@
   <meta property="og:image:alt" content="AnyConverter free online tools">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Regex Tester Online Gratis | AnyConverter">
-  <meta name="twitter:description" content="Test og fejlret regulære udtryk online i realtid. Indtast dit mønster og testteksten for at se fremhævede matches, capture-grupper og positionsindekser.…">
+  <meta name="twitter:description" content="Test JavaScript-regex mod tekst eller logfiler. Se fremhævede matches og capture-grupper, og eksporter resultatet som CSV eller JSON. Helt gratis.">
   <meta name="twitter:image" content="https://anyconverter.io/assets/img/og-image.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -71,7 +71,7 @@
       "name": "Kan jeg teste mod store logfiler?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Ja. Evalueringsmotoren kører i browseren med indbyggede sikkerhedsgrænser for at forhindre katastrofal backtracking (catastrophic backtracking) ved store datamængder."
+        "text": "Ja, men meget store filer kan være langsomme i browseren. Der indsamles højst 5.000 matches. Der er ingen tidsgrænse, så et mønster med katastrofal backtracking kan få fanen til at fryse."
       }
     }
   ]
@@ -91,7 +91,7 @@
     .hero-desc{font-size:1.0625rem;color:var(--color-text-2,#6B7280);max-width:680px;line-height:1.6}
     @font-face{font-family:'Inter';font-display:swap}
   </style>
-  <link rel="stylesheet" href="/assets/css/style.css?v=20261217ui">
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261230">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -143,6 +143,7 @@
             <input
               type="text"
               id="regex-pattern"
+              value="status=(PAID|PENDING) total=([\d.]+)"
               placeholder="Indtast mønster…"
               spellcheck="false"
               autocomplete="off"
@@ -176,7 +177,10 @@
               placeholder="Indsæt logindhold her — matches opdateres live, mens du skriver…"
               spellcheck="false"
               aria-label="Log tekstinput"
-            ></textarea>
+            >2026-12-29 10:14:02 order=1001 status=PAID total=49.90
+2026-12-29 10:15:47 order=1002 status=PENDING total=18.50
+2026-12-29 10:16:03 order=1003 status=PAID total=120.00</textarea>
+            <div id="log-view" aria-label="Fremhævede matches" style="white-space:pre-wrap;overflow:auto;max-height:200px;padding:10px 12px;font-family:var(--font-mono);font-size:12px;border-top:1px solid var(--color-border,#DDD8D0)"></div>
             <div class="ac-status" id="log-status">
               <span class="ac-status-info" id="log-lines-info">0 linjer</span>
               <span class="ac-status-info" id="log-matches-info" style="margin-left:0"></span>
@@ -235,13 +239,13 @@
 
         <div class="ss-divider">Relaterede værktøjer</div>
         <a href="/da/json-formatter/" class="ss-related-link">
-          <img src="/assets/img/icon-json.svg" alt="Regex Tester Online Gratis icon" width="18" height="18" loading="lazy">JSON Formatter
+          <img src="/assets/img/icon-json.svg" alt="" width="18" height="18" loading="lazy">JSON Formatter
         </a>
         <a href="/da/csv-to-sql/" class="ss-related-link">
-          <img src="/assets/img/icon-csv.svg" alt="Regex Tester Online Gratis icon" width="18" height="18" loading="lazy">CSV → SQL
+          <img src="/assets/img/icon-csv.svg" alt="" width="18" height="18" loading="lazy">CSV → SQL
         </a>
         <a href="/da/hash-generator/" class="ss-related-link">
-          <img src="/assets/img/icon-hash.svg" alt="Regex Tester Online Gratis icon" width="18" height="18" loading="lazy">Hash Generator
+          <img src="/assets/img/icon-hash.svg" alt="" width="18" height="18" loading="lazy">Hash Generator
         </a>
 
         <!-- AdSense -->
@@ -275,14 +279,14 @@
       <h3>Hvordan det virker i browseren</h3>
       <p>Vores regex-arbejdsbænk kompilerer mønstre i browserens lokale runtime ved hjælp af standard V8/SpiderMonkey-motorer for autentisk JavaScript-funktionalitet:</p>
       <ol class="how-it-works-steps">
-        <li><strong>Mønsterkompilering og flag handling</strong>: Inputmønsteret instantieres i browserens ECMAScript RegExp engine via <code>new RegExp(pattern, flags)</code> med fuld flag handling af globalt (<code>g</code>), case-insensitivt (<code>i</code>), multiline (<code>m</code>), dotAll (<code>s</code>) og unicode (<code>u</code>) flag.</li>
+        <li><strong>Mønsterkompilering og flag handling</strong>: Inputmønsteret instantieres i browserens ECMAScript RegExp engine via <code>new RegExp(pattern, flags)</code> med fuld flag handling af globalt (<code>g</code>), case-insensitivt (<code>i</code>), multiline (<code>m</code>), og dotAll (<code>s</code>).</li>
         <li><strong>Match group capturing</strong>: Motoren gennemgår tekstmatcher og udfører præcis match group capturing for nummererede og navngivne fangstgrupper samt start- og slutindekser.</li>
         <li><strong>Ikke-destruktiv fremhævning</strong>: Tekststykker omsluttes af fremhævningselementer med kontrasterende baggrundsfarver, så på hinanden følgende matcher let skelnes visuelt.</li>
-        <li><strong>Udførelsesbeskyttelse</strong>: Evalueringen kører med sikkerhedsgrænser for at forhindre browserfrysning forårsaget af katastrofal backtracking i NFA-motorer.</li>
+        <li><strong>Grænse for matches</strong>: Indsamlingen stopper ved 5.000 matches. Grænsen beskytter ikke mod katastrofal backtracking, så et mønster som <code>(a+)+$</code> kan stadig få fanen til at fryse.</li>
       </ol>
 
       <h3>Tekniske specifikationer og motorstandarder</h3>
-      <p>Testeren følger den officielle <strong>ECMAScript RegExp (ECMA-262)</strong> engine-standard. Den understøtter fuldt ud lookahead- og lookbehind-betingelser, avanceret match group capturing (<code>(?&lt;navn&gt;...)</code>), komplet flag handling (<code>gimsuy</code>), Unicode-egenskabs-escapes (<code>\p{...}</code>) og backreferences. Hele evalueringen foregår lokalt uden datatransmission over internettet, hvilket beskytter følsomme logfiler og tekstdata.</p>
+      <p>Testeren følger den officielle <strong>ECMAScript RegExp (ECMA-262)</strong> engine-standard. Den understøtter fuldt ud lookahead- og lookbehind-betingelser, avanceret match group capturing (<code>(?&lt;navn&gt;...)</code>), flagene <code>g</code>, <code>i</code>, <code>m</code> og <code>s</code>, Unicode-egenskabs-escapes (<code>\p{...}</code>) og backreferences. Hele evalueringen foregår lokalt uden datatransmission over internettet, hvilket beskytter følsomme logfiler og tekstdata.</p>
     </section>
     <section class="features">
       <h2>Funktioner</h2>
@@ -293,18 +297,6 @@
         <li>Viser start- og slutindeks for hvert match</li>
         <li>Mønstre valideres med fejlmeddelelser</li>
       </ul>
-    </section>
-    <!-- SEO keyword implementation: 2026-08-21 -->
-    <section class="seo-content" data-seo-keyword-plan="2026-08-21">
-      <h2>Regex tester: praktisk brug</h2>
-      <p>Brug regex tester, når du har brug for et hurtigt, klart og privat resultat uden at oprette en konto. Siden dækker også relaterede behov som regular expression tester, regex validator, test regex online, så du kan vælge den rigtige arbejdsgang.</p>
-      <h3>Hvornår det er nyttigt</h3>
-      <ul>
-        <li><strong>Bedst til:</strong> Indsætte kode, strukturerede data, tokens, hashes eller kodet tekst og få et læsbart resultat hurtigt.</li>
-        <li><strong>Nyttige detaljer:</strong> Brug eksempler, valideringsbeskeder, kopieringshandlinger og formatering til at fange fejl tidligt.</li>
-        <li><strong>Næste trin:</strong> Åbn en relateret formatter, validator, encoder, parser eller konverter, når arbejdsgangen skifter format.</li>
-      </ul>
-      <p>Fortsæt eventuelt med <a href="/da/json-formatter/">JSON Formatter og Validator</a>, <a href="/da/base64-encoder/">Base64 Encoder og Decoder</a>, <a href="/da/hash-generator/">Hash Generator</a>, <a href="/da/timestamp-converter/">Unix Timestamp Konverter</a>.</p>
     </section>
 
     <div class="ad-slot ad-slot--rectangle" style="margin:0 auto 32px">
@@ -317,21 +309,22 @@
         <details class="faq-item"><summary class="faq-question">Hvad betyder de forskellige flag? <span class="faq-icon">+</span></summary><div class="faq-answer">g (global) finder alle matches i stedet for kun det første. i ignorerer forskellen på store og små bogstaver. m behandler hver linje som en separat streng for ^ og $. s får punktum (.) til også at matche linjeskift.</div></details>
     <details class="faq-item"><summary class="faq-question">Hvordan fungerer fangstgrupper (capture groups)? <span class="faq-icon">+</span></summary><div class="faq-answer">Pak dele af dit mønster ind i parenteser () for at oprette fangstgrupper. Hvert matchende segment viser de udtrukne undergrupper separat til analyse eller erstatning.</div></details>
     <details class="faq-item"><summary class="faq-question">Hvordan eksporterer jeg regex-matches? <span class="faq-icon">+</span></summary><div class="faq-answer">Du kan kopiere listen over fundne matches direkte til udklipsholderen eller eksportere de udtrukne data som ren tekst eller struktureret JSON med et enkelt klik.</div></details>
-    <details class="faq-item"><summary class="faq-question">Kan jeg teste mod store logfiler? <span class="faq-icon">+</span></summary><div class="faq-answer">Ja. Evalueringsmotoren kører i browseren med indbyggede sikkerhedsgrænser for at forhindre katastrofal backtracking (catastrophic backtracking) ved store datamængder.</div></details>
+    <details class="faq-item"><summary class="faq-question">Kan jeg teste mod store logfiler? <span class="faq-icon">+</span></summary><div class="faq-answer">Ja, men meget store filer kan være langsomme i browseren. Der indsamles højst 5.000 matches. Der er ingen tidsgrænse, så et mønster med katastrofal backtracking kan få fanen til at fryse.</div></details>
       </div>
     </section>
     <section class="related-tools">
       <h2>Relaterede Værktøjer</h2>
       <div class="tool-grid">
-        <a href="/da/cron-expression-parser/" class="tool-card"><img src="/assets/img/icon-timer.svg" alt="Cron Udtryks Parser Online Gratis icon" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Cron Udtryks Parser Online Gratis</h3><p>Afkod ethvert cron-udtryk til læsbar tekst øjeblikkeligt.</p><span class="tool-card-link">Prøv det →</span></a>
-        <a href="/da/url-encoder/" class="tool-card"><img src="/assets/img/icon-url.svg" alt="URL Encoder og Decoder Online Gratis icon" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>URL Encoder og Decoder Online Gratis</h3><p>Kodér eller dekodér URL.</p><span class="tool-card-link">Prøv det →</span></a>
-        <a href="/da/xml-formatter/" class="tool-card"><img src="/assets/img/icon-xml.svg" alt="XML Formatter Online Gratis icon" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>XML Formatter Online Gratis</h3><p>Formater og valider XML online gratis.</p><span class="tool-card-link">Prøv det →</span></a>
-        <a href="/da/json-formatter/" class="tool-card"><img src="/assets/img/icon-json.svg" alt="JSON Formatter Online Gratis icon" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>JSON Formatter Online Gratis</h3><p>Formatér, validér og minificér JSON gratis.</p><span class="tool-card-link">Prøv det →</span></a>
+        <a href="/da/cron-expression-parser/" class="tool-card"><img src="/assets/img/icon-timer.svg" alt="" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Cron Udtryks Parser Online Gratis</h3><p>Afkod ethvert cron-udtryk til læsbar tekst øjeblikkeligt.</p><span class="tool-card-link">Prøv det →</span></a>
+        <a href="/da/url-encoder/" class="tool-card"><img src="/assets/img/icon-url.svg" alt="" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>URL Encoder og Decoder Online Gratis</h3><p>Kodér eller dekodér URL.</p><span class="tool-card-link">Prøv det →</span></a>
+        <a href="/da/xml-formatter/" class="tool-card"><img src="/assets/img/icon-xml.svg" alt="" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>XML Formatter Online Gratis</h3><p>Formater og valider XML online gratis.</p><span class="tool-card-link">Prøv det →</span></a>
+        <a href="/da/json-formatter/" class="tool-card"><img src="/assets/img/icon-json.svg" alt="" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>JSON Formatter Online Gratis</h3><p>Formatér, validér og minificér JSON gratis.</p><span class="tool-card-link">Prøv det →</span></a>
       </div>
     </section>
+  <nav class="category-links" aria-label="Gennemse efter kategori"><a href="/da/developer-tools/">Udvikling</a><a href="/da/pdf-tools/">PDF</a><a href="/da/calculators/">Beregnere</a><a href="/da/text-tools/">Tekst</a><a href="/da/productivity-tools/">Produktivitet</a><a href="/da/browser-tools/">Browser</a><a href="/da/blog/">Blog</a><a href="/da/about/">Om os</a><a href="/da/faq/">Ofte stillede spørgsmål</a><a href="/da/security/">Sikkerhed</a><a href="/da/press/">Presse</a><a href="/da/cookies/">Cookies</a><a href="/da/terms/">Vilkår</a><a href="/da/story-desk/">Story Desk</a><a href="/da/trade-diary/">Trade Diary</a></nav>
   </main>
   <footer id="site-footer" class="site-footer"></footer>
-  <script src="/assets/js/shared.js?v=20261220ts-seo" defer></script>
-  <script src="/assets/js/tools/regex-tester.js?v=20261108" defer></script>
+  <script src="/assets/js/shared.js?v=20261230" defer></script>
+  <script src="/assets/js/tools/regex-tester.js?v=20261230" defer></script>
 </body>
 </html>

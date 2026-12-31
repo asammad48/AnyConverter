@@ -69,9 +69,9 @@
   const curated = [
     { id:'sand-dunes', digest:'dadd1f9b8205d41badb3adee747099d1f0cbdddc98e2c79a0fd76d1c0f73601b', name:'Sand dunes', category:'utility', style:'background', kind:'image', colour:'violet' },
     { id:'tidal-contours', digest:'caf3189df75a5acc968e05773145a2a5a81c7a40fe6dcdde5a8db53deaa4b2fa', name:'Tidal contours', category:'utility', style:'background', kind:'image', colour:'teal' }
-  ].map(entry => ({ ...entry, width:640, height:400, orientation:'landscape', source:'AnyConverter', version:1,
-    rights:{ licenseId:'LicenseRef-AnyConverter-Project', license:'Original AnyConverter project artwork',
-      creator:'AnyConverter', attribution:'Original artwork produced for AnyConverter', commercialUse:true, confirmed:true } }));
+  ].map(entry => ({ ...entry, width:640, height:400, orientation:'landscape', source:'Story Desk', version:1,
+    rights:{ licenseId:'LicenseRef-AnyConverter-Project', license:'Original Story Desk project artwork',
+      creator:'Story Desk', attribution:'Original artwork produced for Story Desk', commercialUse:true, confirmed:true } }));
   const make = (tag, text) => {
     const el = document.createElement(tag);
     if (text !== undefined) el.textContent = text;
@@ -141,7 +141,7 @@
         ctx.clearRect(0,0,140,96);
         catalog.draw(ctx,value,{x:24,y:0,width:92,height:96},'#74cfb9');
       };
-      card.append(make('h3',entry.label[locale]),preview,make('p',t(entry.category) + ' · AnyConverter · ' + t('built')));
+      card.append(make('h3',entry.label[locale]),preview,make('p',t(entry.category) + ' · Story Desk · ' + t('built')));
       if (entry.parameter) {
         const [label,min,max,start] = entry.parameter;
         value.count = start;

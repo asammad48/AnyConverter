@@ -3,7 +3,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const playwright = require('playwright-core');
 
-const media = 'reports/creative-studio/visual-quality/phase-07/targeted-review/exports/selected-icon.acstudio';
+const media = 'reports/story-desk/visual-quality/phase-07/targeted-review/exports/selected-icon.acstudio';
 async function main() {
   const output=process.env.PHASE07_OUTPUT || '/tmp/phase07-svg-review';
   const origin=process.env.PHASE07_ORIGIN || 'http://localhost:3000';
@@ -18,7 +18,7 @@ async function main() {
     const page=await context.newPage();
     const errors=[];
     page.on('pageerror',error=>errors.push(error.message));
-    await page.goto(origin+'/creative-studio/');
+    await page.goto(origin+'/story-desk/');
     await page.waitForFunction(()=>app?.initialized);
     if (!baseline) await context.setOffline(true);
     await page.locator('#cs-file-input').setInputFiles(media);

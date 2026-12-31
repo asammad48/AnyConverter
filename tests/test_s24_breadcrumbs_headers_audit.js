@@ -61,7 +61,8 @@ let auditedBreadcrumbs = 0;
 for (const filePath of htmlFiles) {
   const relPath = path.relative(ROOT, filePath).replace(/\\/g, '/');
   // Skip homepages
-  if (relPath === 'index.html' || relPath === 'es/index.html' || relPath === 'da/index.html') {
+  if (relPath === 'index.html' || relPath === 'es/index.html' || relPath === 'da/index.html' ||
+      /^(es\/|da\/)?(story-desk|trade-diary)\//.test(relPath)) { // standalone products: no AnyConverter breadcrumb
     continue;
   }
 

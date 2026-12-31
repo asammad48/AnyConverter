@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Phase 12: Preflight Budget Planner & Workload Estimator
+ * Story Desk — Phase 12: Preflight Budget Planner & Workload Estimator
  * Calculates accurate duration breakdowns (AI seconds vs. Native seconds),
  * enforces clip-length ceil division to prevent call undercounts,
  * and produces actionable shortfall mitigation recommendations.
@@ -161,7 +161,7 @@ class PreflightBudgetPlanner {
       priceKnown: baseCostResult.known,
       costLabel: baseCostResult.label,
       mitigations,
-      disclaimer: 'AnyConverter collects zero payments and operates zero server-side inference. All charges and quota deductions occur directly under your own personal provider API account.'
+      disclaimer: 'Story Desk collects zero payments and operates zero server-side inference. All charges and quota deductions occur directly under your own personal provider API account.'
     };
   }
 }

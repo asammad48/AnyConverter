@@ -56,7 +56,7 @@ async function openPair(p, id) { await p.click('#tis-watch-list button:has-text(
   const b = await pw.chromium.launch();
   await t('source selector: Binance first (preferred crypto source); default watchlist of 31 Binance USDT pairs before Coinbase; 4h is the default timeframe', async () => {
     const { ctx, p } = await setup(b);
-    await p.goto(BASE + '/trading-studio/'); await p.waitForSelector('#tis-watch-list button');
+    await p.goto(BASE + '/trade-diary/'); await p.waitForSelector('#tis-watch-list button');
     const opts = await p.$$eval('#tis-source option', o => o.map(x => x.value));
     ok(opts[0] === 'binance' && opts.includes('coinbase') && opts.includes('twelvedata'), opts.join(','));
     const wl = await p.$$eval('#tis-watch-list li button b', x => x.map(e => e.textContent));
@@ -68,7 +68,7 @@ async function openPair(p, id) { await p.click('#tis-watch-list button:has-text(
   });
   await t('pair search: list from exchangeInfo (not hard-coded); asset names searchable; USDT, USDC, USD, EUR kept as different pairs; unknown pair refused', async () => {
     const { ctx, p, log } = await setup(b);
-    await p.goto(BASE + '/trading-studio/'); await p.waitForSelector('#tis-watch-list button'); await p.waitForTimeout(500);
+    await p.goto(BASE + '/trade-diary/'); await p.waitForSelector('#tis-watch-list button'); await p.waitForTimeout(500);
     ok(!log.other.includes('/api/v3/exchangeInfo'), 'pair list must not be downloaded on page view');
     await p.focus('#tis-symbol');
     await p.waitForFunction(() => document.querySelectorAll('#tis-symbols option').length > 10);
@@ -86,7 +86,7 @@ async function openPair(p, id) { await p.click('#tis-watch-list button:has-text(
   let shared;
   await t('BTCUSDT loads: quote shows BTC/USDT · Binance · USDT, 24h statistics, and the newest closed 4h bar equals the recorded Binance candle exactly', async () => {
     shared = await setup(b); const { p, log } = shared;
-    await p.goto(BASE + '/trading-studio/'); await p.waitForSelector('#tis-watch-list button'); await openPair(p, 'BTCUSDT');
+    await p.goto(BASE + '/trade-diary/'); await p.waitForSelector('#tis-watch-list button'); await openPair(p, 'BTCUSDT');
     const q = await p.textContent('#tis-quote');
     ok(/BTC\/USDT/.test(q) && /Binance/.test(q) && /USDT/.test(q) && /24h [+-]\d/.test(await p.textContent('#tis-quote').catch(() => '') + (await p.$('#tis-bn24') ? await p.textContent('#tis-bn24') : '')), q.slice(0, 200));
     const tfs = [...new Set(log.klines.map(k => k.interval))].sort();
@@ -210,7 +210,7 @@ async function openPair(p, id) { await p.click('#tis-watch-list button:has-text(
   await t('rate limit: HTTP 429 with Retry-After is reported, nothing is retried before the wait; cached candles stay usable', async () => {
     let block = false;
     const s = await setup(b, { fail: (u) => block && u.pathname === '/api/v3/klines' ? 429 : 0 });
-    await s.p.goto(BASE + '/trading-studio/'); await s.p.waitForSelector('#tis-watch-list button'); await openPair(s.p, 'BTCUSDT');
+    await s.p.goto(BASE + '/trade-diary/'); await s.p.waitForSelector('#tis-watch-list button'); await openPair(s.p, 'BTCUSDT');
     block = true; const before = s.log.klines.length;
     await s.p.click('#tis-refresh'); await s.p.waitForTimeout(1500);
     ok(/rate limit/i.test(await s.p.textContent('#tis-notice-area')), await s.p.textContent('#tis-notice-area'));
@@ -222,7 +222,7 @@ async function openPair(p, id) { await p.click('#tis-watch-list button:has-text(
   await t('regional block (HTTP 451) and network failure: clear message and an explicit, labelled Coinbase fallback (never silent)', async () => {
     for (const mode of [451, 'abort']) {
       const s = await setup(b, { fail: (u) => u.pathname === '/api/v3/klines' ? mode : 0 });
-      await s.p.goto(BASE + '/trading-studio/'); await s.p.waitForSelector('#tis-watch-list button');
+      await s.p.goto(BASE + '/trade-diary/'); await s.p.waitForSelector('#tis-watch-list button');
       await s.p.click('#tis-watch-list button:has-text("BTCUSDT")'); await s.p.waitForSelector('#tis-fallback', { timeout: 30000 });
       const st = await s.p.textContent('#tis-state');
       ok(mode === 451 ? /not available from your location/.test(st) : /could not be reached|offline/i.test(st), st.slice(0, 160));
@@ -234,7 +234,7 @@ async function openPair(p, id) { await p.click('#tis-watch-list button:has-text(
   });
   await t('history depth: Extended asks for 3,000 hourly bars as 3 paged requests (limit 1,000, endTime moving back)', async () => {
     const s = await setup(b);
-    await s.p.goto(BASE + '/trading-studio/'); await s.p.waitForSelector('#tis-watch-list button');
+    await s.p.goto(BASE + '/trade-diary/'); await s.p.waitForSelector('#tis-watch-list button');
     await s.p.selectOption('#tis-history', 'extended'); await openPair(s.p, 'BTCUSDT');
     const h1 = s.log.klines.filter(k => k.symbol === 'BTCUSDT' && k.interval === '1h');
     ok(h1.length === 3 && h1.every(k => k.limit === 1000) && h1[0].endTime === null && h1[1].endTime < rows('BTCUSDT', '1h').slice(-1)[0][0] && h1[2].endTime < h1[1].endTime, JSON.stringify(h1));
@@ -243,7 +243,7 @@ async function openPair(p, id) { await p.click('#tis-watch-list button:has-text(
   await t('Spanish and Danish: Binance option, pair placeholder and Binance panel are translated', async () => {
     for (const [lang, opt, ph, panel] of [['es', 'Cripto (Binance)', 'Buscar par', 'Datos de cripto: Binance spot'], ['da', 'Krypto (Binance)', 'Søg par', 'Kryptodata: Binance spot']]) {
       const s = await setup(b);
-      await s.p.goto(BASE + '/' + lang + '/trading-studio/'); await s.p.waitForSelector('#tis-watch-list button');
+      await s.p.goto(BASE + '/' + lang + '/trade-diary/'); await s.p.waitForSelector('#tis-watch-list button');
       ok((await s.p.textContent('#tis-source option[value=binance]')).trim() === opt, lang + ' option');
       ok((await s.p.getAttribute('#tis-symbol', 'placeholder')).startsWith(ph), lang + ' placeholder ' + await s.p.getAttribute('#tis-symbol', 'placeholder'));
       await s.p.click('#tab-data'); await s.p.waitForTimeout(300);

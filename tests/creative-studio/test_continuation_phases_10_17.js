@@ -301,7 +301,7 @@ function resolveChromiumExecutable() {
       page.on('pageerror', e => { console.error('PAGEERROR:', e.message); errors.push(`split-pageerror: ${e.message}`); });
       page.on('console', msg => { if (msg.type() === 'error') { console.error('CONSOLE_ERR:', msg.text()); errors.push(`split-console: ${msg.text()}`); } });
 
-      await page.goto(`${origin}/creative-studio/`, { waitUntil: 'domcontentloaded' });
+      await page.goto(`${origin}/story-desk/`, { waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => window.app?.initialized, { timeout: 20000 });
       await page.evaluate(() => document.fonts.ready);
 
@@ -362,7 +362,7 @@ function resolveChromiumExecutable() {
       const offlineCtx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
       const offlinePage = await offlineCtx.newPage();
       offlinePage.on('pageerror', e => errors.push(`split-offline-pageerror: ${e.message}`));
-      await offlinePage.goto(`${origin}/creative-studio/`, { waitUntil: 'domcontentloaded' });
+      await offlinePage.goto(`${origin}/story-desk/`, { waitUntil: 'domcontentloaded' });
       await offlinePage.waitForFunction(() => window.app?.initialized);
       await offlinePage.evaluate(() => document.fonts.ready);
       await offlineCtx.setOffline(true);
@@ -392,7 +392,7 @@ function resolveChromiumExecutable() {
       const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
       const page = await context.newPage();
       page.on('pageerror', e => errors.push(`mask-pageerror: ${e.message}`));
-      await page.goto(`${origin}/creative-studio/`);
+      await page.goto(`${origin}/story-desk/`);
       await page.waitForFunction(() => window.app?.initialized);
 
       await page.locator('#cs-shot-gallery-open').click();
@@ -430,7 +430,7 @@ function resolveChromiumExecutable() {
       // Reopen offline, selectively move maskX to 0.85, re-export and decode
       const offlineCtx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
       const offlinePage = await offlineCtx.newPage();
-      await offlinePage.goto(`${origin}/creative-studio/`, { waitUntil: 'domcontentloaded' });
+      await offlinePage.goto(`${origin}/story-desk/`, { waitUntil: 'domcontentloaded' });
       await offlinePage.waitForFunction(() => window.app?.initialized);
       await offlinePage.evaluate(() => document.fonts.ready);
       await offlineCtx.setOffline(true);
@@ -468,7 +468,7 @@ function resolveChromiumExecutable() {
       for (const [route, btnName, pattern] of pasteChecks) {
         const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
         const page = await ctx.newPage();
-        await page.goto(`${origin}/${route}creative-studio/`);
+        await page.goto(`${origin}/${route}story-desk/`);
         await page.waitForFunction(() => window.app?.initialized);
         await page.locator('#cs-storyboard-open').click();
         const dialog = page.locator('#cs-storyboard');
@@ -502,7 +502,7 @@ function resolveChromiumExecutable() {
           }
         }) } });
       });
-      await page.goto(`${origin}/creative-studio/`);
+      await page.goto(`${origin}/story-desk/`);
       await page.waitForFunction(() => window.app?.initialized);
 
       await page.locator('#cs-storyboard-open').click();
@@ -588,7 +588,7 @@ function resolveChromiumExecutable() {
       const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, acceptDownloads: true });
       const page = await context.newPage();
       page.on('pageerror', e => errors.push(`3d-pageerror: ${e.message}`));
-      await page.goto(`${origin}/creative-studio/`);
+      await page.goto(`${origin}/story-desk/`);
       await page.waitForFunction(() => window.app?.initialized);
 
       await page.locator('#cs-shot-gallery-open').click();
@@ -628,7 +628,7 @@ function resolveChromiumExecutable() {
 
       const offlineCtx = await browser.newContext({ viewport: { width: 1280, height: 800 }, acceptDownloads: true });
       const offlinePage = await offlineCtx.newPage();
-      await offlinePage.goto(`${origin}/creative-studio/`, { waitUntil: 'domcontentloaded' });
+      await offlinePage.goto(`${origin}/story-desk/`, { waitUntil: 'domcontentloaded' });
       await offlinePage.waitForFunction(() => window.app?.initialized);
       await offlinePage.evaluate(() => document.fonts.ready);
       await offlineCtx.setOffline(true);
@@ -658,7 +658,7 @@ function resolveChromiumExecutable() {
     {
       const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
       const page = await context.newPage();
-      await page.goto(`${origin}/creative-studio/`);
+      await page.goto(`${origin}/story-desk/`);
       await page.waitForFunction(() => window.app?.initialized);
 
       await page.locator('#cs-storyboard-open').click();
@@ -702,7 +702,7 @@ function resolveChromiumExecutable() {
 
       const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
       const page = await context.newPage();
-      await page.goto(`${origin}/creative-studio/`);
+      await page.goto(`${origin}/story-desk/`);
       await page.waitForFunction(() => window.app?.initialized);
 
       const occludedBytes = await fs.readFile(occludedVid);

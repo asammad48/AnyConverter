@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * AnyConverter Creative Studio — Phase 02 Browser Feasibility Spikes
+ * Story Desk — Phase 02 Browser Feasibility Spikes
  * Implements and validates all 7 mandatory browser feasibility POCs per File 02.
  */
 
@@ -10,7 +10,7 @@ const path = require('path');
 const assert = require('assert');
 
 console.log('================================================================');
-console.log('  ANYCONVERTER CREATIVE STUDIO — PHASE 02 FEASIBILITY SPIKES   ');
+console.log('  STORY DESK — PHASE 02 FEASIBILITY SPIKES   ');
 console.log('================================================================\n');
 
 let passCount = 0;

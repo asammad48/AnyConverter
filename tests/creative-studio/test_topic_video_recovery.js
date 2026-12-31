@@ -28,7 +28,7 @@ const KEY = 'abcdef0123456789abcdef0123456789';
       page.on('console', message => {
         if (/Content Security Policy/.test(message.text())) problems.push(`${name}: ${message.text()}`);
       });
-      await page.goto(`${origin}${language}/creative-studio/`, { waitUntil: 'load' });
+      await page.goto(`${origin}${language}/story-desk/`, { waitUntil: 'load' });
       await page.locator('#cs-btn-topic').waitFor();
       return page;
     };

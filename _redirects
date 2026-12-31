@@ -32,22 +32,37 @@
 /da/realkreditberegner   /da/mortgage-calculator/  301
 /da/moentkast            /da/coin-flip/            301
 
-# Creative Studio aliases
-/creative-studio            /creative-studio/         301
-/es/creative-studio         /es/creative-studio/      301
-/da/creative-studio         /da/creative-studio/      301
-/thumbnail-maker            /creative-studio/         302
-/thumbnail-maker/           /creative-studio/         302
-/business-card-maker        /creative-studio/         302
-/business-card-maker/       /creative-studio/         302
-/qr-business-card           /creative-studio/         302
-/qr-business-card/          /creative-studio/         302
-/video-editor               /creative-studio/         302
-/video-editor/              /creative-studio/         302
-/2d-animation-maker         /creative-studio/         302
-/2d-animation-maker/        /creative-studio/         302
-/3d-animation-maker         /creative-studio/         302
-/3d-animation-maker/        /creative-studio/         302
+# Story Desk and Trade Diary (renamed from Creative Studio and Trading Studio)
+/creative-studio/  /story-desk/  301
+/creative-studio   /story-desk/  301
+/story-desk   /story-desk/  301
+/trading-studio/  /trade-diary/  301
+/trading-studio   /trade-diary/  301
+/trade-diary   /trade-diary/  301
+/es/creative-studio/  /es/story-desk/  301
+/es/creative-studio   /es/story-desk/  301
+/es/story-desk   /es/story-desk/  301
+/es/trading-studio/  /es/trade-diary/  301
+/es/trading-studio   /es/trade-diary/  301
+/es/trade-diary   /es/trade-diary/  301
+/da/creative-studio/  /da/story-desk/  301
+/da/creative-studio   /da/story-desk/  301
+/da/story-desk   /da/story-desk/  301
+/da/trading-studio/  /da/trade-diary/  301
+/da/trading-studio   /da/trade-diary/  301
+/da/trade-diary   /da/trade-diary/  301
+/thumbnail-maker            /story-desk/              302
+/thumbnail-maker/           /story-desk/              302
+/business-card-maker        /story-desk/              302
+/business-card-maker/       /story-desk/              302
+/qr-business-card           /story-desk/              302
+/qr-business-card/          /story-desk/              302
+/video-editor               /story-desk/              302
+/video-editor/              /story-desk/              302
+/2d-animation-maker         /story-desk/              302
+/2d-animation-maker/        /story-desk/              302
+/3d-animation-maker         /story-desk/              302
+/3d-animation-maker/        /story-desk/              302
 
 # Trailing slash redirects — EN tool pages
 /json-formatter           /json-formatter/          301

@@ -11,8 +11,8 @@ const assert = require('assert');
 
   const server = http.createServer((req, res) => {
     let filePath = path.join(process.cwd(), req.url.split('?')[0]);
-    if (req.url === '/' || req.url === '/creative-studio/') {
-      filePath = path.join(process.cwd(), 'creative-studio/index.html');
+    if (req.url === '/' || req.url === '/story-desk/') {
+      filePath = path.join(process.cwd(), 'story-desk/index.html');
     }
     if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
       const ext = path.extname(filePath);
@@ -40,7 +40,7 @@ const assert = require('assert');
     const page = await browser.newPage();
     page.on('pageerror', err => console.error('BROWSER PAGE ERROR:', err));
     page.on('console', msg => console.log('BROWSER CONSOLE:', msg.text()));
-    await page.goto('http://localhost:3000/creative-studio/');
+    await page.goto('http://localhost:3000/story-desk/');
 
     // Inject drive-sync-adapter.js
     const driveJs = fs.readFileSync('assets/js/creative-studio/drive-sync-adapter.js', 'utf8');

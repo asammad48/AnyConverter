@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Automated accessibility scan (axe-core, WCAG 2.0/2.1/2.2 A and AA rules) of the PUBLIC release configuration:
- * Trading Studio with live data unavailable (empty state, with imported CSV data, every tab) and the homepage with both studio
+ * Trade Diary with live data unavailable (empty state, with imported CSV data, every tab) and the homepage with both studio
  * promo cards, in EN / ES / DA, light and dark. Machine checks only: no substitute for screen-reader testing.
  * Usage: AXE_PATH=/path/to/axe-core/axe.min.js node tests/trading/a11y_public_release.js  (BASE_URL default http://127.0.0.1:8765) */
 'use strict';
@@ -24,16 +24,16 @@ async function axe(p, include) {
       await p.goto(BASE + '/' + lang); await p.waitForSelector('.studio-promos .ts-promo');
       if (theme === 'dark') await p.evaluate(() => document.documentElement.classList.add('dark'));
       rec(tag + ': homepage studio promo cards', await axe(p, '.studio-promos'));
-      await p.goto(BASE + '/' + lang + 'trading-studio/'); await p.waitForSelector('#tis-watch-list li');
+      await p.goto(BASE + '/' + lang + 'trade-diary/'); await p.waitForSelector('#tis-watch-list li');
       if (theme === 'dark') await p.evaluate(() => document.documentElement.classList.add('dark'));
-      rec(tag + ': Trading Studio empty state (live data unavailable)', await axe(p));
+      rec(tag + ': Trade Diary empty state (live data unavailable)', await axe(p));
       await p.click('#tis-open-import'); await p.setInputFiles('#csv-file', path.join(__dirname, 'fixtures', 'synthetic_test_1h.csv'));
       await p.fill('#csv-symbol', 'TESTCSV'); await p.fill('#csv-ccy', 'USD'); await p.click('#csv-form button[type=submit]');
       await p.waitForFunction(() => document.querySelector('#tis-inspector-body .tis-lbl'), null, { timeout: 20000 });
       const tabs = await p.$$eval('[role=tab]', a => a.map(x => x.id));
       const all = [];
       for (const id of tabs) { await p.click('#' + id); await p.waitForTimeout(250); (await axe(p)).forEach(v => all.push(Object.assign({}, v, { id: id + ':' + v.id }))); }
-      rec(tag + ': Trading Studio with imported CSV, all ' + tabs.length + ' tabs', all);
+      rec(tag + ': Trade Diary with imported CSV, all ' + tabs.length + ' tabs', all);
       await p.close();
     }
   }

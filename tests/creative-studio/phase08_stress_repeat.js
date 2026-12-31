@@ -12,7 +12,7 @@ const output = process.env.PHASE08_OUTPUT;
     for (const seconds of [60, 180, 300, 600]) {
       const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, acceptDownloads: true });
       const page = await context.newPage();
-      await page.goto(origin + '/creative-studio/');
+      await page.goto(origin + '/story-desk/');
       await page.waitForFunction(() => app?.initialized);
       await page.locator('#cs-file-input').setInputFiles(path.join(fixtures, `solar-stress-${seconds}s.acstudio`));
       await page.waitForFunction(expected => app.lastOpenedUnpack && app.totalFrames === expected * 30, seconds);

@@ -291,12 +291,12 @@
   var defaultCurr = LANG === 'da' ? 'DKK' : (LANG === 'es' ? 'EUR' : 'USD');
   var activeCurrency = CURRENCIES[defaultCurr];
 
+  var formatters = {};
   function formatMoney(amount) {
     if (!isFinite(amount)) return '—';
-    var formatted = Math.abs(amount).toLocaleString(activeCurrency.locale, {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    });
+    // One formatter per locale: creating it on every call is slow across a long schedule.
+    var fmt = formatters[activeCurrency.locale] || (formatters[activeCurrency.locale] = new Intl.NumberFormat(activeCurrency.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+    var formatted = fmt.format(Math.abs(amount));
     var sign = amount < 0 ? '-' : '';
     if (activeCurrency.suffix) {
       return sign + formatted + ' ' + activeCurrency.symbol;
@@ -1027,8 +1027,8 @@
         '<td style="padding:10px 8px;text-align:left;font-weight:600;">' + T.colYear + ' ' + yearSummary.year + '</td>',
         '<td style="padding:10px 8px;">' + formatMoney(yearSummary.openingBalance) + '</td>',
         '<td style="padding:10px 8px;font-weight:600;">' + formatMoney(yearSummary.totalPayments) + '</td>',
-        '<td style="padding:10px 8px;color:#10B981;">' + formatMoney(yearSummary.principal) + '</td>',
-        '<td style="padding:10px 8px;color:#EF4444;">' + formatMoney(yearSummary.interest) + '</td>',
+        '<td style="padding:10px 8px;color:var(--ink-green);">' + formatMoney(yearSummary.principal) + '</td>',
+        '<td style="padding:10px 8px;color:var(--ink-red);">' + formatMoney(yearSummary.interest) + '</td>',
         '<td style="padding:10px 8px;">' + formatMoney(yearSummary.fees) + '</td>',
         '<td style="padding:10px 8px;font-weight:600;">' + formatMoney(yearSummary.closingBalance) + '</td>',
         '<td style="padding:10px 8px;text-align:center;"><button type="button" class="ac-drill-btn" style="padding:3px 8px;border-radius:4px;border:1px solid var(--color-border);background:var(--color-bg);font-size:11px;cursor:pointer;">' + T.expandMonths + '</button></td>'
@@ -1065,8 +1065,8 @@
                    '<td style="padding:5px 6px;text-align:left;color:var(--color-text-3);">' + m.date + '</td>' +
                    '<td style="padding:5px 6px;">' + formatMoney(m.openingBalance) + '</td>' +
                    '<td style="padding:5px 6px;font-weight:600;">' + formatMoney(m.payment) + '</td>' +
-                   '<td style="padding:5px 6px;color:#10B981;">' + formatMoney(m.principal) + '</td>' +
-                   '<td style="padding:5px 6px;color:#EF4444;">' + formatMoney(m.interest) + '</td>' +
+                   '<td style="padding:5px 6px;color:var(--ink-green);">' + formatMoney(m.principal) + '</td>' +
+                   '<td style="padding:5px 6px;color:var(--ink-red);">' + formatMoney(m.interest) + '</td>' +
                    '<td style="padding:5px 6px;font-weight:600;">' + formatMoney(m.closingBalance) + '</td>' +
                  '</tr>';
                }).join(''),

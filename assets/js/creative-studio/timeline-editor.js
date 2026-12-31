@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Multitrack Timeline & NLE Editing Engine
+ * Story Desk — Multitrack Timeline & NLE Editing Engine
  * Non-destructive video/audio/text editing with ripple, split, slip, and clip provenance classification.
  */
 

@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Phase 10 Verification Suite
+ * Story Desk — Phase 10 Verification Suite
  * Tests for Google Drive Save, Open, Resumable Uploads, Commit-Manifest-Last & Conflict Resolution
  */
 
@@ -372,7 +372,7 @@ class MockDriveServer {
 
 async function runPhase10Tests() {
   console.log('================================================================');
-  console.log('  ANYCONVERTER CREATIVE STUDIO — PHASE 10 VERIFICATION SUITE   ');
+  console.log('  STORY DESK — PHASE 10 VERIFICATION SUITE   ');
   console.log('================================================================\n');
 
   let passed = 0;

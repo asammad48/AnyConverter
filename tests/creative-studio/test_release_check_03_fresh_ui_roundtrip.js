@@ -9,7 +9,7 @@ const PORT = 3000;
 const ROOT = process.cwd();
 const FFPROBE_BIN = path.resolve('node_modules/ffprobe-static/bin/win32/x64/ffprobe.exe');
 const FFMPEG_BIN = path.resolve('node_modules/ffmpeg-static/ffmpeg.exe');
-const EVIDENCE_DIR = path.resolve('reports/creative-studio/live-localhost-qa/recovery-evidence');
+const EVIDENCE_DIR = path.resolve('reports/story-desk/live-localhost-qa/recovery-evidence');
 if (!fs.existsSync(EVIDENCE_DIR)) fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
 
 const MIME_TYPES = {
@@ -101,8 +101,8 @@ function createStaticServer() {
   page1.on('console', msg => console.log('PAGE1 LOG:', msg.text()));
   page1.on('pageerror', err => console.error('PAGE1 ERROR:', err));
 
-  console.log('Navigating to Creative Studio UI...');
-  await page1.goto(`http://localhost:${PORT}/creative-studio/index.html`, { waitUntil: 'domcontentloaded' });
+  console.log('Navigating to Story Desk UI...');
+  await page1.goto(`http://localhost:${PORT}/story-desk/index.html`, { waitUntil: 'domcontentloaded' });
   await page1.waitForSelector('#cs-project-title');
 
   console.log('Loading .acstudio project via real file input UI element (#cs-file-input)...');
@@ -121,7 +121,7 @@ function createStaticServer() {
 
   // Modify Scene: Change Title and modify layer content
   console.log('\nModifying existing scene and source media in UI...');
-  await page1.fill('#cs-project-title', 'Surviving Modified Creative Studio Project');
+  await page1.fill('#cs-project-title', 'Surviving Modified Story Desk Project');
   
   // Prepare new source media (Modified audio/media stem)
   const modifiedMediaBytes = Buffer.from('ANYCONVERTER_MODIFIED_NEW_MEDIA_SOURCE_BYTES_789012_SURVIVES');
@@ -213,7 +213,7 @@ function createStaticServer() {
   page2.on('console', msg => console.log('PAGE2 LOG:', msg.text()));
   page2.on('pageerror', err => console.error('PAGE2 ERROR:', err));
 
-  await page2.goto(`http://localhost:${PORT}/creative-studio/index.html`, { waitUntil: 'domcontentloaded' });
+  await page2.goto(`http://localhost:${PORT}/story-desk/index.html`, { waitUntil: 'domcontentloaded' });
   await page2.waitForSelector('#cs-project-title');
 
   console.log('Loading the saved modified .acstudio into fresh session via #cs-file-input...');
@@ -221,7 +221,7 @@ function createStaticServer() {
 
   await page2.waitForFunction(() => {
     const input = document.getElementById('cs-project-title');
-    return input && input.value === 'Surviving Modified Creative Studio Project';
+    return input && input.value === 'Surviving Modified Story Desk Project';
   }, { timeout: 5000 });
 
   const freshLoadedData = await page2.evaluate(() => {
@@ -244,7 +244,7 @@ function createStaticServer() {
   console.log('Restored Source Media Assets:', freshLoadedData.assets);
 
   // Exact assertions
-  const titleSurvived = freshLoadedData.title === 'Surviving Modified Creative Studio Project';
+  const titleSurvived = freshLoadedData.title === 'Surviving Modified Story Desk Project';
   const textLayer = freshLoadedData.layers.find(l => l.id === 'layer-title');
   const textSurvived = textLayer && textLayer.content === 'PROVEN MODIFIED TEXT IN FRESH UI';
   const mediaLayer = freshLoadedData.layers.find(l => l.id === 'layer-modified-media');

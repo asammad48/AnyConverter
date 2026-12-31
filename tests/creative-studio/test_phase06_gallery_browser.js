@@ -5,7 +5,7 @@ const fs = require('node:fs/promises');
 const { chromium, firefox, webkit } = require('playwright');
 const { PNG } = require('pngjs');
 const output = path.resolve(process.env.PHASE06_EVIDENCE || path.join(os.tmpdir(), 'phase06-gallery-' + process.pid));
-const historical = path.resolve(__dirname, '../../reports/creative-studio/visual-quality');
+const historical = path.resolve(__dirname, '../../reports/story-desk/visual-quality');
 const productFixtures = path.join(historical, 'phase-06/evidence');
 const comparisonFixtures = path.join(historical, 'phase-08/creative-production-correction/verification/phase06-gallery');
 const characterFixtures = path.join(historical, 'phase-07/svg-review/final-verification/fixtures');
@@ -44,7 +44,7 @@ function track(page) {
 }
 async function enter(page, prefix = '') {
   track(page);
-  await page.goto(base + prefix + '/creative-studio/', { waitUntil: 'domcontentloaded' });
+  await page.goto(base + prefix + '/story-desk/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.studioApp?.initialized);
 }
 async function insert(page, intent, purpose = 'all', keyboard = false) {
@@ -481,7 +481,7 @@ async function main() {
   await phone.close();
 
   const baseline = await browser.newPage({ viewport: {width:1440,height:960} });
-  await baseline.goto('http://localhost:3001/creative-studio/', { waitUntil: 'domcontentloaded' });
+  await baseline.goto('http://localhost:3001/story-desk/', { waitUntil: 'domcontentloaded' });
   await baseline.waitForFunction(() => window.app?.initialized);
   assert.equal(await baseline.locator(open).count(), 0);
   await seek(baseline, 60);

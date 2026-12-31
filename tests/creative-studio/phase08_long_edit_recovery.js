@@ -11,7 +11,7 @@ const output = process.env.PHASE08_OUTPUT;
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
-  await page.goto(origin + '/creative-studio/');
+  await page.goto(origin + '/story-desk/');
   await page.waitForFunction(() => app?.initialized);
   await page.locator('#cs-file-input').setInputFiles(archive);
   await page.waitForFunction(() => app.lastOpenedUnpack && app.totalFrames === 18000);

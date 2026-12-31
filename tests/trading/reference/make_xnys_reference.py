@@ -1,4 +1,4 @@
-"""Independent NYSE session reference (2016-2028) from the open-source `exchange_calendars` package (XNYS), NOT from Trading Studio.
+"""Independent NYSE session reference (2016-2028) from the open-source `exchange_calendars` package (XNYS), NOT from Trade Diary.
 Run with a Python that has exchange_calendars installed:  python make_xnys_reference.py <out.json>
 Each session: date, open and close in UTC (ISO). The file is committed as a fixture so tests do not need the package."""
 import json, sys, exchange_calendars as xcals

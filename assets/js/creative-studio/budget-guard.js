@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Phase 12: Request Deduplication & Budget Guard Engine
+ * Story Desk — Phase 12: Request Deduplication & Budget Guard Engine
  * Prevents accidental double submits with deterministic fingerprint caching,
  * pauses and saves partial work on 429/403 rate limits without cost leaks,
  * and maintains local-only auditable telemetry of generation spend and savings.

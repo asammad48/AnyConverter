@@ -33,7 +33,7 @@
     .dc-root{max-width:1280px;width:100%;margin:0 auto;background:var(--ac-bg,#f7f4ef);color:var(--ac-ink,#1f1a17);font-family:'Instrument Sans',ui-sans-serif,system-ui,sans-serif}
     .dc-root{--dc-padX:40px;--dc-h1Size:46px;--dc-heroPad:36px 40px 30px;--dc-gridCols:minmax(0,1fr) 300px;--dc-stepCols:repeat(3,minmax(0,1fr));--dc-featCols:repeat(2,minmax(0,1fr));--dc-relCols:repeat(3,minmax(0,1fr))}@media (max-width:759px){.dc-root{--dc-padX:16px;--dc-h1Size:30px;--dc-heroPad:20px 16px 18px;--dc-gridCols:1fr;--dc-stepCols:1fr;--dc-featCols:1fr;--dc-relCols:1fr}}
   </style>
-  <link rel="stylesheet" href="/assets/css/style.css?v=20261217ui">
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261230">
 </head>
 <body>
   <header id="site-header" class="site-header"></header>
@@ -94,13 +94,14 @@
     <section class="related-tools">
       <h2>Relaterede Værktøjer</h2>
       <div class="tool-grid">
-        <a href="/da/organize-pdf/" class="tool-card"><img src="/assets/img/icon-pdf-organize.svg" alt="Organiser PDF icon" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Organiser PDF</h3><p>Omarrangér siderne i en PDF i din browser.</p><span class="tool-card-link">Prøv det →</span></a>
-        <a href="/da/crop-pdf/" class="tool-card"><img src="/assets/img/icon-pdf-crop.svg" alt="Beskær PDF-sider Online Gratis icon" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Beskær PDF-sider Online Gratis</h3><p>Trim margener eller rammer fra alle PDF-sider ved at indtaste beskæringsværdier i PDF-punkter (pt).</p><span class="tool-card-link">Prøv det →</span></a>
-        <a href="/da/extract-pdf-pages/" class="tool-card"><img src="/assets/img/icon-pdf-extract.svg" alt="Udtræk Sider fra PDF icon" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Udtræk Sider fra PDF</h3><p>Vælg sider fra en PDF, og gem dem som en ny fil i din browser.</p><span class="tool-card-link">Prøv det →</span></a>
-        <a href="/da/remove-pdf-pages/" class="tool-card"><img src="/assets/img/icon-pdf-remove.svg" alt="Slet Sider i PDF icon" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Slet Sider i PDF</h3><p>Slet sider fra en PDF i din browser.</p><span class="tool-card-link">Prøv det →</span></a>
-        <a href="/da/add-page-numbers/" class="tool-card"><img src="/assets/img/icon-pdf-pagenums.svg" alt="Sidetal i PDF icon" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Sidetal i PDF</h3><p>Sæt sidetal på en PDF i din browser.</p><span class="tool-card-link">Prøv det →</span></a>
+        <a href="/da/organize-pdf/" class="tool-card"><img src="/assets/img/icon-pdf-organize.svg" alt="" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Organiser PDF</h3><p>Omarrangér siderne i en PDF i din browser.</p><span class="tool-card-link">Prøv det →</span></a>
+        <a href="/da/crop-pdf/" class="tool-card"><img src="/assets/img/icon-pdf-crop.svg" alt="" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Beskær PDF-sider Online Gratis</h3><p>Trim margener eller rammer fra alle PDF-sider ved at indtaste beskæringsværdier i PDF-punkter (pt).</p><span class="tool-card-link">Prøv det →</span></a>
+        <a href="/da/extract-pdf-pages/" class="tool-card"><img src="/assets/img/icon-pdf-extract.svg" alt="" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Udtræk Sider fra PDF</h3><p>Vælg sider fra en PDF, og gem dem som en ny fil i din browser.</p><span class="tool-card-link">Prøv det →</span></a>
+        <a href="/da/remove-pdf-pages/" class="tool-card"><img src="/assets/img/icon-pdf-remove.svg" alt="" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Slet Sider i PDF</h3><p>Slet sider fra en PDF i din browser.</p><span class="tool-card-link">Prøv det →</span></a>
+        <a href="/da/add-page-numbers/" class="tool-card"><img src="/assets/img/icon-pdf-pagenums.svg" alt="" class="tool-card-icon" width="40" height="40" loading="lazy"><h3>Sidetal i PDF</h3><p>Sæt sidetal på en PDF i din browser.</p><span class="tool-card-link">Prøv det →</span></a>
       </div>
     </section>
+  <nav class="category-links" aria-label="Gennemse efter kategori"><a href="/da/developer-tools/">Udvikling</a><a href="/da/pdf-tools/">PDF</a><a href="/da/calculators/">Beregnere</a><a href="/da/text-tools/">Tekst</a><a href="/da/productivity-tools/">Produktivitet</a><a href="/da/browser-tools/">Browser</a><a href="/da/blog/">Blog</a><a href="/da/about/">Om os</a><a href="/da/faq/">Ofte stillede spørgsmål</a><a href="/da/security/">Sikkerhed</a><a href="/da/press/">Presse</a><a href="/da/cookies/">Cookies</a><a href="/da/terms/">Vilkår</a><a href="/da/story-desk/">Story Desk</a><a href="/da/trade-diary/">Trade Diary</a></nav>
   </main>
   <footer id="site-footer" class="site-footer"></footer>
   <script type="text/x-dc-template" id="dc-template"><div style="padding:{{ heroPad }};background:var(--ac-hero,#f3e9e0);border-bottom:1px solid var(--ac-line,#e6ded4);display:flex;flex-direction:column;gap:12px">
@@ -165,9 +166,9 @@
 </div>
 <sc-if value="{{ toastOn }}" hint-placeholder-val="{{ false }}"><div role="status" style="position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ac-ink,#1f1a17);color:var(--ac-surface,#fff);padding:12px 18px;border-radius:10px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.2);z-index:50">{{ toastMsg }}</div></sc-if>
 </script>
-  <script src="/assets/js/shared.js?v=20261220ts-seo" defer></script>
-  <script src="/assets/js/tools/dc-runtime.js?v=20261012" defer></script>
-  <script src="/assets/js/tools/rotate-pdf.js?v=20261012" defer></script>
+  <script src="/assets/js/shared.js?v=20261230" defer></script>
+  <script src="/assets/js/tools/dc-runtime.js?v=20261230" defer></script>
+  <script src="/assets/js/tools/rotate-pdf.js?v=20261230" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>

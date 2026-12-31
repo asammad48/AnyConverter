@@ -24,7 +24,7 @@ const output = process.env.STUDIO_NARRATION_OUTPUT || '/tmp/studio-narration';
         return stream;
       };
     });
-    await page.goto(origin+'/creative-studio/');
+    await page.goto(origin+'/story-desk/');
     await page.locator('#cs-storyboard-open').click();
     const editor = page.locator('#cs-storyboard');
     await editor.getByRole('button',{name:'Add shot',exact:true}).click();
@@ -59,7 +59,7 @@ const output = process.env.STUDIO_NARRATION_OUTPUT || '/tmp/studio-narration';
 
     const fresh = await browser.newContext();
     const reopened = await fresh.newPage();
-    await reopened.goto(origin+'/creative-studio/');
+    await reopened.goto(origin+'/story-desk/');
     await reopened.waitForFunction(()=>window.app);
     await fresh.setOffline(true);
     await reopened.locator('#cs-file-input').setInputFiles(archive);

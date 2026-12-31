@@ -364,6 +364,7 @@ document.addEventListener('DOMContentLoaded', function () {
   /* ===== RENDER LOG VIEW (highlighted) ===== */
   function renderLogView(text, matches) {
     if (!logView) return;
+    if (text.length > 200000) { logView.textContent = ''; return; }
     if (!text) {
       logView.innerHTML = '<span style="color:#4A5568;font-style:italic;font-size:11px">Paste log text to test your pattern…</span>';
       return;
@@ -482,7 +483,7 @@ document.addEventListener('DOMContentLoaded', function () {
       return;
     }
 
-    const groupColors = ['#86EFAC', '#7DD3FC', '#C084FC', '#FB923C'];
+    const groupColors = ['var(--ink-green)', 'var(--ink-blue)', 'var(--ink-purple)', 'var(--ink-amber)'];
     let html = '';
 
     const shown = matches.slice(0, 200);
@@ -503,7 +504,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const named = Object.keys(m.named);
       named.forEach(function(name) {
         html += '<div style="display:flex;gap:6px;font-size:11px;margin-bottom:2px">';
-        html += '<span style="color:#86EFAC;min-width:54px">?' + escHtml(name) + ':</span>';
+        html += '<span style="color:var(--ink-green);min-width:54px">?' + escHtml(name) + ':</span>';
         html += '<span style="color:var(--color-text)">' + escHtml(String(m.named[name])) + '</span>';
         html += '</div>';
       });
@@ -610,6 +611,7 @@ document.addEventListener('DOMContentLoaded', function () {
     debounceTimer = setTimeout(runTest, 200);
   });
 
-  /* ===== INITIAL FLAGS DISPLAY ===== */
+  /* ===== INITIAL RENDER (the page ships with an example) ===== */
   updateFlagsDisplay();
+  runTest();
 });

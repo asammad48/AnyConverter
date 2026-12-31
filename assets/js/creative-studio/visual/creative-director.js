@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — CreativeDirector Engine (V2 Enhanced)
+ * Story Desk — CreativeDirector Engine (V2 Enhanced)
  * Canonical scene compositor, visual direction orchestrator,
  * and high-production-value video timeline compiler with synthesized PCM audio.
  */
@@ -209,10 +209,10 @@
         new ReferenceShotClass({
           id: 'shot-05-payoff',
           purpose: 'payoff',
-          title: 'AnyConverter Creative Studio',
+          title: 'Story Desk',
           startFrame: 600,
           durationFrames: 120,
-          headline: 'ANYCONVERTER CREATIVE STUDIO.',
+          headline: 'STORY DESK.',
           subhead: 'From raw data to clear answers. Professional in-browser visual production suite.',
           badge: 'GET STARTED',
           accentColor: accent,

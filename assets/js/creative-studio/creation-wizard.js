@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — 8-Step Creation Wizard Engine
+ * Story Desk — 8-Step Creation Wizard Engine
  * Context-aware setup flow asking strictly relevant questions in canonical sequence.
  */
 

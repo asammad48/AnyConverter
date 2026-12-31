@@ -39,7 +39,7 @@ async function main() {
     const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
     const pageErrors = [];
     page.on('pageerror', error => pageErrors.push(error.message));
-    await page.goto(origin + '/creative-studio/');
+    await page.goto(origin + '/story-desk/');
     await page.waitForFunction(() => window.app?.initialized);
     const jpegBase64 = await page.evaluate(colors => {
       const canvas = document.createElement('canvas');

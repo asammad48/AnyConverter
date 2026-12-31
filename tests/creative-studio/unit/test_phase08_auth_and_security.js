@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Phase 08 Verification Suite
+ * Story Desk — Phase 08 Verification Suite
  * Tests for Browser-Only Auth, BYOK Credentials, Vault & Security Controls
  */
 
@@ -14,7 +14,7 @@ const {
 
 async function runPhase08Tests() {
   console.log('================================================================');
-  console.log('  ANYCONVERTER CREATIVE STUDIO — PHASE 08 VERIFICATION SUITE   ');
+  console.log('  STORY DESK — PHASE 08 VERIFICATION SUITE   ');
   console.log('================================================================\n');
 
   let passed = 0;

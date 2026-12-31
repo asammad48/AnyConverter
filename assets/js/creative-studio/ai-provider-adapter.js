@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — AI Provider Adapter Interface & Adapters
+ * Story Desk — AI Provider Adapter Interface & Adapters
  * File 09 Implementation: Pluggable Browser Adapters for BYOK AI Generation
  *
  * Core Security & Operational Principles:

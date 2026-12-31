@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://anyconverter.io/schemas/creative-studio/project.schema.json",
   "title": "AnyConverterCreativeStudioProjectDocument",
-  "description": "Canonical project document schema for AnyConverter Creative Studio (.acstudio source of truth).",
+  "description": "Canonical project document schema for Story Desk (.acstudio source of truth).",
   "type": "object",
   "required": [
     "schemaVersion",

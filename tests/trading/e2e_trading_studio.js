@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Browser journeys for /trading-studio/ (Playwright, Chromium by default; BROWSER=firefox for Firefox).
+/* Browser journeys for /trade-diary/ (Playwright, Chromium by default; BROWSER=firefox for Firefox).
  * Needs a static server on BASE_URL (default http://127.0.0.1:8765), e.g. python3 -m http.server 8765.
  * The Coinbase journey uses a MOCKED provider response (route interception); it proves the adapter path,
  * not live access. Live provider verification is a separate manual step (see docs). */
@@ -37,7 +37,7 @@ function mockCandles(granularity, nowMs) {
   await page.route(/fonts\.(googleapis|gstatic)\.com|googletagmanager|clarity\.ms|googlesyndication/, r => r.abort());
 
   // Journey 0: empty state, nothing fetched before a choice
-  await page.goto(BASE + '/trading-studio/', { waitUntil: 'domcontentloaded' });
+  await page.goto(BASE + '/trade-diary/', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#tis-state .tis-empty');
   check('empty state shown before any choice', await page.isVisible('text=No instrument selected'));
   check('three ad slots present', (await page.$$('.adsbygoogle')).length === 3);
@@ -201,7 +201,7 @@ function mockCandles(granularity, nowMs) {
   const mp = await m.newPage();
   await mp.route(/api\.exchange\.coinbase\.com/, route => { const g = +new URL(route.request().url()).searchParams.get('granularity'); route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(mockCandles(g, Date.now())) }); });
   await mp.route(/fonts\.(googleapis|gstatic)\.com|googletagmanager|clarity\.ms|googlesyndication/, r => r.abort());
-  await mp.goto(BASE + '/trading-studio/');
+  await mp.goto(BASE + '/trade-diary/');
   await mp.click('#tis-watch-list button:has-text("BTC-USD")');
   await mp.waitForSelector('#tis-chart-wrap:not([hidden])');
   await mp.waitForFunction(() => document.querySelector('#tis-inspector-body .tis-lbl'));

@@ -4,8 +4,8 @@ const { execFileSync } = require('node:child_process');
 const path = require('node:path');
 const browsers = require('playwright-core');
 
-const base = 'http://localhost:3000/creative-studio/';
-const output = path.resolve('reports/creative-studio/visual-quality/phase-03/audit');
+const base = 'http://localhost:3000/story-desk/';
+const output = path.resolve('reports/story-desk/visual-quality/phase-03/audit');
 const expected = ['line', 'word', 'character', 'rise', 'type', 'tracking', 'underline', 'highlight',
   'echo', 'suspense', 'counter', 'emphasis'];
 

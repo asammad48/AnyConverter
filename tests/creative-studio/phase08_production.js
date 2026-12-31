@@ -2,7 +2,7 @@ const fs=require('node:fs/promises');
 const path=require('node:path');
 const {chromium}=require('playwright-core');
 const origin=process.env.PHASE08_ORIGIN||'http://127.0.0.1:3000';
-const out=process.env.PHASE08_OUTPUT||path.resolve('reports/creative-studio/visual-quality/phase-08/production');
+const out=process.env.PHASE08_OUTPUT||path.resolve('reports/story-desk/visual-quality/phase-08/production');
 const scenes=[
   {type:'flowchart',direction:'horizontal',title:'Sunlight reaches the panel',caption:'Incoming solar energy reaches photovoltaic cells.',duration:210,labels:['Sunlight','Incoming energy','Panel surface','PV cells','Absorbed energy'],symbols:['sunlight','energy-flow','solar-panel','pv-cell','charge']},
   {type:'process',direction:'vertical',title:'A cell separates charge',caption:'Light frees charge carriers. The junction’s electric field separates electrons and holes.',duration:270,labels:['Incoming light','PV material','Charge carriers','Internal field','Separated charge'],symbols:['sunlight','pv-cell','particle-field','energy-flow','charge']},
@@ -30,7 +30,7 @@ async function save(page,name,selector){const pending=page.waitForEvent('downloa
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
   const page=await browser.newPage({viewport:{width:1500,height:1000},acceptDownloads:true});const errors=[];page.on('pageerror',error=>errors.push(error.message));
   await page.context().tracing.start({screenshots:true,snapshots:true});
-  await page.goto(origin+'/creative-studio/');await page.waitForFunction(()=>window.studioApp?.initialized);await page.locator('#cs-project-title').fill('How Solar Panels Generate Electricity');
+  await page.goto(origin+'/story-desk/');await page.waitForFunction(()=>window.studioApp?.initialized);await page.locator('#cs-project-title').fill('How Solar Panels Generate Electricity');
   for(let i=0;i<scenes.length;i++){await insert(page,i?'diagram':'process');await editShot(page,scenes[i],i);}
   await insert(page,'statistic');
   const editor=page.locator('#cs-shot-gallery-editor');await editor.locator('[data-field=title]').fill('Global solar electricity generation');await editor.locator('[data-field=caption]').fill('Documented annual generation rose from 1,053.99 to 2,778.64 TWh, 2021–2025.');

@@ -945,7 +945,7 @@
     if (mode === 'assumed') events.unknownAvailability.forEach(function (e) { ev.push(Object.assign(EV.toEvidence(e, asOfUtc), { assumedAvailableAtUtc: e.eventTimeUtc })); });
     return C.buildEvidencePacket({ instrumentId: st.data.inst.id, asOfUtc: asOfUtc, mode: mode, horizons: DECISION, evidence: ev,
       methodology: { formulaSet: I.FORMULA_SET_VERSION, regime: T.regime.METHODOLOGY_VERSION, config: T.regime.DEFAULT_CONFIG, events: EV.VERSION },
-      datasets: datasetRefs(closed), provenance: { provider: st.data.source.name, venue: st.data.source.venue, receivedAtUtc: st.data.source.receivedAtUtc || null, revisions: (st.data.revisions || []).length, app: 'AnyConverter Trading Studio', assumptions: [] },
+      datasets: datasetRefs(closed), provenance: { provider: st.data.source.name, venue: st.data.source.venue, receivedAtUtc: st.data.source.receivedAtUtc || null, revisions: (st.data.revisions || []).length, app: 'Trade Diary', assumptions: [] },
       scores: scores, conflicts: conflicts, gaps: gaps });
   }
   /* A packet is saved (or downloaded) only when it passes the full contract: schema, hash and every availability predicate

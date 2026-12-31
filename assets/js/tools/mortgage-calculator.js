@@ -257,6 +257,9 @@
   };
 
   var defaultCurr = LANG === 'da' ? 'DKK' : (LANG === 'es' ? 'EUR' : 'USD');
+  var DEFAULTS = LANG === 'da'
+    ? { price: '2500000', down: '500000', rate: '4', tax: '0', ins: '0', pmi: '0' }
+    : { price: '400000', down: '80000', rate: '6.5', tax: '4800', ins: '1200', pmi: '0.75' };
   var activeCurrency = CURRENCIES[defaultCurr];
 
   function formatMoney(amount) {
@@ -462,7 +465,7 @@
       '      <div style="min-height:24px;display:flex;align-items:flex-end;margin-bottom:6px;">',
       '        <label style="font-size:13px;font-weight:600;margin:0;" for="mort-price">' + T.homePrice + ' (<span class="ac-curr-sym">' + activeCurrency.symbol + '</span>)</label>',
       '      </div>',
-      '      <input type="number" id="mort-price" placeholder="400000" min="1" step="5000" value="400000" style="width:100%;height:44px;min-height:44px;padding:0 12px;border:1px solid var(--color-border);border-radius:8px;font-size:15px;background-color:var(--color-bg);color:var(--color-text);box-sizing:border-box;">',
+      '      <input type="number" id="mort-price" placeholder="400000" min="1" step="5000" value="' + DEFAULTS.price + '" style="width:100%;height:44px;min-height:44px;padding:0 12px;border:1px solid var(--color-border);border-radius:8px;font-size:15px;background-color:var(--color-bg);color:var(--color-text);box-sizing:border-box;">',
       '    </div>',
       '    <div>',
       '      <div style="min-height:24px;display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:6px;">',
@@ -470,7 +473,7 @@
       '        <span id="ac-down-pct-badge" style="font-size:12px;font-weight:700;color:var(--color-primary);">20.0%</span>',
       '      </div>',
       '      <div style="display:grid;grid-template-columns:1fr 100px;gap:8px;">',
-      '        <input type="number" id="mort-down" placeholder="80000" min="0" step="1000" value="80000" style="width:100%;height:44px;min-height:44px;padding:0 12px;border:1px solid var(--color-border);border-radius:8px;font-size:15px;background-color:var(--color-bg);color:var(--color-text);box-sizing:border-box;">',
+      '        <input type="number" id="mort-down" placeholder="80000" min="0" step="1000" value="' + DEFAULTS.down + '" style="width:100%;height:44px;min-height:44px;padding:0 12px;border:1px solid var(--color-border);border-radius:8px;font-size:15px;background-color:var(--color-bg);color:var(--color-text);box-sizing:border-box;">',
       '        <div style="position:relative;display:flex;align-items:center;">',
       '          <input type="number" id="mort-down-pct" placeholder="20.0" min="0" max="100" step="0.5" value="20.0" style="width:100%;height:44px;min-height:44px;padding:0 24px 0 10px;border:1px solid var(--color-border);border-radius:8px;font-size:14px;background-color:var(--color-bg);color:var(--color-text);text-align:right;box-sizing:border-box;">',
       '          <span style="position:absolute;right:8px;font-size:13px;color:var(--color-text-3);pointer-events:none;">%</span>',
@@ -481,7 +484,7 @@
       '      <div style="min-height:24px;display:flex;align-items:flex-end;margin-bottom:6px;">',
       '        <label style="font-size:13px;font-weight:600;margin:0;" for="mort-rate">' + T.interestRate + '</label>',
       '      </div>',
-      '      <input type="number" id="mort-rate" placeholder="6.5" min="0" step="0.05" value="6.5" style="width:100%;height:44px;min-height:44px;padding:0 12px;border:1px solid var(--color-border);border-radius:8px;font-size:15px;background-color:var(--color-bg);color:var(--color-text);box-sizing:border-box;">',
+      '      <input type="number" id="mort-rate" placeholder="6.5" min="0" step="0.05" value="' + DEFAULTS.rate + '" style="width:100%;height:44px;min-height:44px;padding:0 12px;border:1px solid var(--color-border);border-radius:8px;font-size:15px;background-color:var(--color-bg);color:var(--color-text);box-sizing:border-box;">',
       '    </div>',
       '    <div>',
       '      <div style="min-height:24px;display:flex;align-items:flex-end;margin-bottom:6px;">',
@@ -503,11 +506,11 @@
       '  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:14px;">',
       '    <div>',
       '      <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;" for="mort-tax">' + T.propertyTax + ' (<span class="ac-curr-sym">' + activeCurrency.symbol + '</span>)</label>',
-      '      <input type="number" id="mort-tax" value="4800" min="0" step="100" style="width:100%;padding:8px;border:1px solid var(--color-border);border-radius:6px;font-size:13px;">',
+      '      <input type="number" id="mort-tax" value="' + DEFAULTS.tax + '" min="0" step="100" style="width:100%;padding:8px;border:1px solid var(--color-border);border-radius:6px;font-size:13px;">',
       '    </div>',
       '    <div>',
       '      <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;" for="mort-ins">' + T.homeInsurance + ' (<span class="ac-curr-sym">' + activeCurrency.symbol + '</span>)</label>',
-      '      <input type="number" id="mort-ins" value="1200" min="0" step="50" style="width:100%;padding:8px;border:1px solid var(--color-border);border-radius:6px;font-size:13px;">',
+      '      <input type="number" id="mort-ins" value="' + DEFAULTS.ins + '" min="0" step="50" style="width:100%;padding:8px;border:1px solid var(--color-border);border-radius:6px;font-size:13px;">',
       '    </div>',
       '    <div>',
       '      <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;" for="mort-hoa">' + T.hoaFee + ' (<span class="ac-curr-sym">' + activeCurrency.symbol + '</span>)</label>',
@@ -515,7 +518,7 @@
       '    </div>',
       '    <div>',
       '      <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;" for="mort-pmi">' + T.pmiRate + '</label>',
-      '      <input type="number" id="mort-pmi" value="0.75" min="0" max="10" step="0.05" style="width:100%;padding:8px;border:1px solid var(--color-border);border-radius:6px;font-size:13px;">',
+      '      <input type="number" id="mort-pmi" value="' + DEFAULTS.pmi + '" min="0" max="10" step="0.05" style="width:100%;padding:8px;border:1px solid var(--color-border);border-radius:6px;font-size:13px;">',
       '    </div>',
       '    <div>',
       '      <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;" for="mort-extra">' + T.extraMonthly + ' (<span class="ac-curr-sym">' + activeCurrency.symbol + '</span>)</label>',
@@ -539,7 +542,7 @@
       '      <div style="background:var(--color-bg);padding:10px;border-radius:6px;">',
       '        <div style="font-size:12px;font-weight:600;color:var(--color-text);">' + T.dtiFrontEnd + ': <strong id="ac-dti-front">—</strong></div>',
       '        <div style="font-size:12px;font-weight:600;color:var(--color-text);margin-top:4px;">' + T.dtiBackEnd + ': <strong id="ac-dti-back">—</strong></div>',
-      '        <div id="ac-dti-badge" style="font-size:11px;font-weight:600;color:#059669;margin-top:4px;">' + T.dtiStatusGood + '</div>',
+      '        <div id="ac-dti-badge" style="font-size:11px;font-weight:600;color:var(--ink-green);margin-top:4px;">' + T.dtiStatusGood + '</div>',
       '      </div>',
       '    </div>',
       '  </div>',
@@ -566,7 +569,7 @@
       '  <!-- LTV & Loan Metrics Badge Bar -->',
       '  <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:8px;padding:12px 16px;margin-bottom:16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:13px;">',
       '    <div><span>' + T.loanAmount + ':</span> <strong id="mort-principal">—</strong></div>',
-      '    <div><span>' + T.ltvRatio + ':</span> <strong id="ac-mort-ltv-val">—</strong> <span id="ac-mort-ltv-status" style="font-size:11px;padding:2px 6px;border-radius:4px;background:#ECFDF5;color:#059669;margin-left:4px;">' + T.ltvPrime + '</span></div>',
+      '    <div><span>' + T.ltvRatio + ':</span> <strong id="ac-mort-ltv-val">—</strong> <span id="ac-mort-ltv-status" style="font-size:11px;padding:2px 6px;border-radius:4px;background:#ECFDF5;color:var(--ink-green);margin-left:4px;">' + T.ltvPrime + '</span></div>',
       '    <div><span>' + T.payoffDate + ':</span> <strong id="mort-payoff">—</strong></div>',
       '    <div id="ac-mort-pmi-milestone-wrap" style="display:none;width:100%;padding-top:8px;border-top:1px dashed var(--color-border);font-size:12px;color:var(--color-text-3);line-height:1.5;">',
       '      <span>' + T.pmiMilestoneLabel + ': </span><strong id="ac-mort-pmi-date" style="color:var(--color-primary);font-weight:700;">—</strong>',
@@ -577,9 +580,9 @@
       '  <!-- Visual Payment Composition Bar -->',
       '  <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:8px;padding:14px;margin-bottom:16px;">',
       '    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:6px;">',
-      '      <span style="color:#10B981;">' + T.chartPrincipal + ': <strong id="ac-bar-mort-prin">—</strong></span>',
-      '      <span style="color:#EF4444;">' + T.chartInterest + ': <strong id="ac-bar-mort-int">—</strong></span>',
-      '      <span style="color:#F59E0B;">' + T.chartTaxes + ': <strong id="ac-bar-mort-tax">—</strong></span>',
+      '      <span style="color:var(--ink-green);">' + T.chartPrincipal + ': <strong id="ac-bar-mort-prin">—</strong></span>',
+      '      <span style="color:var(--ink-red);">' + T.chartInterest + ': <strong id="ac-bar-mort-int">—</strong></span>',
+      '      <span style="color:var(--ink-amber);">' + T.chartTaxes + ': <strong id="ac-bar-mort-tax">—</strong></span>',
       '    </div>',
       '    <div style="height:12px;border-radius:6px;overflow:hidden;background:#F59E0B;display:flex;">',
       '      <div id="mort-bar-principal" style="background:#10B981;height:100%;width:50%;"></div>',
@@ -593,8 +596,8 @@
       '    <h4 style="font-size:13px;font-weight:700;margin-bottom:10px;color:var(--color-text);">' + T.year1Title + '</h4>',
       '    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;font-size:12px;">',
       '      <div style="background:var(--color-bg);padding:8px;border-radius:6px;"><span style="color:var(--color-text-3);display:block;">' + T.year1Paid + '</span><strong id="ac-mort-y1-paid" style="font-size:13px;">—</strong></div>',
-      '      <div style="background:var(--color-bg);padding:8px;border-radius:6px;"><span style="color:var(--color-text-3);display:block;">' + T.year1Prin + '</span><strong id="ac-mort-y1-prin" style="font-size:13px;color:#10B981;">—</strong></div>',
-      '      <div style="background:var(--color-bg);padding:8px;border-radius:6px;"><span style="color:var(--color-text-3);display:block;">' + T.year1Int + '</span><strong id="ac-mort-y1-int" style="font-size:13px;color:#EF4444;">—</strong></div>',
+      '      <div style="background:var(--color-bg);padding:8px;border-radius:6px;"><span style="color:var(--color-text-3);display:block;">' + T.year1Prin + '</span><strong id="ac-mort-y1-prin" style="font-size:13px;color:var(--ink-green);">—</strong></div>',
+      '      <div style="background:var(--color-bg);padding:8px;border-radius:6px;"><span style="color:var(--color-text-3);display:block;">' + T.year1Int + '</span><strong id="ac-mort-y1-int" style="font-size:13px;color:var(--ink-red);">—</strong></div>',
       '      <div style="background:var(--color-bg);padding:8px;border-radius:6px;"><span style="color:var(--color-text-3);display:block;">' + T.year1Bal + '</span><strong id="ac-mort-y1-bal" style="font-size:13px;">—</strong></div>',
       '    </div>',
       '  </div>',
@@ -731,14 +734,14 @@
 
     document.getElementById('btn-calc-mort').addEventListener('click', executeMortgageCalculation);
     document.getElementById('btn-reset-mort').addEventListener('click', function() {
-      document.getElementById('mort-price').value = '400000';
-      document.getElementById('mort-down').value = '80000';
+      document.getElementById('mort-price').value = DEFAULTS.price;
+      document.getElementById('mort-down').value = DEFAULTS.down;
       var downPct = document.getElementById('mort-down-pct');
       if (downPct) downPct.value = '20.0';
-      document.getElementById('mort-rate').value = '6.5';
+      document.getElementById('mort-rate').value = DEFAULTS.rate;
       document.getElementById('mort-term').value = '30';
-      document.getElementById('mort-tax').value = '4800';
-      document.getElementById('mort-ins').value = '1200';
+      document.getElementById('mort-tax').value = DEFAULTS.tax;
+      document.getElementById('mort-ins').value = DEFAULTS.ins;
       document.getElementById('mort-hoa').value = '0';
       var pmiEl = document.getElementById('mort-pmi');
       if (pmiEl) pmiEl.value = '0.75';
@@ -814,7 +817,7 @@
     } else {
       statusBadge.textContent = T.ltvPrime;
       statusBadge.style.background = '#ECFDF5';
-      statusBadge.style.color = '#059669';
+      statusBadge.style.color = 'var(--ink-green)';
     }
 
     // Payment composition bar
@@ -853,7 +856,7 @@
       var dtiBadge = document.getElementById('ac-dti-badge');
       if (frontDti <= 28 && backDti <= 36) {
         dtiBadge.textContent = T.dtiStatusGood;
-        dtiBadge.style.color = '#059669';
+        dtiBadge.style.color = 'var(--ink-green)';
       } else {
         dtiBadge.textContent = T.dtiStatusWarn;
         dtiBadge.style.color = '#D97706';
@@ -881,10 +884,10 @@
       tr.innerHTML = [
         '<td style="padding:8px;text-align:left;font-weight:600;">' + item.years + ' ' + (LANG === 'da' ? 'År' : (LANG === 'es' ? 'Años' : 'Years')) + '</td>',
         '<td style="padding:8px;font-weight:600;">' + formatMoney(item.monthlyPI) + '</td>',
-        '<td style="padding:8px;color:#EF4444;">' + formatMoney(item.totalInterest) + '</td>',
+        '<td style="padding:8px;color:var(--ink-red);">' + formatMoney(item.totalInterest) + '</td>',
         '<td style="padding:8px;">' + formatMoney(item.totalCost) + '</td>',
         '<td style="padding:8px;">' + item.payoffYear + '</td>',
-        '<td style="padding:8px;font-weight:600;' + (item.diffFromCurrent < 0 ? 'color:#10B981;' : '') + '">' + diffStr + '</td>'
+        '<td style="padding:8px;font-weight:600;' + (item.diffFromCurrent < 0 ? 'color:var(--ink-green);' : '') + '">' + diffStr + '</td>'
       ].join('');
       tbody.appendChild(tr);
     });
@@ -903,8 +906,8 @@
         '<td style="padding:10px 8px;text-align:left;font-weight:600;">' + T.colYear + ' ' + yearSummary.year + '</td>',
         '<td style="padding:10px 8px;">' + formatMoney(yearSummary.openingBalance) + '</td>',
         '<td style="padding:10px 8px;font-weight:600;">' + formatMoney(yearSummary.totalPayments) + '</td>',
-        '<td style="padding:10px 8px;color:#10B981;">' + formatMoney(yearSummary.principal) + '</td>',
-        '<td style="padding:10px 8px;color:#EF4444;">' + formatMoney(yearSummary.interest) + '</td>',
+        '<td style="padding:10px 8px;color:var(--ink-green);">' + formatMoney(yearSummary.principal) + '</td>',
+        '<td style="padding:10px 8px;color:var(--ink-red);">' + formatMoney(yearSummary.interest) + '</td>',
         '<td style="padding:10px 8px;">' + formatMoney(yearSummary.escrow) + '</td>',
         '<td style="padding:10px 8px;font-weight:600;">' + formatMoney(yearSummary.closingBalance) + '</td>',
         '<td style="padding:10px 8px;text-align:center;"><button type="button" class="ac-drill-btn" style="padding:3px 8px;border-radius:4px;border:1px solid var(--color-border);background:var(--color-bg);font-size:11px;cursor:pointer;">' + T.expandMonths + '</button></td>'
@@ -941,8 +944,8 @@
                    '<td style="padding:5px 6px;text-align:left;color:var(--color-text-3);">' + m.date + '</td>' +
                    '<td style="padding:5px 6px;">' + formatMoney(m.openingBalance) + '</td>' +
                    '<td style="padding:5px 6px;font-weight:600;">' + formatMoney(m.totalPayment) + '</td>' +
-                   '<td style="padding:5px 6px;color:#10B981;">' + formatMoney(m.principal) + '</td>' +
-                   '<td style="padding:5px 6px;color:#EF4444;">' + formatMoney(m.interest) + '</td>' +
+                   '<td style="padding:5px 6px;color:var(--ink-green);">' + formatMoney(m.principal) + '</td>' +
+                   '<td style="padding:5px 6px;color:var(--ink-red);">' + formatMoney(m.interest) + '</td>' +
                    '<td style="padding:5px 6px;">' + formatMoney(m.escrow) + '</td>' +
                    '<td style="padding:5px 6px;font-weight:600;">' + formatMoney(m.closingBalance) + '</td>' +
                  '</tr>';

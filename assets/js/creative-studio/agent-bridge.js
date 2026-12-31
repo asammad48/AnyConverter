@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Phase 13: Local Agent Bridge SDK
+ * Story Desk — Phase 13: Local Agent Bridge SDK
  * Canonical tool-like contract for local agent interoperability (Claude Code, local CLI, desktop tools).
  * Enforces local sandboxing, strict directory allowlisting, explicit user write consent,
  * and zero hosted backend dependencies (Rule G-01).

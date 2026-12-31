@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Every Trading Studio page must load every Trading Studio asset with ?v=<current content version>. Without this, the one-year asset
+/* Every Trade Diary page must load every Trade Diary asset with ?v=<current content version>. Without this, the one-year asset
  * cache (_headers /assets/*) keeps visitors on old JavaScript after a release (found 2026-12-18: new page layout + old app.js).
  * Fix a failure with: node tests/trading/stamp_asset_version.js */
 'use strict';

@@ -54,7 +54,7 @@ function memory(pids) {
   page.on('response', response => {
     if (response.status() === 404) console.log('404:', response.url().slice(0, 200));
   });
-  await page.goto(`${origin}/creative-studio/`);
+  await page.goto(`${origin}/story-desk/`);
   await page.evaluate(() => localStorage.clear());
   await page.locator('#cs-btn-topic').click();
   await page.locator('#cs-topic-create > summary').click();

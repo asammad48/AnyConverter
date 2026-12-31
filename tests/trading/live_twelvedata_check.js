@@ -22,7 +22,7 @@ const num = s => Number(String(s).replace(/,/g, ''));
     p.on('requestfinished', async r => { if (/twelvedata/.test(r.url())) { const res = await r.response(); reqs.push({ url: r.url().replace(/apikey=[^&]+/, 'apikey=…'), status: res && res.status(), keyInUrl: r.url().includes(KEY) }); } });
     p.on('requestfailed', r => { if (/twelvedata/.test(r.url())) reqs.push({ url: r.url(), failed: r.failure() && r.failure().errorText }); });
     await p.route(/googletag|clarity|googlesyndication|coinbase/, r => r.abort());
-    await p.goto(BASE + '/trading-studio/'); await p.waitForSelector('#tis-watch-list button');
+    await p.goto(BASE + '/trade-diary/'); await p.waitForSelector('#tis-watch-list button');
     await p.click('#tab-data'); await p.fill('#td-key', KEY); await p.click('#tis-tabpanel button:has-text("Save key")'); await p.waitForTimeout(500);
     await p.click('#tis-tabpanel button:has-text("Check key")'); await p.waitForFunction(() => /✓|✕/.test(document.getElementById('td-key-status').textContent), null, { timeout: 30000 });
     const st = await p.textContent('#td-key-status'); ok(sym + ': key accepted from the browser', /✓/.test(st), st) || fail++;

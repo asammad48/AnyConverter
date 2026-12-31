@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Phase 13 Verification Suite
+ * Story Desk — Phase 13 Verification Suite
  * Tests for ChatGPT / Claude Agent Interoperability Without Backend,
  * CreationRequest Compilation, Security Sanitization, Scene Patching & Local Bridge
  */
@@ -17,7 +17,7 @@ const {
 
 async function runPhase13Tests() {
   console.log('================================================================');
-  console.log('  ANYCONVERTER CREATIVE STUDIO — PHASE 13 VERIFICATION SUITE   ');
+  console.log('  STORY DESK — PHASE 13 VERIFICATION SUITE   ');
   console.log('================================================================\n');
 
   let passed = 0;

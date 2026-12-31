@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Local Storage & Recovery Manager
+ * Story Desk — Local Storage & Recovery Manager
  * Manages IndexedDB / OPFS persistence, debounced autosave, multi-tab coordination, and quota fail-safes.
  */
 

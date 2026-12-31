@@ -50,7 +50,7 @@
       row.style.cssText = 'display:flex;align-items:center;gap:8px;font-size:12px;padding:4px 0;border-bottom:1px solid var(--color-border-light,#ECE7DF)';
       row.innerHTML = '<span style="flex:1">Page ' + r.page + ': x=' + r.x + ', y=' + r.y + ', w=' + r.w + ', h=' + r.h + '</span>';
       var btn = document.createElement('button');
-      btn.textContent = '✕'; btn.style.cssText = 'background:none;border:none;cursor:pointer;color:#EF4444';
+      btn.textContent = '✕'; btn.style.cssText = 'background:none;border:none;cursor:pointer;color:var(--ink-red)';
       btn.addEventListener('click', function() { redactions.splice(i,1); updateRedactionList(); });
       row.appendChild(btn); list.appendChild(row);
     });

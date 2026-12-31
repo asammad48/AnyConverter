@@ -10,7 +10,7 @@ async function run(engine) {
     const page = await browser.newPage({ viewport: {width:1440,height:960}, acceptDownloads:true });
     page.on('pageerror', error => result.errors.push(error.message));
     page.on('dialog', async dialog => { result.dialogs.push(dialog.message()); await dialog.dismiss(); });
-    await page.goto((process.env.PHASE07_ORIGIN || 'http://localhost:3000') + '/creative-studio/');
+    await page.goto((process.env.PHASE07_ORIGIN || 'http://localhost:3000') + '/story-desk/');
     await page.waitForFunction(() => window.studioApp?.initialized);
     await page.locator('#cs-shot-gallery-open').click();
     await page.locator('[data-intent=feature]').click();

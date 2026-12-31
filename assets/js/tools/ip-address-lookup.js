@@ -115,7 +115,7 @@
     var L = {
       ip:        t({ en: 'IP Address', es: 'Dirección IP', da: 'IP-adresse' }),
       city:      t({ en: 'City', es: 'Ciudad', da: 'By' }),
-      region:    t({ en: 'Región', es: 'Región', da: 'Región' }),
+      region:    t({ en: 'Region', es: 'Región', da: 'Region' }),
       country:   t({ en: 'Country', es: 'País', da: 'Land' }),
       postal:    t({ en: 'Postal Code', es: 'Código postal', da: 'Postnummer' }),
       lat:       t({ en: 'Latitude', es: 'Latitud', da: 'Breddegrad' }),

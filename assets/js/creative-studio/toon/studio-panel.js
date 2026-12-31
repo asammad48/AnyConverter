@@ -1,5 +1,5 @@
 /**
- * "Animated Short" window in the Creative Studio: paste a script, check the
+ * "Animated Short" window in the Story Desk: paste a script, check the
  * staging chosen for each line, generate the voice, preview and export as
  * 1080 x 1920, 30 fps video.
  */

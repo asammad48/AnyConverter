@@ -1,7 +1,7 @@
 const { execSync } = require('child_process');
 const path = require('path');
 const ffprobe = path.resolve('node_modules/ffprobe-static/bin/win32/x64/ffprobe.exe');
-const video = path.resolve('reports/creative-studio/live-localhost-qa/recovery-evidence/J03_live_native_animation.webm');
+const video = path.resolve('reports/story-desk/live-localhost-qa/recovery-evidence/J03_live_native_animation.webm');
 
 console.log('=== WebM Frame Analysis ===');
 const streamCmd = `"${ffprobe}" -v error -select_streams v:0 -show_entries stream=r_frame_rate,avg_frame_rate,nb_frames,time_base,duration -of json "${video}"`;

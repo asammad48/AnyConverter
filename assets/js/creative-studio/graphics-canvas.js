@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — 2D Graphics Canvas Engine
+ * Story Desk — 2D Graphics Canvas Engine
  * Object-oriented scene graph, affine transformations, preset sizing, snapping, and high-DPI export.
  */
 

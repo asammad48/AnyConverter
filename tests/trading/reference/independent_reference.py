@@ -1,4 +1,4 @@
-"""Independent reference answers for Trading Studio's critical calculations.
+"""Independent reference answers for Trade Diary's critical calculations.
 
 Written from the documented rules, in Python, WITHOUT reading or calling the JavaScript engine. The output JSON is committed as
 tests/trading/fixtures/independent_reference.json and compared with the engine by tests/trading/test_independent_reference.js.

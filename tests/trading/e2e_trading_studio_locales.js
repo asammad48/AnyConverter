@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Spanish and Danish Trading Studio pages: translated static content and translated workspace UI (Chromium).
+/* Spanish and Danish Trade Diary pages: translated static content and translated workspace UI (Chromium).
  * Needs a static server on BASE_URL (default http://127.0.0.1:8765). Reports any English UI labels still visible. */
 'use strict';
 const path = require('path'), pw = require('playwright');
@@ -22,7 +22,7 @@ const ENGLISH = ['Evidence trace', 'Open positions', 'Closed trades', 'Rule chec
     const p = await b.newPage({ viewport: { width: 1440, height: 1000 } });
     p.on('pageerror', e => errors.push(e.message));
     await p.route(/fonts\.(googleapis|gstatic)\.com|googletagmanager|clarity\.ms|googlesyndication|coinbase/, r => r.abort());
-    await p.goto(BASE + '/' + lang + '/trading-studio/');
+    await p.goto(BASE + '/' + lang + '/trade-diary/');
     await p.waitForSelector('#tis-watch-list button');
     check(lang + ': h1 translated', (await p.textContent('h1')).trim() === c.h1);
     check(lang + ': html lang and 4 hreflang links', (await p.getAttribute('html', 'lang')) === lang && (await p.$$('link[rel=alternate][hreflang]')).length === 4);

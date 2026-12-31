@@ -31,7 +31,7 @@ const num = s => Number(String(s).replace(/,/g, ''));
   const b = await pw.chromium.launch(proxy ? { proxy: { server: proxy, bypass: 'localhost,127.0.0.1' } } : {});
   require('./lib_enable_live.js')(b); // the public site keeps live data off; tests switch it on in their own browser
   let fail = 0;
-  for (const [product, page] of [['BTC-USD', '/trading-studio/'], ['ETH-USD', '/trading-studio/'], ['BTC-USD', '/es/trading-studio/']]) {
+  for (const [product, page] of [['BTC-USD', '/trade-diary/'], ['ETH-USD', '/trade-diary/'], ['BTC-USD', '/es/trade-diary/']]) {
     const ctx = await b.newContext({ viewport: { width: 1440, height: 1000 } }), p = await ctx.newPage(), reqs = [], errors = [];
     p.on('pageerror', e => errors.push(e.message));
     p.on('requestfinished', async r => { if (/coinbase/.test(r.url())) { const res = await r.response(); const t = r.timing(); reqs.push({ url: r.url().replace(API, ''), status: res && res.status(), ms: Math.round(t.responseEnd) }); } });
@@ -71,7 +71,7 @@ const num = s => Number(String(s).replace(/,/g, ''));
     const ctx = await b.newContext(), p = await ctx.newPage();
     await p.route(/googletag|clarity|googlesyndication/, r => r.abort());
     const readCache = () => p.evaluate(async () => { const rows = await window.TIS.store.all('cache'); const r = rows.filter(x => /\|BTC-USD\|1h\|/.test(x.key))[0]; return r ? r.value.bars.map(x => [x.openTimeUtc, x.firstObservedAtUtc, x.lastObservedAtUtc, (x.versions || []).length]) : null; });
-    const load = async () => { await p.goto(BASE + '/trading-studio/'); await p.waitForSelector('#tis-watch-list button'); await p.click('#tis-watch-list button:has-text("BTC-USD")'); await p.waitForFunction(() => document.querySelector('#tis-inspector-body .tis-lbl'), null, { timeout: 60000 }); await p.waitForTimeout(1500); };
+    const load = async () => { await p.goto(BASE + '/trade-diary/'); await p.waitForSelector('#tis-watch-list button'); await p.click('#tis-watch-list button:has-text("BTC-USD")'); await p.waitForFunction(() => document.querySelector('#tis-inspector-body .tis-lbl'), null, { timeout: 60000 }); await p.waitForTimeout(1500); };
     await load(); const first = await readCache();
     await p.waitForTimeout(3000); await load(); const second = await readCache();
     const byOpen = {}; (second || []).forEach(x => { byOpen[x[0]] = x; });

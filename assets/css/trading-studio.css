@@ -1,4 +1,4 @@
-/* Trading Intelligence Studio (Phase 01). Loaded only on /trading-studio/. Uses site tokens from style.css. */
+/* Trading Intelligence Studio (Phase 01). Loaded only on /trade-diary/. Uses site tokens from style.css. */
 :root {
   --tis-bull: #0F766E; --tis-bull-bg: #E6F4F2; --tis-bear: #C2410C; --tis-bear-bg: #FBEBE2;
   --tis-info: #2563EB; --tis-info-bg: #EFF4FF; --tis-s1: #2563EB; --tis-s2: #A86A12; --tis-s4: #6f665f;
@@ -28,7 +28,7 @@
 .tis-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font-weight: 600; font-size: 13px; cursor: pointer; }
 .tis-btn[hidden], .tis-select[hidden] { display: none; }
 .tis-btn:hover { background: var(--color-surface-2); }
-.tis-btn.pri { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+.tis-btn.pri { background: var(--color-primary-fill, var(--color-primary)); border-color: var(--color-primary); color: #fff; }
 .tis-btn:disabled { opacity: .5; cursor: not-allowed; }
 .tis-sp { flex: 1; }
 .tis-chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid var(--color-border); background: var(--color-surface-2); color: var(--color-text-2); white-space: nowrap; line-height: 1.6; }
@@ -101,7 +101,7 @@ table.tis-t .n { text-align: right; font-family: var(--tis-mono); font-variant-n
 .tis-skel { height: 420px; margin: 8px; border-radius: 8px; background: linear-gradient(90deg, var(--color-surface-2), var(--tis-grid), var(--color-surface-2)); background-size: 200% 100%; animation: tis-sk 1.4s linear infinite; }
 @keyframes tis-sk { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .tis-skel { animation: none; } }
-.tis-progress { height: 4px; background: var(--tis-grid); } .tis-progress i { display: block; height: 100%; background: var(--color-primary); width: 0; }
+.tis-progress { height: 4px; background: var(--tis-grid); } .tis-progress i { display: block; height: 100%; background: var(--color-primary-fill, var(--color-primary)); width: 0; }
 .tis-dialog { border: 1px solid var(--color-border); border-radius: 12px; padding: 0; max-width: 560px; width: calc(100% - 32px); background: var(--color-surface); color: var(--color-text); }
 .tis-dialog::backdrop { background: rgba(0, 0, 0, .4); }
 .tis-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -155,3 +155,8 @@ table.tis-t .n { text-align: right; font-family: var(--tis-mono); font-variant-n
 /* On wide screens the inspector scrolls inside the row instead of stretching the page (and the watchlist) far below the chart. */
 @media (min-width: 821px) { #tis-inspector-body { max-height: 760px; overflow-y: auto; overscroll-behavior: contain; } }
 .bias-up { color: var(--tis-bull); } .bias-dn { color: var(--tis-bear); }
+
+main[id] button { min-height: 32px; }
+
+.how-to-use h2, .faq h2 { margin-bottom: 16px; }
+.seo-content ul + h2 { margin-top: 32px; }

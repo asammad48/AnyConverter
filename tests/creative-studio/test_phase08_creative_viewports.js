@@ -8,9 +8,9 @@ const engines=[
   ['webkit',webkit,process.env.PHASE08_WEBKIT_PATH?{executablePath:process.env.PHASE08_WEBKIT_PATH}:{}]
 ];
 const locales=[
-  {id:'en',route:'/creative-studio/',merge:'Merge',step:'Step label 1',source:'Source node',remove:'Remove relationship 1',longLabel:'Electrical supply for the temperature monitoring and control equipment'},
-  {id:'es',route:'/es/creative-studio/',merge:'Convergencia',step:'Etiqueta del paso 1',source:'Nodo de origen',remove:'Eliminar relación 1',longLabel:'Alimentación eléctrica del equipo de supervisión y control de la temperatura'},
-  {id:'da',route:'/da/creative-studio/',merge:'Sammenløb',step:'Trinlabel 1',source:'Kildenode',remove:'Fjern relation 1',longLabel:'Strømforsyning til temperaturmåling og styringsenhederne for produktionsområdet'}
+  {id:'en',route:'/story-desk/',merge:'Merge',step:'Step label 1',source:'Source node',remove:'Remove relationship 1',longLabel:'Electrical supply for the temperature monitoring and control equipment'},
+  {id:'es',route:'/es/story-desk/',merge:'Convergencia',step:'Etiqueta del paso 1',source:'Nodo de origen',remove:'Eliminar relación 1',longLabel:'Alimentación eléctrica del equipo de supervisión y control de la temperatura'},
+  {id:'da',route:'/da/story-desk/',merge:'Sammenløb',step:'Trinlabel 1',source:'Kildenode',remove:'Fjern relation 1',longLabel:'Strømforsyning til temperaturmåling og styringsenhederne for produktionsområdet'}
 ];
 const viewports=[{width:1440,height:1000},{width:768,height:1024},{width:375,height:812}];
 (async()=>{

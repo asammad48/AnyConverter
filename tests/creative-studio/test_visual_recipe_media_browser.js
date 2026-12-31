@@ -4,14 +4,14 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const path=require('node:path');
 const {chromium}=require('playwright-core');
-const root='reports/creative-studio/visual-quality/phase-09/acceptance-recovery/editable-projects/phase-07/';
+const root='reports/story-desk/visual-quality/phase-09/acceptance-recovery/editable-projects/phase-07/';
 const output=process.argv[2];
 const origin=process.env.PHASE09_ORIGIN || 'http://127.0.0.1:3031';
 async function main() {
   const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
   const context=await browser.newContext({acceptDownloads:true,viewport:{width:1440,height:960}});
   async function open(page) {
-    await page.goto(origin+'/creative-studio/');
+    await page.goto(origin+'/story-desk/');
     await page.waitForFunction(()=>app?.initialized);
   }
   async function load(page,archive) {

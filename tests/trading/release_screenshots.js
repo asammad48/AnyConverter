@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Release evidence screenshots for the limited, import-only release (public configuration: live data unavailable).
  * EN / ES / DA, desktop 1440x900 and mobile 390x844, light and dark where relevant:
- * homepage promo cards, search suggestions and a search result, Trading Studio empty state and with imported CSV data.
+ * homepage promo cards, search suggestions and a search result, Trade Diary empty state and with imported CSV data.
  * Output: docs/trading/phase-01/final/release-prep/screenshots/ (or EVIDENCE_DIR). Needs a static server on BASE_URL. */
 'use strict';
 const fs = require('fs'), path = require('path'), pw = require('playwright');
@@ -29,7 +29,7 @@ const SIZES = { desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFa
           await p.fill('#search-input', c.q); await p.waitForTimeout(250);
           await shot(p, `${lang}-${size}-search-result`);
           await p.keyboard.press('Escape');
-          await p.goto(BASE + '/' + c.pre + 'trading-studio/'); await p.waitForSelector('#tis-watch-list li'); await p.waitForTimeout(300);
+          await p.goto(BASE + '/' + c.pre + 'trade-diary/'); await p.waitForSelector('#tis-watch-list li'); await p.waitForTimeout(300);
           await shot(p, `${lang}-${size}-studio-empty`);
           await p.click('#tis-open-import'); await p.setInputFiles('#csv-file', path.join(__dirname, 'fixtures', 'synthetic_test_1h.csv'));
           await p.fill('#csv-symbol', 'TESTCSV'); await p.fill('#csv-ccy', 'USD'); await p.click('#csv-form button[type=submit]');

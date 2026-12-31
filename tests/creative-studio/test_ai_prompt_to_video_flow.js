@@ -191,7 +191,7 @@ async function main() {
       const ctx = await browser.newContext({ acceptDownloads: true, viewport: { width: 1440, height: 900 } });
       const page = await ctx.newPage();
       page.on('pageerror', err => report.errors.push('flow1:' + err.message));
-      await page.goto(origin + '/creative-studio/', { waitUntil: 'networkidle' });
+      await page.goto(origin + '/story-desk/', { waitUntil: 'networkidle' });
       const dialog = page.locator('.cs-storyboard-dialog');
       await page.locator('#cs-storyboard-open').click();
       await dialog.getByRole('button', { name: 'AI Prompt Video', exact: true }).click();
@@ -230,7 +230,7 @@ async function main() {
       const offCtx = await browser.newContext({ acceptDownloads: true, viewport: { width: 1440, height: 900 } });
       const offPage = await offCtx.newPage();
       offPage.on('pageerror', err => report.errors.push('flow1-offline:' + err.message));
-      await offPage.goto(origin + '/creative-studio/', { waitUntil: 'networkidle' });
+      await offPage.goto(origin + '/story-desk/', { waitUntil: 'networkidle' });
       await offPage.locator('#cs-storyboard-open').waitFor();
       await offCtx.setOffline(true);
       await offPage.locator('#cs-file-input').setInputFiles(archiveOut);
@@ -303,7 +303,7 @@ async function main() {
         }
       });
 
-      await page.goto(origin + '/creative-studio/', { waitUntil: 'networkidle' });
+      await page.goto(origin + '/story-desk/', { waitUntil: 'networkidle' });
       const dialog = page.locator('.cs-storyboard-dialog');
       await page.locator('#cs-storyboard-open').click();
       await dialog.getByRole('button', { name: 'AI Prompt Video', exact: true }).click();
@@ -335,7 +335,7 @@ async function main() {
       const ctx = await browser.newContext({ acceptDownloads: true, viewport: { width: 1440, height: 900 } });
       const page = await ctx.newPage();
       page.on('pageerror', err => report.errors.push('flow3:' + err.message));
-      await page.goto(origin + '/creative-studio/', { waitUntil: 'networkidle' });
+      await page.goto(origin + '/story-desk/', { waitUntil: 'networkidle' });
       const dialog = page.locator('.cs-storyboard-dialog');
       await page.locator('#cs-storyboard-open').click();
       await dialog.getByRole('button', { name: 'AI Prompt Video', exact: true }).click();

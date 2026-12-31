@@ -1,5 +1,5 @@
 /**
- * Start screen for the Creative Studio: three common jobs up front, the full
+ * Start screen for the Story Desk: three common jobs up front, the full
  * editor behind "advanced". It only drives controls the editor already has.
  * Not shown for #editor links, or to automated browsers (tests and
  * scripts/toon-shorts.js work on the editor directly) unless ?start is given.

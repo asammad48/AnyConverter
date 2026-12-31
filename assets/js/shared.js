@@ -36,7 +36,7 @@
       <li class="nav-dropdown">
         <button class="nav-link nav-more" aria-expanded="false" aria-haspopup="true">Developer ▾</button>
         <ul class="dropdown-menu" role="menu">
-          <li><a href="/creative-studio/" role="menuitem" style="font-weight: 600; color: var(--color-primary, #b5412b);">Creative Studio ✨</a></li>
+          <li><a href="/story-desk/" role="menuitem" style="font-weight: 600; color: var(--color-primary, #b5412b);">Story Desk ✨</a></li>
           <li><a href="/developer-tools/" role="menuitem">All Developer Tools</a></li>
           <li><a href="/json-formatter/" role="menuitem">JSON Formatter</a></li>
           <li><a href="/json-compare/" role="menuitem">JSON Compare</a></li>
@@ -146,7 +146,7 @@
       <li class="nav-dropdown">
         <button class="nav-link nav-more" aria-expanded="false" aria-haspopup="true">Calculators ▾</button>
         <ul class="dropdown-menu dropdown-menu--wide" role="menu">
-          <li><a href="/trading-studio/" role="menuitem" style="font-weight: 600; color: var(--color-primary, #b5412b);">Trading Studio</a></li>
+          <li><a href="/trade-diary/" role="menuitem" style="font-weight: 600; color: var(--color-primary, #b5412b);">Trade Diary</a></li>
           <li><a href="/calculators/" role="menuitem">All Calculators</a></li>
           <li><a href="/age-calculator/" role="menuitem">Age Calculator</a></li>
           <li><a href="/bmi-calculator/" role="menuitem">BMI Calculator</a></li>
@@ -330,7 +330,7 @@
       <li><a href="/sleep-calculator/">Sleep Calculator</a></li>
       <li><a href="/blood-type-compatibility/">Blood Type Compatibility</a></li>
       <li style="padding:6px 0 2px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--color-text-3,#7C7169);pointer-events:none">Finance</li>
-      <li><a href="/trading-studio/">Trading Studio</a></li>
+      <li><a href="/trade-diary/">Trade Diary</a></li>
       <li><a href="/currency-converter/">Currency Converter</a></li>
       <li><a href="/compound-interest-calculator/">Compound Interest</a></li>
       <li><a href="/loan-calculator/">Loan Calculator</a></li>
@@ -494,7 +494,7 @@
 
   /* ===== SEARCH DATA ===== */
   var TOOLS = [
-    {n:'Creative Studio',         u:'/creative-studio/',             d:'Make explainer videos, shorts and animations from a topic', i:'/assets/img/icon-image.svg', c:'Media', k:'creative studio ai video maker generator explainer shorts reels tiktok youtube animation animated text to video storyboard voiceover mp4 estudio creativo crear videos animacion kreativt lav videoer animation forklaringsvideo'},
+    {n:'Story Desk',         u:'/story-desk/',             d:'Make explainer videos, shorts and animations from a topic', i:'/assets/img/icon-image.svg', c:'Media', k:'story desk creative studio ai video maker generator explainer shorts reels tiktok youtube animation animated text to video storyboard voiceover mp4 estudio creativo crear videos animacion kreativt lav videoer animation forklaringsvideo'},
     // Developer Tools
     {n:'JSON Formatter',          u:'/json-formatter/',              d:'Format, validate and beautify JSON',                i:'/assets/img/icon-json.svg',              c:'Developer',    k:'pretty print validate parse indent'},
     {n:'JSON Compare',            u:'/json-compare/',                d:'Find real differences between two JSON files',      i:'/assets/img/icon-json.svg',              c:'Developer',    k:'json compare diff json diff two files array match key ignore order'},
@@ -735,7 +735,7 @@
       "/image-converter/": "Convertidor de Imágenes",
       "/image-compressor/": "Compresor de Imágenes",
       "/qr-code-generator/": "Generador de Código QR",
-      "/creative-studio/": "Estudio Creativo",
+      "/story-desk/": "Story Desk",
       "/barcode-generator/": "Generador de Códigos de Barras",
       "/timestamp-converter/": "Convertidor de Timestamp Unix",
       "/color-converter/": "Conversor de Colores",
@@ -866,7 +866,7 @@
       "/image-converter/": "Convierte imágenes entre PNG, JPG, WebP, BMP y más formatos online",
       "/image-compressor/": "Reduce el tamaño de archivos de imágenes PNG, JPG y WebP directamente en tu navegador",
       "/qr-code-generator/": "Genera códigos QR para URL, texto, WiFi, email y teléfono con vista previa en vivo",
-      "/creative-studio/": "Crea videos explicativos, shorts y animaciones a partir de un tema",
+      "/story-desk/": "Crea videos explicativos, shorts y animaciones a partir de un tema",
       "/barcode-generator/": "Genera códigos Code 128, EAN-13, UPC-A o Code 39 gratis",
       "/timestamp-converter/": "Convierte timestamps Unix a fechas y horas legibles, o convierte fechas de vuelta a tim…",
       "/color-converter/": "Convierte colores entre los formatos HEX, RGB, HSL, CMYK y HSB al instante",
@@ -999,7 +999,7 @@
       "/image-converter/": "Billedkonverter",
       "/image-compressor/": "Billedkomprimering",
       "/qr-code-generator/": "QR-kode Generator",
-      "/creative-studio/": "Kreativt Studie",
+      "/story-desk/": "Story Desk",
       "/barcode-generator/": "Stregkode Generator",
       "/timestamp-converter/": "Unix Timestamp Konverter",
       "/color-converter/": "Farvekonverter",
@@ -1130,7 +1130,7 @@
       "/image-converter/": "Konverter billeder mellem PNG, JPG, WebP, BMP og andre formater online",
       "/image-compressor/": "Reducer billedfilstørrelser direkte i din browser",
       "/qr-code-generator/": "Opret QR-koder øjeblikkeligt til enhver tekst, URL, e-mailadresse eller telefonnummer",
-      "/creative-studio/": "Lav forklaringsvideoer, shorts og animationer ud fra et emne",
+      "/story-desk/": "Lav forklaringsvideoer, shorts og animationer ud fra et emne",
       "/barcode-generator/": "Lav Code 128-, EAN-13-, UPC-A- eller Code 39-stregkoder gratis",
       "/timestamp-converter/": "Konvertér Unix-tidsstempler til læsbare datoer og tidspunkter, eller konvertér datoer t…",
       "/color-converter/": "Konverter farver mellem HEX, RGB, HSL, CMYK og HSB-formater øjeblikkeligt",
@@ -1230,7 +1230,7 @@
 
 
   var POPULAR = [
-    '/creative-studio/', '/json-formatter/', '/pdf-merge/', '/image-compressor/',
+    '/story-desk/', '/json-formatter/', '/pdf-merge/', '/image-compressor/',
     '/qr-code-generator/', '/word-counter/', '/password-generator/',
     '/currency-converter/', '/age-calculator/'
   ];
@@ -1831,11 +1831,16 @@
       transport_type: 'beacon'
     });
 
-    const script = document.createElement('script');
-    script.async = true;
-    script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(measurementId);
-    script.setAttribute('data-ac-google-analytics', measurementId);
-    document.head.appendChild(script);
+    // Fetch the analytics library after the page has loaded; events queue in dataLayer until then.
+    const loadGtag = function () {
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(measurementId);
+      script.setAttribute('data-ac-google-analytics', measurementId);
+      document.head.appendChild(script);
+    };
+    const whenIdle = function () { (window.requestIdleCallback || setTimeout)(loadGtag, { timeout: 3000 }); };
+    if (document.readyState === 'complete') whenIdle(); else window.addEventListener('load', whenIdle, { once: true });
   }
 
   /* ===== PRODUCTION FEATURE FLAGS & EXPERIMENT GATING (SPRINT S30) =====
@@ -1857,8 +1862,8 @@
     renderHeader();
     renderFooter();
     initToolRailAdOrder();
-    initToolPageActions();
-    initToolTrustBadge();
+    if (!product) initToolPageActions();
+    if (!product) initToolTrustBadge();
     initHeader();
     if (window.AC_FEATURES.themeToggle === false) {
       var tBtn = document.getElementById('theme-toggle-btn');
@@ -1868,8 +1873,8 @@
     }
     initLangSwitcher();
     updateMobileLangLinks();
-    initSearch();
-    if (window.AC_FEATURES.shortcuts === false) {
+    if (!product) initSearch();
+    if (window.AC_FEATURES.shortcuts === false || product) {
       var sBtn = document.getElementById('btn-shortcuts-help');
       if (sBtn) sBtn.style.display = 'none';
     } else {
@@ -1989,9 +1994,46 @@
     });
   }
 
+  /* ===== STANDALONE PRODUCTS (Story Desk, Trade Diary): own header and footer ===== */
+  var PRODUCTS = {
+    'story-desk': { name: 'Story Desk', tagline: { en: 'Bring the idea. Leave with a video.', es: 'Trae la idea. Llévate un video.', da: 'Kom med idéen. Gå med en video.' } },
+    'trade-diary': { name: 'Trade Diary', tagline: { en: 'Write it down. Stop repeating it.', es: 'Anótalo. Deja de repetirlo.', da: 'Skriv det ned. Stop gentagelsen.' } }
+  };
+  var productMatch = /^\/(?:(es|da)\/)?(story-desk|trade-diary)(\/|$)/.exec((window.location && window.location.pathname) || '');
+  var product = productMatch ? PRODUCTS[productMatch[2]] : null;
+
+  function renderProductHeader(el) {
+    var lang = currentPageLang();
+    var holder = document.createElement('div');
+    holder.innerHTML = headerHTML;
+    el.innerHTML = '<div class="header-inner product-header">' +
+      '<a class="logo" href="' + window.location.pathname + '">' +
+      '<img src="/assets/img/' + productMatch[2] + '.svg" alt="" width="28" height="28">' +
+      '<span class="logo-text">' + product.name + '</span></a>' +
+      '<p class="product-tagline">' + product.tagline[lang] + '</p>' +
+      '<div class="product-actions"></div></div>';
+    var actions = el.querySelector('.product-actions');
+    ['#lang-switcher', '#theme-toggle-btn'].forEach(function (id) {
+      var node = holder.querySelector(id);
+      if (node) actions.appendChild(node);
+    });
+  }
+
+  function renderProductFooter(el) {
+    var lang = currentPageLang();
+    var t = FOOTER_I18N[lang];
+    var p = lang === 'en' ? '' : '/' + lang;
+    el.innerHTML = '<div class="footer-bottom product-footer"><p>© ' + new Date().getFullYear() + ' ' + product.name + '</p><p>' +
+      ['privacy', 'terms', 'cookies', 'contact'].map(function (k) {
+        return '<a href="' + p + '/' + k + '/">' + t[k] + '</a>';
+      }).join(' · ') + '</p></div>';
+  }
+
   function renderHeader() {
     const el = document.getElementById('site-header');
-    if (el) {
+    if (el && product) {
+      renderProductHeader(el);
+    } else if (el) {
       el.innerHTML = headerHTML;
       localizeSharedNavigation(el);
       const searchModal = document.getElementById('search-modal');
@@ -2020,6 +2062,7 @@
   function renderFooter() {
     const el = document.getElementById('site-footer');
     if (!el) return;
+    if (product) { renderProductFooter(el); return; }
     const path = window.location.pathname;
     var lang = 'en';
     var p = '';
@@ -2575,9 +2618,9 @@
         renderList(favs, favTitle, null);
       } else {
         var pop = TOOLS.filter(function (t) { return POPULAR.indexOf(t.u) !== -1; });
-        // Trading Studio is a studio (not in TOOLS); it is suggested right after Creative Studio.
-        var ts = STUDIOS.filter(function (t) { return t.u === '/trading-studio/'; })[0], ci = -1;
-        pop.forEach(function (t, i) { if (t.u === '/creative-studio/') ci = i; });
+        // Trade Diary is a studio (not in TOOLS); it is suggested right after Story Desk.
+        var ts = STUDIOS.filter(function (t) { return t.u === '/trade-diary/'; })[0], ci = -1;
+        pop.forEach(function (t, i) { if (t.u === '/story-desk/') ci = i; });
         if (ts) pop.splice(ci + 1, 0, ts);
         var quickTitle = lang === 'es' ? '⚡ Acceso Rápido' : (lang === 'da' ? '⚡ Hurtig Adgang' : '⚡ Quick Access');
         renderList(pop, quickTitle, null);
@@ -2658,14 +2701,14 @@
 
     // Studios are full workspaces, not counted among the catalog tools, but they are searchable.
     var STUDIOS = [
-      {n:'Trading Studio: Crypto Technical Analysis Tool', u:'/trading-studio/', d:'Live crypto and stock charts or your own CSV data: indicators, market structure, backtests and a position size calculator', i:'/assets/img/icon-trading.svg', c:'Finance',
-       k:'trading studio trading indicators technical analysis stock stocks stock charts crypto cryptocurrency cryptocurrency analysis bitcoin ethereum btc eth gold gold analysis xau xauusd xau/usd forex forex analysis fx chart charts candlestick candlestick charts candles rsi macd adx atr bollinger ema sma indicator indicators backtest backtesting strategy strategy testing risk risk analysis position size journal trading journal market markets market analysis csv technical analysis tool crypto technical analysis position size calculator crypto position size calculator risk reward calculator support and resistance market structure bos choch liquidity sweep rsi divergence crypto charts bitcoin chart free backtesting trading intelligence studio',
-       loc:{es:{n:'Trading Studio: Análisis Técnico Cripto y Bitcoin', d:'Cripto y acciones en vivo o tus datos CSV: indicadores, estructura de mercado, backtesting y calculadora de tamaño de posición', k:'trading estudio de trading bolsa acciones graficos de acciones gráficos de acciones cripto criptomonedas analisis de criptomonedas análisis de criptomonedas oro analisis del oro análisis del oro xau forex analisis forex análisis forex velas velas japonesas indicadores indicadores de trading analisis tecnico análisis técnico estrategia prueba de estrategias backtesting riesgo analisis de riesgo análisis de riesgo diario diario de trading mercado analisis de mercado análisis de mercado rsi macd csv calculadora de tamaño de posición calculadora de posicion calculadora riesgo beneficio soportes y resistencias estructura de mercado backtesting gratis gráfico bitcoin grafico bitcoin análisis técnico bitcoin estudio de análisis de trading'},
-            da:{n:'Trading Studio: Teknisk Analyse af Aktier og Krypto', d:'Live krypto og aktier eller dine egne CSV-data: indikatorer, markedsstruktur, backtests og risikoberegning', k:'trading tradingstudie aktier aktiegrafer krypto kryptovaluta kryptoanalyse guld guldanalyse xau forex forexanalyse lysestager lysestagediagram indikatorer tradingindikatorer teknisk analyse strategi strategitest backtest backtesting risiko risikoanalyse journal tradingjournal handelsjournal marked markedsanalyse rsi macd csv aktie analyse aktieanalyse aktie analyse værktøj teknisk analyse aktier bitcoin kurs bitcoin kurs graf aktie graf tradinganalyse tradinganalyse studie'}}}
+      {n:'Trade Diary: Crypto Technical Analysis Tool', u:'/trade-diary/', d:'Live crypto and stock charts or your own CSV data: indicators, market structure, backtests and a position size calculator', i:'/assets/img/icon-trading.svg', c:'Finance',
+       k:'trade diary trading studio trading indicators technical analysis stock stocks stock charts crypto cryptocurrency cryptocurrency analysis bitcoin ethereum btc eth gold gold analysis xau xauusd xau/usd forex forex analysis fx chart charts candlestick candlestick charts candles rsi macd adx atr bollinger ema sma indicator indicators backtest backtesting strategy strategy testing risk risk analysis position size journal trading journal market markets market analysis csv technical analysis tool crypto technical analysis position size calculator crypto position size calculator risk reward calculator support and resistance market structure bos choch liquidity sweep rsi divergence crypto charts bitcoin chart free backtesting trading intelligence studio',
+       loc:{es:{n:'Trade Diary: Análisis Técnico Cripto y Bitcoin', d:'Cripto y acciones en vivo o tus datos CSV: indicadores, estructura de mercado, backtesting y calculadora de tamaño de posición', k:'trading estudio de trading bolsa acciones graficos de acciones gráficos de acciones cripto criptomonedas analisis de criptomonedas análisis de criptomonedas oro analisis del oro análisis del oro xau forex analisis forex análisis forex velas velas japonesas indicadores indicadores de trading analisis tecnico análisis técnico estrategia prueba de estrategias backtesting riesgo analisis de riesgo análisis de riesgo diario diario de trading mercado analisis de mercado análisis de mercado rsi macd csv calculadora de tamaño de posición calculadora de posicion calculadora riesgo beneficio soportes y resistencias estructura de mercado backtesting gratis gráfico bitcoin grafico bitcoin análisis técnico bitcoin estudio de análisis de trading'},
+            da:{n:'Trade Diary: Teknisk Analyse af Aktier og Krypto', d:'Live krypto og aktier eller dine egne CSV-data: indikatorer, markedsstruktur, backtests og risikoberegning', k:'trading tradingstudie aktier aktiegrafer krypto kryptovaluta kryptoanalyse guld guldanalyse xau forex forexanalyse lysestager lysestagediagram indikatorer tradingindikatorer teknisk analyse strategi strategitest backtest backtesting risiko risikoanalyse journal tradingjournal handelsjournal marked markedsanalyse rsi macd csv aktie analyse aktieanalyse aktie analyse værktøj teknisk analyse aktier bitcoin kurs bitcoin kurs graf aktie graf tradinganalyse tradinganalyse studie'}}}
     ];
     var SEARCHABLE = TOOLS.concat(STUDIOS);
-    // Exact search intents that open Trading Studio first (EN / ES / DA). Existing intents of other tools are never overridden.
-    ['trading', 'trading studio', 'trading intelligence studio', 'trading indicators', 'gold analysis', 'gold', 'xau', 'xauusd', 'xau/usd', 'technical analysis', 'stock chart', 'stock charts',
+    // Exact search intents that open Trade Diary first (EN / ES / DA). Existing intents of other tools are never overridden.
+    ['trading', 'trade diary', 'trading studio', 'trading intelligence studio', 'trading indicators', 'gold analysis', 'gold', 'xau', 'xauusd', 'xau/usd', 'technical analysis', 'stock chart', 'stock charts',
      'forex analysis', 'forex', 'cryptocurrency analysis', 'crypto analysis', 'bitcoin', 'btc', 'crypto', 'backtest', 'backtesting', 'market analysis', 'trading journal', 'rsi', 'macd',
      'candlestick', 'candlestick chart', 'candlestick charts', 'strategy testing', 'strategy tester', 'risk analysis',
      'estudio de trading', 'bolsa', 'acciones', 'analisis tecnico', 'análisis técnico', 'indicadores de trading', 'analisis del oro', 'análisis del oro', 'oro', 'analisis forex', 'análisis forex',
@@ -2677,7 +2720,7 @@
      'technical analysis tool', 'crypto technical analysis', 'position size calculator', 'crypto position size calculator', 'risk reward calculator', 'support and resistance',
      'market structure', 'bos choch', 'liquidity sweep', 'rsi divergence', 'crypto charts', 'bitcoin chart', 'free backtesting',
      'calculadora de tamaño de posición', 'calculadora de posicion', 'calculadora riesgo beneficio', 'soportes y resistencias', 'estructura de mercado', 'backtesting gratis',
-     'gráfico bitcoin', 'grafico bitcoin', 'análisis técnico bitcoin', 'aktie analyse', 'aktieanalyse', 'teknisk analyse aktier', 'bitcoin kurs', 'aktie graf'].forEach(function (k) { if (!SYNONYMS[k]) SYNONYMS[k] = ['/trading-studio/']; });
+     'gráfico bitcoin', 'grafico bitcoin', 'análisis técnico bitcoin', 'aktie analyse', 'aktieanalyse', 'teknisk analyse aktier', 'bitcoin kurs', 'aktie graf'].forEach(function (k) { if (!SYNONYMS[k]) SYNONYMS[k] = ['/trade-diary/']; });
 
     function renderResults(q) {
       var ql = q.toLowerCase().trim();
@@ -3796,4 +3839,43 @@
       throw err;
     });
   };
+})();
+
+/* Give every unlabeled form field an accessible name taken from its visible caption. */
+(function () {
+  'use strict';
+  function caption(el) {
+    var node = el;
+    for (var depth = 0; node && depth < 3; depth++, node = node.parentElement) {
+      for (var prev = node.previousElementSibling; prev; prev = prev.previousElementSibling) {
+        var label = prev.matches('label, .ac-panel-label, .ss-opt-label, .tog-label') ? prev
+          : prev.querySelector('label, .ac-panel-label, .ss-opt-label, .tog-label');
+        if (label && label.textContent.trim()) return label.textContent.trim();
+      }
+    }
+    if (el.getAttribute('placeholder')) return el.getAttribute('placeholder');
+    var near = el.previousElementSibling || (el.parentElement && el.parentElement.previousElementSibling);
+    var text = near ? near.textContent.trim() : '';
+    if (text && text.length <= 40) return text;
+    return (el.id || el.className.split(' ')[0] || '').replace(/^[a-z]{1,3}-/, '').replace(/[-_]+/g, ' ');
+  }
+  function nameFields() {
+    document.querySelectorAll('main input, main select, main textarea').forEach(function (el) {
+      if (el.type === 'hidden' || (el.labels && el.labels.length) || el.title) return;
+      if (el.getAttribute('aria-label') || el.getAttribute('aria-labelledby')) return;
+      var name = caption(el);
+      if (name) el.setAttribute('aria-label', name);
+    });
+  }
+  window.addEventListener('load', function () { setTimeout(nameFields, 300); });
+})();
+
+/* Spanish and Danish interface strings live in their own file, loaded only where needed. */
+(function () {
+  'use strict';
+  var lang = (document.documentElement.lang || '').slice(0, 2);
+  if (lang !== 'es' && lang !== 'da') return;
+  var script = document.createElement('script');
+  script.src = '/assets/js/shared/ui-i18n.js?v=20261229';
+  document.head.appendChild(script);
 })();

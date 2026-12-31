@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Creative Studio shot factory parameters, version 1",
+  "title": "Story Desk shot factory parameters, version 1",
   "type": "object",
   "additionalProperties": false,
   "required": ["intent"],

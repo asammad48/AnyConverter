@@ -1,5 +1,5 @@
 /**
- * AnyConverter Creative Studio — Multitrack Audio Mixer & Ducking Engine
+ * Story Desk — Multitrack Audio Mixer & Ducking Engine
  * Audio gain automation, waveform visualization, deterministic ducking, and local mic capture guards.
  */
 

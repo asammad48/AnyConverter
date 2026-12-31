@@ -7,8 +7,8 @@ const assert = require('assert');
 
 const FFPROBE_BIN = path.resolve('node_modules/ffprobe-static/bin/win32/x64/ffprobe.exe');
 const FFMPEG_BIN = path.resolve('node_modules/ffmpeg-static/ffmpeg.exe');
-const OUTPUT_VIDEO = path.resolve('reports/creative-studio/live-localhost-qa/recovery-evidence/live_5minute_benchmark.webm');
-const EVIDENCE_DIR = path.resolve('reports/creative-studio/live-localhost-qa/recovery-evidence');
+const OUTPUT_VIDEO = path.resolve('reports/story-desk/live-localhost-qa/recovery-evidence/live_5minute_benchmark.webm');
+const EVIDENCE_DIR = path.resolve('reports/story-desk/live-localhost-qa/recovery-evidence');
 
 (async () => {
   console.log('================================================================');
@@ -18,8 +18,8 @@ const EVIDENCE_DIR = path.resolve('reports/creative-studio/live-localhost-qa/rec
   // Static HTTP server for localhost secure context
   const server = http.createServer((req, res) => {
     let filePath = path.join(process.cwd(), req.url.split('?')[0]);
-    if (req.url === '/' || req.url === '/creative-studio/') {
-      filePath = path.join(process.cwd(), 'creative-studio/index.html');
+    if (req.url === '/' || req.url === '/story-desk/') {
+      filePath = path.join(process.cwd(), 'story-desk/index.html');
     }
     if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
       const ext = path.extname(filePath);
@@ -47,7 +47,7 @@ const EVIDENCE_DIR = path.resolve('reports/creative-studio/live-localhost-qa/rec
   });
 
   const page = await browser.newPage();
-  await page.goto('http://localhost:3002/creative-studio/');
+  await page.goto('http://localhost:3002/story-desk/');
 
   // Ensure WebMMuxer and NativeCanvasRenderAdapter scripts are loaded
   const webmMuxerJs = fs.readFileSync('assets/js/vendor/webm-muxer.js', 'utf8');
@@ -295,7 +295,7 @@ const EVIDENCE_DIR = path.resolve('reports/creative-studio/live-localhost-qa/rec
       check250,
       check295
     };
-  }, `http://localhost:3002/reports/creative-studio/live-localhost-qa/recovery-evidence/live_5minute_benchmark.webm`);
+  }, `http://localhost:3002/reports/story-desk/live-localhost-qa/recovery-evidence/live_5minute_benchmark.webm`);
 
   console.log('Playback Verification at 250s:', playbackCheck.check250);
   console.log('Playback Verification at 295s:', playbackCheck.check295);

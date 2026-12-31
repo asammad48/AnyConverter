@@ -10,7 +10,7 @@ async function main() {
   try{
     const page=await browser.newPage({viewport:{width:1440,height:960}});
     const origin = process.env.STUDIO_TEST_ORIGIN || 'http://localhost:3000';
-    await page.goto(origin + '/creative-studio/');
+    await page.goto(origin + '/story-desk/');
     await page.waitForFunction(()=>app?.initialized);
     const panel=page.locator('#cs-shot-gallery-editor');
     async function shot(){
